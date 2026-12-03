@@ -340,7 +340,7 @@ body.mob{background:var(--bg)}
         <button id="coSh" aria-pressed="false">SUPERHOUSE</button>
       </div></div>
     <div class="cobar-r">
-      <span id="appVer" title="เวอร์ชันโปรแกรม" style="font-size:12px;color:#6b7280;white-space:nowrap">v 03/12 13:16</span>
+      <span id="appVer" title="เวอร์ชันโปรแกรม" style="font-size:12px;color:#6b7280;white-space:nowrap">v 03/12 13:21</span>
       <button class="btn" id="toMob"></button>
       <div class="seg" role="group" aria-label="Language" style="min-width:160px">
         <button id="uiTh" aria-pressed="true">ไทย</button>
@@ -360,9 +360,9 @@ body.mob{background:var(--bg)}
   <div class="grid">
     <div class="side">
       <section class="panel" id="libPanel">
-        <h2><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6l2 2h8v14H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span data-t="libT"></span></h2>
+        <h2><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6l2 2h8v14H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span data-t="libT"></span><button class="btn" id="libNew" data-t="libNewBtn" style="margin-left:auto"></button></h2>
         <p class="libcur" id="libCur" role="status"></p>
-        <div class="actions"><button class="btn" id="libOpen" data-t="libOpen" disabled></button><button class="btn primary" id="libSave" data-t="libSave" disabled></button><button class="btn" id="libNew" data-t="libNewBtn"></button></div>
+        <div class="actions"><button class="btn" id="libOpen" data-t="libOpen" disabled></button><button class="btn primary" id="libSave" data-t="libSave" disabled></button></div>
         <div class="libbox" id="libSaveBox" hidden>
           <label class="f"><span data-t="libName"></span><input id="libName" maxlength="120"></label>
           <div class="actions"><button class="btn primary" id="libSaveNew" data-t="libSaveNew"></button><button class="btn" id="libOver" hidden></button><button class="btn" id="libCancel" data-t="libCancel"></button></div>
@@ -582,6 +582,7 @@ body.mob{background:var(--bg)}
   <div class="dh">
     <h3 id="libDlgT" data-t="libDlgT"></h3>
     <button class="btn" id="libClose" data-t="libClose"></button>
+    <button class="btn primary" id="libDlgFile" data-t="libDlgFile"></button>
     <input type="search" id="libQ" autocomplete="off">
     <label class="chk"><input type="checkbox" id="libWithCust"><span data-t="libWithCust"></span></label>
   </div>
@@ -606,6 +607,6 @@ body.mob{background:var(--bg)}
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script><script>window.jspdf||document.write('<script src="libs/jspdf.umd.min.js"><\/script>')</script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script><script>window.THREE||document.write('<script src="libs/three.min.js"><\/script>')</script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script><script>window.THREE&&THREE.OrbitControls||document.write('<script src="libs/OrbitControls.js"><\/script>')</script>
-<script src="https://cdn.jsdelivr.net/gh/planningcontainertobuild-del/quote@17f65c91736ebfb4022856f332a7bc51a8b08858/app.js"></script><script>typeof render==="function"||document.write('<script src="app.js?17f65c91"><\/script>')</script>
+<script src="https://cdn.jsdelivr.net/gh/planningcontainertobuild-del/quote@ac48073657926e1e7cc7580a6583062218ace663/app.js"></script><script>typeof render==="function"||document.write('<script src="app.js?ac480736"><\/script>')</script>
 
 </body></html>
