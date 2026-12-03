@@ -132,7 +132,7 @@ function docNo(){ const d=today(); return `${String(d.getFullYear()).slice(2)}${
 /* the base under a toilet unit, from the company drawings and price list (2026-11-27). h = height it adds under the unit (mm), lit = waste tank (litres),
    tw / tl = the tank's width (along the front) and length (front to back; it sticks out at the front, with a step). KT on its own 400 L tank; two KT side by side share one 2,300 L tank. */
 function baseInfo(L){ const tk=!!L.wt&&L.base==='tank';
-  if(L.sq) return tk?(L.n1===2?{k:'tank',h:850,lit:2300,tw:1700,tl:1530}:{k:'tank',h:375,lit:400,tw:840,tl:1530,per:1}):{k:'none',h:0};   // no stand or blocks under KT in the drawings (user 2026-12-01)
+  if(L.sq) return tk?(L.n1===2?{k:'tank',h:850,lit:2300,tw:1700,tl:1530}:{k:'tank',h:375,lit:400,tw:840,tl:1530,per:1}):{k:'stand',h:180};   // without the tank: the galvanised steel stand (company photo, user 2026-12-03)
   if(L.model==='TW2') return tk?{k:'tank',h:500,lit:2300,tw:2000,tl:1870}:{k:'none',h:0};
   if(L.wt) return tk?{k:'stilt',h:610,lit:2300}:{k:'none',h:0};
   return {k:'none',h:0}; }
@@ -386,6 +386,11 @@ function drwBase(parts,text,X,Z,s,bi,a0,w,view,lab){ const h=bi.h; if(!h) return
   if(bi.k==='stilt'){ [a0,a0+w-120].forEach(x=>R(x,h,120,h,.25,'#ccc')); R(a0+300,h*0.85,w-600,h*0.85,.25,'#4a4a4a');
     if(view==='F'){ [a0+150,a0+w-950].forEach(x=>{ parts.push(`<path d="M${q(X(x))} ${q(Z(h))} L${q(X(x+800))} ${q(Z(0))}" stroke="#111" stroke-width=".3" fill="none"/>`); for(let j=1;j<4;j++){ const xx=x+800*j/4, zz=h*(1-j/4); parts.push(`<line x1="${q(X(xx-120))}" y1="${q(Z(zz))}" x2="${q(X(xx+120))}" y2="${q(Z(zz))}" stroke="#111" stroke-width=".25"/>`); } }); }
     if(lab) text(X(a0+w/2),Z(h*0.42)+0.8,lab,1.8,'middle','fill="#fff"'); return; }
+  if(bi.k==='stand'){ const lo=h*0.68, inset=40, post=40;   // KT stand as in the company drawing: a framed base, short posts at the ends up to the cabin; the sides show a middle post
+    R(a0,lo,w,lo,.3,'#fff'); R(a0+inset,lo-inset*0.6,w-2*inset,lo-inset*1.2,.2,'#fff');
+    if(side) R(a0+w/2-15,lo-inset*0.6,30,lo-inset*1.2,.2,'#fff');
+    [a0+inset,a0+w-inset-post].forEach(x=>R(x,h,post,h-lo,.25,'#fff'));
+    R(a0,h+BASE,w,BASE,.4,'#fff'); return; }   // the cabin's floor frame sits right on the stand
   let L0=a0, L1=a0+w; if(side){ const ext=Math.max(0,(bi.tl||w)-w); if(view==='SM') L0=a0-ext; else L1=a0+w+ext; } else { const ext=Math.max(0,(bi.tw||w)-w)/2; L0=a0-ext; L1=a0+w+ext; }
   R(L0,h,L1-L0,h,.3,'#4a4a4a');
   if(view==='F') R((L0+L1)/2-Math.min(300,(L1-L0)/3),h*0.55,2*Math.min(300,(L1-L0)/3),60,.25,'#888');   // the step
