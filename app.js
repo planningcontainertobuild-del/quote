@@ -3269,7 +3269,8 @@ function designBody(){
   return { lay:{frame:S.frame, wall:S.wall, base:S.base, blk:S.blk, model:$('model').value, h:num('h',0), dir:S.dir, joint:S.joint, jn, n1:L.n1, n2:L.n2, ac:Math.round(num('ac',0)), stair:S.stair, months:L.months, km:L.km, rev:Math.round(num('rev',0)), co:S.co, mode:S.mode, free:S.mode==='free'?JSON.parse(JSON.stringify(FREE)):null, sk:SK.tok?{tok:SK.tok, x:SKP.x, y:SKP.y, w:SKP.w, rot:SKP.rot, op:SKP.op, on:SKP.on}:null},
     cust:Object.fromEntries(CUST_IDS.map(id=>[id,$(id).value])),
     eq:eqVisible(L).map(e=>({t:e.t, f:e.f, k:e.k, fx:+e.fx.toFixed(4), fy:+e.fy.toFixed(4), h:e.h?1:0, d:e.d||null, std:e.std||e.d?1:0, r:e.r?1:0, ty:e.ty||null, cw:e.cw||null, ch:e.ch||null, cs:e.cs??null, ck:e.ck||null, pm:e.pm||null, pp:e.pp||null, out:e.out?1:0, lf:e.lf?1:0, bw:e.bw||null, bd:e.bd||null, bp:(e.t==='bath'||e.t==='wcu')&&e.bp?e.bp:null, sh:e.sh?1:0, tw:e.tw?1:0, dty:e.dty||null, dc:e.dc??null, sd:e.sd?1:0, n:e.n??null, m:e.m??null, y:e.y??null, sp:e.sp?1:0, g:e.g||'', cl:e.cl||null})),
-    opn:[...OPN].filter(k=>keys.has(k)), sp:spClean(SP), qe:qeClean(QE) };
+    opn:[...OPN].filter(k=>keys.has(k)), sp:spClean(SP), qe:qeClean(QE),
+    quote:{qno:$('qno').value, valid:$('valid').value, remark:$('remark').value, lang:$('lang').value, qtype:QTYPE.v, rep:Object.fromEntries(REP_IDS.map(id=>[id,$(id).value]))} };   // quotation number, days, remark, rent/sale, salesperson (user 2026-12-03)
 }
 const stateJ=()=>JSON.stringify(designBody());
 const clampN=(v,a,b,dflt)=>{ v=Number(v); return isFinite(v)?Math.min(b,Math.max(a,v)):dflt; };
@@ -3349,6 +3350,14 @@ function libApplyData(data,id,withCust,skImg){
   if(l.co&&l.co!==S.co){ S.co=l.co; applyCompany(); } $('rev').value=l.rev||0;
   EQ=d.eq; OPN=new Set(d.opn); SP=spClean(d.sp); QE=qeClean(d.qe); eqSeq=d.seq; skFromLib(id,l.sk,skImg); H.past=[]; H.future=[]; H.lock=true; E.sel=null; E.selU=null; E.numPos=0; E.fmsg=''; E.msg=''; E.src='1:0'; E.dst='all';
   if(withCust) CUST_IDS.forEach(k=>$(k).value=d.cust[k]);
+  { const q=data&&data.quote&&typeof data.quote==='object'?data.quote:null, str=v=>typeof v==='string'?v.slice(0,4000):null;
+    if(q&&withCust){
+      if(q.lang==='th'||q.lang==='ja'){ $('lang').value=q.lang; save('ecosQuoteDocLang',q.lang); }
+      if(str(q.qno)!=null) $('qno').value=str(q.qno); if(str(q.valid)!=null) $('valid').value=str(q.valid);
+      if(str(q.remark)!=null){ $('remark').value=str(q.remark); REMARK[dLang()]=$('remark').value; save('ecosQuoteRemark',REMARK); }
+      if(['rent','sale','both'].includes(q.qtype)){ QTYPE.v=q.qtype; save('ecosMobType',q.qtype); }
+      if(q.rep&&typeof q.rep==='object') REP_IDS.forEach(id=>{ const v=str(q.rep[id]); if(v&&!$(id).value.trim()){ $(id).value=v; REPS[S.co]=REPS[S.co]||{}; REPS[S.co][id]=v; save('ecosQuoteReps',REPS); } });   // only where this computer has no salesperson details yet
+    } }
   unconfirm(); LIB.cur={id, name:d.name, savedAt:d.savedAt, createdAt:d.createdAt}; LIB.saveOpen=false;
   libMsg(u.libOpened(d.name)); render(); LIB.base=stateJ(); libPaint();
 }
