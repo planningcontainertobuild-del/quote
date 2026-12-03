@@ -1025,7 +1025,7 @@ const UI = {
     st1:'手書き図面を読む', st2:'製作図を確認・確定', st3:'見積書を出す', p1:'営業の手書き図面', drop:'写真を選ぶ（またはここにドロップ）', dropChange:'写真を替える',
     aiBtn:'AI で下書きどおりに作図', aiNote:'写真を入れると、台数・連結方向・2階・階段の位置を AI が読み取ります。読み取り結果は必ず下で確認してください。',
     aiReading:'読み取り中…', aiDone:'下書きどおりに作図しました。建具・電気タブで確認してください（下書きは図の下に薄く表示）。', aiDrawn:n=>`${n} か所を配置`, aiMemo:' メモ: ', aiDenied:'AI の読み取りが許可されていません。下の欄に手で入力してください。', aiFail:'読み取れませんでした。下の欄に手で入力してください。', aiNA:'この画面では AI の読み取りが使えません。下の欄に手で入力してください。',
-    p2:'配置（ここから製作図を描きます）', model:'機種', h:'天井高さ (mm)', dir:'連結の向き（1台 3×6m）', dirLong:'6m 側で横に連結', dirShort:'3m 側で縦に連結',
+    p2:'配置（ここから製作図を描きます）', model:'機種', h:'全体高さ (mm)', dir:'連結の向き（1台 3×6m）', dirLong:'6m 側で横に連結', dirShort:'3m 側で縦に連結',
     jt:'ユニット同士の継ぎ目', jtDbl:'二重壁', jtOpen:'壁なし連結（点線）', jtSep:'離して置く', uRentP:'レンタル 1台・月額', uSaleP:'販売価格 1台', tOutP:'運送費 往路（/便）', tBackP:'運送費 復路（/便）', depP:'保証金（/台）', tripHint:'空欄＝標準価格 · 販売：往路のみ · レンタル：往路＋復路と保証金', blk:'ユニット下の受け台（3D）', blkOff:'なし', blkOn:'あり', sepLab:n=>`離して置く ${n} 台（すべて同じユニット・図は 1 台分）`,
     jtNote:n=>n?`${n} か所を個別に設定しています。上のボタンを押すと、すべての継ぎ目がそろいます。`:'「建具・電気・エアコン」タブで継ぎ目の札を押すと、1 か所ずつ変えられます。',
     frameC:'フレームの色', wallC:'壁の色', cF:{grey:'グレー（標準）',black:'黒',cream:'クリーム',brown:'ブラウン（KO）'}, cW:{grey:'グレー（標準）',lgrey:'ライトグレー',cream:'クリーム'},
@@ -1103,7 +1103,7 @@ const UI = {
     st1:'อ่านแบบร่าง', st2:'ตรวจและอนุมัติแบบผลิต', st3:'ออกใบเสนอราคา', p1:'แบบร่างจากเซลส์', drop:'เลือกรูป (หรือลากมาวางที่นี่)', dropChange:'เปลี่ยนรูป',
     aiBtn:'ให้ AI วาดแบบตามแบบร่าง', aiNote:'ใส่รูปแบบร่างแล้วกดปุ่มนี้ AI จะวาดแบบให้ตามแบบร่าง: รุ่น จำนวนตู้ การวางตู้ (เรียงแถวหรือวางอิสระ) ประตู หน้าต่าง แอร์ ไฟ ปลั๊ก ห้องน้ำ ฉากกั้น ตามตำแหน่งที่วาดมา ตรวจแบบทุกครั้ง ลากแก้ได้',
     aiReading:'กำลังอ่าน…', aiDone:'วาดตามแบบร่างแล้ว กรุณาตรวจแบบในแท็บ ประตู・หน้าต่าง・ไฟ・แอร์ (รูปแบบร่างอยู่ใต้ผังจางๆ ให้เทียบ) ลากแก้ได้', aiDrawn:n=>`วางของตามแบบร่าง ${n} จุด`, aiMemo:' หมายเหตุ: ', aiDenied:'ไม่ได้รับอนุญาตให้ใช้ AI กรุณากรอกข้อมูลเองด้านล่าง', aiFail:'อ่านแบบไม่ได้ กรุณากรอกข้อมูลเองด้านล่าง', aiNA:'หน้านี้ใช้ AI อ่านแบบไม่ได้ กรุณากรอกข้อมูลเองด้านล่าง',
-    p2:'การวางตู้ (ใช้วาดแบบผลิต)', model:'รุ่น', h:'ความสูงฝ้า (มม.)', dir:'ทิศทางการต่อ (ตู้ 3×6 ม.)', dirLong:'ต่อด้านยาว 6 ม. (เรียงข้างกัน)', dirShort:'ต่อด้านสั้น 3 ม. (เรียงต่อท้าย)',
+    p2:'การวางตู้ (ใช้วาดแบบผลิต)', model:'รุ่น', h:'ความสูงรวม (มม.)', dir:'ทิศทางการต่อ (ตู้ 3×6 ม.)', dirLong:'ต่อด้านยาว 6 ม. (เรียงข้างกัน)', dirShort:'ต่อด้านสั้น 3 ม. (เรียงต่อท้าย)',
     jt:'รอยต่อระหว่างตู้', jtDbl:'ผนังเบิ้ล', jtOpen:'จ๊อยตู้ (เส้นปะ)', jtSep:'แยกตู้ (ไม่ต่อกัน)', uRentP:'ค่าเช่าต่อตู้ (บาท/เดือน)', uSaleP:'ราคาขายต่อตู้ (บาท)', tOutP:'ค่าขนส่งไป (บาท/เที่ยว)', tBackP:'ค่าขนส่งกลับ (บาท/เที่ยว)', depP:'ค่ามัดจำ (บาท/ตู้)', tripHint:'เว้นว่าง = ใช้ราคามาตรฐาน · ขาย: คิดเฉพาะค่าขนส่งไป · เช่า: ขนส่งไป + กลับ และมัดจำ', blk:'หมอนรองตู้ (ภาพ 3D)', blkOff:'ไม่มี', blkOn:'มี', sepLab:n=>`วางแยก ${n} ตู้ (ทุกตู้เหมือนกัน แบบแสดง 1 ตู้)`,
     jtNote:n=>n?`ตั้งแยกไว้ ${n} จุด กดปุ่มด้านบนเพื่อให้ทุกรอยต่อเหมือนกัน`:'เปลี่ยนทีละจุดได้ โดยกดป้ายที่รอยต่อในแท็บ ประตู・หน้าต่าง・ไฟ・แอร์',
     frameC:'สีโครง', wallC:'สีผนัง', cF:{grey:'เทา (มาตรฐาน)',black:'ดำ',cream:'ครีม',brown:'น้ำตาล (KO)'}, cW:{grey:'เทา (มาตรฐาน)',lgrey:'เทาอ่อน',cream:'ครีม'},
@@ -1181,7 +1181,7 @@ const UI = {
     st1:'Read the sketch', st2:'Check and approve the shop drawing', st3:'Issue the quotation', p1:'Sales sketch', drop:'Choose a photo (or drop it here)', dropChange:'Change the photo',
     aiBtn:'Let AI draw the plan from the sketch', aiNote:'Add the sketch and press this: AI draws the plan from it (model, units, row or free layout, doors, windows, A/C, lights, outlets, bathrooms, partitions where they are drawn). Always check it; drag to fix.',
     aiReading:'Reading…', aiDone:'Drawn from the sketch. Please check it on the Doors · windows · electrical · A/C tab (the sketch is faint under the plan); drag to fix.', aiDrawn:n=>`${n} items placed from the sketch.`, aiMemo:' Note: ', aiDenied:'AI reading is not allowed. Please fill in the fields below by hand.', aiFail:'Could not read the sketch. Please fill in the fields below by hand.', aiNA:'AI reading is not available on this screen. Please fill in the fields below by hand.',
-    p2:'Layout (the shop drawing is drawn from this)', model:'Model', h:'Ceiling height (mm)', dir:'Joining direction (unit 3 × 6 m)', dirLong:'Side by side on the 6 m side', dirShort:'End to end on the 3 m side',
+    p2:'Layout (the shop drawing is drawn from this)', model:'Model', h:'Overall height (mm)', dir:'Joining direction (unit 3 × 6 m)', dirLong:'Side by side on the 6 m side', dirShort:'End to end on the 3 m side',
     jt:'Joints between units', jtDbl:'Double wall', jtOpen:'Open joint (dashed line)', jtSep:'Separate (not joined)', uRentP:'Rent per unit (THB/month)', uSaleP:'Sale price per unit (THB)', tOutP:'Delivery (THB/trip)', tBackP:'Return trip (THB/trip)', depP:'Deposit (THB/unit)', tripHint:'Blank = standard price · Sale: delivery only · Rental: delivery + return and deposit', blk:'Blocks under the unit (3D)', blkOff:'None', blkOn:'With blocks', sepLab:n=>`${n} separate units (all the same; drawing shows one)`,
     jtNote:n=>n?`${n} joint(s) are set individually. Press a button above to set all joints the same.`:'In the "Doors, windows, electrical & A/C" tab, press a joint tag to change one joint at a time.',
     frameC:'Frame colour', wallC:'Wall colour', cF:{grey:'Grey (standard)',black:'Black',cream:'Cream',brown:'Brown (KO)'}, cW:{grey:'Grey (standard)',lgrey:'Light grey',cream:'Cream'},
@@ -1349,6 +1349,7 @@ function unconfirm(){ S.confirmed=false; S.confirmedAt=null; }
 
 function render(){
   const L=layout(), lang=dLang(), u=U();
+  if(document.activeElement!==$('hAll')) $('hAll').value=Math.round(hVis(L));
   if(!L.free && +$('n2').value>L.n1) $('n2').value=L.n1;
   const r=calc(L,'rent',lang), s=calc(L,'sale',lang);
   $('summary').innerHTML = [[u.sum[0],u.sum[1](L.total,noRng(L))],[u.sum[2],`${L.area} m²`],[u.sum[3],fmt(r.monthly)],[u.sum[4],fmt(r.total)],[u.sum[5],fmt(s.total)]]
@@ -1425,6 +1426,11 @@ $('spOn').onchange=()=>{ SP.on=$('spOn').checked; H.src='spOn'; render(); };
 $('spWc').onchange=()=>{ SP.wc=$('spWc').checked; H.src='spWc'; render(); };
 spBind(); qeBind();
 
+/* the height box shows the overall height as on the company drawings (stand or tank, floor and roof included: KT 2,330 / 2,525) and keeps
+   the cabin height behind it (user 2026-12-03) */
+function hVis(L){ return BM[L.model]?L.H+BASE+ROOF:oaH(L); }
+$('hAll').addEventListener('input',()=>{ const v=parseFloat($('hAll').value); if(!isFinite(v)) return; const L=layout(), d=hVis(L)-num('h',0);
+  $('h').value=Math.max(500,Math.round(v-d)); $('h').dispatchEvent(new Event('input')); });
 ['h','n1','n2','ac'].forEach(id=>$(id).addEventListener('input',()=>{ H.src=id; if(id==='ac') acSetExtra(Math.max(0,Math.round(+$('ac').value||0))); unconfirm(); render(); }));
 /* "แอร์เพิ่ม" when A/C units are drawn (the standard one in WH / WL / PH): add or take away extra A/C (+ condenser) in the drawing (user 2026-12-02) */
 function acSetExtra(n){ if(S.mode==='free') return; const L=layout(), AI=eqAcInfo(L.n1,L.n2); if(!AI) return; let cur=AI.extra; if(n===cur) return; eqPush();
