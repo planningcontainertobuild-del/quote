@@ -181,6 +181,7 @@ const WALK=850, STW=850, BASE=150, ROOF=150, RAIL=1100;
 
 function drawingSVG(L, lang, img){
   if(L.free) return drawingSVGFree(L,lang,img);
+  ELV_NOLUG=L.model==='KO';
   if(!L.hFix&&!L.wt&&!L.gb&&!L.bh&&oaH(L)===L.H) L={...L,H:L.H-BASE-ROOF,hFix:1};   // a house's height is its overall height (2.69 m): the frame rails are inside it (company drawing, user 2026-12-03)
   if(L.sep){ const n=L.n1, svg=drawingSVG({...L,n1:1,n2:0,total:1,sep:false,sepN:n},lang,img), lab=(UI[lang]||UI.th).sepLab(n);   // separate units: the drawing of one unit, and how many
     return svg.replace(/<\/svg>\s*$/,`<rect x="12" y="238.5" width="${Math.min(200,lab.length*(lang==='ja'?3.4:2.05)+8)}" height="6.5" fill="#fff200" stroke="#111" stroke-width=".3"/><text x="16" y="243.4" font-size="3.6" font-weight="700" fill="#111" font-family="Sarabun,Tahoma,'Noto Sans JP',sans-serif">${esc(lab)}</text></svg>`); }
@@ -1630,6 +1631,7 @@ function drwInside(parts,text,X,Y,x0,y0,ux,uy,lang){ const t=85, col='#c0262d', 
 const ELV_T=['pp','vent','cdu','av'];   // outside items drawn on the elevations
 /* a mounting height from the settings (cm from the floor to the centre); read here because elvFace names its parts list P */
 const mountCm=key=>+P[key]||({hPP:200,hEF:200,hAV:200}[key])||0;
+var ELV_NOLUG=false;
 function elvFace(c,f){
   const {parts:P,X,Z,s}=c, q=v=>v.toFixed(2), {a0,w,zb,H}=f, top=zb+H+ROOF, RB=170, PO=150;
   const R=(x0,z1,ww,hh,sw,fill,col)=>P.push(`<rect x="${q(X(x0))}" y="${q(Z(z1))}" width="${q(ww/s)}" height="${q(hh/s)}" fill="${fill||'none'}" stroke="${col||'#111'}" stroke-width="${sw}"/>`);
@@ -1641,7 +1643,8 @@ function elvFace(c,f){
   const zf=f.base?zb-BASE:zb, TB=f.base?175:ROOF, RBh=f.base?175:RB, FL=zf+RBh;
   R(a0,top,w,top-zf,.4,'#fff'); R(a0,top,w,TB,.3,f.base||f.wt?'#fff':'#ddd'); R(a0,FL,w,RBh,.3,'#fff');
   R(a0,top-TB,PO,top-TB-FL,.25,'#fff'); R(a0+w-PO,top-TB,PO,top-TB-FL,.25,'#fff');
-  if(f.base||f.wt) [a0,a0+w-150].forEach(x=>{ R(x,top+150,150,150,.25,'#fff'); Cc(x+75,top+75,40,.2); });
+  if(ELV_NOLUG&&f.base){}   // KO: no lifting lugs (user 2026-12-03)
+  else if(f.base||f.wt) [a0,a0+w-150].forEach(x=>{ R(x,top+150,150,150,.25,'#fff'); Cc(x+75,top+75,40,.2); });
   else [a0+15,a0+w-135].forEach(x=>{ R(x,top-15,120,120,.18,'#fff'); Cc(x+60,top-75,36,.15); });
   if(f.base&&((f.pockets&&w>4000)||f.wt)){ const d=w>4000?510:405, pw=w>4000?360:210; [-1,1].forEach(sg=>R(a0+w/2+sg*d-pw/2,zf+RBh/2+45,pw,90,.25,'#fff')); }
   else if(f.pockets&&w>4000) [-1,1].forEach(sg=>R(a0+w/2+sg*1000-180,zb+130,360,90,.2,'#fff'));
