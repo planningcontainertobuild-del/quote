@@ -595,10 +595,10 @@ body.mob{background:var(--bg)}
   </div>
 </dialog>
 
-<script src="libs/html2canvas.min.js"></script>
-<script src="libs/jspdf.umd.min.js"></script>
-<script src="libs/three.min.js"></script>
-<script src="libs/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script><script>window.html2canvas||document.write('<script src="libs/html2canvas.min.js"><\/script>')</script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script><script>window.jspdf||document.write('<script src="libs/jspdf.umd.min.js"><\/script>')</script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script><script>window.THREE||document.write('<script src="libs/three.min.js"><\/script>')</script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script><script>window.THREE&&THREE.OrbitControls||document.write('<script src="libs/OrbitControls.js"><\/script>')</script>
 <script>
 (function(){ var lg=document.getElementById('ldg'); if(lg) lg.remove(); })();
 (function(){ var nj=document.getElementById('noJs'); if(nj) nj.parentNode.removeChild(nj); })();   // shown only where the page cannot run (file previews)
