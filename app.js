@@ -133,7 +133,7 @@ function docNo(){ const d=today(); return `${String(d.getFullYear()).slice(2)}${
    tw / tl = the tank's width (along the front) and length (front to back; it sticks out at the front, with a step). KT on its own 400 L tank; two KT side by side share one 2,300 L tank. */
 function baseInfo(L){ const tk=!!L.wt&&L.base==='tank';
   if(L.sq) return tk?(L.n1===2?{k:'tank',h:850,lit:2300,tw:1700,tl:1530,kt:1}:{k:'tank',h:375,lit:400,tw:840,tl:1530,per:1,kt:1}):{k:'stand',h:180,kt:1};   // without the tank: the galvanised steel stand (company photo, user 2026-12-03)
-  if(L.model==='TW2') return tk?{k:'tank',h:500,lit:2300,tw:2000,tl:1870}:{k:'none',h:0};
+  if(L.model==='TW2') return tk?{k:'tank',h:500,lit:2300,tw:2000,tl:1870,fx:330,tb:1}:{k:'none',h:0};   // fx = how far the tank runs out in front of the cabin (company photos 2026-12-03)
   if(L.wt) return tk?{k:'stilt',h:610,lit:2300}:{k:'none',h:0};
   return {k:'none',h:0}; }
 /* toilet units (user 2026-11-24): KT 1.20 × 1.20, TW2 1.90 × 1.45 and WT 3.00 × 3.00 m. Only WT so far (company drawing); the others when their drawings come.
@@ -399,6 +399,20 @@ function drwBase(parts,text,X,Z,s,bi,a0,w,view,lab){ const h=bi.h; if(!h) return
     if(side){ const pz=th*.58, pl=170, ph=Math.max(40,th*.1); R(view==='SM'?a0+w:a0-pl,pz,pl,ph,.3,'#b5b5b5'); }   // the drain pipe at the back end
     if(lab&&L1-L0>=1200) text(X((L0+L1)/2),Z(th*.33)+0.8,lab,Math.min(1.8,(L1-L0)/s/12),'middle','fill="#fff"');
     return; }
+  if(bi.tb){ const LEG=80, by=60, th=h-LEG, fx=bi.fx||0, bk=Math.max(0,(bi.tl||w)-w-fx);   // TW2 tank as in the company photos: framed black steel box on blocks, short legs under the cabin
+    let L0=a0, L1=a0+w; if(side){ if(view==='SM'){ L0=a0-fx; L1=a0+w+bk; } else { L0=a0-bk; L1=a0+w+fx; } } else { const ext=Math.max(0,(bi.tw||w)-w)/2; L0=a0-ext; L1=a0+w+ext; }
+    [a0,a0+w-100].forEach(x=>{ R(x,h,100,LEG,.25,'#fff'); });
+    [L0+120,L1-320].forEach(x=>R(x,by,200,by,.2,'#ccc'));
+    R(L0,th,L1-L0,th-by,.4,'#2e2e2e');
+    const fr=view==='F'?[0,.36,.64,1]:view==='B'?[0,.34,.66,1]:[0,.3,.36,.64,1], W=L1-L0, P=50;
+    for(let i=0;i<fr.length-1;i++){ const u0=L0+W*fr[i]+P, u1=L0+W*fr[i+1]-P; if(u1-u0>40) R(u0,th-P,u1-u0,th-by-2*P,.2,'#474747'); }
+    if(view==='F'){ const m0=L0+W*.36+P, m1=L0+W*.64-P, ys=by+(th-by)*.5; R(m0,ys,m1-m0,45,.3,'#9a9a9a'); R(m0,th-P,m1-m0,th-P-ys-30,.2,'#3a3a3a'); }
+    if(side){ const fe=view==='SM'?L0:L1, dr=view==='SM'?-1:1, be=view==='SM'?L1:L0, ys=by+(th-by)*.5;
+      R(dr>0?fe:fe-240,ys,240,45,.3,'#9a9a9a');   // the step, seen from the side
+      const pt=[[be,th],[be-dr*300,th],[be-dr*40,by+100],[be,by+100]].map(([u,v])=>q(X(u))+','+q(Z(v))).join(' ');   // the hopper at the back
+      parts.push(`<polygon points="${pt}" fill="#2e2e2e" stroke="#111" stroke-width=".35"/>`); }
+    if(view==='B'){ const h0=L0+W*.3, h1=L0+W*.68; R(h0,th,h1-h0,30,.25,'#111'); }
+    return; }   // the tank's size is in the details table
   let L0=a0, L1=a0+w; if(side){ const ext=Math.max(0,(bi.tl||w)-w); if(view==='SM') L0=a0-ext; else L1=a0+w+ext; } else { const ext=Math.max(0,(bi.tw||w)-w)/2; L0=a0-ext; L1=a0+w+ext; }
   R(L0,h,L1-L0,h,.3,'#4a4a4a');
   if(view==='F') R((L0+L1)/2-Math.min(300,(L1-L0)/3),h*0.55,2*Math.min(300,(L1-L0)/3),60,.25,'#888');   // the step
@@ -2869,7 +2883,7 @@ function build3D(L){
   const CTm=!!L.ct, BHm=L.model==='BH', KOm=L.model==='KO', KTm=!!L.sq, TWm=L.model==='TW2', WTm=!!L.wt&&!L.cab, GBm=!!L.gb;   // guard boxes GB1–GB3: built like BH (company photos 2026-11-30)   // BH: company photos 2026-11-30 (thin frame, bolted corner plates, post heads, cream door and window frames, concrete blocks)
   const DWC=matL('#fcfbf6');   // door and window frames and the door leaf: one colour, white with a touch of cream (user 2026-11-30)
   M.trim=DWC; M.leaf=KTm||TWm||WTm?M.wall:DWC;   // every model (user 2026-11-30)   // KT: the door leaf is a wall panel in a cream frame
-  M.galv=new THREE.MeshStandardMaterial({color:'#b9c0c6',roughness:.45,metalness:.6}); M.tank=new THREE.MeshStandardMaterial({color:'#020202',roughness:.42,metalness:.1}); M.tankTop=new THREE.MeshStandardMaterial({color:'#070808',roughness:.7,metalness:.05}); M.pvc=mat('#2fa6d6'); M.rivet=mat('#16181a'); M.block=matL('#bdb9b0'); M.bolt=new THREE.MeshStandardMaterial({color:'#d4d7da',roughness:.35,metalness:.85}); M.hole=mat('#15181b');
+  M.galv=new THREE.MeshStandardMaterial({color:'#b9c0c6',roughness:.45,metalness:.6}); M.tank=new THREE.MeshStandardMaterial({color:'#020202',roughness:.42,metalness:.1}); M.tankTop=new THREE.MeshStandardMaterial({color:'#070808',roughness:.7,metalness:.05}); M.pvc=mat('#2fa6d6'); M.stl=new THREE.MeshStandardMaterial({color:'#050505',roughness:.55,metalness:.2}); M.stlF=new THREE.MeshStandardMaterial({color:'#1b1c1d',roughness:.4,metalness:.45}); M.chk=new THREE.MeshStandardMaterial({color:'#2a2c2e',roughness:.38,metalness:.55}); M.flex=new THREE.MeshStandardMaterial({color:'#0b0b0b',roughness:.8,metalness:0}); M.rivet=mat('#16181a'); M.block=matL('#bdb9b0'); M.bolt=new THREE.MeshStandardMaterial({color:'#d4d7da',roughness:.35,metalness:.85}); M.hole=mat('#15181b');
   const PHC = {wall:UC.wall, frame:UC.frame, joint:UC.joint, cast:UC.cast};   // same colour choice as WH/WL
   const PM={wall:matL(PHC.wall), frame:new THREE.MeshStandardMaterial({color:lin(PHC.frame),roughness:.6,metalness:.15}), joint:matL(PHC.joint),
             cast:matL(PHC.cast), plug:mat('#2a63c9')};
@@ -3146,7 +3160,7 @@ function build3D(L){
      standing on four angled legs; two cream-framed doors whose leaves are wall panels, each with a white louvre low on the leaf.
      With the waste tank chosen, it sits on the black tank instead of the legs. */
   const unitTW=(x0,no,f,k)=>{
-    const bi=baseInfo(L), tank=bi.k==='tank', leg=tank?bi.h/1000:0.25, yb=leg, T=(L.H+BASE+ROOF)/1000-(tank?0:leg), top=yb+T;
+    const bi=baseInfo(L), tank=bi.k==='tank', leg=tank?0.08:0.25, yb=tank?bi.h/1000:leg, lb=yb-leg, T=(L.H+BASE+ROOF)/1000-(tank?0:leg), top=yb+T;
     const fw=0.10, rb=0.12, rt=0.15, xa=x0+0.02+fw/2, x1=x0+ux-0.02-fw/2, za=0.02+fw/2, z1=uy-0.02-fw/2;
     const set=0.022, zF=z1+fw/2-set, zB=za-fw/2+set, xL=xa-fw/2+set, xR=x1+fw/2-set, y0=yb+rb;
     boxAt(xL,xR,yb+rb,top-rt,zB,zF,M.wall); boxAt(xa,x1,top-rt,top-0.02,za,z1,M.roof);
@@ -3159,11 +3173,11 @@ function build3D(L){
         [0.045,0.105].forEach(dy=>{ add(new THREE.CylinderGeometry(0.022,0.022,0.014,6),M.bolt,px-sx*0.005,a+dy,oz+sz*0.01,false).rotation.x=Math.PI/2;
           add(new THREE.CylinderGeometry(0.022,0.022,0.014,6),M.bolt,ox+sx*0.01,a+dy,pz-sz*0.005,false).rotation.z=Math.PI/2; }); });
       lug(px,pz,top,sx,sz,M.frame,fw);
-      if(!tank){ boxAt(px-fw/2,px+fw/2,0,yb,pz-fw/2,pz+fw/2,M.frame);                                      // leg with a gusset on each outside face
-        const sh=new THREE.Shape(); sh.moveTo(0,0); sh.lineTo(0.22,leg); sh.lineTo(0,leg); sh.lineTo(0,0);
+      { boxAt(px-fw/2,px+fw/2,lb,yb,pz-fw/2,pz+fw/2,M.frame);                                      // leg with a gusset on each outside face (short ones on the tank)
+        const sh=new THREE.Shape(); sh.moveTo(0,0); sh.lineTo(tank?0.1:0.22,leg); sh.lineTo(0,leg); sh.lineTo(0,0);
         const g=new THREE.ExtrudeGeometry(sh,{depth:0.008,bevelEnabled:false});
-        const a=new THREE.Mesh(g,M.frame); a.position.set(px-sx*fw/2,0,oz-0.004); a.scale.x=-sx; tgt.add(a);
-        const b=new THREE.Mesh(g.clone(),M.frame); b.rotation.y=-Math.PI/2; b.position.set(ox-0.004,0,pz-sz*fw/2); b.scale.x=sz; tgt.add(b); } });
+        const a=new THREE.Mesh(g,M.frame); a.position.set(px-sx*fw/2,lb,oz-0.004); a.scale.x=-sx; tgt.add(a);
+        const b=new THREE.Mesh(g.clone(),M.frame); b.rotation.y=-Math.PI/2; b.position.set(ox-0.004,lb,pz-sz*fw/2); b.scale.x=sz; tgt.add(b); } });
     // front: a panel joint between the stalls; the two doors from the stalls placed on the plan
     boxAt(x0+ux/2-0.004,x0+ux/2+0.004,yb+rb,top-rt,zF,zF+0.003,M.joint,false);
     unitOps(f,k,x0).forEach(({e,w,c})=>{ if(e.t!=='door') return; const F=face(w,zF,zB,xL,xR), a0=c-0.35, a1=c+0.35, dt=y0+1.86;
@@ -3173,9 +3187,29 @@ function build3D(L){
       const vy=y0+0.33; F.box(c-0.13,c+0.13,vy-0.13,vy+0.13,0.028,0.05,M.white); for(let i=0;i<8;i++){ const ly=vy-0.09+i*0.026; F.box(c-0.09,c+0.09,ly-0.005,ly+0.005,0.05,0.058,M.white); } });
     EQ.filter(e=>e.t==='pp'&&e.f===f&&e.k===k).forEach(e=>{ const p=eqPlace(e,L), w=p.w, c=(w==='L'||w==='R')?p.y/1000:x0+p.x/1000, F=face(w,zF,zB,xL,xR);
       F.box(c-0.07,c+0.07,top-rt-0.42,top-rt-0.22,0,0.09,M.white); F.box(c-0.045,c+0.045,top-rt-0.5,top-rt-0.38,0.03,0.12,PM.plug); });
-    if(tank){ const tw=bi.tw/1000, tl=bi.tl/1000, tx0=x0+ux/2-tw/2, tz1=uy+0.01, tz0=tz1-tl;
-      boxAt(tx0,tx0+tw,0,yb,tz0,tz1,M.tank); [0.3,0.7].forEach(r=>add(new THREE.CylinderGeometry(0.08,0.08,0.03,20),M.tank,tx0+tw*r,yb+0.015,tz0+0.2,false));
-      const px=x0+ux*0.85, pz=zB-0.03; boxAt(px-0.017,px+0.017,yb,yb+1.55,pz-0.017,pz+0.017,M.pvc); boxAt(px-0.09,px+0.09,yb+1.53,yb+1.57,pz-0.02,pz+0.02,M.pvc); }
+    if(tank){   // the black welded steel tank of the company photos (2026-12-03): framed panels, checker plate along the front, a step in the middle bay, a hopper at the back for the pipes, on concrete blocks
+      const tw=bi.tw/1000, tl=bi.tl/1000, tx0=x0+ux/2-tw/2, tx1=tx0+tw, tz1=uy+(bi.fx||0)/1000, tz0=tz1-tl, by=0.06, yt=lb, fm=0.05, e=0.014;
+      [[tx0+0.18,tz0+0.15],[tx1-0.18,tz0+0.15],[tx0+0.18,tz1-0.15],[tx1-0.18,tz1-0.15]].forEach(([cx,cz])=>boxAt(cx-0.1,cx+0.1,0,by,cz-0.12,cz+0.12,M.block));
+      boxAt(tx0+e,tx1-e,by+e,yt-e,tz0+e,tz1-e,M.stl);   // the panels, set back behind the frame
+      [[by,by+fm+0.01],[yt-fm,yt]].forEach(([a,b])=>{ boxAt(tx0,tx1,a,b,tz1-fm,tz1,M.stlF); boxAt(tx0,tx1,a,b,tz0,tz0+fm,M.stlF); boxAt(tx0,tx0+fm,a,b,tz0,tz1,M.stlF); boxAt(tx1-fm,tx1,a,b,tz0,tz1,M.stlF); });
+      const postX=(fr,z0,z1)=>fr.forEach(r=>{ const x=tx0+fm/2+(tw-fm)*r; boxAt(x-fm/2,x+fm/2,by,yt,z0,z1,M.stlF); });
+      const postZ=(fr,x0_,x1_)=>fr.forEach(r=>{ const z=tz0+fm/2+(tl-fm)*r; boxAt(x0_,x1_,by,yt,z-fm/2,z+fm/2,M.stlF); });
+      postX([0,.36,.64,1],tz1-fm,tz1); postX([0,.34,.66,1],tz0,tz0+fm); postZ([.3,.36,.64],tx0,tx0+fm); postZ([.3,.36,.64],tx1-fm,tx1);
+      boxAt(tx0,tx1,yt-0.002,yt+0.006,tz0,tz1,M.stl); boxAt(tx0+0.01,tx1-0.01,yt+0.006,yt+0.011,tz1-0.34,tz1-0.01,M.chk);   // top plate, checker plate in front of the doors
+      for(let i=0;i<24;i++){ const xx=tx0+0.05+(tw-0.1)*i/23; boxAt(xx-0.004,xx+0.004,yt+0.011,yt+0.014,tz1-0.33,tz1-0.02,M.chk,false); }
+      const s0=tx0+fm/2+(tw-fm)*.36+fm/2, s1=tx0+fm/2+(tw-fm)*.64-fm/2, ys=by+(yt-by)*0.5;   // the step
+      boxAt(s0,s1,ys-0.03,ys,tz1-fm,tz1,M.stlF); boxAt(s0+0.03,s1-0.03,ys-0.012,ys,tz1,tz1+0.24,M.chk); boxAt(s0+0.03,s1-0.03,ys-0.05,ys,tz1+0.235,tz1+0.25,M.chk);
+      [s0+0.05,s1-0.06].forEach(x=>{ const sh=new THREE.Shape(); sh.moveTo(0,0); sh.lineTo(0.22,0); sh.lineTo(0,-0.14); sh.lineTo(0,0); const g=new THREE.ExtrudeGeometry(sh,{depth:0.012,bevelEnabled:false}); const m=new THREE.Mesh(g,M.stl); m.rotation.y=-Math.PI/2; m.position.set(x,ys-0.012,tz1); tgt.add(m); });
+      const h0=x0+ux*0.26, h1=x0+ux*0.66, hs=new THREE.Shape(); hs.moveTo(0,by+0.1); hs.lineTo(0.04,by+0.1); hs.lineTo(0.3,yt); hs.lineTo(0,yt); hs.lineTo(0,by+0.1);   // the hopper on the back
+      const hm=new THREE.Mesh(new THREE.ExtrudeGeometry(hs,{depth:h1-h0,bevelEnabled:false}),M.stl); hm.rotation.y=Math.PI/2; hm.position.set(h0,0,tz0); hm.castShadow=true; tgt.add(hm);
+      boxAt(h0+0.03,h1-0.03,yt-0.004,yt+0.002,tz0-0.27,tz0-0.02,M.hole,false);
+      const pipe=(a,b,r,m)=>{ const A=new THREE.Vector3(...a), B=new THREE.Vector3(...b), d=B.clone().sub(A), o=add(new THREE.CylinderGeometry(r,r,d.length(),16),m,...A.clone().add(B).multiplyScalar(.5).toArray()); o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize()); return o; };
+      [x0+ux*0.33,x0+ux*0.6].forEach(px=>{ const wy=yb+0.42, wz=zB-0.012;   // the toilet drains: a blue elbow out of the back wall, a black flexible hose down into the hopper
+        pipe([px,wy,wz],[px,wy,wz-0.12],0.055,M.pvc); pipe([px,wy+0.02,wz-0.12],[px,wy-0.12,wz-0.16],0.055,M.pvc);
+        const A=[px,wy-0.12,wz-0.16], B=[px,yt-0.02,tz0-0.16]; pipe(A,B,0.05,M.flex);
+        for(let i=1;i<8;i++){ const t=i/8; add(new THREE.TorusGeometry(0.05,0.008,6,16),M.flex,A[0],A[1]+(B[1]-A[1])*t,A[2]+(B[2]-A[2])*t,false).rotation.x=Math.PI/2+Math.atan2(B[2]-A[2],B[1]-A[1]); } });
+      pipe([tx1-0.15,by+0.12,tz0],[tx1-0.15,by+0.12,tz0-0.08],0.035,M.pvc);   // drain stub
+      const px=x0+ux*0.5, pz=zB-0.03; boxAt(px-0.017,px+0.017,yt-0.25,yb+1.55,pz-0.017,pz+0.017,M.pvc); boxAt(px-0.09,px+0.09,yb+1.53,yb+1.57,pz-0.02,pz+0.02,M.pvc); }
     else if(BLK) [[x0+0.08,0.08],[x0+ux-0.08,0.08],[x0+0.08,uy-0.08],[x0+ux-0.08,uy-0.08]].forEach(([cx,cz])=>boxAt(cx-0.12,cx+0.12,-0.001,0.06,cz-0.12,cz+0.12,M.block));   // blocks under the legs
     label(String(no),x0+ux/2,top+0.6,uy/2);
   };
