@@ -1,5 +1,8 @@
 
 (function(){ var lg=document.getElementById('ldg'); if(lg) lg.remove(); })();
+/* the claude.ai page (AI, shared library, Drive) only inside Claude: the GitHub site and the file version keep their own saving even when a browser extension adds window.claude (user 2026-12-03) */
+var CLAUDE_OFF=(location.protocol==='file:'&&!window.__testClaude)||/\.github\.io$/i.test(location.hostname);
+function CLD(){ return CLAUDE_OFF?null:(window.claude||null); }
 (function(){ var nj=document.getElementById('noJs'); if(nj) nj.parentNode.removeChild(nj); })();   // shown only where the page cannot run (file previews)
 
 "use strict";
@@ -3451,7 +3454,7 @@ async function locWrite(asNew){
   const txt=JSON.stringify(body), fn=fileSafe(name)+'.ecos.json';
   LIB.busy=true; libMsg(u.libSaving); libPaint();
   try{ let h=fresh?null:LIB.fh, shown=fn;
-    if(typeof window.showSaveFilePicker==='function'&&!window.claude){ if(!h) h=await window.showSaveFilePicker({suggestedName:fn, types:FS_TYPES}); const w=await h.createWritable(); await w.write(txt); await w.close(); LIB.fh=h; shown=h.name; libMsg(u.locSaved(shown)); }
+    if(typeof window.showSaveFilePicker==='function'&&!CLD()){ if(!h) h=await window.showSaveFilePicker({suggestedName:fn, types:FS_TYPES}); const w=await h.createWritable(); await w.write(txt); await w.close(); LIB.fh=h; shown=h.name; libMsg(u.locSaved(shown)); }
     else { if(downloadsApi) await downloadsApi.save({filename:fn, data:new Blob([txt],{type:'application/json'})}); else localSave(fn,txt,'application/json'); libMsg(u.locDl(fn)); }
     LIB.cur={id:'file', name, savedAt:now, createdAt:body.createdAt}; LIB.base=stateJ(); LIB.saveOpen=false; }
   catch(e){ if(e&&e.name==='AbortError') libMsg(''); else libMsg(u.libErr,true); }
@@ -3463,7 +3466,7 @@ async function locOpen(){
     LIB.armT=setTimeout(()=>{ if(LIB.arm==='open'){ LIB.arm=''; const x=$('libOpen'); x.textContent=U().libOpen; x.classList.remove('primary'); } },4000); return; }
   LIB.arm=''; b.textContent=u.libOpen; b.classList.remove('primary');
   try{ let file=null, h=null;
-    if(typeof window.showOpenFilePicker==='function'&&!window.claude){ [h]=await window.showOpenFilePicker({types:FS_TYPES}); file=await h.getFile(); }
+    if(typeof window.showOpenFilePicker==='function'&&!CLD()){ [h]=await window.showOpenFilePicker({types:FS_TYPES}); file=await h.getFile(); }
     else file=await pickFile('.json,application/json');
     if(!file) return;
     if(file.size>60e6) throw new Error('size');
@@ -3516,7 +3519,7 @@ function applyPrices(src){ let n=0; PRICE_DEF.forEach(x=>{ if(x.length>2&&src[x[
    so a phone always quotes the published prices; offline, the prices kept on the device are used. */
 const PSYNC=load('ecosPriceSync',{at:0,chk:0});
 async function priceSync(){
-  if(window.claude||!/^https?:$/.test(location.protocol)) return 'na';
+  if(CLD()||!/^https?:$/.test(location.protocol)) return 'na';
   try{ const r=await fetch('prices.json?t='+Date.now(),{cache:'no-store'}); if(!r.ok) return 'off'; const d=await r.json();
     if(!d||d.app!=='ecos-prices'||!d.prices) return 'off'; PSYNC.chk=Date.now();
     let res='same'; if(+d.savedAt>+PSYNC.at){ if(applyPrices(d.prices)){ PSYNC.at=+d.savedAt; res='new'; } }
@@ -3547,7 +3550,7 @@ function lsDb(){
 function libBrowser(){ if(LIB.browser) return; LIB.gen=(LIB.gen||0)+1; LIB.browser=true; LIB.local=false; LIB.can=true; libStart(lsDb(),null); }
 function libStart(db,usr){
   const gen=LIB.gen=(LIB.gen||0)+1;
-  LIB.db=db; if(!db){ if(window.claude){ libBrowser(); return; } LIB.local=true; LIB.state='local'; libPaint(); return; }   // not signed in: the browser library (files when opened as a file)
+  LIB.db=db; if(!db){ if(CLD()){ libBrowser(); return; } LIB.local=true; LIB.state='local'; libPaint(); return; }   // not signed in: the browser library (files when opened as a file)
   LIB.state='loading'; libPaint();
   if(usr&&typeof usr.can==='function') Promise.resolve(usr.can('data.write')).then(c=>{ if(c===false&&gen===LIB.gen) libBrowser(); }).catch(()=>{});   // may only view the shared library: the browser library
   const t=setTimeout(()=>{ LIB.slow=true; libPaint(); libListPaint(); },10000);
@@ -3561,16 +3564,16 @@ function libStart(db,usr){
 $('lang').value = load('ecosQuoteDocLang','th')==='ja'?'ja':'th';
 showRemark(); applyCompany(); applyUi(); LIB.state='init'; render(); LIB.base=stateJ(); libPaint();
 (async()=>{   // design library: its own start, so it does not wait for the other capabilities
-  if(!window.claude||!window.claude.use){ LIB.local=true; LIB.state='local'; libPaint(); return; }
-  let db=null, usr=null; try{ db=await window.claude.use('db'); }catch(_){} try{ usr=await window.claude.use('user'); }catch(_){}
+  if(!CLD()||!CLD().use){ LIB.local=true; LIB.state='local'; libPaint(); return; }
+  let db=null, usr=null; try{ db=await CLD().use('db'); }catch(_){} try{ usr=await CLD().use('user'); }catch(_){}
   libStart(db,usr);
 })();
 (async()=>{
-  if(!window.claude||!window.claude.use){ // opened as a plain file: no AI reading, no Google Drive button, files save straight to the computer
+  if(!CLD()||!CLD().use){ // opened as a plain file: no AI reading, no Google Drive button, files save straight to the computer
     $('gdocBtn').hidden=true; $('driveBox').closest('section').hidden=true; sampleReady=false; if(!aiTouched) $('aiNote').textContent=U().aiNAfile; return; }
-  try{ sampleApi=await window.claude.use('sample'); }catch(_){ sampleApi=null; }
-  try{ downloadsApi=await window.claude.use('downloads'); }catch(_){ downloadsApi=null; }
-  try{ mcpApi=await window.claude.use('mcp'); }catch(_){ mcpApi=null; }
+  try{ sampleApi=await CLD().use('sample'); }catch(_){ sampleApi=null; }
+  try{ downloadsApi=await CLD().use('downloads'); }catch(_){ downloadsApi=null; }
+  try{ mcpApi=await CLD().use('mcp'); }catch(_){ mcpApi=null; }
   sampleReady=!!sampleApi; $('aiBtn').disabled=!(sampleApi&&sketchBlob);
   if(!sampleApi && !aiTouched) $('aiNote').textContent=U().aiNAsign;
 })();
@@ -3811,7 +3814,7 @@ if(PRICE_EMBED.prices&&+PRICE_EMBED.savedAt>+PSYNC.at&&applyPrices(PRICE_EMBED.p
 priceSync().then(r=>{ if(r==='new'&&MOB.on) mSync(); });
 /* installable phone app (PWA): only when the page is hosted on the company's own https site, not inside Claude and not opened as a file.
    The host folder holds manifest.webmanifest, sw.js, icons/ and prices.json next to this index.html. */
-if(!window.claude&&location.protocol==='https:'){
+if(!CLD()&&location.protocol==='https:'){
   const add=(tag,a)=>{ const e=document.createElement(tag); Object.keys(a).forEach(k=>e.setAttribute(k,a[k])); document.head.appendChild(e); };
   add('link',{rel:'manifest',href:'manifest.webmanifest'}); add('meta',{name:'theme-color',content:'#13612e'});
   add('link',{rel:'apple-touch-icon',href:'icons/icon-192.png'}); add('link',{rel:'icon',href:'icons/icon-192.png'});
