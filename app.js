@@ -132,7 +132,7 @@ function docNo(){ const d=today(); return `${String(d.getFullYear()).slice(2)}${
 /* the base under a toilet unit, from the company drawings and price list (2026-11-27). h = height it adds under the unit (mm), lit = waste tank (litres),
    tw / tl = the tank's width (along the front) and length (front to back; it sticks out at the front, with a step). KT on its own 400 L tank; two KT side by side share one 2,300 L tank. */
 function baseInfo(L){ const tk=!!L.wt&&L.base==='tank';
-  if(L.sq) return tk?(L.n1===2?{k:'tank',h:850,lit:2300,tw:1700,tl:1530}:{k:'tank',h:375,lit:400,tw:840,tl:1530,per:1}):{k:'stand',h:180};   // without the tank: the galvanised steel stand (company photo, user 2026-12-03)
+  if(L.sq) return tk?(L.n1===2?{k:'tank',h:850,lit:2300,tw:1700,tl:1530,kt:1}:{k:'tank',h:375,lit:400,tw:840,tl:1530,per:1,kt:1}):{k:'stand',h:180,kt:1};   // without the tank: the galvanised steel stand (company photo, user 2026-12-03)
   if(L.model==='TW2') return tk?{k:'tank',h:500,lit:2300,tw:2000,tl:1870}:{k:'none',h:0};
   if(L.wt) return tk?{k:'stilt',h:610,lit:2300}:{k:'none',h:0};
   return {k:'none',h:0}; }
@@ -326,8 +326,9 @@ function drawingSVG(L, lang, img){
       if(BI.h){ const bl=baseLab(BI,lang); if(BI.per||BI.k==='frame') for(let k=0;k<L.n1;k++){ drwBase(parts,text,X,Z,s,BI,k*L.ux,L.ux,'F',bl); drwBase(parts,text,X,Z,s,BI,a1+RL-(k+1)*L.ux,L.ux,'B',bl); }
         else { drwBase(parts,text,X,Z,s,BI,0,RL,'F',bl); drwBase(parts,text,X,Z,s,BI,a1,RL,'B',bl); } }
       for(let k=0;k<L.n1;k++){ const x0=k*L.ux, b0=a1+RL-x0-L.ux;
+        if(L.sq){ elvKT(ctxF,{a0:x0,w:L.ux,z0:BI.h,z1:f1+L.H+ROOF,view:'F',items:elvItems(L,1,k,'F',q=>x0+q,false),code:SCf}); elvKT(ctxF,{a0:b0,w:L.ux,z0:BI.h,z1:f1+L.H+ROOF,view:'B'}); } else {
         elvFace(ctxF,{a0:x0,w:L.ux,zb:f1,H:L.H,items:elvItems(L,1,k,'F',q=>x0+q,false),pockets:false,dims:k===0,wtag:k===0&&!L.cab&&L.wtt!=='A',ctag:k===L.n1-1,code:SCf});
-        elvFace(ctxF,{a0:b0,w:L.ux,zb:f1,H:L.H,items:elvItems(L,1,k,'B',q=>a1+RL-(x0+q),true),pockets:false,wtag:k===0,ctag:k===0,code:SCf});
+        elvFace(ctxF,{a0:b0,w:L.ux,zb:f1,H:L.H,items:elvItems(L,1,k,'B',q=>a1+RL-(x0+q),true),pockets:false,wtag:k===0,ctag:k===0,code:SCf}); }
         if(L.n1>1){ text(X(x0+250),Z(f1+L.H-450),'No.'+(k+1),fs,'start','font-weight="700"'); text(X(b0+250),Z(f1+L.H-450),'No.'+(k+1),fs,'start','font-weight="700"'); }
         }
       dimH(X(0),X(PW),Z(0)+5,mm(PW)); dimH(X(a1),X(FW),Z(0)+5,mm(PW));
@@ -347,14 +348,14 @@ function drawingSVG(L, lang, img){
       // the left end wall of the row: doors and windows placed on the left wall of the first unit of each floor
       const opsSide=(fl,fz)=>eqVisible(L).filter(e=>OPD[e.t]&&e.f===fl&&e.k===0).forEach(e=>{ const p=eqPlace(e,L); if(p.w!=='L') return; const D=opSpec(e), top=fz+D.sill+D.h;
         rect(X(p.y-D.w/2),Z(top),D.w/s,D.h/s,e.t==='door'?.2:.18); if(D.k==='slide'||D.k==='dswing') line(X(p.y),Z(top),X(p.y),Z(top-D.h),.12); });
-      elvFace(ctxS,{a0:0,w:L.uy,zb:f1,H:L.H,items:elvItems(L,1,0,'L',v=>v,false),pockets:FKs,wtag:true,code:SCs});
+      if(L.sq) elvKT(ctxS,{a0:0,w:L.uy,z0:BI.h,z1:f1+L.H+ROOF,view:'S'}); else elvFace(ctxS,{a0:0,w:L.uy,zb:f1,H:L.H,items:elvItems(L,1,0,'L',v=>v,false),pockets:FKs,wtag:true,code:SCs});
       if(L.ct){ const corr=(X,Z,a0,w,zb,H)=>{ const n=Math.max(2,Math.round(w/280)); for(let j=1;j<n;j++){ const xx=X(a0+w*j/n); line(xx,Z(zb+30),xx,Z(zb+H-30),.07); } };   // a storage container: corrugated walls
         corr(X,Z,0,L.uy,f1,L.H);
         var ctSE=()=>{         if(dualSE){ const a1=L.uy+1500, m=a1+L.uy/2; line(X(m),Z(f1),X(m),Z(f1+L.H),.25);   // cargo doors at the right end: two leaves, lock bars and handles
           [0.17,0.38,0.62,0.83].forEach(f=>{ const xx=X(a1+L.uy*f); line(xx,Z(f1+60),xx,Z(f1+L.H-60),.18); line(xx,Z(f1+950),xx+(f<.5?-1:1)*120/s*(f===0.17||f===0.83?1:-1),Z(f1+950),.18); });
           [0.12,0.5,0.88].forEach(f=>{ [a1+60,a1+L.uy-60].forEach(xh=>rect(X(xh)-.4,Z(f1+L.H*f+60),.8,120/s,.12,'#999')); }); } }; }
       if(dualSE){ const a1=L.uy+1500;   // the right end, seen from the right: back and front swap sides
-        elvFace(ctxS,{a0:a1,w:L.uy,zb:f1,H:L.H,items:elvItems(L,1,L.n1-1,'R',v=>a1+L.uy-v,true),pockets:FKs,wtag:true,code:SCs});
+        if(L.sq) elvKT(ctxS,{a0:a1,w:L.uy,z0:BI.h,z1:f1+L.H+ROOF,view:'S'}); else elvFace(ctxS,{a0:a1,w:L.uy,zb:f1,H:L.H,items:elvItems(L,1,L.n1-1,'R',v=>a1+L.uy-v,true),pockets:FKs,wtag:true,code:SCs});
         dimH(X(a1),X(a1+L.uy),Z(0)+5,mm(L.uy)); text(X(L.uy/2),Z(0)+9.6,t.sL,2,'middle'); text(X(a1+L.uy/2),Z(0)+9.6,t.sR,2,'middle'); }
       if(L.ct) ctSE();
       if(two){
@@ -386,11 +387,18 @@ function drwBase(parts,text,X,Z,s,bi,a0,w,view,lab){ const h=bi.h; if(!h) return
   if(bi.k==='stilt'){ [a0,a0+w-120].forEach(x=>R(x,h,120,h,.25,'#ccc')); R(a0+300,h*0.85,w-600,h*0.85,.25,'#4a4a4a');
     if(view==='F'){ [a0+150,a0+w-950].forEach(x=>{ parts.push(`<path d="M${q(X(x))} ${q(Z(h))} L${q(X(x+800))} ${q(Z(0))}" stroke="#111" stroke-width=".3" fill="none"/>`); for(let j=1;j<4;j++){ const xx=x+800*j/4, zz=h*(1-j/4); parts.push(`<line x1="${q(X(xx-120))}" y1="${q(Z(zz))}" x2="${q(X(xx+120))}" y2="${q(Z(zz))}" stroke="#111" stroke-width=".25"/>`); } }); }
     if(lab) text(X(a0+w/2),Z(h*0.42)+0.8,lab,1.8,'middle','fill="#fff"'); return; }
-  if(bi.k==='stand'){ const lo=h*0.68, inset=40, post=40;   // KT stand as in the company drawing: a framed base, short posts at the ends up to the cabin; the sides show a middle post
-    R(a0,lo,w,lo,.3,'#fff'); R(a0+inset,lo-inset*0.6,w-2*inset,lo-inset*1.2,.2,'#fff');
-    if(side) R(a0+w/2-15,lo-inset*0.6,30,lo-inset*1.2,.2,'#fff');
-    [a0+inset,a0+w-inset-post].forEach(x=>R(x,h,post,h-lo,.25,'#fff'));
-    R(a0,h+BASE,w,BASE,.4,'#fff'); return; }   // the cabin's floor frame sits right on the stand
+  const LEG=55, legs=(top)=>[a0+30,a0+w-30-35].forEach(x=>R(x,top,35,LEG,.25,'#fff'));   // KT: short legs between the cabin and its stand / tank (company drawing)
+  if(bi.k==='stand'){ const fh=h-LEG, ins=Math.min(28,fh*.22);   // the framed base: one panel at the front and back, two on the sides
+    legs(h); R(a0-15,fh,w+30,fh,.35,'#fff');
+    if(side){ R(a0+ins,fh-ins,w/2-ins*1.5,fh-2*ins,.22); R(a0+w/2+ins/2,fh-ins,w/2-ins*1.5,fh-2*ins,.22); } else R(a0+ins,fh-ins,w-2*ins,fh-2*ins,.22);
+    return; }
+  if(bi.kt){ const th=h-LEG; let L0=a0, L1=a0+w; const ext=side?Math.max(0,(bi.tl||w)-w):0, xw=side?0:Math.max(0,(bi.tw||w)-w)/2;   // KT tank as in the user's drawing
+    if(side){ if(view==='SM') L0=a0-ext; else L1=a0+w+ext; } else { L0=a0-xw; L1=a0+w+xw; }
+    legs(h); R(L0,th,L1-L0,th,.45,'#8a8a8a');
+    if(view==='F') R(L0+15,th*.66,L1-L0-30,th*.09,.3,'#b5b5b5');   // the step's edge across the front
+    if(side){ const pz=th*.58, pl=170, ph=Math.max(40,th*.1); R(view==='SM'?a0+w:a0-pl,pz,pl,ph,.3,'#b5b5b5'); }   // the drain pipe at the back end
+    if(lab&&L1-L0>=1200) text(X((L0+L1)/2),Z(th*.33)+0.8,lab,Math.min(1.8,(L1-L0)/s/12),'middle','fill="#fff"');
+    return; }
   let L0=a0, L1=a0+w; if(side){ const ext=Math.max(0,(bi.tl||w)-w); if(view==='SM') L0=a0-ext; else L1=a0+w+ext; } else { const ext=Math.max(0,(bi.tw||w)-w)/2; L0=a0-ext; L1=a0+w+ext; }
   R(L0,h,L1-L0,h,.3,'#4a4a4a');
   if(view==='F') R((L0+L1)/2-Math.min(300,(L1-L0)/3),h*0.55,2*Math.min(300,(L1-L0)/3),60,.25,'#888');   // the step
@@ -1647,6 +1655,25 @@ function elvFace(c,f){
   });
   if(f.wtag) drwTag(P,X(a0+w-PO-380),Z(zb+RB+330),'W','tri','#111');
   if(f.ctag) drwTag(P,X(a0+w)+3.4,Z(zb+(H+ROOF)*.62),'C','hex','#111');
+}
+/* KT cabin on an elevation, drawn like the company drawing (user 2026-12-03): lifting lugs at the top corners, top band, corner posts with bolts,
+   a framed door with a round knob on the front, a louvre high on each side; z0 = underside of the cabin, z1 = top */
+function elvKT(c,f){ const {parts:P,X,Z,s}=c, q=v=>v.toFixed(2), {a0,w,z0,z1,view}=f, H=z1-z0, TB=110, PST=75, BB=75;
+  const R=(x0,zt,ww,hh,sw,fill)=>P.push(`<rect x="${q(X(x0))}" y="${q(Z(zt))}" width="${q(ww/s)}" height="${q(hh/s)}" fill="${fill||'none'}" stroke="#111" stroke-width="${sw}"/>`);
+  const Ln=(x1,za,x2,zb,sw)=>P.push(`<line x1="${q(X(x1))}" y1="${q(Z(za))}" x2="${q(X(x2))}" y2="${q(Z(zb))}" stroke="#111" stroke-width="${sw}"/>`);
+  [[a0,1],[a0+w,-1]].forEach(([x,d])=>{ const pt=[[x+d*135,z1],[x-d*5,z1],[x-d*35,z1+80],[x+d*110,z1+80]].map(([u,v])=>q(X(u))+','+q(Z(v))).join(' ');
+    P.push(`<polygon points="${pt}" fill="#fff" stroke="#111" stroke-width=".3"/><ellipse cx="${q(X(x+d*45))}" cy="${q(Z(z1+42))}" rx="${q(32/s)}" ry="${q(17/s)}" fill="#fff" stroke="#111" stroke-width=".22"/>`); });
+  R(a0,z1,w,H,.45,'#fff'); Ln(a0,z1-TB,a0+w,z1-TB,.3);
+  R(a0+PST,z1-TB,w-2*PST,H-TB-BB,.25,'#fff');
+  const rb=Math.max(.38,24/s);
+  [a0+PST/2,a0+w-PST/2].forEach(x=>[z1-TB-90,z0+H*.5,z0+BB+110].forEach(z=>P.push(`<circle cx="${q(X(x))}" cy="${q(Z(z))}" r="${q(rb)}" fill="#111"/>`)));
+  if(view==='F') (f.items||[]).forEach(({e})=>{ if(e.t!=='door') return; const D=opSpec(e), m=true, o0=a0+w*(m?.16:.18), o1=a0+w*(m?.82:.84), zb=z0+BB, zt=z0+H*.83, fr=Math.min(40,w*.05);   // as on the drawing: the door frame inside the panel, knob away from the hinge
+    const xc=(o0+o1)/2; R(o0,zt,o1-o0,zt-zb,.3,'#fff'); R(o0+fr,zt-fr,o1-o0-2*fr,zt-zb-fr,.25,'#fff');
+    P.push(`<circle cx="${q(X(m?o0+w*.085:o1-w*.085))}" cy="${q(Z(z0+H*.46))}" r="${q(Math.max(.5,42/s))}" fill="#fff" stroke="#111" stroke-width=".25"/>`);
+    drwTag(P,X(xc),Z(zb+(zt-zb)*.2),(f.code&&f.code.get(e.id))||D.ty,'circle','#b3261e'); });
+  if(view==='S'){ const lw=Math.min(430,w*.4), lh=240, lt=z1-TB-130, lx=a0+(w-lw)/2;
+    R(lx,lt,lw,lh,.3,'#fff'); R(lx+25,lt-25,lw-50,lh-50,.2);
+    for(let j=1;j<7;j++){ const z=lt-25-(lh-50)*j/7; Ln(lx+25,z,lx+lw-25,z,.15); } }
 }
 /* items of one wall of one unit, placed along an elevation (mir = seen from the other side, so left and right swap) */
 /* the stall doors of a KT / TW2 cabin (they are drawn with the stalls on the plan) as door items, for the elevations and the 3D view */
