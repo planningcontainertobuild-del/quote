@@ -366,7 +366,7 @@ body.mob{background:var(--bg)}
           <label class="f"><span data-t="libName"></span><input id="libName" maxlength="120"></label>
           <div class="actions"><button class="btn primary" id="libSaveNew" data-t="libSaveNew"></button><button class="btn" id="libOver" hidden></button><button class="btn" id="libCancel" data-t="libCancel"></button></div>
         </div>
-        <div class="actions" id="libFileRow"><button class="btn" id="libCopy" data-t="libCopy"></button><button class="btn" id="libPaste" data-t="libPaste"></button><button class="btn" id="libExp" data-t="libExp" hidden></button><button class="btn" id="libImp" data-t="libImp"></button></div>
+        <div class="actions" id="libFileRow"><button class="btn primary" id="qhBtn" data-t="qhBtn"></button><button class="btn" id="libCopy" data-t="libCopy"></button><button class="btn" id="libPaste" data-t="libPaste"></button><button class="btn" id="libExp" data-t="libExp" hidden></button><button class="btn" id="libImp" data-t="libImp"></button></div>
         <p class="status" id="libMsg" role="status"></p>
         <p class="hint" id="libNote" hidden></p>
         <p class="hint" data-t="libHint"></p>
@@ -586,6 +586,11 @@ body.mob{background:var(--bg)}
   </div>
   <div id="libList"></div>
 </dialog>
+<dialog class="lib" id="qhDlg" aria-labelledby="qhT">
+  <div class="dh"><h3 id="qhT"></h3><button class="btn" id="qhClose" data-t="libClose"></button></div>
+  <div class="ds"><input type="search" id="qhQ" autocomplete="off"><p class="hint" id="qhHint" style="margin:6px 0 0"></p></div>
+  <div id="qhList"></div>
+</dialog>
 <dialog class="lib" id="cpDlg" aria-labelledby="cpT">
   <div class="dh"><h3 id="cpT"></h3><button class="btn" id="cpClose" data-t="libClose"></button></div>
   <div style="padding:12px 16px 16px">
@@ -600,6 +605,6 @@ body.mob{background:var(--bg)}
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script><script>window.jspdf||document.write('<script src="libs/jspdf.umd.min.js"><\/script>')</script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script><script>window.THREE||document.write('<script src="libs/three.min.js"><\/script>')</script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script><script>window.THREE&&THREE.OrbitControls||document.write('<script src="libs/OrbitControls.js"><\/script>')</script>
-<script src="https://cdn.jsdelivr.net/gh/planningcontainertobuild-del/quote@0af147403d68e9d69c03f0bddf934831212c550a/app.js"></script><script>typeof render==="function"||document.write('<script src="app.js?0af14740"><\/script>')</script>
+<script src="https://cdn.jsdelivr.net/gh/planningcontainertobuild-del/quote@17f65c91736ebfb4022856f332a7bc51a8b08858/app.js"></script><script>typeof render==="function"||document.write('<script src="app.js?17f65c91"><\/script>')</script>
 
 </body></html>
