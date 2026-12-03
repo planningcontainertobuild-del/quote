@@ -1432,7 +1432,7 @@ function acSetExtra(n){ if(S.mode==='free') return; const L=layout(), AI=eqAcInf
   eqChanged&&0; }   // the model: its change handler (it needs the model before)
 ['cust','project','site','months','km','qno','rev','valid','cContact','cTel','cMail','cTax','cAddr'].forEach(id=>$(id).addEventListener('input',()=>{ H.src=id; render(); }));
 $('model').addEventListener('change',()=>{ H.src='model'; const m=$('model').value, was=H.last&&H.last.lay.model, sw=!!was&&was!==m&&(!!TM[was]||!!TM[m]||!!GM[was]!==!!GM[m]||!!BM[was]!==!!BM[m]||(was==='C20')!==(m==='C20')||(was==='C-House')!==(m==='C-House'));   // BH <-> 3×6 office: the standard door and window of the other size
-  $('h').value = BM[m]?BM[m].h:GM[m]?2250:m==='P-House'?2500:m==='WL-House'?2600:TM[m]&&TM[m].sq?1850:m==='TW2'?2400:TM[m]?2390:2690;   // toilet units: the body heights of the price list (KT 2.15, TW2 2.70, WT 2.69 m)
+  $('h').value = BM[m]?BM[m].h:GM[m]?2250:m==='P-House'?2550:m==='WL-House'?2600:TM[m]&&TM[m].sq?1850:m==='TW2'?2400:TM[m]?2390:2690;   // toilet units: the body heights of the price list (KT 2.15, TW2 2.70, WT 2.69 m)
   if(sw){ EQ=[]; OPN=new Set(); JN={}; E.sel=null; E.selU=null; E.tool='sel'; if(TM[m]||GM[m]||BM[m]) S.mode='row'; E.fmsg=TM[m]?U().wtOn:GM[m]?U().gbOn:U().wtOff; }
   if(BM[m]&&S.mode==='free') S.mode='row';   // office <-> toilet unit: the standard set of the other kind (undo brings the old one back)
   unconfirm(); render(); if(sw) status(esc(E.fmsg)); });
@@ -3795,7 +3795,7 @@ window.addEventListener('resize',()=>{ if(MOB.on&&MOB.step===4) mPreview(); });
 { const _a=applyUi; applyUi=function(){ _a(); $('toMob').textContent='📱 '+MU_().toMob; if(MOB.on) mBuild(); }; }
 $('toMob').textContent='📱 '+MU_().toMob;
 if(mWant()){ const d=load('ecosMobDraft',null);
-  if(d){ MDRAFT_IDS.forEach(id=>{ if(d[id]!=null) $(id).value=d[id]; }); if(d.model&&[...$('model').options].some(o=>o.value===d.model)){ $('model').value=d.model; $('h').value=BM[d.model]?BM[d.model].h:GM[d.model]?2250:d.model==='P-House'?2500:d.model==='WL-House'?2600:TM[d.model]&&TM[d.model].sq?1850:d.model==='TW2'?2400:TM[d.model]?2390:2690; }
+  if(d){ MDRAFT_IDS.forEach(id=>{ if(d[id]!=null) $(id).value=d[id]; }); if(d.model&&[...$('model').options].some(o=>o.value===d.model)){ $('model').value=d.model; $('h').value=BM[d.model]?BM[d.model].h:GM[d.model]?2250:d.model==='P-House'?2550:d.model==='WL-House'?2600:TM[d.model]&&TM[d.model].sq?1850:d.model==='TW2'?2400:TM[d.model]?2390:2690; }
     if(d.dir) { S.dir=d.dir; setSeg('dirLong','dirShort',S.dir==='long'); } if(d.stair){ S.stair=d.stair; setSeg('stL','stR',S.stair==='L'); } if(d.base) S.base=d.base;
     if(d.co&&d.co!==S.co){ S.co=d.co; applyCompany(); } if(d.lang==='th'||d.lang==='ja'){ $('lang').value=d.lang; showRemark(); } EQ=[]; }
   mSetOn(true,false); }
