@@ -2721,7 +2721,8 @@ async function paperToJpeg(html){
   try{ await document.fonts.ready; const cv=await html2canvas(host.firstElementChild,{scale:2,backgroundColor:'#ffffff',width:794}); return {data:cv.toDataURL('image/jpeg',0.9),h:cv.height/2}; }
   finally{ host.remove(); }
 }
-function fileBase(kind){ const base=($('qno').value||'quote').replace(/[\\/:*?"<>|]/g,'-').trim(); const who=({ecos:'ECOS',ctb:'CTB',sh:'SUPERHOUSE'})[S.co]||'ECOS';
+const revTag=()=>{ const r=parseInt($('rev').value,10); return r>0?' R'+r:''; };   // revision in the file name: S2026-0001 R1, R2 … (user 2026-12-03)
+function fileBase(kind){ const base=($('qno').value||'quote').replace(/[\\/:*?"<>|]/g,'-').trim()+revTag(); const who=({ecos:'ECOS',ctb:'CTB',sh:'SUPERHOUSE'})[S.co]||'ECOS';
   return `${who}_${base}_${UI[dLang()].files[kind]}`; }
 async function buildPdf(kind,img){
   if(!window.jspdf||!window.html2canvas) throw {code:'libs'};
@@ -3504,7 +3505,7 @@ function qhSnap(){ const now=Date.now(), name=(LIB.cur&&LIB.cur.name||libDefault
 function qhAdd(file,kind){ try{
   const d=qhSnap(), L=layout(), a=qhRead();
   const e={id:'q'+Date.now().toString(36)+Math.random().toString(36).slice(2,6), at:Date.now(), file:String(file||'').slice(0,160), kind:String(kind||''), co:S.co,
-    qno:$('qno').value.trim(), cust:$('cust').value.trim(), project:$('project').value.trim(), site:$('site').value.trim(), model:$('model').value, n:L.n1+L.n2, rep:$('sm').value.trim(),
+    qno:$('qno').value.trim()+revTag(), cust:$('cust').value.trim(), project:$('project').value.trim(), site:$('site').value.trim(), model:$('model').value, n:L.n1+L.n2, rep:$('sm').value.trim(),
     d, sk:SK.tok&&SK.src&&SK.src.length<400000?{img:SK.src,iw:SK.iw,ih:SK.ih}:null};
   const same=a.findIndex(x=>x.qno&&x.qno===e.qno&&x.co===e.co&&x.cust===e.cust); if(same>=0) a.splice(same,1);   // the same quotation made again: keep the newest only
   a.unshift(e); if(a.length>150) a.length=150; qhWrite(a); }catch(_){} }
@@ -3788,7 +3789,7 @@ async function mMake(){
     if(MOB.drw){ const png=await svgToPng(drawingSVG(L,lang,null).replace('width="420mm" height="297mm"','width="3508" height="2481"'),3508,2481);
       pdf.addPage('a3','landscape'); pdf.addImage(png,'PNG',0,0,420,297,undefined,'FAST');
       if(SP.on){ const j=await paperToJpeg(specHTML(L,lang)); let w=210,h=j.h*210/794; if(h>297){ w=210*297/h; h=297; } pdf.addPage('a4','portrait'); pdf.addImage(j.data,'JPEG',(210-w)/2,0,w,h); } }
-    const F=UI[lang].files, base=($('qno').value||'quote').replace(/[\\/:*?"<>|]/g,'-').trim();
+    const F=UI[lang].files, base=($('qno').value||'quote').replace(/[\\/:*?"<>|]/g,'-').trim()+revTag();
     MOB.pdfName=`${({ecos:'ECOS',ctb:'CTB',sh:'SUPERHOUSE'})[S.co]||'ECOS'}_${base}_${types.map(t=>F[t]).join('+')}${MOB.drw?'+'+F.drw:''}.pdf`;
     await pdfStamp(pdf); MOB.pdf=new Blob([pdf.output('arraybuffer')],{type:'application/pdf'}); qhAdd(MOB.pdfName,types.join('+'));
     const q=$('qno').value.match(/-(\d{4})-(\d{3})$/); if(q&&q[1]===ymNow()){ MSEQ.n=Math.max(MSEQ.ym===q[1]?MSEQ.n:0,+q[2]); MSEQ.ym=q[1]; save('ecosMobSeq',MSEQ); }   // this number is used: the next new quotation goes on from it
