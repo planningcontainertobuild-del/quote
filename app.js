@@ -1419,7 +1419,10 @@ function render(){
   setSeg('jtDbl','jtOpen',S.joint==='dbl'); $('jtOpen').setAttribute('aria-pressed',S.joint==='open'); $('jtSep').setAttribute('aria-pressed',S.joint==='sep'); if(L.sep){ $('n2Box').hidden=true; $('stBox').hidden=true; } $('jtNote').textContent=u.jtNote(jointKeys(L).filter(k=>JN[k]).length);
   const box=$('sheetbox');
   if(S.tab!=='3d') stop3D();
-  if(S.tab==='3d') render3D(L);
+  if(S.tab!=='3d') R3Q.sig='';
+  if(S.tab==='3d'){   // rebuild the 3D view only when something it shows changed, and wait for a pause in typing (user 2026-12-03: felt slow)
+    const sig=JSON.stringify([L,typeof EQ!=='undefined'?EQ:0,S],(k,v)=>typeof v==='string'&&v.length>2000?v.length:v), live=!!$('v3');
+    if(!live||sig!==R3Q.sig){ clearTimeout(R3Q.t); R3Q.sig=sig; if(!live) render3D(L); else R3Q.t=setTimeout(()=>{ if(S.tab==='3d') render3D(layout()); },180); } }
   else if(S.tab==='elec'){ const w0=box.querySelector('.eqwrap'), sc=w0&&[w0.scrollLeft,w0.scrollTop];
     box.innerHTML=eqEditorHTML(L); eqBind(L);
     const w1=box.querySelector('.eqwrap'); if(sc&&w1){ w1.scrollLeft=sc[0]; w1.scrollTop=sc[1]; } eqPopPaint(); opEditPaint(); }
@@ -3336,6 +3339,7 @@ function snapshot3D(L,w,h){
   }catch(e){ return null; }
   finally{ r.dispose(); r.forceContextLoss(); }
 }
+var R3Q={sig:'',t:0};
 function render3D(L){
   const u=U(), box=$('sheetbox');
   stop3D();
