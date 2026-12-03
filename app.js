@@ -1763,7 +1763,7 @@ const STD_EL=(ux,uy,shL,shR)=>{
 const CAB_EL=(ux,uy)=>ux>1500?[['light',.25,.5,1],['light',.75,.5,1],['sw',0,.8],['sw',1,.8],['vent',0,.35],['vent',1,.35],['pp',.5,0]]
   :[['light',.5,.5],['sw',0,.8],['vent',1,.35],['pp',.5,0]];
 const WTA_EL=(ux,uy,shL,shR)=>[['vent',.14,0],['vent',.66,0],['db',.88,0],['pp',.88,0],['light',.26,.38,1],['light',.65,.71],shL?['sw',.31,1]:['sw',0,.9],shR?['sw',.93,1]:['sw',1,.9],['av',.1,1],['av',.9,1]];   // AV beside the doors so their tags clear the door codes
-const WTB_EL=(ux,uy,shL,shR)=>[['vent',.5,0],['db',.88,0],['pp',.88,0],['light',.42,.7],shL?['sw',.5,1]:['sw',0,.9],['av',.42,1]];
+const WTB_EL=(ux,uy,shL,shR)=>[['vent',.5,0],['db',.88,0],['pp',.88,0],['light',.42,.7],shL?['sw',.5,1]:['sw',0,.9]];   // no front grille on WT-B (user 2026-12-03)
 const KT_EL=(ux,uy)=>[['bulb',.2,0],['sw',.45,0],['pp',.62,0],['av',0,.5],['av',1,.5]];
 const TW_EL=(ux,uy)=>[['db',.1,0],['pp',.1,0],['vent',.27,0],['vent',.74,0],['av',0,.7],['av',1,.7],['sw',0,.9],['sw',1,.9],['bulb',0,.4],['bulb',1,.4]];
 /* guard box (company sheet): counter A along the back wall, the orbit fan in the middle, one light N, switch S, outlet P and breaker BK on one side wall
@@ -1775,7 +1775,7 @@ const STD_EL_AC=(ux,uy,shL,shR)=>{ const a=ux>uy?(shL?[.25,0]:[0,.4]):[.6,0]; re
 const elSet=L=>L.ct?()=>[]:AC_STD.has(L.model)&&!L.wt&&!L.gb&&!L.bh?STD_EL_AC:L.bh?BH_EL:L.gb?GB_EL(L.model):L.sq?KT_EL:L.model==='TW2'?TW_EL:L.cab?CAB_EL:L.wtt==='A'?WTA_EL:L.wtt==='B'?WTB_EL:L.wt?WT_EL:STD_EL;
 const wcuNew=(f,k,md)=>{ const tm=TM[md]||TM.WT, A=tm.wt==='A', B=tm.wt==='B';
   return {id:eqSeq++,t:'wcu',f,k,fx:.5,fy:.2,h:0,r:0,n:tm.n,bd:1500,m:tm.cab?0:B?1:2,y:A?1:B?2:0,sp:A?1:0,g:tm.cab||A?'':B?'MAN':'WOMAN',d:null}; };
-const WT_EL=(ux,uy,shL,shR)=>[['vent',.5,0],['db',.88,0],['pp',.88,0],['light',.5,Math.min(.85,1500/uy),0,1],shL?['sw',Math.min(.6,1250/ux),1]:['sw',0,Math.max(.5,1-400/uy)],['av',.5,1]];
+const WT_EL=(ux,uy,shL,shR)=>[['vent',.5,0],['db',.88,0],['pp',.88,0],['light',.5,Math.min(.85,1500/uy),0,1],shL?['sw',Math.min(.6,1250/ux),1]:['sw',0,Math.max(.5,1-400/uy)]];   // no front grille on WT-C (user 2026-12-03)
 function eqEnsure(L){
   const uy=L.uy||(L.ux>3100?3000:6000), sh=(f,k)=>{ const n=f===1?L.n1:L.n2, st=L.n2>0; return [k>0||(st&&L.stair==='L'&&k===0), k<n-1||(st&&L.stair==='R'&&k===n-1)]; };   // the stairs side has no outside either
   [[1,L.n1],[2,L.n2]].forEach(([f,n])=>{ for(let k=0;k<n;k++){ const key=f+':'+k; if(OPN.has(key)) continue; OPN.add(key); if(L.ct) continue;   // a storage container: no door, window or electrical
