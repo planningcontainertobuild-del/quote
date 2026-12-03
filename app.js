@@ -2831,7 +2831,7 @@ function build3D(L){
   const CTm=!!L.ct, BHm=L.model==='BH', KOm=L.model==='KO', KTm=!!L.sq, TWm=L.model==='TW2', WTm=!!L.wt&&!L.cab, GBm=!!L.gb;   // guard boxes GB1–GB3: built like BH (company photos 2026-11-30)   // BH: company photos 2026-11-30 (thin frame, bolted corner plates, post heads, cream door and window frames, concrete blocks)
   const DWC=matL('#fcfbf6');   // door and window frames and the door leaf: one colour, white with a touch of cream (user 2026-11-30)
   M.trim=DWC; M.leaf=KTm||TWm||WTm?M.wall:DWC;   // every model (user 2026-11-30)   // KT: the door leaf is a wall panel in a cream frame
-  M.galv=new THREE.MeshStandardMaterial({color:'#b9c0c6',roughness:.45,metalness:.6}); M.tank=new THREE.MeshStandardMaterial({color:'#1d1f21',roughness:.6,metalness:.05}); M.pvc=mat('#2fa6d6'); M.rivet=mat('#16181a'); M.block=matL('#bdb9b0'); M.bolt=new THREE.MeshStandardMaterial({color:'#d4d7da',roughness:.35,metalness:.85}); M.hole=mat('#15181b');
+  M.galv=new THREE.MeshStandardMaterial({color:'#b9c0c6',roughness:.45,metalness:.6}); M.tank=new THREE.MeshStandardMaterial({color:'#020202',roughness:.42,metalness:.1}); M.tankTop=new THREE.MeshStandardMaterial({color:'#070808',roughness:.7,metalness:.05}); M.pvc=mat('#2fa6d6'); M.rivet=mat('#16181a'); M.block=matL('#bdb9b0'); M.bolt=new THREE.MeshStandardMaterial({color:'#d4d7da',roughness:.35,metalness:.85}); M.hole=mat('#15181b');
   const PHC = {wall:UC.wall, frame:UC.frame, joint:UC.joint, cast:UC.cast};   // same colour choice as WH/WL
   const PM={wall:matL(PHC.wall), frame:new THREE.MeshStandardMaterial({color:lin(PHC.frame),roughness:.6,metalness:.15}), joint:matL(PHC.joint),
             cast:matL(PHC.cast), plug:mat('#2a63c9')};
@@ -3080,12 +3080,24 @@ function build3D(L){
       F.box(c-0.2,c+0.2,ay-0.09,ay+0.09,0,0.02,M.white); for(let i=0;i<6;i++){ const ly=ay-0.065+i*0.026; F.box(c-0.17,c+0.17,ly-0.006,ly+0.006,0.02,0.03,M.white); } });
     EQ.filter(e=>e.t==='pp'&&e.f===f&&e.k===k).forEach(e=>{ const p=eqPlace(e,L), w=p.w, c=(w==='L'||w==='R')?p.y/1000:x0+p.x/1000, F=face(w,zF,zB,xL,xR);
       F.box(c-0.07,c+0.07,top-cap-0.42,top-cap-0.22,0,0.09,M.white); F.box(c-0.045,c+0.045,top-cap-0.5,top-cap-0.38,0.03,0.12,PM.plug); });
-    if(bi.k==='tank'){ const tl=bi.tl/1000, tw=bi.tw/1000, tx0=x0+ux/2-tw/2, tx1=tx0+tw, tz1=uy+0.01, tz0=tz1-tl;   // the part beyond the cabin is at the back (company photo)
-      boxAt(tx0,tx1,0,yb,tz0,tz1,M.tank);
-      boxAt(tx0+0.03,tx1-0.03,yb,yb+0.03,tz0+0.05,zB-0.02,M.tank);                               // raised top of the back part
-      [0.3,0.62].forEach(r=>{ const cc=add(new THREE.CylinderGeometry(0.07,0.07,0.03,20),M.tank,x0+ux*r,yb+0.045,tz0+0.22,false); });
-      const pc=add(new THREE.CylinderGeometry(0.05,0.05,0.02,16),M.pvc,tx1+0.002,yb*0.35,tz0+0.25,false); pc.rotation.z=Math.PI/2;
-      const px=x0+ux*0.75, pz=zB-0.03; boxAt(px-0.017,px+0.017,yb,yb+1.55,pz-0.017,pz+0.017,M.pvc); boxAt(px-0.09,px+0.09,yb+1.53,yb+1.57,pz-0.02,pz+0.02,M.pvc); }
+    if(bi.k==='tank'&&(bi.per||k===0)){   // the black moulded waste tank of the company photos (user 2026-12-03): ribbed sides, two feet, a step with handles in front of the door
+      const TK=M.tank, TT=M.tankTop, tw=bi.tw/1000, ext=Math.max(0.3,bi.tl/1000-uy), cx=bi.per?x0+ux/2:L.n1*ux/2, tx0=cx-tw/2, tx1=cx+tw/2;
+      const za=zB-0.012, zb=zF+0.012, foot=0.075, mid=yb*0.5, sh=yb*0.7;
+      boxAt(tx0+0.035,tx1-0.035,foot,mid,za+0.035,zb-0.01,TK);                                       // the lower body, a little narrower
+      boxAt(tx0,tx1,mid,yb-0.012,za,zb,TK);                                                           // the upper body
+      boxAt(tx0+0.01,tx1-0.01,yb-0.012,yb,za+0.01,zb-0.01,TT);                                        // flat top under the cabin
+      for(let z=za+0.06; z<zb-0.06; z+=0.12) [[tx0-0.022,tx0],[tx1,tx1+0.022]].forEach(([a,b])=>{ boxAt(a,b,mid,yb-0.03,z,z+0.055,TK); boxAt(a+(a<cx?0.03:-0.012),b+(a<cx?0.03:-0.012),foot+0.02,mid,z+0.005,z+0.05,TK); });   // the vertical ribs
+      for(let x=tx0+0.08; x<tx1-0.1; x+=0.14) boxAt(x,x+0.06,foot+0.02,yb-0.03,za-0.022,za,TK);       // ribs on the back
+      [[tx0+0.04,tx0+0.27],[tx1-0.27,tx1-0.04]].forEach(([a,b])=>boxAt(a,b,0,foot,za+0.04,zb+ext-0.06,TK));   // two feet; the gap between them takes a fork
+      boxAt(tx0+0.07,tx1-0.07,foot,sh-0.04,zb-0.01,zb+ext-0.08,TK);                                   // under the step
+      boxAt(tx0+0.02,tx1-0.02,sh-0.04,sh,zb-0.01,zb+ext-0.03,TT);                                     // the step
+      for(let z=zb+0.035; z<zb+ext-0.07; z+=0.032) boxAt(tx0+0.1,tx1-0.1,sh,sh+0.005,z,z+0.008,TK);   // non-slip ridges
+      [tx0-0.012,tx1-0.018].forEach(a=>{ boxAt(a,a+0.03,sh-0.03,sh,zb+ext-0.2,zb+ext,TT); boxAt(a,a+0.03,sh-0.09,sh,zb+ext-0.035,zb+ext,TT); boxAt(a,a+0.03,sh-0.09,sh,zb+ext-0.2,zb+ext-0.165,TT); });   // the handles at both ends
+      boxAt(tx0+0.02,tx1-0.02,sh-0.07,sh-0.04,zb+ext-0.05,zb+ext-0.02,TK);                           // the front lip of the step
+      [cx-0.16,cx+0.12].forEach(a=>boxAt(a,a+0.04,yb-0.06,yb-0.012,zb-0.005,zb+0.004,TT));            // the two notches above the step
+      boxAt(tx0-0.004,tx1+0.004,yb,yb+0.03,za-0.004,za+0.03,M.galv); boxAt(tx0-0.004,tx1+0.004,yb,yb+0.03,zb-0.03,zb+0.004,M.galv);   // the galvanised channel the cabin sits in
+      boxAt(tx0-0.004,tx0+0.03,yb,yb+0.03,za,zb,M.galv); boxAt(tx1-0.03,tx1+0.004,yb,yb+0.03,za,zb,M.galv);
+      const pc=add(new THREE.CylinderGeometry(0.04,0.04,0.05,16),TK,tx1+0.03,yb*0.45,za+0.25,false); pc.rotation.z=Math.PI/2; }   // drain stub on the side (company drawing)
     else if(yb>0){ const sx0=xL-0.015, sx1=xR+0.015, sz0=zB-0.015, sz1=zF+0.015, t=0.04;   // galvanised stand: two rings of square tube, posts at the corners and the middle
       [[0,t],[yb-t,yb]].forEach(([a,b])=>{ boxAt(sx0,sx1,a,b,sz0,sz0+t,M.galv); boxAt(sx0,sx1,a,b,sz1-t,sz1,M.galv); boxAt(sx0,sx0+t,a,b,sz0,sz1,M.galv); boxAt(sx1-t,sx1,a,b,sz0,sz1,M.galv); });
       [[sx0,sz0],[sx1-t,sz0],[sx0,sz1-t],[sx1-t,sz1-t],[sx0,(sz0+sz1-t)/2],[sx1-t,(sz0+sz1-t)/2]].forEach(([a,b])=>boxAt(a,a+t,0,yb,b,b+t,M.galv)); }
