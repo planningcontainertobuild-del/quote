@@ -1643,7 +1643,7 @@ function elvFace(c,f){
   R(a0,top-TB,PO,top-TB-FL,.25,'#fff'); R(a0+w-PO,top-TB,PO,top-TB-FL,.25,'#fff');
   if(f.base||f.wt) [a0,a0+w-150].forEach(x=>{ R(x,top+150,150,150,.25,'#fff'); Cc(x+75,top+75,40,.2); });
   else [a0+15,a0+w-135].forEach(x=>{ R(x,top-15,120,120,.18,'#fff'); Cc(x+60,top-75,36,.15); });
-  if(f.base&&w>=2000){ const d=w>4000?510:405, pw=w>4000?360:210; [-1,1].forEach(sg=>R(a0+w/2+sg*d-pw/2,zf+RBh/2+45,pw,90,.25,'#fff')); }
+  if(f.base&&((f.pockets&&w>4000)||f.wt)){ const d=w>4000?510:405, pw=w>4000?360:210; [-1,1].forEach(sg=>R(a0+w/2+sg*d-pw/2,zf+RBh/2+45,pw,90,.25,'#fff')); }
   else if(f.pockets&&w>4000) [-1,1].forEach(sg=>R(a0+w/2+sg*1000-180,zb+130,360,90,.2,'#fff'));
   if(f.inLab){ const xi=a0+w-PO-60, col='#c62828', zA=FL, zB=top-TB;   // the inside clear height, in red
     Ln(xi,zA,xi,zB,.25,col); [[zA,1],[zB,-1]].forEach(([z,d])=>P.push(`<path d="M${q(X(xi)-.8)} ${q(Z(z)-d*1.6)} L${q(X(xi))} ${q(Z(z))} L${q(X(xi)+.8)} ${q(Z(z)-d*1.6)}" fill="${col}" stroke="none"/>`));
