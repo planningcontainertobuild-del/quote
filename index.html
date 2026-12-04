@@ -1,9 +1,9 @@
 <!doctype html><html><head><meta charset=utf8>
-<meta name="robots" content="noindex, nofollow, noarchive"><meta name="googlebot" content="noindex, nofollow, noarchive"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<meta name="robots" content="noindex, nofollow, noarchive"><meta name="googlebot" content="noindex, nofollow, noarchive"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><script>window.LIBQ=(function(){var D={h2c:["https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js","libs/html2canvas.min.js",function(){return !!window.html2canvas}],pdf:["https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js","libs/jspdf.umd.min.js",function(){return !!window.jspdf}],three:["https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js","libs/three.min.js",function(){return !!window.THREE}],orbit:["https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js","libs/OrbitControls.js",function(){return !!(window.THREE&&THREE.OrbitControls)}]},P={};function one(k){if(P[k])return P[k];var d=D[k];return P[k]=new Promise(function(res){if(d[2]())return res();function add(src){var s=document.createElement("script");s.src=src;s.onload=function(){res()};s.onerror=function(){if(src!==d[1])add(d[1]);else res()};document.head.appendChild(s)}add(d[0])})}var A=null;return {all:function(){return A||(A=Promise.all([one("h2c"),one("pdf"),one("three").then(function(){return one("orbit")})]))}}})();</script></head><body>
 <title>ใบเสนอราคาและแบบตู้</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+JP:wght@400;500;600&family=Sarabun:wght@400;600;700&family=Noto+Sans+JP:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+JP:wght@400;500;600&family=Sarabun:wght@400;600;700&family=Noto+Sans+JP:wght@400;700&display=swap" media="print" onload="this.media=&#39;all&#39;">
 <style>
 /* layout: left = input panel (sketch → layout → quote info → prices), right = sheet preview with tabs (drawing / rental / sale) */
 :root{
@@ -341,7 +341,7 @@ body.mob{background:var(--bg)}
         <button id="coSh" aria-pressed="false">SUPERHOUSE</button>
       </div></div>
     <div class="cobar-r">
-      <span id="appVer" title="เวอร์ชันโปรแกรม" style="font-size:12px;color:#6b7280;white-space:nowrap">v 04/12 10:27</span>
+      <span id="appVer" title="เวอร์ชันโปรแกรม" style="font-size:12px;color:#6b7280;white-space:nowrap">v 04/12 10:37</span>
       <button class="btn" id="toMob"></button>
       <div class="seg" role="group" aria-label="Language" style="min-width:160px">
         <button id="uiTh" aria-pressed="true">ไทย</button>
@@ -488,16 +488,6 @@ body.mob{background:var(--bg)}
         </div>
       </section>
 
-      <section class="panel">
-        <h2><span class="n">3</span><span data-t="p1"></span></h2>
-        <div class="sketch">
-          <img id="sketchImg" alt="" hidden>
-          <label class="drop" id="dropLbl"><span id="dropTxt"></span><input type="file" id="sketchFile" accept="image/*"></label>
-          <button class="btn" id="aiBtn" disabled data-t="aiBtn"></button>
-          <button class="btn primary" id="skGo" disabled data-t="skGo"></button>
-          <p class="hint" id="aiNote"></p>
-        </div>
-      </section>
 
       <section class="panel">
         <details id="pricesBox">
@@ -518,6 +508,17 @@ body.mob{background:var(--bg)}
           </div>
           <p class="hint" style="margin-top:8px" data-t="driveHint"></p>
         </details>
+      </section>
+
+      <section class="panel">
+        <h2><span class="n">3</span><span data-t="p1"></span></h2>
+        <div class="sketch">
+          <img id="sketchImg" alt="" hidden>
+          <label class="drop" id="dropLbl"><span id="dropTxt"></span><input type="file" id="sketchFile" accept="image/*"></label>
+          <button class="btn" id="aiBtn" disabled data-t="aiBtn"></button>
+          <button class="btn primary" id="skGo" disabled data-t="skGo"></button>
+          <p class="hint" id="aiNote"></p>
+        </div>
       </section>
     </div>
 
@@ -609,10 +610,10 @@ body.mob{background:var(--bg)}
   </div>
 </dialog>
 
-<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script><script>window.html2canvas||document.write('<script src="libs/html2canvas.min.js"><\/script>')</script>
-<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script><script>window.jspdf||document.write('<script src="libs/jspdf.umd.min.js"><\/script>')</script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script><script>window.THREE||document.write('<script src="libs/three.min.js"><\/script>')</script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script><script>window.THREE&&THREE.OrbitControls||document.write('<script src="libs/OrbitControls.js"><\/script>')</script>
-<script src="https://cdn.jsdelivr.net/gh/planningcontainertobuild-del/quote@9233f2ffeb9110e7398e40db5e37d772c75cf743/app.js"></script><script>typeof render==="function"||document.write('<script src="app.js?9233f2ff"><\/script>')</script>
+
+
+
+
+<script src="https://cdn.jsdelivr.net/gh/planningcontainertobuild-del/quote@714c2007ed1858712ef50cec040a7abdc1dfc197/app.js"></script><script>typeof render==="function"||document.write('<script src="app.js?714c2007"><\/script>')</script>
 
 </body></html>
