@@ -1,5 +1,5 @@
 
-(function(){ var lg=document.getElementById('ldg'); if(lg) lg.remove(); })();
+(function(){ var lg=document.getElementById('ldg'); if(lg) lg.remove(); if(window.LIBQ) setTimeout(function(){ LIBQ.all(); },800); })();   // load the PDF / 3D libraries in the background
 /* the claude.ai page (AI, shared library, Drive) only inside Claude: the GitHub site and the file version keep their own saving even when a browser extension adds window.claude (user 2026-12-03) */
 var CLAUDE_OFF=(location.protocol==='file:'&&!window.__testClaude)||/\.github\.io$/i.test(location.hostname);
 function CLD(){ return CLAUDE_OFF?null:(window.claude||null); }
@@ -2852,6 +2852,7 @@ const revTag=()=>{ const r=parseInt($('rev').value,10); return r>0?' R'+r:''; };
 function fileBase(kind){ const base=($('qno').value||'quote').replace(/[\\/:*?"<>|]/g,'-').trim()+revTag(); const who=({ecos:'ECOS',ctb:'CTB',sh:'SUPERHOUSE'})[S.co]||'ECOS';
   return `${who}_${base}_${UI[dLang()].files[kind]}`; }
 async function buildPdf(kind,img){
+  if(window.LIBQ) await LIBQ.all();   // web version: the PDF / 3D libraries load after the page (faster start, 2026-12-04)
   if(!window.jspdf||!window.html2canvas) throw {code:'libs'};
   const L=layout(), lang=dLang(); const {jsPDF}=window.jspdf; let pdf=null;
   const addSheet=async svg=>{ const png=await svgToPng(svg.replace('width="420mm" height="297mm"','width="3508" height="2481"'),3508,2481);
@@ -2869,6 +2870,7 @@ async function buildPdf(kind,img){
 }
 async function makePdf(kind){
   const u=U();
+  if(window.LIBQ) await LIBQ.all();
   const img = (kind==='drw'||kind.startsWith('all:')) && await ask3D() ? snapshot3D(layout(),1280,960) : null;
   status(u.pdfMaking);
   try{
@@ -2910,6 +2912,7 @@ $('gdocBtn').onclick=async()=>{
     const a={title, textContent:docHTML(L,S.tab), contentMimeType:'text/html'}; if(parent) a.parentId=parent;
     const docRes=await mcpApi.callTool(GD,'create_file',a);
     const docLink=fileLink(docRes.payload,true);
+    if(window.LIBQ) await LIBQ.all();
     const img = await ask3D() ? snapshot3D(L,1280,960) : null;
     status(u.gdDocDone+link(docLink));
     const pdfData=await buildPdf('all:'+S.tab,img);
@@ -3405,6 +3408,7 @@ function render3D(L){
   stop3D();
   box.innerHTML=`<div id="v3" style="position:relative;width:100%;aspect-ratio:16/10;max-height:72vh;border-radius:6px;overflow:hidden;background:#dfe9f0;touch-action:none"></div>
     <div class="bar" style="margin-top:8px"><div class="actions"><button class="btn" id="v3rot" aria-pressed="${autoRot}">${u.v3rot}: ${autoRot?'ON':'OFF'}</button><button class="btn" id="v3png">${u.v3png}</button></div><span class="hint">${u.v3hint}</span></div>`;
+  if((!window.THREE||!THREE.OrbitControls)&&window.LIBQ){ $('v3').innerHTML=`<p class="hint" style="padding:20px">${UL==='en'?'Loading the 3D view…':'กำลังโหลดภาพ 3D…'}</p>`; LIBQ.all().then(()=>{ if(S.tab==='3d'&&window.THREE&&THREE.OrbitControls){ R3Q.sig=''; render3D(layout()); } }); return; }
   if(!window.THREE||!THREE.OrbitControls){ $('v3').innerHTML=`<p class="hint" style="padding:20px">${u.v3na}</p>`; return; }
   const el=$('v3'); let renderer;
   try{ renderer=newRenderer(); }catch(e){ el.innerHTML=`<p class="hint" style="padding:20px">${u.v3na}</p>`; return; }
@@ -3927,9 +3931,9 @@ let m3dKey='';
 function mDrawing(){ const box=$('mDw'); if(!box||MOB.step!==3) return; const L=layout(), lang=dLang();
   box.innerHTML=drawingSVG(L,lang,null).replace(/width="420mm" height="297mm"/,'');
   const key=JSON.stringify([L.model,L.n1,L.n2,L.sep,L.ux,L.uy,S.frame,S.wall,S.base,S.blk,EQ.length]);
-  if(key!==m3dKey){ m3dKey=key; const u=snapshot3D(L,900,640); const im=$('m3d'); if(im){ if(u){ im.src=u; im.hidden=false; } else im.hidden=true; } } }
+  if(key!==m3dKey){ const u=snapshot3D(L,900,640); if(u||!window.LIBQ||window.THREE) m3dKey=key; else LIBQ.all().then(()=>{ m3dKey=''; mDrawing(); }); const im=$('m3d'); if(im){ if(u){ im.src=u; im.hidden=false; } else im.hidden=true; } } }
 async function mDrwPdf(){ const m=MU_(), msg=$('mDmsg'); if(MOB.busy) return; MOB.busy=true; msg.textContent=m.dMaking; msg.className='mmsg';
-  try{ const data=await buildPdf('drw',snapshot3D(layout(),1280,960)), name=fileBase('drw')+'.pdf', blob=new Blob([data],{type:'application/pdf'}), f=new File([blob],name,{type:'application/pdf'}); qhAdd(name,'drw');
+  try{ if(window.LIBQ) await LIBQ.all(); const data=await buildPdf('drw',snapshot3D(layout(),1280,960)), name=fileBase('drw')+'.pdf', blob=new Blob([data],{type:'application/pdf'}), f=new File([blob],name,{type:'application/pdf'}); qhAdd(name,'drw');
     if(navigator.canShare&&navigator.canShare({files:[f]})){ try{ await navigator.share({files:[f],title:name}); msg.textContent=m.ready(name); }catch(e){ if(e&&e.name!=='AbortError') throw e; msg.textContent=''; } }
     else { if(downloadsApi) await downloadsApi.save({filename:name,data:blob}); else localSave(name,blob,'application/pdf'); msg.textContent=m.saved(name); } }
   catch(e){ msg.textContent=e&&e.code==='libs'?m.libs:m.fail; msg.className='mmsg err'; }
@@ -3941,6 +3945,7 @@ function mDirty(){ const had=!!MOB.pdf; MOB.pdf=null; const a=$('mShare'), b=$('
 async function mMake(){
   if(MOB.busy) return; const m=MU_(); MOB.busy=true; $('mMake').disabled=true; $('mNext').disabled=true; mMsg(m.making);
   try{
+    if(window.LIBQ) await LIBQ.all();
     if(!window.jspdf||!window.html2canvas) throw {code:'libs'};
     S.confirmed=true; S.confirmedAt=S.confirmedAt||new Date();
     const L=layout(), lang=dLang(), {jsPDF}=window.jspdf, types=MOB.type==='both'?['rent','sale']:[MOB.type]; let pdf=null;
