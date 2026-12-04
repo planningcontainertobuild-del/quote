@@ -669,6 +669,7 @@ const ADDS=['aPart','aDW','aDoor','aEl','aWin','aBath'], FLOOR_LOAD={'P-House':1
 const ADD_U={aPart:'set',aDW:'set',aDoor:'pc',aEl:'set',aWin:'set',aBath:'room',aAc12:'ac',aAc18:'ac'};
 const ADD_TX={th:{aPart:'ฉากกั้น',aDW:'ชุดประตูหน้าต่างแยก',aDoor:'ประตู (อย่างเดียว)',aEl:'ชุดไฟ ไฟ 1 ดวง ปลั๊ก 1 จุด พัดลม 1 ตัว',aWin:'หน้าต่างเล็ก ขนาด 0.80 x 0.80 ม.',aBath:'ห้องน้ำ',aAc12:'เครื่องปรับอากาศ 12,000 BTU (ไม่รวมพัดลมดูดอากาศ)',aAc18:'เครื่องปรับอากาศ 18,000 BTU'},
   ja:{aPart:'間仕切り',aDW:'ドア・窓セット（別付け）',aDoor:'ドア（単体）',aEl:'電気セット（照明1・コンセント1・扇風機1）',aWin:'小窓 0.80 × 0.80 m',aBath:'トイレ・シャワー室',aAc12:'エアコン 12,000 BTU（換気扇別）',aAc18:'エアコン 18,000 BTU'}};
+const QX_OK=new Set(['walk','stair','depW','depS','tripWS','tripWSB']);   // walkway / stairs rows: sales can change the number of sets (user 2026-12-04)
 const PX_FIELD=type=>({unit:type==='rent'?'uRentP':'uSaleP', trip:'tOutP', tripB:'tBackP', dep:'depP', depW:'depWP', depS:'depSP', tripWS:'tWSP', tripWSB:'tWSBP'});   // these rows keep their price in the form fields
 /* sale packages per model (price table 2026-12-01): '' electrical, 'ac' electrical + A/C, '0' no electrical */
 const QSIZE={'P-House':'2.95 x 5.95','C-House':'3.00 x 5.95'};
@@ -721,6 +722,7 @@ function calc(L,type,lang){
   if(P.iUnit>0) rows.push({k:'inst',d:R.inst,q:L.total,u:'unit',p:P.iUnit});
   if(L.n2 && P.i2f>0) rows.push({k:'inst2',d:R.inst2,q:L.n2,u:'unit',p:P.i2f});
   if(uOv!=null){ const u=rows.find(r=>r.k==='unit'); if(u) u.p=uOv; }
+  { const qx=(QE[type]&&QE[type].qx)||{}; rows.forEach(r=>{ if(r.k&&QX_OK.has(r.k)&&qx[r.k]!=null) r.q=qx[r.k]; }); }
   { const px=(QE[type]&&QE[type].px)||{}; rows.forEach(r=>{ if(r.k&&px[r.k]!=null&&!PX_FIELD(type)[r.k]) r.p=px[r.k]; }); }   // prices sales typed on the sheet (standard = price list, user 2026-12-01)
   { const dx=(QE[type]&&QE[type].dx)||{}, du=nOr(type==='rent'?'discP':'discSP',0), td=nOr('tDiscP',0); rows.forEach(r=>{ r.dc=r.k==='unit'?du:(td&&(r.k==='trip'||r.k==='tripB'))?td:(r.k&&dx[r.k])||0; if(r.dc>r.p) r.dc=r.p; }); }   // discount per unit, its own column (company quotation, user 2026-12-01)
   { const fl=FLOOR_LOAD[L.model], u=rows.find(r=>r.k==='unit'); if(fl&&u) u.d=[...u.d, lang==='ja'?`床の許容荷重 ${fl} kg/m²`:`พื้นรับน้ำหนักได้ ${fl} กก./ตร.ม.`]; }
@@ -740,13 +742,15 @@ function bankLines(lang){ return lang==='ja' ? BANK_JA[S.co] : CO[S.co].bank; }
 /* the unit price on the sheet: sales can type another price for this quote (discounts); ↺ goes back to the standard price */
 function pxCell(x,type,ed){ if(!ed||x.fixed||!x.k) return fmt2(x.p); const f=PX_FIELD(type)[x.k], px=(QE[type]&&QE[type].px)||{}, mod=f?($(f)&&$(f).value.trim()!==''):px[x.k]!=null;
   return `<span class="sx pxv${mod?' mod':''}" data-pk="${esc(x.k)}" data-n="1" inputmode="decimal" contenteditable="true" spellcheck="false">${fmt2(x.p)}</span>${mod?`<button type="button" class="sxb" data-pr="${esc(x.k)}" contenteditable="false" title="${esc(U().spReset1)}">↺</button>`:''}`; }
+function qxCell(x,type){ const mod=((QE[type]&&QE[type].qx)||{})[x.k]!=null;
+  return `<span class="sx qxv${mod?' mod':''}" data-qk="${esc(x.k)}" data-n="1" inputmode="numeric" contenteditable="true" spellcheck="false">${fmt(x.q)}</span>${mod?`<button type="button" class="sxb" data-qr="${esc(x.k)}" contenteditable="false" title="${esc(U().spReset1)}">↺</button>`:''}`; }
 function dxCell(x,type,ed){ const v=x.dc>0?fmt2(x.dc):''; if(!ed||x.note||!x.k) return v?`<span class="dcv">${v}</span>`:''; const mod=x.dc>0;
   return `<span class="sx dcv${mod?' mod':''}" data-dk="${esc(x.k)}" data-n="1" data-ph="0" inputmode="decimal" contenteditable="true" spellcheck="false">${v}</span>${mod?`<button type="button" class="sxb" data-dr="${esc(x.k)}" contenteditable="false" title="${esc(U().spReset1)}">×</button>`:''}`; }
 const DCOL={th:'ส่วนลด',ja:'値引き',en:'Discount'};
 function quoteHTML(L,type,ed){
   const lang=dLang(), q=qlFor(lang,L), co=CO[S.co], I=qinfo(), r=calcQ(L,type,lang), T2=q.terms[type], rent=type==='rent', V=qeView(type,lang,!!ed), dv=x=>`<div>${x}</div>`, DC=r.rows.some(x=>x.dc>0)||(!!ed&&DC_ON);
   let no=0; const lines=r.rows.map((x,i)=>x.hdr?`<tr class="qhd"><td></td><td></td><td><b>${esc(x.d[0])}</b></td><td></td><td></td>${DC?'<td></td>':''}${rent?'<td></td>':''}<td></td></tr>`:`<tr><td class="c">${++no}</td><td class="c"><b>${esc(x.code||'')}</b></td><td>${x.d.map((t,j)=>V.line(`r:${x.k||'i'+i}:${j}`,t,dv)).join('')}</td>
-    <td class="r">${fmt(x.q)}&nbsp;&nbsp;${esc(q.u[x.u])}</td><td class="r">${x.note?'':pxCell(x,type,ed)}</td>${DC?`<td class="r">${dxCell(x,type,ed)}</td>`:''}${rent?`<td class="c">${x.note?esc(x.note):x.m?x.m+'&nbsp;&nbsp;'+q.u.mo:''}</td>`:''}<td class="r">${x.note&&!rent?esc(x.note):fmt2(x.a)}</td></tr>`).join('');
+    <td class="r">${ed&&x.k&&QX_OK.has(x.k)?qxCell(x,type):fmt(x.q)}&nbsp;&nbsp;${esc(q.u[x.u])}</td><td class="r">${x.note?'':pxCell(x,type,ed)}</td>${DC?`<td class="r">${dxCell(x,type,ed)}</td>`:''}${rent?`<td class="c">${x.note?esc(x.note):x.m?x.m+'&nbsp;&nbsp;'+q.u.mo:''}</td>`:''}<td class="r">${x.note&&!rent?esc(x.note):fmt2(x.a)}</td></tr>`).join('');
   const empties=Array.from({length:Math.max(1,9-r.rows.length)},(_,i)=>`<tr><td></td><td></td><td>${i===0?V.line('other',q.other,dv):''}</td><td></td><td></td>${DC?'<td></td>':''}${rent?'<td></td>':''}<td></td></tr>`).join('');
   const remark=[...I.remark.split('\n').filter(s=>s.trim()), q.ref('D-'+docNo(),allRng(L))];
   const left=T2.left.map(([h,b],i)=>b==='BANK'&&!bankLines(lang).length?'':`<h4>${V.sp('th:'+i,h,1)}</h4>${b==='BANK'&&!bankLines(lang).length?'':b==='BANK'?`<p>${bankLines(lang).map(esc).join('<br>')}<br>${esc(q.bankAfter)}</p>`:b.map((s0,j)=>V.line(`tp:${i}:${j}`,s0.replace('LEAD',P.lead),x=>`<p>${x}</p>`)).join('')}`).join('');
@@ -961,6 +965,7 @@ function qeClean(o){ o=o&&typeof o==='object'?o:{}; const out={}, str=v=>typeof 
     out[t][lg]={ed,ex}; });
     const p0=o[t]&&o[t].px&&typeof o[t].px==='object'?o[t].px:{}, px={};   // prices typed on the sheet for this quote (row key -> price), all languages
     Object.keys(p0).slice(0,200).forEach(k=>{ if(/^[\w:.\-]{1,40}$/.test(k)&&isFinite(+p0[k])&&p0[k]!==''&&p0[k]!==null) px[k]=Math.max(0,+p0[k]); }); out[t].px=px;
+    { const q0=o[t]&&o[t].qx&&typeof o[t].qx==='object'?o[t].qx:{}, qx={}; Object.keys(q0).forEach(k=>{ if(QX_OK.has(k)&&isFinite(+q0[k])&&q0[k]!==''&&q0[k]!==null) qx[k]=Math.max(0,Math.round(+q0[k])); }); out[t].qx=qx; }   // quantities typed on the sheet
     const d0=o[t]&&o[t].dx&&typeof o[t].dx==='object'?o[t].dx:{}, dx={};   // discount per unit typed on the sheet (row key -> baht)
     Object.keys(d0).slice(0,200).forEach(k=>{ if(/^[\w:.\-]{1,40}$/.test(k)&&isFinite(+d0[k])&&+d0[k]>0) dx[k]=+d0[k]; }); out[t].dx=dx; });
   return out; }
@@ -989,6 +994,8 @@ function qeBind(){ const box=$('sheetbox'), sx=ev=>{ const el=ev.target&&ev.targ
     if(el.dataset.dk){ const t=S.tab==='sale'?'sale':'rent', k=el.dataset.dk, n=v.replace(/[^\d.]/g,''), ok=n!==''&&isFinite(+n)&&+n>0;
       if(k==='unit') $(t==='rent'?'discP':'discSP').value=ok?String(+n):''; else if(k==='trip'||k==='tripB') $('tDiscP').value=ok?String(+n):''; else { const dx=QE[t].dx||(QE[t].dx={}); if(ok) dx[k]=+n; else delete dx[k]; }
       el.classList.toggle('mod',ok); const rb=$('qeReset'); if(rb) rb.disabled=!qeEdited(); return; }
+    if(el.dataset.qk){ const t=S.tab==='sale'?'sale':'rent', k=el.dataset.qk, n=v.replace(/[^\d]/g,''), ok=n!==''&&isFinite(+n); const qx=QE[t].qx||(QE[t].qx={}); if(ok) qx[k]=+n; else delete qx[k];
+      el.classList.add('mod'); const rb=$('qeReset'); if(rb) rb.disabled=!qeEdited(); return; }
     if(el.dataset.pk){ const t=S.tab==='sale'?'sale':'rent', k=el.dataset.pk, f=PX_FIELD(t)[k], n=v.replace(/[^\d.]/g,''), ok=n!==''&&isFinite(+n);
       if(f){ $(f).value=ok?String(+n):''; } else { const px=QE[t].px||(QE[t].px={}); if(ok) px[k]=+n; else delete px[k]; }
       el.classList.add('mod'); const rb=$('qeReset'); if(rb) rb.disabled=!qeEdited(); return; }
@@ -1012,9 +1019,10 @@ function qeBind(){ const box=$('sheetbox'), sx=ev=>{ const el=ev.target&&ev.targ
   box.addEventListener('mousedown',ev=>{ const b=ev.target.closest&&ev.target.closest('#pf .sxb'); if(b) ev.preventDefault(); });
   box.addEventListener('click',ev=>{
     if(ev.target.closest&&ev.target.closest('#qeDcol')){ DC_ON=!DC_ON; render(); return; }
-    if(ev.target.closest&&ev.target.closest('#qeReset')){ const st=qeStore(); st.ed={}; st.ex={}; QE[S.tab==='sale'?'sale':'rent'].px={}; QE[S.tab==='sale'?'sale':'rent'].dx={}; H.src=''; render(); return; }
+    if(ev.target.closest&&ev.target.closest('#qeReset')){ const st=qeStore(); st.ed={}; st.ex={}; QE[S.tab==='sale'?'sale':'rent'].px={}; QE[S.tab==='sale'?'sale':'rent'].dx={}; QE[S.tab==='sale'?'sale':'rent'].qx={}; H.src=''; render(); return; }
     const b=ev.target.closest&&ev.target.closest('#pf .sxb'); if(!b) return; ev.preventDefault(); const st=qeStore();
     if(b.dataset.dr){ const t=S.tab==='sale'?'sale':'rent'; if(b.dataset.dr==='unit') $(t==='rent'?'discP':'discSP').value=''; else if(b.dataset.dr==='trip'||b.dataset.dr==='tripB') $('tDiscP').value=''; else if(QE[t].dx) delete QE[t].dx[b.dataset.dr]; }
+    else if(b.dataset.qr){ const t=S.tab==='sale'?'sale':'rent'; if(QE[t].qx) delete QE[t].qx[b.dataset.qr]; }
     else if(b.dataset.pr){ const t=S.tab==='sale'?'sale':'rent', f=PX_FIELD(t)[b.dataset.pr]; if(f) $(f).value=''; else if(QE[t].px) delete QE[t].px[b.dataset.pr]; }
     else if(b.dataset.r) delete st.ed[b.dataset.r]; else { const x=b.dataset.x, a=st.ex[x]||[]; a.splice(+b.dataset.i,1); if(!a.length) delete st.ex[x]; }
     H.src=''; const a=document.activeElement; if(a&&a.blur) a.blur(); render(); });
@@ -1444,7 +1452,7 @@ function render(){
         ['m_rAcP'+b,'m_sAcP'+b].forEach((id,i)=>{ const e=$(id); if(e){ e.placeholder=(i?sp:r).placeholder; e.closest('label').hidden=(i?sp:r).closest('label').hidden; } }); });
       const mr=$('mAcPR'), ms=$('mAcPS'); if(mr) mr.hidden=$('acPR').hidden||MOB.type==='sale'; if(ms) ms.hidden=$('acPS').hidden||MOB.type==='rent'; }
     $('tabRent').hidden=!rentOn; $('tabSale').hidden=!saleOn; }
-  { const tr=P.tTrip+L.km*P.tKm; $('tOutP').placeholder=fmt(tr); $('tBackP').placeholder=fmt(tr); $('depP').placeholder=fmt(P.depU); $('depWP').placeholder=fmt(+P.depWalk||0); $('depSP').placeholder=fmt(+P.depStair||0); $('depWSBox').hidden=QTYPE.v==='sale'; $('tWSBox').hidden=false;   // always there so sales can find them; the quotation rows appear when there is a 2nd floor $('tWSBW').hidden=QTYPE.v==='sale'; $('tWSP').placeholder=fmt(+P.tWS||0); $('tWSBP').placeholder=$('tWSP').value||fmt(+P.tWS||0); }
+  { const tr=P.tTrip+L.km*P.tKm; $('tOutP').placeholder=fmt(tr); $('tBackP').placeholder=fmt(tr); $('depP').placeholder=fmt(P.depU); $('depWP').placeholder=fmt(+P.depWalk||0); $('depSP').placeholder=fmt(+P.depStair||0); $('depWSBox').hidden=QTYPE.v==='sale'; $('tWSBox').hidden=false; $('tWSBW').hidden=QTYPE.v==='sale'; $('tWSP').placeholder=fmt(+P.tWS||0); $('tWSBP').placeholder=$('tWSP').value||fmt(+P.tWS||0); }
   setSeg('jtDbl','jtOpen',S.joint==='dbl'); $('jtSgl').setAttribute('aria-pressed',S.joint==='sgl'); $('jtOpen').setAttribute('aria-pressed',S.joint==='open'); $('jtSep').setAttribute('aria-pressed',S.joint==='sep'); if(L.sep){ $('n2Box').hidden=true; $('stBox').hidden=true; } $('jtNote').textContent=u.jtNote(jointKeys(L).filter(k=>JN[k]).length);
   const box=$('sheetbox');
   if(S.tab!=='3d') stop3D();
