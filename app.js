@@ -98,8 +98,12 @@ function freeJoints(list){ const r=[];
 function freeAdj(list,u,w,pos){ return list.find(v=>{ if(v.id===u.id) return false;
   if(w==='L'||w==='R'){ const y=u.y0+pos; if(!(y>v.y0&&y<v.y0+v.uy)) return false; return w==='L'?v.x0+v.ux===u.x0:v.x0===u.x0+u.ux; }
   const x=u.x0+pos; if(!(x>v.x0&&x<v.x0+v.ux)) return false; return w==='B'?v.y0+v.uy===u.y0:v.y0===u.y0+u.uy; }); }
-const noRng=L=>L.free?(L.total?`${L.first}–${L.first+L.total-1}`:'–'):`1–${L.total}`;
-const unitNo=(L,f,k)=>L.free?((L.units.find(u=>u.id===k)||{}).no??'?'):(f===1?k+1:L.n1+k+1);
+var QI={items:[],cur:-1};
+/* unit numbers go on from the items before this one in a multi-item quotation (user 2026-12-04) */
+const noOff=()=>QI.items.length&&QI.cur>0?QI.items.slice(0,QI.cur).reduce((t,it)=>t+(it?it.units:0),0):0;
+const noRng=L=>L.free?(L.total?`${L.first}–${L.first+L.total-1}`:'–'):L.total===1?`${1+noOff()}`:`${1+noOff()}–${L.total+noOff()}`;
+const allRng=L=>QI.items.length>1&&QI.cur>=0?`1–${QI.items.reduce((t,it,i)=>t+(i===QI.cur?L.total:it?it.units:0),0)}`:noRng(L);
+const unitNo=(L,f,k)=>L.free?((L.units.find(u=>u.id===k)||{}).no??'?'):noOff()+(f===1?k+1:L.n1+k+1);
 const jointKeys=L=>L.free?freeJoints(L.units).map(j=>j.key):jList(L).map(j=>j.f+':'+j.k);
 const FU_IC={
   uh:'<svg class="ico" viewBox="0 0 28 14" aria-hidden="true"><rect x="2" y="3" width="24" height="8" fill="#fff" stroke="#17201a" stroke-width="1.6"/></svg>',
@@ -219,7 +223,7 @@ function drawingSVG(L, lang, img){
       for(let k=0;k<count;k++){
         const x0=(first+k)*L.ux;
         rect(X(x0),Y(0),L.ux/s,L.uy/s,.45,'#fff');
-        const no=v.k==='p1'?k+1:L.n1+k+1, rr=Math.min(L.wt?3:4.2,L.ux/s/3.4), ncx=L.wt?x0+L.ux*0.12:x0+L.ux/2, ncy=L.wt?L.uy*0.8:L.uy/2;
+        const no=noOff()+(v.k==='p1'?k+1:L.n1+k+1), rr=Math.min(L.wt?3:4.2,L.ux/s/3.4), ncx=L.wt?x0+L.ux*0.12:x0+L.ux/2, ncy=L.wt?L.uy*0.8:L.uy/2;
         if(L.wt&&L.n1===1) continue;
         parts.push(`<circle cx="${X(ncx).toFixed(2)}" cy="${Y(ncy).toFixed(2)}" r="${rr.toFixed(2)}" fill="#fff" stroke="#111" stroke-width=".3"/>`);
         text(X(ncx),Y(ncy)+rr*0.34,String(no),rr*(no>9?0.85:1),'middle','font-weight="700"');
@@ -298,9 +302,9 @@ function drawingSVG(L, lang, img){
       const opsFront=(fl,k,x0,fz,last)=>elvFace(ctxE,{a0:x0,w:L.ux,zb:fz,H:L.H,base:true,inLab:fl===1&&k===0?(lang==='ja'?'内寸':lang==='en'?'Inside':'ภายใน'):'',items:elvItems(L,fl,k,'F',v=>x0+v,false),pockets:FK,dims:fl===1&&k===0,wtag:fl===1&&k===0,ctag:last,code:SCe});
       if(L.ct){ const corr=(X,Z,a0,w,zb,H)=>{ const n=Math.max(2,Math.round(w/280)); for(let j=1;j<n;j++){ const xx=X(a0+w*j/n); line(xx,Z(zb+30),xx,Z(zb+H-30),.07); } };   // a storage container: corrugated walls
         var ctFE=()=>{ for(let k=0;k<L.n1;k++) corr(X,Z,k*L.ux,L.ux,f1,L.H); }; }
-      for(let k=0;k<L.n1;k++){ const x0=k*L.ux; opsFront(1,k,x0,f1,k===L.n1-1&&!two); text(X(x0+250),Z(f1+L.H-450),'No.'+(k+1),fs,'start','font-weight="700"'); }
+      for(let k=0;k<L.n1;k++){ const x0=k*L.ux; opsFront(1,k,x0,f1,k===L.n1-1&&!two); text(X(x0+250),Z(f1+L.H-450),'No.'+(noOff()+k+1),fs,'start','font-weight="700"'); }
       if(two){
-        for(let k=0;k<L.n2;k++){ const x0=(first2+k)*L.ux; opsFront(2,k,x0,f2,false); text(X(x0+250),Z(f2+L.H-450),'No.'+(L.n1+k+1),fs,'start','font-weight="700"'); }
+        for(let k=0;k<L.n2;k++){ const x0=(first2+k)*L.ux; opsFront(2,k,x0,f2,false); text(X(x0+250),Z(f2+L.H-450),'No.'+(noOff()+L.n1+k+1),fs,'start','font-weight="700"'); }
         const r0=X(first2*L.ux), r1=X((first2+L.n2)*L.ux); line(r0,Z(f2+RAIL),r1,Z(f2+RAIL),.35); line(r0,Z(f2),r1,Z(f2),.35);
         const posts=Math.max(2,Math.round((r1-r0)/4)); for(let j=0;j<=posts;j++){ const xx=r0+(r1-r0)*j/posts; line(xx,Z(f2),xx,Z(f2+RAIL),.12); }
         rect(X(stX0),Z(f2),STW/s,f2/s,.25,'none'); for(let j=1;j<8;j++) line(X(stX0),Z(f2*j/8),X(stX0+STW),Z(f2*j/8),.1);
@@ -319,7 +323,7 @@ function drawingSVG(L, lang, img){
         var ctBE=()=>{ for(let k=0;k<L.n1;k++) corr(X,Z,k*L.ux,L.ux,f1,L.H); }; }
       for(let k=0;k<L.n1;k++){ const x0=k*L.ux, a0=RL-x0-L.ux;
         elvFace(ctxB,{a0,w:L.ux,zb:f1,H:L.H,base:true,items:elvItems(L,1,k,'B',v=>RL-(x0+v),true),pockets:FKb,wtag:k===0,ctag:k===0,code:SCb});
-        text(X(a0+250),Z(f1+L.H-450),'No.'+(k+1),fs,'start','font-weight="700"'); }
+        text(X(a0+250),Z(f1+L.H-450),'No.'+(noOff()+k+1),fs,'start','font-weight="700"'); }
       if(L.ct) ctBE();
       const xr=X(RL)+11; dimV(xr+5,Z(0),Z(f1+L.H+ROOF),mm(f1+L.H+ROOF)); dimH(X(0),X(RL),Z(0)+5,mm(RL));
     }
@@ -333,7 +337,7 @@ function drawingSVG(L, lang, img){
         if(L.sq){ elvKT(ctxF,{a0:x0,w:L.ux,z0:BI.h,z1:f1+L.H+ROOF,view:'F',items:elvItems(L,1,k,'F',q=>x0+q,false),code:SCf}); elvKT(ctxF,{a0:b0,w:L.ux,z0:BI.h,z1:f1+L.H+ROOF,view:'B'}); } else {
         elvFace(ctxF,{a0:x0,w:L.ux,zb:f1,H:L.H,items:elvItems(L,1,k,'F',q=>x0+q,false),pockets:false,wt:!!L.wt&&!L.cab,wta:L.wtt==='A',base:true,dims:k===0,wtag:k===0&&!L.cab&&L.wtt!=='A',ctag:k===L.n1-1,code:SCf});
         elvFace(ctxF,{a0:b0,w:L.ux,zb:f1,H:L.H,items:elvItems(L,1,k,'B',q=>a1+RL-(x0+q),true),pockets:false,wt:!!L.wt&&!L.cab,wta:L.wtt==='A',base:true,wtag:k===0,ctag:k===0,code:SCf}); }
-        if(L.n1>1){ text(X(x0+250),Z(f1+L.H-450),'No.'+(k+1),fs,'start','font-weight="700"'); text(X(b0+250),Z(f1+L.H-450),'No.'+(k+1),fs,'start','font-weight="700"'); }
+        if(L.n1>1||noOff()){ text(X(x0+250),Z(f1+L.H-450),'No.'+(noOff()+k+1),fs,'start','font-weight="700"'); text(X(b0+250),Z(f1+L.H-450),'No.'+(noOff()+k+1),fs,'start','font-weight="700"'); }
         }
       dimH(X(0),X(PW),Z(0)+5,mm(PW)); dimH(X(a1),X(FW),Z(0)+5,mm(PW));
       text(X(PW/2),Z(0)+9.6,t.fe,2,'middle'); text(X(a1+PW/2),Z(0)+9.6,t.be,2,'middle');
@@ -739,7 +743,7 @@ function quoteHTML(L,type,ed){
   let no=0; const lines=r.rows.map((x,i)=>x.hdr?`<tr class="qhd"><td></td><td></td><td><b>${esc(x.d[0])}</b></td><td></td><td></td>${DC?'<td></td>':''}${rent?'<td></td>':''}<td></td></tr>`:`<tr><td class="c">${++no}</td><td class="c"><b>${esc(x.code||'')}</b></td><td>${x.d.map((t,j)=>V.line(`r:${x.k||'i'+i}:${j}`,t,dv)).join('')}</td>
     <td class="r">${fmt(x.q)}&nbsp;&nbsp;${esc(q.u[x.u])}</td><td class="r">${x.note?'':pxCell(x,type,ed)}</td>${DC?`<td class="r">${dxCell(x,type,ed)}</td>`:''}${rent?`<td class="c">${x.note?esc(x.note):x.m?x.m+'&nbsp;&nbsp;'+q.u.mo:''}</td>`:''}<td class="r">${x.note&&!rent?esc(x.note):fmt2(x.a)}</td></tr>`).join('');
   const empties=Array.from({length:Math.max(1,9-r.rows.length)},(_,i)=>`<tr><td></td><td></td><td>${i===0?V.line('other',q.other,dv):''}</td><td></td><td></td>${DC?'<td></td>':''}${rent?'<td></td>':''}<td></td></tr>`).join('');
-  const remark=[...I.remark.split('\n').filter(s=>s.trim()), q.ref('D-'+docNo(),noRng(L))];
+  const remark=[...I.remark.split('\n').filter(s=>s.trim()), q.ref('D-'+docNo(),allRng(L))];
   const left=T2.left.map(([h,b],i)=>b==='BANK'&&!bankLines(lang).length?'':`<h4>${V.sp('th:'+i,h,1)}</h4>${b==='BANK'&&!bankLines(lang).length?'':b==='BANK'?`<p>${bankLines(lang).map(esc).join('<br>')}<br>${esc(q.bankAfter)}</p>`:b.map((s0,j)=>V.line(`tp:${i}:${j}`,s0.replace('LEAD',P.lead),x=>`<p>${x}</p>`)).join('')}`).join('');
   const c=q.cols;
   return `<div class="paper" lang="${lang}">
@@ -1032,7 +1036,7 @@ function docHTML(L,type){
       if(DC) c.push(x.dc>0?`<span style="color:#c00">${fmt2(x.dc)}</span>`:''); if(rent) c.push(x.note?esc(x.note):x.m?x.m+' '+q.u.mo:''); c.push(x.note&&!rent?esc(x.note):fmt2(x.a));
       return '<tr>'+c.map((v,k)=>`<td style="${td(k,k===0||k===1||k===iM?'text-align:center;':k===2?'':'text-align:right;')}">${v}</td>`).join('')+'</tr>'; }).join('');
   const hd=[q.cols[0],q.cols[1],q.cols[2],q.cols[3],rent?q.priceRent:q.priceSale].concat(DC?[DCOL[lang]||DCOL.th]:[]).concat(rent?[q.cols[4]]:[]).concat([q.cols[5]]);
-  const remark=[...I.remark.split('\n').filter(s=>s.trim()), q.ref('D-'+docNo(),noRng(L))];
+  const remark=[...I.remark.split('\n').filter(s=>s.trim()), q.ref('D-'+docNo(),allRng(L))];
   const left=T2.left.map(([h,b],i)=>b==='BANK'&&!bankLines(lang).length?'':`<p style="${P0(8.5,'margin-top:4pt')}"><b><u>${esc(V.tx('th:'+i,h))}</u></b></p><p style="${P0(8.5)}">${b==='BANK'?bankLines(lang).map(esc).join('<br>'):b.flatMap((s0,j)=>V.plain(`tp:${i}:${j}`,s0.replace('LEAD',P.lead))).map(esc).join('<br>')}</p>`).join('');
   const sumW=cw.slice(0,last-1).reduce((a,b)=>a+b,0), sum=(lab,val,bold)=>`<td style="${td(last-1)}">${bold?'<b>':''}${lab}${bold?'</b>':''}</td><td style="${td(last,'text-align:right;')}">${bold?'<b>':''}${val}${bold?'</b>':''}</td>`;
   return `<html><head><meta charset="utf-8"><style>@page{size:A4;margin:1.5cm}</style></head><body style="${F}">${head}
@@ -2068,7 +2072,7 @@ function eqEditorHTML(L){
     if(two){ P.push(`<rect x="${stX0}" y="${oy}" width="${STW}" height="${depth}" fill="#f6f6f6" stroke="#aaa" stroke-width="20"/>`);
       txt(stX0+STW/2,oy+depth/2,t.stair,220,'middle',`fill="#888" transform="rotate(-90 ${stX0+STW/2} ${oy+depth/2})"`); }
     for(let k=0;k<count;k++){
-      const x0=(k0+k)*ux, no=f===1?k+1:L.n1+k+1;
+      const x0=(k0+k)*ux, no=noOff()+(f===1?k+1:L.n1+k+1);
       EQB.push({f,k,x0,y0:oy});
       P.push(`<rect x="${x0}" y="${oy}" width="${ux}" height="${uy}" fill="#fff" stroke="#17201a" stroke-width="40"/>`);
       if(L.wt){ const bx=x0+ux*0.3, by=oy-430, br=L.cab?140:220;   // a toilet unit is full of fittings: its number sits outside, above the back wall
@@ -2116,7 +2120,7 @@ function eqEditorHTML(L){
     KINDS.map(tp=>`<tr><td>${eqIcon(tp)} ${esc(lab[tp])}</td><td>${c(tp,1)}</td>${two?`<td>${c(tp,2)}</td>`:''}<td><b>${c(tp)}</b></td></tr>`).join('')}</tbody></table>`;
   // copy one unit's layout to others
   const units=L.free?L.units.map(x=>({v:'1:'+x.id, no:x.no, fl:1})):[];
-  if(!L.free) [[1,L.n1],[2,L.n2]].forEach(([f,n])=>{ for(let k=0;k<n;k++) units.push({v:f+':'+k, no:f===1?k+1:L.n1+k+1, fl:f}); });
+  if(!L.free) [[1,L.n1],[2,L.n2]].forEach(([f,n])=>{ for(let k=0;k<n;k++) units.push({v:f+':'+k, no:noOff()+(f===1?k+1:L.n1+k+1), fl:f}); });
   if(!units.some(x=>x.v===E.src)) E.src=units.length?units[0].v:'1:0';
   const dsts=[['all',u.eqAll], ...(two?[['f1',u.eqAll1],['f2',u.eqAll2]]:[]), ...units.filter(x=>x.v!==E.src).map(x=>[x.v,`No.${x.no}${two?` (${x.fl===1?u.f1:u.f2})`:''}`])];
   if(!dsts.some(d=>d[0]===E.dst)) E.dst='all';
@@ -2130,12 +2134,12 @@ function eqEditorHTML(L){
   // doors / windows that overlap on the same wall
   const bad=new Set(); units.forEach(x=>{ const [f,k]=x.v.split(':').map(Number), os=vis.filter(e=>OPD[e.t]&&e.f===f&&e.k===k).map(e=>opSpan(e,L));
     os.forEach((a,i)=>os.slice(i+1).forEach(b=>{ if(a.w===b.w && a.a<b.b+50 && b.a<a.b+50) bad.add(x.no); })); });
-  const wHit=new Set(); vis.filter(e=>e.t==='wall').forEach(w=>{ const g=partGeo(w,L), ws=g.vert?['F','B']:['L','R'], no=L.free?(L.units.find(q=>q.id===w.k)||{}).no:(w.f===1?w.k+1:L.n1+w.k+1);
+  const wHit=new Set(); vis.filter(e=>e.t==='wall').forEach(w=>{ const g=partGeo(w,L), ws=g.vert?['F','B']:['L','R'], no=L.free?(L.units.find(q=>q.id===w.k)||{}).no:noOff()+(w.f===1?w.k+1:L.n1+w.k+1);
     if(vis.some(e=>OPD[e.t]&&e.f===w.f&&e.k===w.k&&(()=>{ const sp=opSpan(e,L); return ws.includes(sp.w)&&sp.a<g.c+PART_T/2+30&&sp.b>g.c-PART_T/2-30; })())) wHit.add(no); });
   const onJ=new Set();
   if(L.free) vis.forEach(e=>{ if(!EQ_WALL[e.t]) return; const q=L.units.find(x=>x.id===e.k), p=eqPlace(e,L), v=q&&freeAdj(L.units,q,p.w,(p.w==='L'||p.w==='R')?p.y:p.x); if(v&&jtK(jKey(q.id,v.id))==='open') onJ.add(q.no); });
   else vis.forEach(e=>{ if(!EQ_WALL[e.t]) return; const w=eqPlace(e,L).w, n=e.f===1?L.n1:L.n2;
-    if((w==='R'&&e.k<n-1&&jt(e.f,e.k)==='open')||(w==='L'&&e.k>0&&jt(e.f,e.k-1)==='open')) onJ.add(e.f===1?e.k+1:L.n1+e.k+1); });
+    if((w==='R'&&e.k<n-1&&jt(e.f,e.k)==='open')||(w==='L'&&e.k>0&&jt(e.f,e.k-1)==='open')) onJ.add(noOff()+(e.f===1?e.k+1:L.n1+e.k+1)); });
   const selE=EQ.find(x=>x.id===E.sel);
   return `<div class="seg eqtools${L.free?' free':''}" role="group" aria-label="${esc(u.tabEq)}">${tb(tools)}</div>
     <div class="seg eqtools eqtools2" role="group" aria-label="${esc(u.eqElec)}">${tb(tools2)}</div>
@@ -3540,7 +3544,7 @@ function libApply(id){
 /* ===== a quotation with several items (sales, 2026-12-04): e.g. 2 separate offices + a 2-room house + a toilet in one quotation.
    Each item is a whole design; the one on screen is QI.cur, the others are kept as snapshots (design + their quotation rows).
    The customer, the quotation details and the delivery are shared; delivery is counted once for all units. */
-let QI={items:[],cur:-1};
+QI={items:[],cur:-1};
 const QI_SHARED=new Set(['cust','cContact','cTel','cMail','cTax','cAddr','project','site','tOutP','tBackP','tDiscP','gDiscP','gDiscP']);
 const clone=o=>JSON.parse(JSON.stringify(o));
 function itemTitle(L){ const v=$('model').value+(twoRooms()?PICK2:''), o=$('modelPick')&&[...$('modelPick').options].find(x=>x.value===v), nm=o?o.textContent:$('model').value, u=U();
