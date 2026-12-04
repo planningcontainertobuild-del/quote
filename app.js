@@ -76,7 +76,7 @@ const REPS = load('ecosQuoteReps',{});
 /* unit colours, frame and walls chosen separately; "grey" is the standard grey-blue */
 const FRAME_C={ grey:{c:'#a1aac2', cast:'#8892a8'}, black:{c:'#2d3035', cast:'#1f2226'}, cream:{c:'#f5f1e5', cast:'#e8e2d2'}, brown:{c:'#6b4a33', cast:'#573b28'} };   // brown: KO only (user 2026-12-03)
 const WALL_C={ grey:{c:'#a1aac2', joint:'#8e97ae'}, lgrey:{c:'#cdd2dc', joint:'#b2b8c6'}, cream:{c:'#f5f1e5', joint:'#e1dacb'} };
-const S = { blk:false, mode:'row', dir:'short', joint:'dbl', frame:'grey', wall:'grey', base:'frame', stair:'L', tab:'drw', co:'ecos', confirmed:false, confirmedAt:null };
+const S = { blk:false, mode:'row', dir:'short', joint:'dbl', frame:'grey', wall:'grey', base:'frame', stair:'L', tab:'drw', co:'ecos', confirmed:true, confirmedAt:null };   // no approval step any more (user 2026-12-04): quotations can always be made
 /* ---------- free layout (one storey; user 2026-11-18) ----------
    Every unit is 3 × 6 m, placed on a 3 m grid, lying across ('h': 6 m left-right) or upright ('v': 6 m top-bottom on the plan).
    Unit numbers follow the order of FREE.units, starting at FREE.start. Doors, windows and equipment of a unit use f = 1 and k = the unit's id. */
@@ -449,8 +449,8 @@ function drwFrame(parts,line,text,L,lang,s,two){
   text(tx+cols[4]+3,ty+24.2,LB[10],1.9,'start','fill="#666"');
   text(tx+cols[4]+3,ty+31,LB[11],1.8,'start','fill="#444"'); line(tx+cols[4]+13,ty+31.4,tx+cols[5]-3,ty+31.4,.2);
   text(tx+cols[4]+3,ty+37.6,LB[12],1.8,'start','fill="#444"'); line(tx+cols[4]+13,ty+38,tx+cols[5]-22,ty+38,.2);
-  if(S.confirmed){ const sx=tx+cols[4]+52, sy=ty+11.2; parts.push(`<circle cx="${sx}" cy="${sy}" r="7.6" fill="none" stroke="#c0262d" stroke-width=".6"/>`); text(sx,sy-0.4,lang==='th'?'อนุมัติ':lang==='ja'?'確定':'OK',2.6,'middle','fill="#c0262d" font-weight="700"'); text(sx,sy+3.4,dstr(S.confirmedAt,lang),1.3,'middle','fill="#c0262d"'); }
-  else text(tx+cols[4]+33,ty+14,lang==='th'?'ยังไม่อนุมัติ':lang==='ja'?'未確定':'NOT APPROVED',2.4,'middle','fill="#999"');
+  if(false){ const sx=tx+cols[4]+52, sy=ty+11.2; parts.push(`<circle cx="${sx}" cy="${sy}" r="7.6" fill="none" stroke="#c0262d" stroke-width=".6"/>`); text(sx,sy-0.4,lang==='th'?'อนุมัติ':lang==='ja'?'確定':'OK',2.6,'middle','fill="#c0262d" font-weight="700"'); text(sx,sy+3.4,dstr(S.confirmedAt,lang),1.3,'middle','fill="#c0262d"'); }
+
   if(two) text(tx+cols[2]+3,ty+39,`1F No.1–${L.n1} / 2F No.${L.n1+1}–${L.total}`,1.9,'start','fill="#444"');
   text(408,292,lang==='ja'?'単位: mm':lang==='th'?'หน่วย: มม.':'Units: mm',2,'end','fill="#666"');
   return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 420 297" width="420mm" height="297mm"><rect x="0" y="0" width="420" height="297" fill="#fff"/><rect x="6" y="6" width="408" height="285" fill="none" stroke="#111" stroke-width=".6"/>${parts.join('')}</svg>`;
@@ -1057,7 +1057,7 @@ function docHTML(L,type){
 /* ---------- UI language (Thai / Japanese) ---------- */
 const UI = {
   ja:{h1:'図面・見積', sub:'手書きの配置図から、製作図と自社書式の見積書（PDF・Google ドキュメント）を作ります',
-    st1:'手書き図面を読む', st2:'製作図を確認・確定', st3:'見積書を出す', p1:'営業の手書き図面', drop:'写真を選ぶ（またはここにドロップ）', dropChange:'写真を替える',
+    st1:'手書き図面を読む', st2:'製作図を確認', st3:'見積書を出す', p1:'営業の手書き図面', drop:'写真を選ぶ（またはここにドロップ）', dropChange:'写真を替える',
     aiBtn:'AI で下書きどおりに作図', aiNote:'写真を入れると、台数・連結方向・2階・階段の位置を AI が読み取ります。読み取り結果は必ず下で確認してください。',
     aiReading:'読み取り中…', aiDone:'下書きどおりに作図しました。建具・電気タブで確認してください（下書きは図の下に薄く表示）。', aiDrawn:n=>`${n} か所を配置`, aiMemo:' メモ: ', aiDenied:'AI の読み取りが許可されていません。下の欄に手で入力してください。', aiFail:'読み取れませんでした。下の欄に手で入力してください。', aiNA:'この画面では AI の読み取りが使えません。下の欄に手で入力してください。',
     p2:'配置（ここから製作図を描きます）', model:'機種', h:'全体高さ (mm)', dir:'連結の向き（1台 3×6m）', dirLong:'6m 側で横に連結', dirShort:'3m 側で縦に連結',
@@ -1135,7 +1135,7 @@ const UI = {
     opStdNote:p=>p?`標準品：見積書に 1 枚 ${fmt(p)} バーツで出ます（「価格の設定」で変えられます）`:'標準品：ユニット価格に含みます（「価格の設定」で 1 枚の金額を入れると見積書に出ます）',
     files:{'3d':'3D',spec:'仕様書',drw:'製作図',rent:'レンタル見積',sale:'販売見積','all:rent':'レンタル見積+製作図','all:sale':'販売見積+製作図',both:'レンタル・販売見積','all:both':'レンタル・販売見積+製作図'}},
   th:{h1:'แบบและใบเสนอราคา', sub:'สร้างแบบผลิตและใบเสนอราคาตามแบบฟอร์มบริษัท (PDF・Google Docs) จากแบบร่างที่เซลส์วาดมือ',
-    st1:'อ่านแบบร่าง', st2:'ตรวจและอนุมัติแบบผลิต', st3:'ออกใบเสนอราคา', p1:'แบบร่างจากเซลส์', drop:'เลือกรูป (หรือลากมาวางที่นี่)', dropChange:'เปลี่ยนรูป',
+    st1:'อ่านแบบร่าง', st2:'ตรวจแบบผลิต', st3:'ออกใบเสนอราคา', p1:'แบบร่างจากเซลส์', drop:'เลือกรูป (หรือลากมาวางที่นี่)', dropChange:'เปลี่ยนรูป',
     aiBtn:'ให้ AI วาดแบบตามแบบร่าง', aiNote:'ใส่รูปแบบร่างแล้วกดปุ่มนี้ AI จะวาดแบบให้ตามแบบร่าง: รุ่น จำนวนตู้ การวางตู้ (เรียงแถวหรือวางอิสระ) ประตู หน้าต่าง แอร์ ไฟ ปลั๊ก ห้องน้ำ ฉากกั้น ตามตำแหน่งที่วาดมา ตรวจแบบทุกครั้ง ลากแก้ได้',
     aiReading:'กำลังอ่าน…', aiDone:'วาดตามแบบร่างแล้ว กรุณาตรวจแบบในแท็บ ประตู・หน้าต่าง・ไฟ・แอร์ (รูปแบบร่างอยู่ใต้ผังจางๆ ให้เทียบ) ลากแก้ได้', aiDrawn:n=>`วางของตามแบบร่าง ${n} จุด`, aiMemo:' หมายเหตุ: ', aiDenied:'ไม่ได้รับอนุญาตให้ใช้ AI กรุณากรอกข้อมูลเองด้านล่าง', aiFail:'อ่านแบบไม่ได้ กรุณากรอกข้อมูลเองด้านล่าง', aiNA:'หน้านี้ใช้ AI อ่านแบบไม่ได้ กรุณากรอกข้อมูลเองด้านล่าง',
     p2:'การวางตู้ (ใช้วาดแบบผลิต)', model:'รุ่น', h:'ความสูงรวม (มม.)', dir:'ทิศทางการต่อ (ตู้ 3×6 ม.)', dirLong:'ต่อด้านยาว 6 ม. (เรียงข้างกัน)', dirShort:'ต่อด้านสั้น 3 ม. (เรียงต่อท้าย)',
@@ -1213,7 +1213,7 @@ const UI = {
     opStdNote:p=>p?`แบบมาตรฐาน: ขึ้นในใบเสนอราคาบานละ ${fmt(p)} บาท (แก้ได้ที่ "ตั้งค่าราคา")`:'แบบมาตรฐาน: รวมในราคาตู้แล้ว (ถ้าใส่ราคาต่อบานใน "ตั้งค่าราคา" จะขึ้นในใบเสนอราคา)',
     files:{'3d':'3D',spec:'รายการประกอบแบบ',drw:'แบบผลิต',rent:'ใบเสนอราคาเช่า',sale:'ใบเสนอราคาขาย','all:rent':'ใบเสนอราคาเช่า+แบบผลิต','all:sale':'ใบเสนอราคาขาย+แบบผลิต',both:'ใบเสนอราคาเช่าและขาย','all:both':'ใบเสนอราคาเช่าและขาย+แบบผลิต'}},
   en:{h1:'Drawings & Quotations', sub:'From a hand-drawn layout sketch to the shop drawing and a quotation in the company format (PDF / Google Docs)',
-    st1:'Read the sketch', st2:'Check and approve the shop drawing', st3:'Issue the quotation', p1:'Sales sketch', drop:'Choose a photo (or drop it here)', dropChange:'Change the photo',
+    st1:'Read the sketch', st2:'Check the shop drawing', st3:'Issue the quotation', p1:'Sales sketch', drop:'Choose a photo (or drop it here)', dropChange:'Change the photo',
     aiBtn:'Let AI draw the plan from the sketch', aiNote:'Add the sketch and press this: AI draws the plan from it (model, units, row or free layout, doors, windows, A/C, lights, outlets, bathrooms, partitions where they are drawn). Always check it; drag to fix.',
     aiReading:'Reading…', aiDone:'Drawn from the sketch. Please check it on the Doors · windows · electrical · A/C tab (the sketch is faint under the plan); drag to fix.', aiDrawn:n=>`${n} items placed from the sketch.`, aiMemo:' Note: ', aiDenied:'AI reading is not allowed. Please fill in the fields below by hand.', aiFail:'Could not read the sketch. Please fill in the fields below by hand.', aiNA:'AI reading is not available on this screen. Please fill in the fields below by hand.',
     p2:'Layout (the shop drawing is drawn from this)', model:'Model', h:'Overall height (mm)', dir:'Joining direction (unit 3 × 6 m)', dirLong:'Side by side on the 6 m side', dirShort:'End to end on the 3 m side',
@@ -1381,7 +1381,7 @@ function showRemark(){ const l=dLang(); $('remark').value = REMARK[l] ?? QL[l].r
 $('remark').addEventListener('input',()=>{ REMARK[dLang()]=$('remark').value; save('ecosQuoteRemark',REMARK); render(); });
 
 function setSeg(a,b,on){ $(a).setAttribute('aria-pressed',on); $(b).setAttribute('aria-pressed',!on); }
-function unconfirm(){ S.confirmed=false; S.confirmedAt=null; }
+function unconfirm(){}
 
 function render(){
   const L=layout(), lang=dLang(), u=U();
@@ -1395,7 +1395,7 @@ function render(){
   if(!S.confirmed && (S.tab==='rent'||S.tab==='sale')) S.tab='drw';
   const box0=$('sheetbox');
   $('tabDrw').setAttribute('aria-selected',S.tab==='drw'); $('tabRent').setAttribute('aria-selected',S.tab==='rent'); $('tabSale').setAttribute('aria-selected',S.tab==='sale');
-  $('confirmBtn').textContent = S.confirmed ? u.confirmed(dstr(S.confirmedAt,UL)) : u.confirm;
+  $('confirmBtn').textContent = u.confirm;
   $('confirmBtn').disabled = S.confirmed;
   $('pdfAllBtn').disabled = !S.confirmed; $('gdocBtn').disabled = !S.confirmed || S.tab==='drw' || S.tab==='3d' || S.tab==='elec' || S.tab==='spec';
   $('skGo').disabled=!SK.src;
