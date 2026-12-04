@@ -691,18 +691,28 @@ const twoRooms=()=>{ const m=$('model')&&$('model').value; return AC_STD.has(m)&
    one "ไป - กลับ" delivery row when both ways cost the same, the delivery discount as its own red row */
 const RMK_DMG={th:'--- ความเสียหายที่เกิดจากการเช่า จะเป็นความรับผิดชอบของทางลูกค้า ---', ja:'--- レンタル期間中の損傷はお客様のご負担となります ---'};
 const Q_CODE={'W-H':'WH','W-L':'WL','P-H':'PH','C-H':'CH','WT-A':'WT','WT-B':'WT','WT-C':'WT','KT-S':'KT','KT-W':'KT','TW2':'TW','GB1':'GH','GB2':'GH','GB3':'GH'};
-const WALK_TH=(L,rent)=>[(rent?'ค่าเช่า ':'')+'ชุดบันไดพร้อมระเบียงทางเดิน', L.sep?`- แยกชุด ชุดละ 1 ตู้บน`:`- ระเบียงทางเดินชั้น 2 พร้อมราวกันตก (ตู้หมายเลข ${L.n2===1?L.n1+1+noOff():(L.n1+1+noOff())+'–'+(L.total+noOff())})`, '- บันไดเหล็ก 1 ชุด'];
+const WALK_TH=(L,rent)=>[(rent?'ค่าเช่า ':'')+'ระเบียง บันได'+(L.sep?' (แยกชุด)':'')];   // short, like the sales' own sheets (user 2026-12-04)
 function qTidy(rows,L,type,lang){ const th=lang!=='ja', rent=type==='rent', at=k=>rows.findIndex(r=>r.k===k);
-  rows.forEach(r=>{ if(r.k==='unit'&&r.code) r.code=Q_CODE[r.code]||r.code; });
+  if(S.co==='ecos') rows.forEach(r=>{ if(r.k==='unit'&&r.code) r.code=Q_CODE[r.code]||r.code; });
   const u=rows.find(r=>r.k==='unit');
-  if(u&&!L.free&&!L.sep&&!L.cab&&!L.gb&&!L.wt&&(L.n1>1||L.n2)){ const s=[L.uy/1000,L.n1*L.ux/1000].sort((a,b)=>a-b).map(v=>v.toFixed(2)).join(' x ');
+  if(S.co==='ecos'&&u&&!L.free&&!L.sep&&!L.cab&&!L.gb&&!L.wt&&(L.n1>1||L.n2)){ const s=[L.uy/1000,L.n1*L.ux/1000].sort((a,b)=>a-b).map(v=>v.toFixed(2)).join(' x ');
     u.d=[...u.d, th?`- ประกอบติดตั้ง เป็นขนาด ${s} ม.${L.n2?' ต่อสองชั้น':''} (ผลิตตามแบบ)`:`・連結設置 ${s.replace(' x ',' × ')} m${L.n2?'（2段積み）':''}（図面どおり製作）`]; }
   if(rent&&at('walk')>=0&&at('dep')>=0){ const [w]=rows.splice(at('walk'),1); rows.splice(at('dep')+1,0,w); }
   if(rent){ const a=at('trip'), b=at('tripB');
     if(a>=0&&b>=0&&rows[a].p===rows[b].p&&rows[a].q===rows[b].q){ const x=rows[a]; x.rt=1; x.q=x.q*2; x.d=[th?'ค่าบริการขนส่ง ไป - กลับ โดยรถหกล้อ ติดเครน :':'運送費 往復（6輪クレーン付きトラック）：', L.site]; rows.splice(b,1); }
     const c=at('tripWS'), d=at('tripWSB');
-    if(c>=0&&d>=0&&rows[c].p===rows[d].p&&rows[c].q===rows[d].q){ const x=rows[c]; x.rt=1; x.q=x.q*2; x.d=[th?'ค่าบริการขนส่ง ไป - กลับ ชุดบันไดพร้อมระเบียงทางเดิน':'2階通路・階段 運送 往復']; rows.splice(d,1); } }
-  else { const c=at('tripWS'); if(c>=0&&th) rows[c].d=['ค่าขนส่ง ชุดบันไดพร้อมระเบียงทางเดิน']; } }
+    if(c>=0&&d>=0&&rows[c].p===rows[d].p&&rows[c].q===rows[d].q){ const x=rows[c]; x.rt=1; x.q=x.q*2; x.d=[th?'ค่าบริการขนส่ง ไป - กลับ ระเบียง บันได':'2階通路・階段 運送 往復']; rows.splice(d,1); } }
+  else { const c=at('tripWS'); if(c>=0&&th) rows[c].d=['ค่าขนส่ง ระเบียง บันได']; }
+  if(rent&&th) rows.forEach(r=>{   // compact rows (sales' sheet): no unit numbers, "พร้อม…" on the same line, sleepers one line
+    let d=r.d.map(t=>String(t).replace(/\s*\((?:ตู้)?(?:ชั้น 2 )?(?:ตู้)?หมายเลข[^)]*\)/g,'').trim()).filter(Boolean);
+    if(r.k==='unit'&&d.length>1&&/^พร้อม/.test(d[1])) d=[d[0]+' '+d[1],...d.slice(2)];
+    if(r.k==='sleep') d=d.slice(0,1);
+    r.d=d; }); }
+/* note lines under the rent rows, as on the sales' sheet */
+function qNotes(type,lang,r){ if(type!=='rent'||lang==='ja') return []; const m=(r.rows.find(x=>x.m)||{}).m||0, out=[': หน้างานพร้อมยกวาง พื้นที่โล่งแจ้ง ไม่มีสิ่งกีดขวาง หรือ อุปสรรคในการยก'];
+  if(r.rows.some(x=>x.k==='sleep'||x.k0==='sleep')) out.push(': ห้ามนำเหล็กมาวางเป็นฐานรองตู้');
+  if(m>0) out.push(`: ราคาที่แจ้งเป็นราคาเช่า ${m} เดือนขึ้นไป ถ้าผู้เช่าเช่าไม่ครบ ${m} เดือน ทางบริษัทจะไม่คืนเงินมัดจำ`,': หากไม่มีการแจ้งคืน จะถือว่าเช่าต่อเนื่องจนกว่าบริษัทรับตู้คืนเรียบร้อยแล้ว');
+  return out; }
 const TRIP_K=new Set(['trip','tripB','tripWS','tripWSB']);
 /* the delivery discount (per trip) and the overall discount: red rows of their own under the delivery (company sheet) */
 function qDiscRows(rows,lang){ const ja=lang==='ja', v=id=>{ const e=$(id), t=e?e.value.trim():''; return t!==''&&isFinite(+t)?Math.max(0,+t):0; };
@@ -724,7 +734,7 @@ function calc(L,type,lang){
     if(L.acRent) AC_SZ.forEach(b=>{ const q=(L.acBy||{})[b]||0; if(q){ const d=R.ac(true); rows.push({k:b==='18'?'ac':'ac'+b,d:[d[0]+(acBrandTx()?` ${lang==='ja'?'':'ยี่ห้อ '}${acBrandTx()}`:'')+` ${btuTx(b)}`,...d.slice(1)],q,u:'ac',p:nOr('rAcP'+b,+P.rAc||0),m:L.months}); } });   // price per A/C typed by sales (2026-12-04), blank = standard   // one row per size
     rows.push(...opQuoteRows(L,lang),...bathQuoteRows(L,lang),...wallQuoteRows(L,lang));
     rows.push({k:'dep',d:R.dep,q:L.total,u:'unit',p:depA});
-    if(L.n2){ const sets=L.sep?L.n2:1, per=L.n2/sets; rows.push({k:'depW',d:[th?'ค่ามัดจำ ชุดบันไดพร้อมระเบียงทางเดิน':'2階通路・階段 保証金（1式）'],q:sets,u:'set',p:nOr('depWP',+P.depWalk||0)*per+nOr('depSP',+P.depStair||0)}); }
+    if(L.n2){ const sets=L.sep?L.n2:1, per=L.n2/sets; rows.push({k:'depW',d:[th?'ค่ามัดจำระเบียง บันได':'2階通路・階段 保証金（1式）'],q:sets,u:'set',p:nOr('depWP',+P.depWalk||0)*per+nOr('depSP',+P.depStair||0)}); }
 
     rows.push({k:'sleep',d:R.sleeperR,q:L.n1,u:'set',p:0,note:R.lend});
     rows.push({k:'trip',d:tripTx(false,L.site),q:loads,u:'trip',p:tOut});   // delivery and return priced apart (user 2026-12-01)
@@ -780,7 +790,7 @@ function quoteHTML(L,type,ed){
   const lang=dLang(), q=qlFor(lang,QI.items.length>1?null:L), co=CO[S.co], I=qinfo(), r=calcQ(L,type,lang), T2=q.terms[type], rent=type==='rent', V=qeView(type,lang,!!ed), dv=x=>`<div>${x}</div>`, DC=r.rows.some(x=>x.dc>0)||(!!ed&&DC_ON);
   let no=0; const lines=r.rows.map((x,i)=>x.neg?`<tr class="qneg"><td></td><td></td><td>${x.d.map(esc).join('<br>')}</td><td></td><td></td>${DC?'<td></td>':''}${rent?'<td></td>':''}<td class="r">${fmt2(x.a)}</td></tr>`:x.hdr?`<tr class="qhd"><td></td><td></td><td><b>${esc(x.d[0])}</b></td><td></td><td></td>${DC?'<td></td>':''}${rent?'<td></td>':''}<td></td></tr>`:`<tr><td class="c">${++no}</td><td class="c"><b>${esc(x.code||'')}</b></td><td>${x.d.map((t,j)=>V.line(`r:${x.k||'i'+i}:${j}`,t,dv)).join('')}</td>
     <td class="r">${ed&&x.k&&QX_OK.has(x.k)&&!x.rt?qxCell(x,type):fmt(x.q)}&nbsp;&nbsp;${esc(q.u[x.u])}</td><td class="r">${x.note?'':pxCell(x,type,ed)}</td>${DC?`<td class="r">${dxCell(x,type,ed)}</td>`:''}${rent?`<td class="c">${x.note?esc(x.note):x.m?x.m+'&nbsp;&nbsp;'+q.u.mo:''}</td>`:''}<td class="r">${x.note&&!rent?esc(x.note):fmt2(x.a)}</td></tr>`).join('');
-  const empties=Array.from({length:Math.max(1,9-r.rows.length)},(_,i)=>`<tr${i===0?' class="qoth"':''}><td></td><td></td><td>${i===0?V.line('other',q.other,dv):''}</td><td></td><td></td>${DC?'<td></td>':''}${rent?'<td></td>':''}<td></td></tr>`).join('');
+  const QN=qNotes(type,lang,r), empties=Array.from({length:Math.max(QN.length+1,9-r.rows.length)},(_,i)=>`<tr${i===QN.length?' class="qoth"':''}><td></td><td></td><td>${i<QN.length?esc(QN[i]):i===QN.length?V.line('other',q.other,dv):''}</td><td></td><td></td>${DC?'<td></td>':''}${rent?'<td></td>':''}<td></td></tr>`).join('');
   const remark=[...I.remark.split('\n').filter(s=>s.trim()), q.ref('D-'+docNo(),allRng(L))];
   const left=T2.left.map(([h,b],i)=>b==='BANK'&&!bankLines(lang).length?'':`<h4>${V.sp('th:'+i,h,1)}</h4>${b==='BANK'&&!bankLines(lang).length?'':b==='BANK'?`<p>${bankLines(lang).map(esc).join('<br>')}<br>${esc(q.bankAfter)}</p>`:b.map((s0,j)=>V.line(`tp:${i}:${j}`,s0.replace('LEAD',P.lead),x=>`<p>${x}</p>`)).join('')}`).join('');
   const c=q.cols;
@@ -804,7 +814,7 @@ function quoteHTML(L,type,ed){
     <table class="it"><colgroup><col style="width:42px"><col style="width:40px"><col><col style="width:${DC?58:62}px"><col style="width:${DC?(rent?80:90):(rent?84:96)}px">${DC?`<col style="width:${rent?66:74}px">`:''}${rent?'<col style="width:64px">':''}<col style="width:86px"></colgroup>
       <thead><tr><th>${c[0]}</th><th>${c[1]}</th><th>${c[2]}</th><th>${c[3]}</th><th>${rent?q.priceRent:q.priceSale}</th>${DC?`<th>${DCOL[lang]||DCOL.th}</th>`:''}${rent?`<th>${c[4]}</th>`:''}<th>${c[5]}</th></tr></thead>
       <tbody>${lines}${empties}</tbody></table>
-    <table class="ft"><tr><td rowspan="3" style="width:62%"><b>${q.note}</b>&nbsp; ${rent?`<span class="rmk-red">${esc(RMK_DMG[lang]||RMK_DMG.th)}</span><br>`:''}${remark.map(esc).join('<br>')}</td><td>${q.sub}</td><td class="r">${fmt2(r.sub)}</td></tr>
+    <table class="ft"><tr><td rowspan="3" style="width:62%"><b>${q.note}</b>&nbsp; ${rent&&S.co==='ecos'?`<span class="rmk-red">${esc(RMK_DMG[lang]||RMK_DMG.th)}</span><br>`:''}${remark.map(esc).join('<br>')}</td><td>${q.sub}</td><td class="r">${fmt2(r.sub)}</td></tr>
       <tr><td>${q.vat}</td><td class="r">${fmt2(r.vat)}</td></tr><tr class="g"><td>${q.total}</td><td class="r">${fmt2(r.total)}</td></tr></table>
     <div class="terms"><div>${left}</div><div><h4>${V.sp('tt',T2.title,1)}</h4><ol>${T2.items.map((s0,i)=>V.line('ti:'+i,s0,x=>`<li>${x}</li>`)).join('')}</ol></div></div>
     <div class="sg">
@@ -1086,8 +1096,8 @@ function docHTML(L,type){
     <table style="width:${W}pt;border-collapse:collapse" width="${Math.round(W*4/3)}">${cg([82,188,62,178])}${info}</table>
     <p style="${P0(9.5,'margin:4pt 0')}">${V.plain('intro',q.intro).map(esc).join('<br>')}</p>
     <table style="width:${W}pt;border-collapse:collapse" width="${Math.round(W*4/3)}">${cg(cw)}<tr>${hd.map((h,k)=>`<td style="${td(k,'text-align:center;background-color:#f2f2f2;')}"><b>${h}</b></td>`).join('')}</tr>
-      ${rows}<tr>${cw.map((w,k)=>`<td style="${td(k)}">${k===2?V.plain('other',q.other).map(esc).join('<br>'):''}</td>`).join('')}</tr>
-      <tr><td colspan="${nC-2}" rowspan="3" style="${cell(sumW,'font-size:9pt;')}"><b>${q.note}</b> ${rent?`<span style="color:#c00">${esc(RMK_DMG[lang]||RMK_DMG.th)}</span><br>`:''}${remark.map(esc).join('<br>')}</td>${sum(q.sub,fmt2(r.sub))}</tr>
+      ${rows}${qNotes(type,lang,r).map(t=>`<tr>${cw.map((w,k)=>`<td style="${td(k)}">${k===2?esc(t):''}</td>`).join('')}</tr>`).join('')}<tr>${cw.map((w,k)=>`<td style="${td(k)}">${k===2?V.plain('other',q.other).map(esc).join('<br>'):''}</td>`).join('')}</tr>
+      <tr><td colspan="${nC-2}" rowspan="3" style="${cell(sumW,'font-size:9pt;')}"><b>${q.note}</b> ${rent&&S.co==='ecos'?`<span style="color:#c00">${esc(RMK_DMG[lang]||RMK_DMG.th)}</span><br>`:''}${remark.map(esc).join('<br>')}</td>${sum(q.sub,fmt2(r.sub))}</tr>
       <tr>${sum(q.vat,fmt2(r.vat))}</tr><tr>${sum(q.total,fmt2(r.total),1)}</tr></table>
     <table style="width:${W}pt;border-collapse:collapse;margin-top:6pt"><tr><td style="${cell(255)}">${left}</td>
       <td style="${cell(255)}"><p style="${P0(8.5,'margin-top:4pt')}"><b><u>${esc(V.tx('tt',T2.title))}</u></b></p><p style="${P0(8.5)}">${T2.items.flatMap((s0,i)=>V.plain('ti:'+i,s0)).map((t,i)=>`${i+1}. ${esc(t)}`).join('<br>')}</p></td></tr></table>
@@ -3659,7 +3669,8 @@ function calcQ(L,type,lang){ const r0=calc(L,type,lang);
     QI.items.forEach((it,i)=>{ const cur=i===QI.cur, rs=cur?r0.rows:clone((it.rows[type]||{})[lang]||(it.rows[type]||{}).th||[]); units+=cur?L.total:it.units;
       rs.forEach(x=>{ const k=x.k||x.k0; if(x.neg||k==='trip'||k==='tripB') return; if(!cur){ x.k0=k; x.k=null; x.fixed=1; } (TRIP_K.has(k)?tail:rows).push(x); }); });
     const per=Math.max(1,Math.round(P.tPer)), loads=Math.ceil(units/per);
-    r0.rows.filter(x=>x.k==='trip'||x.k==='tripB').forEach(x=>rows.push({...x,q:loads*(x.rt?2:1)}));
+    if(type==='rent'){ const sl=rows.filter(x=>(x.k||x.k0)==='sleep'); if(sl.length>1){ const t=sl.reduce((a,x)=>a+x.q,0), f={...sl[0],q:t,k:null,k0:'sleep',fixed:1,d:[lang==='ja'?sl[0].d[0]:'หมอนรองตู้ ขนาด 10 cm.( จำนวน 6 ก้อน ต่อตู้ )']}; rows=rows.filter(x=>!sl.includes(x)); rows.push(f); } }
+    const nt=rows.length; r0.rows.filter(x=>x.k==='trip'||x.k==='tripB').forEach(x=>rows.push({...x,q:loads*(x.rt?2:1)}));
     rows.push(...tail); qDiscRows(rows,lang); }
   rows.forEach(x=>{ x.a=x.q*(x.p-(x.dc||0))*(x.m||1); });
   const sub=rows.reduce((t,x)=>t+x.a,0), vat=Math.round(sub*7)/100, total=sub+vat, monthly=rows.filter(x=>x.m).reduce((t,x)=>t+x.q*(x.p-(x.dc||0)),0);
