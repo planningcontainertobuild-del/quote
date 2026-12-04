@@ -695,13 +695,13 @@ function calc(L,type,lang){
   if(rent){
     rows.push({k:'unit',code:L.code,d:colLine(tankLine(L.wt?R.wtRent(hm,noRng(L),wtInfo(L)):L.gb?R.gbRent(hm,noRng(L),gbZ(L)):(L.ct?ctTxt(true,lang,noRng(L)):bhTxt(R.unitRent(hm,noRng(L)),L)),L,lang),lang),q:L.total,u:'unit',p:L.wt?(+P['r'+L.model+(baseInfo(L).lit?'_T':'')]||0):L.gb||L.bh?(+P['r'+L.model]||0):P.rUnit,m:L.months});
     if(RKIND_OK(L)&&$('rKind')&&$('rKind').value==='part'){ rows[0].p=+P.rPart||0; rows[0].d=rows[0].d.map(x=>x.replace('พร้อมระบบไฟฟ้าและเครื่องปรับอากาศ','แบบกั้นครึ่ง 1 ตู้ได้ห้องพัก 2 ห้อง พร้อมระบบไฟฟ้า').replace('電気設備・エアコン付き','半分仕切り 2 室・電気設備付き（エアコンなし）')); }
-    if(L.n2&&L.sep) rows.push({k:'walk',d:[th?'ชุดระเบียงทางเดินชั้น 2 พร้อมราวกันตก + บันไดเหล็ก (แยกชุด)':'2階通路（手すり付き）＋鉄骨階段 1式（セット別）'],q:L.n2,u:'set',p:(+P.rWalk||0)+(+P.rStair||0),m:L.months});   // separate sets: walkway + stairs as one set each
-    else if(L.n2){ rows.push({k:'walk',d:R.walk(L.n1+1,L.total,true),q:L.n2,u:'unit',p:P.rWalk,m:L.months}); rows.push({k:'stair',d:R.stair(true),q:1,u:'set',p:P.rStair,m:L.months}); }
+    if(L.n2){ const sets=L.sep?L.n2:1, per=L.n2/sets; rows.push({k:'walk',d:(th?['ชุดระเบียงทางเดินชั้น 2 พร้อมราวกันตก + บันไดเหล็ก',...(L.sep?['(แยกชุด ชุดละ 1 ตู้บน)']:[`(ตู้ชั้น 2 หมายเลข ${L.n2===1?L.n1+1+noOff():(L.n1+1+noOff())+'–'+(L.total+noOff())})`])]:['2階通路（手すり付き）＋鉄骨階段 1式',...(L.sep?['（セット別）']:[])]),q:sets,u:'set',p:(+P.rWalk||0)*per+(+P.rStair||0),m:L.months}); }   // walkway + stairs as one set (user 2026-12-04)
+
     if(L.acRent) AC_SZ.forEach(b=>{ const q=(L.acBy||{})[b]||0; if(q){ const d=R.ac(true); rows.push({k:b==='18'?'ac':'ac'+b,d:[d[0]+(acBrandTx()?` ${lang==='ja'?'':'ยี่ห้อ '}${acBrandTx()}`:'')+` ${b==='18'?'18,000':b==='12'?'12,000':'9,000'} BTU`,...d.slice(1)],q,u:'ac',p:nOr('rAcP'+b,+P.rAc||0),m:L.months}); } });   // price per A/C typed by sales (2026-12-04), blank = standard   // one row per size
     rows.push(...opQuoteRows(L,lang),...bathQuoteRows(L,lang),...wallQuoteRows(L,lang));
     rows.push({k:'dep',d:R.dep,q:L.total,u:'unit',p:depA});
-    if(L.n2&&L.sep) rows.push({k:'depW',d:[th?'ค่ามัดจำชุดระเบียง + บันได':'通路・階段 保証金（1式）'],q:L.n2,u:'set',p:nOr('depWP',+P.depWalk||0)+nOr('depSP',+P.depStair||0)});
-    else if(L.n2){ rows.push({k:'depW',d:[th?'ค่ามัดจำทางเดินชั้น 2 พร้อมราวกันตก (ระเบียง)':'2階通路（手すり付き）保証金'],q:L.n2,u:'set',p:nOr('depWP',+P.depWalk||0)}); rows.push({k:'depS',d:[th?'ค่ามัดจำบันไดเหล็ก':'鉄骨階段 保証金'],q:1,u:'set',p:nOr('depSP',+P.depStair||0)}); }   // deposits for the walkway and the stairs (user 2026-12-04)
+    if(L.n2){ const sets=L.sep?L.n2:1, per=L.n2/sets; rows.push({k:'depW',d:[th?'ค่ามัดจำชุดระเบียงทางเดินชั้น 2 + บันได':'2階通路・階段 保証金（1式）'],q:sets,u:'set',p:nOr('depWP',+P.depWalk||0)*per+nOr('depSP',+P.depStair||0)}); }
+
     rows.push({k:'sleep',d:R.sleeperR,q:L.n1,u:'set',p:0,note:R.lend});
     rows.push({k:'trip',d:tripTx(false,L.site),q:loads,u:'trip',p:tOut});   // delivery and return priced apart (user 2026-12-01)
     rows.push({k:'tripB',d:tripTx(true,L.site),q:loads,u:'trip',p:tBack});
@@ -712,8 +712,8 @@ function calc(L,type,lang){
     if(RKIND_OK(L)&&twoRooms()) rows[0].d=rows[0].d.map(x=>x.replace('พร้อมระบบไฟฟ้าและเครื่องปรับอากาศ','แบบกั้นครึ่ง 1 ตู้ได้ห้องพัก 2 ห้อง พร้อมระบบไฟฟ้า').replace('พร้อมระบบไฟฟ้า','แบบกั้นครึ่ง 1 ตู้ได้ห้องพัก 2 ห้อง พร้อมระบบไฟฟ้า').replace('電気設備付き','半分仕切り 2 室・電気設備付き'));
     { const pk=pkgOf(L); if(pk==='0') rows[0].d=rows[0].d.map(x=>x.replace('พร้อมระบบไฟฟ้า','ไม่รวมระบบไฟฟ้า').replace('電気設備付き','電気設備なし'));
       if(AC_STD.has(L.model)&&saleAcIn(L)) rows[0].d=rows[0].d.map(x=>x.replace('พร้อมระบบไฟฟ้า','พร้อมระบบไฟฟ้าและเครื่องปรับอากาศ').replace('電気設備付き','電気設備・エアコン付き')); }
-    if(L.n2&&L.sep) rows.push({k:'walk',d:[th?'ชุดระเบียงทางเดินชั้น 2 พร้อมราวกันตก + บันไดเหล็ก (แยกชุด)':'2階通路（手すり付き）＋鉄骨階段 1式（セット別）'],q:L.n2,u:'set',p:(+P.sWalk||0)+(+P.sStair||0)});
-    else if(L.n2){ rows.push({k:'walk',d:R.walk(L.n1+1,L.total,false),q:L.n2,u:'unit',p:P.sWalk}); rows.push({k:'stair',d:R.stair(false),q:1,u:'set',p:P.sStair}); }
+    if(L.n2){ const sets=L.sep?L.n2:1, per=L.n2/sets; rows.push({k:'walk',d:(th?['ชุดระเบียงทางเดินชั้น 2 พร้อมราวกันตก + บันไดเหล็ก',...(L.sep?['(แยกชุด ชุดละ 1 ตู้บน)']:[`(ตู้ชั้น 2 หมายเลข ${L.n2===1?L.n1+1+noOff():(L.n1+1+noOff())+'–'+(L.total+noOff())})`])]:['2階通路（手すり付き）＋鉄骨階段 1式',...(L.sep?['（セット別）']:[])]),q:sets,u:'set',p:(+P.sWalk||0)*per+(+P.sStair||0)}); }
+
     { const by=saleAcIn(L)?(L.acBy||{}):(L.acAll||{});   // sale: per size; a package with A/C has one per unit in the unit price
       AC_SZ.forEach(b=>{ const q=by[b]||0; if(q) rows.push({k:b==='18'?'ac':'ac'+b,d:[R.ac(false)[0]+(acBrandTx()?` ${lang==='ja'?'':'ยี่ห้อ '}${acBrandTx()}`:'')+` ${b==='18'?'18,000':b==='12'?'12,000':'9,000'} BTU`],q,u:'ac',p:nOr('sAcP'+b,acStdS(b))}); }); }
     rows.push(...saleDrawnRows(L,lang));
