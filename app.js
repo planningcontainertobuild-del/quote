@@ -557,7 +557,7 @@ const QL = {
       intro:'บริษัทฯ ขอขอบคุณท่านที่ให้ความไว้วางใจในการเลือกใช้บริการ/ผลิตภัณฑ์ของบริษัท และยินดีที่จะเสนอราคาตามรายการดังต่อไปนี้',
       cols:['ลำดับ','รุ่น','รายละเอียด','จำนวน','จำนวน/เดือน','จำนวนเงิน'], priceRent:'ราคาค่าเช่า/ตู้', priceSale:'ราคา/ตู้',
       u:{unit:'ตู้',set:'ชุด',trip:'เที่ยว',ac:'เครื่อง',mo:'เดือน',pc:'บาน',room:'ห้อง',lot:'รายการ'}, other:': รายการนอกเหนือจากรายการข้างต้น คิดเป็นงานเพิ่ม',
-      note:'หมายเหตุ', sub:'จำนวนเงินรวม', vat:'Vat 7%', total:'จำนวนเงินรวมทั้งสิ้น', ref:(d,n)=>`- อ้างอิงแบบผลิตเลขที่ ${d} (ตู้หมายเลข ${n})`,
+      note:'หมายเหตุ', sub:'จำนวนเงินรวม', vat:'Vat 7%', total:'จำนวนเงินรวมทั้งสิ้น', ref:(d,n)=>`- อ้างอิงแบบผลิตเลขที่ ${d}`,
       sign:'ลงชื่อ', quoter:'ผู้เสนอราคา', renter:'ผู้เช่า', buyer:'ผู้ซื้อ', print:'ตัวบรรจง', telno:' , Tel. no. ',
       remark:'- ราคาที่เสนอยังไม่รวมเครนหน้างานที่ไม่สามารถลงตู้ใกล้รถได้',
       bankAfter:'และเมื่อโอนชำระเรียบร้อยแล้วเสร็จให้ส่งหลักฐานการชำระเงินให้กับผู้ให้เช่าทราบโดยเร็ว (กรณีจ่ายด้วยเช็ค ทางบริษัทจะส่งสินค้าให้ลูกค้าต่อเมื่อบริษัทขึ้นเงินตามเช็คจากธนาคารได้แล้ว)',
@@ -598,7 +598,7 @@ const QL = {
       intro:'平素より格別のご高配を賜り、誠にありがとうございます。下記のとおりお見積り申し上げます。',
       cols:['No.','型式','品名・仕様','数量','月数','金額'], priceRent:'月額単価/台', priceSale:'単価/台',
       u:{unit:'台',set:'式',trip:'便',ac:'台',mo:'か月',pc:'枚',room:'室',lot:'式'}, other:'：上記以外の作業は別途お見積りいたします',
-      note:'備考', sub:'小計', vat:'付加価値税 7%', total:'合計（税込）', ref:(d,n)=>`- 製作図 ${d}（No.${n}）に基づくお見積りです`,
+      note:'備考', sub:'小計', vat:'付加価値税 7%', total:'合計（税込）', ref:(d,n)=>`- 製作図 ${d} に基づくお見積りです`,
       sign:'署名', quoter:'見積者', renter:'借主', buyer:'買主', print:'氏名', telno:'　Tel. ',
       remark:'- 現場でクレーン車がユニットの近くに寄れない場合の、追加のクレーン費用は含みません',
       bankAfter:'お振込み後は、振込の控えを速やかにお送りください（小切手でのお支払いは、決済の確認後の納品となります）。',
@@ -695,19 +695,25 @@ const WALK_TH=(L,rent)=>[(rent?'ค่าเช่า ':'')+'ระเบีย�
 function qTidy(rows,L,type,lang){ const th=lang!=='ja', rent=type==='rent', at=k=>rows.findIndex(r=>r.k===k);
   if(S.co==='ecos') rows.forEach(r=>{ if(r.k==='unit'&&r.code) r.code=Q_CODE[r.code]||r.code; });
   const u=rows.find(r=>r.k==='unit');
-  if(S.co==='ecos'&&u&&!L.free&&!L.sep&&!L.cab&&!L.gb&&!L.wt&&(L.n1>1||L.n2)){ const s=[L.uy/1000,L.n1*L.ux/1000].sort((a,b)=>a-b).map(v=>v.toFixed(2)).join(' x ');
-    u.d=[...u.d, th?`- ประกอบติดตั้ง เป็นขนาด ${s} ม.${L.n2?' ต่อสองชั้น':''} (ผลิตตามแบบ)`:`・連結設置 ${s.replace(' x ',' × ')} m${L.n2?'（2段積み）':''}（図面どおり製作）`]; }
+  const fv=id=>{ const e=$(id); return e?String(e.value||'').trim():''; }, fn=id=>{ const t=fv(id); return t!==''&&isFinite(+t)&&+t>0?+t:0; };
+  if(u&&fv('cond')==='2'&&!isUsed()) u.d=[th?u.d[0].replace(/^((?:ค่าเช่า )?\S+)/,'$1มือสอง'):u.d[0]+'（中古）',...u.d.slice(1)];
+  if(u&&fv('asm')==='asm'){ const t=fv('asmSz').replace(/\s*[x×X*]\s*/g,' x '), s=t||(!L.free&&!L.sep&&!L.cab?[L.uy/1000,L.n1*L.ux/1000].sort((a,b)=>a-b).map(v=>v.toFixed(2)).join(' x '):'');
+    u.d=[...u.d, th?`- ประกอบติดตั้ง${s?' เป็นขนาด '+s+' ม.':''}${L.n2?' ต่อสองชั้น':''} (ผลิตตามแบบ)`:`・連結設置${s?' '+s.replace(' x ',' × ')+' m':''}${L.n2?'（2段積み）':''}（図面どおり製作）`]; }
   if(rent&&at('walk')>=0&&at('dep')>=0){ const [w]=rows.splice(at('walk'),1); rows.splice(at('dep')+1,0,w); }
   if(rent){ const a=at('trip'), b=at('tripB');
     if(a>=0&&b>=0&&rows[a].p===rows[b].p&&rows[a].q===rows[b].q){ const x=rows[a]; x.rt=1; x.q=x.q*2; x.d=[th?'ค่าบริการขนส่ง ไป - กลับ โดยรถหกล้อ ติดเครน :':'運送費 往復（6輪クレーン付きトラック）：', L.site]; rows.splice(b,1); }
     const c=at('tripWS'), d=at('tripWSB');
     if(c>=0&&d>=0&&rows[c].p===rows[d].p&&rows[c].q===rows[d].q){ const x=rows[c]; x.rt=1; x.q=x.q*2; x.d=[th?'ค่าบริการขนส่ง ไป - กลับ ระเบียง บันได':'2階通路・階段 運送 往復']; rows.splice(d,1); } }
   else { const c=at('tripWS'); if(c>=0&&th) rows[c].d=['ค่าขนส่ง ระเบียง บันได']; }
-  if(rent&&th) rows.forEach(r=>{   // compact rows (sales' sheet): no unit numbers, "พร้อม…" on the same line, sleepers one line
+  if(!rent){ for(let i=rows.length-1;i>=0;i--) if(rows[i].k==='tripWS'||rows[i].k==='tripWSB') rows.splice(i,1); }
+  if(th) rows.forEach(r=>{   // compact rows (sales' sheet): no unit numbers, "พร้อม…" on the same line, sleepers one line
     let d=r.d.map(t=>String(t).replace(/\s*\((?:ตู้)?(?:ชั้น 2 )?(?:ตู้)?หมายเลข[^)]*\)/g,'').trim()).filter(Boolean);
     if(r.k==='unit'&&d.length>1&&/^พร้อม/.test(d[1])) d=[d[0]+' '+d[1],...d.slice(2)];
-    if(r.k==='sleep') d=d.slice(0,1);
-    r.d=d; }); }
+    if(r.k==='sleep'&&rent) d=d.slice(0,1);
+    r.d=d; });
+  const uq=fn('uQty'), ut=fv('uUnit'), tq=fn('tQty'), tu=fv('tUnit');   // quantity / unit typed by sales (user 2026-12-04)
+  rows.forEach(r=>{ if(r.k==='unit'||r.k==='dep'||r.k==='sleep'){ if(uq) r.q=uq; if(ut&&r.k==='unit') r.ut=ut; }
+    if(r.k==='trip'||r.k==='tripB'){ if(tq) r.q=tq; if(tu) r.ut=tu; } }); }
 /* note lines under the rent rows, as on the sales' sheet */
 function qNotes(type,lang,r){ if(type!=='rent'||lang==='ja') return []; const m=(r.rows.find(x=>x.m)||{}).m||0, out=[': หน้างานพร้อมยกวาง พื้นที่โล่งแจ้ง ไม่มีสิ่งกีดขวาง หรือ อุปสรรคในการยก'];
   if(r.rows.some(x=>x.k==='sleep'||x.k0==='sleep')) out.push(': ห้ามนำเหล็กมาวางเป็นฐานรองตู้');
@@ -718,7 +724,7 @@ const TRIP_K=new Set(['trip','tripB','tripWS','tripWSB']);
 function qDiscRows(rows,lang){ const ja=lang==='ja', v=id=>{ const e=$(id), t=e?e.value.trim():''; return t!==''&&isFinite(+t)?Math.max(0,+t):0; };
   const td=v('tDiscP'), n=rows.filter(r=>r.k==='trip'||r.k==='tripB'||r.k0==='trip'||r.k0==='tripB').reduce((t,r)=>t+r.q,0);
   if(td>0&&n>0) rows.push({k:null, fixed:1, neg:1, d:[ja?'送料値引き':'ส่วนลดค่าขนส่ง'], q:n, u:'trip', p:-td});
-  const g=v('gDiscP'); if(g>0) rows.push({k:null, fixed:1, neg:1, d:[ja?'特別値引き':'ส่วนลดพิเศษ'], q:1, u:'set', p:-g}); }
+  const g=0; if(g>0) rows.push({k:null, fixed:1, neg:1, d:[ja?'特別値引き':'ส่วนลดพิเศษ'], q:1, u:'set', p:-g}); }
 function calc(L,type,lang){
   const q=qlFor(lang||'th',L), R=q.r, rent=type==='rent';
   const per=Math.max(1,Math.round(P.tPer)), loads=Math.ceil(L.total/per), trip=P.tTrip+L.km*P.tKm, hm=(oaH(L)/1000).toFixed(2);   // toilet units: the overall height
@@ -789,7 +795,7 @@ const DCOL={th:'ส่วนลด',ja:'値引き',en:'Discount'};
 function quoteHTML(L,type,ed){
   const lang=dLang(), q=qlFor(lang,QI.items.length>1?null:L), co=CO[S.co], I=qinfo(), r=calcQ(L,type,lang), T2=q.terms[type], rent=type==='rent', V=qeView(type,lang,!!ed), dv=x=>`<div>${x}</div>`, DC=r.rows.some(x=>x.dc>0)||(!!ed&&DC_ON);
   let no=0; const lines=r.rows.map((x,i)=>x.neg?`<tr class="qneg"><td></td><td></td><td>${x.d.map(esc).join('<br>')}</td><td></td><td></td>${DC?'<td></td>':''}${rent?'<td></td>':''}<td class="r">${fmt2(x.a)}</td></tr>`:x.hdr?`<tr class="qhd"><td></td><td></td><td><b>${esc(x.d[0])}</b></td><td></td><td></td>${DC?'<td></td>':''}${rent?'<td></td>':''}<td></td></tr>`:`<tr><td class="c">${++no}</td><td class="c"><b>${esc(x.code||'')}</b></td><td>${x.d.map((t,j)=>V.line(`r:${x.k||'i'+i}:${j}`,t,dv)).join('')}</td>
-    <td class="r">${ed&&x.k&&QX_OK.has(x.k)&&!x.rt?qxCell(x,type):fmt(x.q)}&nbsp;&nbsp;${esc(q.u[x.u])}</td><td class="r">${x.note?'':pxCell(x,type,ed)}</td>${DC?`<td class="r">${dxCell(x,type,ed)}</td>`:''}${rent?`<td class="c">${x.note?esc(x.note):x.m?x.m+'&nbsp;&nbsp;'+q.u.mo:''}</td>`:''}<td class="r">${x.note&&!rent?esc(x.note):fmt2(x.a)}</td></tr>`).join('');
+    <td class="r">${ed&&x.k&&QX_OK.has(x.k)&&!x.rt?qxCell(x,type):fmt(x.q)}&nbsp;&nbsp;${esc(x.ut||q.u[x.u])}</td><td class="r">${x.note?'':pxCell(x,type,ed)}</td>${DC?`<td class="r">${dxCell(x,type,ed)}</td>`:''}${rent?`<td class="c">${x.note?esc(x.note):x.m?x.m+'&nbsp;&nbsp;'+q.u.mo:''}</td>`:''}<td class="r">${x.note&&!rent?esc(x.note):fmt2(x.a)}</td></tr>`).join('');
   const QN=qNotes(type,lang,r), empties=Array.from({length:Math.max(QN.length+1,9-r.rows.length)},(_,i)=>`<tr${i===QN.length?' class="qoth"':''}><td></td><td></td><td>${i<QN.length?esc(QN[i]):i===QN.length?V.line('other',q.other,dv):''}</td><td></td><td></td>${DC?'<td></td>':''}${rent?'<td></td>':''}<td></td></tr>`).join('');
   const remark=[...I.remark.split('\n').filter(s=>s.trim()), q.ref('D-'+docNo(),allRng(L))];
   const left=T2.left.map(([h,b],i)=>b==='BANK'&&!bankLines(lang).length?'':`<h4>${V.sp('th:'+i,h,1)}</h4>${b==='BANK'&&!bankLines(lang).length?'':b==='BANK'?`<p>${bankLines(lang).map(esc).join('<br>')}<br>${esc(q.bankAfter)}</p>`:b.map((s0,j)=>V.line(`tp:${i}:${j}`,s0.replace('LEAD',P.lead),x=>`<p>${x}</p>`)).join('')}`).join('');
@@ -1084,7 +1090,7 @@ function docHTML(L,type){
     <td style="${F}width:${W-lw-12}pt;font-size:8.5pt;vertical-align:middle;border:0.75pt solid #000;padding:3pt 5pt">${co.en||co.th?`<b style="${F}font-size:10pt">${esc(co.en)}</b>&nbsp;&nbsp;<span style="${F}font-size:9pt">${esc(co.th)}</span><br>`:''}${esc(co.lines[0])}<br>${esc(co.lines[1])}${co.tax?`&nbsp;&nbsp;เลขประจำตัวผู้เสียภาษี ${co.tax}`:''}<br>${esc(co.tel)}&nbsp;&nbsp;${esc(co.web)}</td></tr></table>`;
   const info=[[q.to,L.cust+(lang==='ja'&&L.cust?' 御中':''),q.no,I.no],[q.contact,I.contact+(lang==='ja'&&I.contact?' 様':''),q.date,dQ(today(),lang)],['E-mail:',I.mail,q.sm,I.sm+(I.smTel?q.telno+I.smTel:'')],['Tel.',I.tel,'E-mail:',I.smMail],[q.tax,I.tax,'LINE ID:',I.smLine],[q.addr,I.addr,'',''],[q.valid,I.valid+' '+q.days,'','']]
     .map(a=>`<tr><td style="${cell(82)}"><b>${esc(a[0])}</b></td><td style="${cell(188)}">${esc(a[1])}</td><td style="${cell(62)}"><b>${esc(a[2])}</b></td><td style="${cell(178)}">${esc(a[3])}</td></tr>`).join('');
-  let no=0; const rows=r.rows.map((x,i)=>{ if(x.neg){ const n=5+(DC?1:0)+(rent?1:0)+1; return '<tr>'+Array.from({length:n},(_,k)=>`<td style="${td(k,k===n-1?'text-align:right;color:#c00;':'color:#c00;')}">${k===2?esc(x.d[0]):k===n-1?fmt2(x.a):''}</td>`).join('')+'</tr>'; } if(x.hdr){ const n=5+(DC?1:0)+(rent?1:0)+1; return '<tr>'+Array.from({length:n},(_,k)=>`<td style="${td(k,'')}">${k===2?'<b>'+esc(x.d[0])+'</b>':''}</td>`).join('')+'</tr>'; } const c=[`${++no}`,`<b>${esc(x.code||'')}</b>`,x.d.flatMap((t,j)=>V.plain(`r:${x.k||'i'+i}:${j}`,t)).map(esc).join('<br>'),`${fmt(x.q)} ${esc(q.u[x.u])}`,x.note?'':fmt2(x.p)];
+  let no=0; const rows=r.rows.map((x,i)=>{ if(x.neg){ const n=5+(DC?1:0)+(rent?1:0)+1; return '<tr>'+Array.from({length:n},(_,k)=>`<td style="${td(k,k===n-1?'text-align:right;color:#c00;':'color:#c00;')}">${k===2?esc(x.d[0]):k===n-1?fmt2(x.a):''}</td>`).join('')+'</tr>'; } if(x.hdr){ const n=5+(DC?1:0)+(rent?1:0)+1; return '<tr>'+Array.from({length:n},(_,k)=>`<td style="${td(k,'')}">${k===2?'<b>'+esc(x.d[0])+'</b>':''}</td>`).join('')+'</tr>'; } const c=[`${++no}`,`<b>${esc(x.code||'')}</b>`,x.d.flatMap((t,j)=>V.plain(`r:${x.k||'i'+i}:${j}`,t)).map(esc).join('<br>'),`${fmt(x.q)} ${esc(x.ut||q.u[x.u])}`,x.note?'':fmt2(x.p)];
       if(DC) c.push(x.dc>0?`<span style="color:#c00">${fmt2(x.dc)}</span>`:''); if(rent) c.push(x.note?esc(x.note):x.m?x.m+' '+q.u.mo:''); c.push(x.note&&!rent?esc(x.note):fmt2(x.a));
       return '<tr>'+c.map((v,k)=>`<td style="${td(k,k===0||k===1||k===iM?'text-align:center;':k===2?'':'text-align:right;')}">${v}</td>`).join('')+'</tr>'; }).join('');
   const hd=[q.cols[0],q.cols[1],q.cols[2],q.cols[3],rent?q.priceRent:q.priceSale].concat(DC?[DCOL[lang]||DCOL.th]:[]).concat(rent?[q.cols[4]]:[]).concat([q.cols[5]]);
@@ -1115,7 +1121,7 @@ const UI = {
     p2:'配置（ここから製作図を描きます）', model:'機種', h:'全体高さ (mm)', dir:'連結の向き（1台 3×6m）', dirLong:'6m 側で横に連結', dirShort:'3m 側で縦に連結',
     jt:'ユニット同士の継ぎ目', jtDbl:'二重壁', jtOpen:'壁なし連結（点線）', jtSep:'離して置く', uRentP:'レンタル 1台・月額', uSaleP:'販売価格 1台', tOutP:'運送費 往路（/便）', tBackP:'運送費 復路（/便）', depP:'保証金（/台）', tripHint:'空欄＝標準価格 · 販売：往路のみ · レンタル：往路＋復路と保証金', blk:'ユニット下の受け台（3D）', blkOff:'なし', blkOn:'あり', sepLab:(n,two)=>two?`離して置く ${n} セット（2階建て：下・上ユニット＋通路＋階段、図は 1 セット分）`:`離して置く ${n} 台（すべて同じユニット・図は 1 台分）`,
     jtNote:n=>n?`${n} か所を個別に設定しています。上のボタンを押すと、すべての継ぎ目がそろいます。`:'「建具・電気・エアコン」タブで継ぎ目の札を押すと、1 か所ずつ変えられます。',
-    frameC:'フレームの色', wallC:'壁の色', cF:{grey:'グレー（標準）',black:'黒',cream:'クリーム',brown:'ブラウン（KO）'}, cW:{grey:'グレー（標準）',lgrey:'ライトグレー',cream:'クリーム'},
+    frameC:'フレームの色', wallC:'外壁の色', cond:'状態', asm:'組立', asm0:'— 指定なし —', asm1:'組立（図面どおり）', asmSz:'組立サイズ (m) 例 6x6', uQty:'数量（手入力可）', uUnit:'単位', tQty:'便数（手入力可）', tUnit:'単位', cF:{grey:'グレー（標準）',black:'黒',cream:'クリーム',brown:'ブラウン（KO）'}, cW:{grey:'グレー（標準）',lgrey:'ライトグレー',cream:'クリーム'},
     colMeta:(f,w)=>`フレーム ${{grey:'グレー',black:'黒',cream:'クリーム',brown:'ブラウン'}[f]}・壁 ${{grey:'グレー',lgrey:'ライトグレー',cream:'クリーム'}[w]}`,
     n1:'1階の台数', n2:'2階の台数', ac:'追加エアコン（台数）', stair:'階段の位置（2階があるとき）', stL:'左端', stR:'右端', months:'レンタル期間（か月）', km:'現場までの距離（km）',
     confirm:'この製作図で確定する', confirmed:d=>`確定済み（${d}）`, confirmHint:'確定すると見積書が出せるようになります。配置を変えると確定は外れます。',
@@ -1193,7 +1199,7 @@ const UI = {
     p2:'การวางตู้ (ใช้วาดแบบผลิต)', model:'รุ่น', h:'ความสูงรวม (มม.)', dir:'ทิศทางการต่อ (ตู้ 3×6 ม.)', dirLong:'ต่อด้านยาว 6 ม. (เรียงข้างกัน)', dirShort:'ต่อด้านสั้น 3 ม. (เรียงต่อท้าย)',
     jt:'รอยต่อระหว่างตู้', jtDbl:'ผนังเบิ้ล', jtOpen:'จ๊อยตู้ (เส้นปะ)', jtSep:'แยกตู้ (ไม่ต่อกัน)', uRentP:'ค่าเช่าต่อตู้ (บาท/เดือน)', uSaleP:'ราคาขายต่อตู้ (บาท)', tOutP:'ค่าขนส่งไป (บาท/เที่ยว)', tBackP:'ค่าขนส่งกลับ (บาท/เที่ยว)', depP:'ค่ามัดจำ (บาท/ตู้)', tripHint:'เว้นว่าง = ใช้ราคามาตรฐาน · ขาย: คิดเฉพาะค่าขนส่งไป · เช่า: ขนส่งไป + กลับ และมัดจำ', blk:'หมอนรองตู้ (ภาพ 3D)', blkOff:'ไม่มี', blkOn:'มี', sepLab:(n,two)=>two?`วางแยก ${n} ชุด (ชุดละ 2 ชั้น: ตู้ล่าง + ตู้บน + ระเบียง + บันได ทุกชุดเหมือนกัน แบบแสดง 1 ชุด)`:`วางแยก ${n} ตู้ (ทุกตู้เหมือนกัน แบบแสดง 1 ตู้)`,
     jtNote:n=>n?`ตั้งแยกไว้ ${n} จุด กดปุ่มด้านบนเพื่อให้ทุกรอยต่อเหมือนกัน`:'เปลี่ยนทีละจุดได้ โดยกดป้ายที่รอยต่อในแท็บ ประตู・หน้าต่าง・ไฟ・แอร์',
-    frameC:'สีโครง', wallC:'สีผนัง', cF:{grey:'เทา (มาตรฐาน)',black:'ดำ',cream:'ครีม',brown:'น้ำตาล (KO)'}, cW:{grey:'เทา (มาตรฐาน)',lgrey:'เทาอ่อน',cream:'ครีม'},
+    frameC:'สีโครง', wallC:'สีผนังนอก', cond:'สภาพตู้', asm:'การประกอบ', asm0:'— ไม่ระบุ —', asm1:'ประกอบ (ตามแบบ)', asmSz:'ขนาดประกอบ (ม.)', uQty:'จำนวน', uUnit:'หน่วย', tQty:'จำนวนเที่ยว', tUnit:'หน่วย', cF:{grey:'เทา (มาตรฐาน)',black:'ดำ',cream:'ครีม',brown:'น้ำตาล (KO)'}, cW:{grey:'เทา (มาตรฐาน)',lgrey:'เทาอ่อน',cream:'ครีม'},
     colMeta:(f,w)=>`โครง${{grey:'เทา',black:'ดำ',cream:'ครีม',brown:'น้ำตาล'}[f]} ผนัง${{grey:'เทา',lgrey:'เทาอ่อน',cream:'ครีม'}[w]}`,
     n1:'จำนวนตู้ชั้น 1', n2:'จำนวนตู้ชั้น 2', ac:'แอร์เพิ่ม (จำนวนเครื่อง)', stair:'ตำแหน่งบันได (กรณีมีชั้น 2)', stL:'ซ้ายสุด', stR:'ขวาสุด', months:'ระยะเวลาเช่า (เดือน)', km:'ระยะทางถึงหน้างาน (กม.)',
     confirm:'อนุมัติแบบผลิตนี้', confirmed:d=>`อนุมัติแล้ว (${d})`, confirmHint:'อนุมัติแบบแล้วจึงออกใบเสนอราคาได้ ถ้าแก้ไขการวางตู้ การอนุมัติจะถูกยกเลิก',
@@ -1271,7 +1277,7 @@ const UI = {
     p2:'Layout (the shop drawing is drawn from this)', model:'Model', h:'Overall height (mm)', dir:'Joining direction (unit 3 × 6 m)', dirLong:'Side by side on the 6 m side', dirShort:'End to end on the 3 m side',
     jt:'Joints between units', jtDbl:'Double wall', jtOpen:'Open joint (dashed line)', jtSep:'Separate (not joined)', uRentP:'Rent per unit (THB/month)', uSaleP:'Sale price per unit (THB)', tOutP:'Delivery (THB/trip)', tBackP:'Return trip (THB/trip)', depP:'Deposit (THB/unit)', tripHint:'Blank = standard price · Sale: delivery only · Rental: delivery + return and deposit', blk:'Blocks under the unit (3D)', blkOff:'None', blkOn:'With blocks', sepLab:(n,two)=>two?`${n} separate 2-storey sets (lower + upper unit, walkway, stairs; drawing shows one set)`:`${n} separate units (all the same; drawing shows one)`,
     jtNote:n=>n?`${n} joint(s) are set individually. Press a button above to set all joints the same.`:'In the "Doors, windows, electrical & A/C" tab, press a joint tag to change one joint at a time.',
-    frameC:'Frame colour', wallC:'Wall colour', cF:{grey:'Grey (standard)',black:'Black',cream:'Cream',brown:'Brown (KO)'}, cW:{grey:'Grey (standard)',lgrey:'Light grey',cream:'Cream'},
+    frameC:'Frame colour', wallC:'Outer wall colour', cond:'Condition', asm:'Assembly', asm0:'— none —', asm1:'Assembled (as drawn)', asmSz:'Assembled size (m) e.g. 6x6', uQty:'Quantity (optional)', uUnit:'Unit e.g. unit, set', tQty:'Trips (optional)', tUnit:'Unit e.g. trip, lump sum', cF:{grey:'Grey (standard)',black:'Black',cream:'Cream',brown:'Brown (KO)'}, cW:{grey:'Grey (standard)',lgrey:'Light grey',cream:'Cream'},
     colMeta:(f,w)=>`frame ${{grey:'grey',black:'black',cream:'cream',brown:'brown'}[f]} / walls ${{grey:'grey',lgrey:'light grey',cream:'cream'}[w]}`,
     n1:'Units on 1F', n2:'Units on 2F', ac:'Extra A/C (units)', stair:'Stair position (with a 2nd floor)', stL:'Left end', stR:'Right end', months:'Rental period (months)', km:'Distance to site (km)',
     confirm:'Approve this shop drawing', confirmed:d=>`Approved (${d})`, confirmHint:'Quotations can be issued once the drawing is approved. Changing the layout removes the approval.',
@@ -1476,7 +1482,7 @@ function render(){
   { $('acBtuW').hidden=true; const ma=$('m_acBtu'); if(ma){ ma.value=$('acBtu').value; $('mAcBtuW').hidden=true; } }   // the size is set per A/C now
   { const o=$('phEl').options, u=U(), pk=PKG[L.model]||{}, lab={'':u.phElA,el:u.phEl0,'0':u.phEl1};
     [...o].forEach(op=>{ op.hidden=op.disabled=!pk[op.value]||(op.value===''&&twoRooms()); op.textContent=lab[op.value]; });   // the 2-room house comes without A/C
-    if(!pk[$('phEl').value]||($('phEl').value===''&&twoRooms())) $('phEl').value=pkgOf(L); $('phElW').hidden=!PKG[L.model]||isUsed(); $('phElW').querySelector('span').textContent=u.phEl+' '+(L.code||'').replace('-','');
+    if(!pk[$('phEl').value]||($('phEl').value===''&&twoRooms())) $('phEl').value=pkgOf(L); $('phElW').hidden=!PKG[L.model]||isUsed(); if(L.model==='W-House') $('cond').value=isUsed()?'2':'1'; $('phElW').querySelector('span').textContent=u.phEl+' '+(L.code||'').replace('-','');
     const ko=$('rKind').options, rp=QTYPE.v==='rent'; ko[0].textContent=u.rKind0+(rp?' '+fmt(+P.rUnit||0):''); ko[1].textContent=u.rKind1+(rp?' '+fmt(+P.rPart||0):''); $('rKindW').hidden=true; { const sg=[...$('model').options].map(o=>o.textContent).join('|')+UL; if($('modelPick').dataset.sg!==sg){ modelPickBuild(); $('modelPick').dataset.sg=sg; } }   // the model names can change (language, labels) { const pv=pickVal(); if(document.activeElement!==$('modelPick')&&$('modelPick').value!==pv) $('modelPick').value=pv; }
     const mk=$('m_rKind'); if(mk){ mk.options[0].textContent=ko[0].textContent; mk.options[1].textContent=ko[1].textContent; mk.value=$('rKind').value; $('mRkW').hidden=true; }
     const m=$('m_phEl'); if(m){ [...m.options].forEach((op,i)=>{ op.textContent=o[i].textContent; op.hidden=o[i].hidden; op.disabled=o[i].disabled; }); m.value=$('phEl').value; $('mPhW').hidden=!PKG[L.model]||isUsed(); m.previousElementSibling.textContent=$('phElW').querySelector('span').textContent; } }
@@ -1491,7 +1497,7 @@ function render(){
         ['m_rAcP'+b,'m_sAcP'+b].forEach((id,i)=>{ const e=$(id); if(e){ e.placeholder=(i?sp:r).placeholder; e.closest('label').hidden=(i?sp:r).closest('label').hidden; } }); });
       const mr=$('mAcPR'), ms=$('mAcPS'); if(mr) mr.hidden=MOB.type==='sale'; if(ms) ms.hidden=MOB.type==='rent'; }
     $('tabRent').hidden=!rentOn; $('tabSale').hidden=!saleOn; }
-  { const tr=P.tTrip+L.km*P.tKm; $('tOutP').placeholder=fmt(tr); $('tBackP').placeholder=fmt(tr); $('depP').placeholder=fmt(P.depU); $('depWP').placeholder=fmt(+P.depWalk||0); $('depSP').placeholder=fmt(+P.depStair||0); $('depWSBox').hidden=QTYPE.v==='sale'; $('tWSBox').hidden=false; $('tWSBW').hidden=QTYPE.v==='sale'; $('tWSP').placeholder=fmt(+P.tWS||0); $('tWSBP').placeholder=$('tWSP').value||fmt(+P.tWS||0); }
+  { const tr=P.tTrip+L.km*P.tKm; $('tOutP').placeholder=fmt(tr); $('tBackP').placeholder=fmt(tr); $('depP').placeholder=fmt(P.depU); $('depWP').placeholder=fmt(+P.depWalk||0); $('depSP').placeholder=fmt(+P.depStair||0); $('depWSBox').hidden=QTYPE.v==='sale'; $('tWSBox').hidden=QTYPE.v==='sale'; $('tWSBW').hidden=QTYPE.v==='sale'; $('tWSP').placeholder=fmt(+P.tWS||0); $('tWSBP').placeholder=$('tWSP').value||fmt(+P.tWS||0); }
   setSeg('jtDbl','jtOpen',S.joint==='dbl'); $('jtSgl').setAttribute('aria-pressed',S.joint==='sgl'); $('jtOpen').setAttribute('aria-pressed',S.joint==='open'); $('jtSep').setAttribute('aria-pressed',S.joint==='sep'); if(L.sep&&L.n2&&document.activeElement!==$('n2')) $('n2').value=L.n2; $('jtNote').textContent=u.jtNote(jointKeys(L).filter(k=>JN[k]).length);
   const box=$('sheetbox');
   if(S.tab!=='3d') stop3D();
@@ -1599,13 +1605,14 @@ function modelPickSet(v){ const two=v.endsWith(PICK2), used=v.endsWith(PICKU), m
   if($('rKind').value!==(two?'part':'')){ $('rKind').value=two?'part':''; $('rKind').dispatchEvent(new Event('change')); }
   if($('model').value!==m){ $('model').value=m; $('model').dispatchEvent(new Event('change')); } }
 $('modelPick').addEventListener('change',()=>modelPickSet($('modelPick').value));
+$('cond').addEventListener('change',()=>{ const m=$('model').value; if(m==='W-House') modelPickSet($('cond').value==='2'?'W-House'+PICKU:'W-House'); else if(typeof render==='function') render(); });
 let rKindWas=''; ['change','input'].forEach(ev=>$('rKind').addEventListener(ev,()=>{ if($('rKind').value===rKindWas) return; rKindWas=$('rKind').value; eqPush(); unconfirm(); render(); }));
 ['change','input'].forEach(ev=>$('acBrand').addEventListener(ev,()=>{ $('acBrandOW').hidden=$('acBrand').value!=='*'; render(); })); $('acBrandO').addEventListener('input',()=>render());
 $('qiAdd').onclick=()=>{ qiArm=-1; qiAdd(); };
 $('qiList').addEventListener('click',ev=>{ const o=ev.target.closest('[data-qo]'), d=ev.target.closest('[data-qd]');
   if(o){ qiArm=-1; qiMsg(''); qiOpen(+o.dataset.qo); return; }
   if(d){ const i=+d.dataset.qd; if(qiArm!==i){ qiArm=i; render(); setTimeout(()=>{ if(qiArm===i){ qiArm=-1; render(); } },4000); return; } qiArm=-1; qiMsg(''); qiDel(i); } });   // 2-room house: the drawing changes
-['uRentP','uSaleP','discP','discSP','tOutP','tBackP','tDiscP','gDiscP','depWP','depSP','tWSP','tWSBP','depP','rAcP18','rAcP12','rAcP9','sAcP18','sAcP12','sAcP9','phEl','rKind','acBtu','q_aPart','q_aDW','q_aDoor','q_aEl','q_aWin','q_aBath'].forEach(id=>{ $(id).addEventListener('input',()=>render()); if($(id).tagName==='SELECT') $(id).addEventListener('change',()=>render()); });
+['uRentP','uSaleP','discP','discSP','tOutP','tBackP','tDiscP','gDiscP','asm','asmSz','uQty','uUnit','tQty','tUnit','depWP','depSP','tWSP','tWSBP','depP','rAcP18','rAcP12','rAcP9','sAcP18','sAcP12','sAcP9','phEl','rKind','acBtu','q_aPart','q_aDW','q_aDoor','q_aEl','q_aWin','q_aBath'].forEach(id=>{ $(id).addEventListener('input',()=>render()); if($(id).tagName==='SELECT') $(id).addEventListener('change',()=>render()); });
 $('blkOff').onclick=()=>{ S.blk=false; setSeg('blkOn','blkOff',false); render(); }; $('blkOn').onclick=()=>{ S.blk=true; setSeg('blkOn','blkOff',true); render(); };   // blocks under the units in 3D, off by default (user 2026-12-01)
 $('bFrame').onclick=()=>{ S.base='frame'; unconfirm(); render(); }; $('bTank').onclick=()=>{ S.base='tank'; unconfirm(); render(); };
 $('wallC').onchange=()=>{ S.wall=$('wallC').value; unconfirm(); render(); };
@@ -3544,7 +3551,7 @@ function ask3D(){
 
 /* ---------- design library: finished designs saved in the artifact's shared database (collection "designs"), so any salesperson can open one, change it and save it again or as a new design ----------
    A design = layout settings + doors/windows/electrical/AC + joints (+ customer fields). Rows are shared data written by other viewers: everything is checked again before it is used. */
-const CUST_IDS=['usedU','acL18','acL12','acL9','cust','acBrand','acBrandO','cContact','cTel','cMail','cTax','cAddr','project','site','uRentP','uSaleP','discP','discSP','tOutP','tBackP','tDiscP','gDiscP','depWP','depSP','tWSP','tWSBP','rAcP18','rAcP12','rAcP9','sAcP18','sAcP12','sAcP9','depP','phEl','rKind','acBtu','q_aPart','q_aDW','q_aDoor','q_aEl','q_aWin','q_aBath'];
+const CUST_IDS=['usedU','cond','asm','asmSz','uQty','uUnit','tQty','tUnit','acL18','acL12','acL9','cust','acBrand','acBrandO','cContact','cTel','cMail','cTax','cAddr','project','site','uRentP','uSaleP','discP','discSP','tOutP','tBackP','tDiscP','gDiscP','depWP','depSP','tWSP','tWSBP','rAcP18','rAcP12','rAcP9','sAcP18','sAcP12','sAcP9','depP','phEl','rKind','acBtu','q_aPart','q_aDW','q_aDoor','q_aEl','q_aWin','q_aBath'];
 const LIB={local:false, fh:null, db:null, can:true, state:'off', slow:false, list:[], cur:null, base:'', saveOpen:false, busy:false, msg:'', err:false, arm:'', armT:0};
 function designBody(noMulti){
   if(!noMulti&&QI.items.length&&QI.cur>=0) QI.items[QI.cur]=itemSnap();
@@ -3631,7 +3638,7 @@ function libApply(id){
    Each item is a whole design; the one on screen is QI.cur, the others are kept as snapshots (design + their quotation rows).
    The customer, the quotation details and the delivery are shared; delivery is counted once for all units. */
 QI={items:[],cur:-1};
-const QI_SHARED=new Set(['cust','cContact','cTel','cMail','cTax','cAddr','project','site','tOutP','tBackP','tDiscP','gDiscP','depWP','depSP','tWSP','tWSBP','gDiscP']);
+const QI_SHARED=new Set(['tQty','tUnit','cust','cContact','cTel','cMail','cTax','cAddr','project','site','tOutP','tBackP','tDiscP','gDiscP','depWP','depSP','tWSP','tWSBP','gDiscP']);
 const clone=o=>JSON.parse(JSON.stringify(o));
 function itemTitle(L){ const v=pickVal(), o=$('modelPick')&&[...$('modelPick').options].find(x=>x.value===v), nm=o?o.textContent:$('model').value, u=U();
   return `${nm} × ${L.total}${L.sep?' ('+u.jtSep+')':''}`; }
@@ -3670,7 +3677,7 @@ function calcQ(L,type,lang){ const r0=calc(L,type,lang);
       rs.forEach(x=>{ const k=x.k||x.k0; if(x.neg||k==='trip'||k==='tripB') return; if(!cur){ x.k0=k; x.k=null; x.fixed=1; } (TRIP_K.has(k)?tail:rows).push(x); }); });
     const per=Math.max(1,Math.round(P.tPer)), loads=Math.ceil(units/per);
     if(type==='rent'){ const sl=rows.filter(x=>(x.k||x.k0)==='sleep'); if(sl.length>1){ const t=sl.reduce((a,x)=>a+x.q,0), f={...sl[0],q:t,k:null,k0:'sleep',fixed:1,d:[lang==='ja'?sl[0].d[0]:'หมอนรองตู้ ขนาด 10 cm.( จำนวน 6 ก้อน ต่อตู้ )']}; rows=rows.filter(x=>!sl.includes(x)); rows.push(f); } }
-    const nt=rows.length; r0.rows.filter(x=>x.k==='trip'||x.k==='tripB').forEach(x=>rows.push({...x,q:loads*(x.rt?2:1)}));
+    const nt=rows.length; { const tq=+($('tQty').value||0); r0.rows.filter(x=>x.k==='trip'||x.k==='tripB').forEach(x=>rows.push({...x,q:tq>0?tq:loads*(x.rt?2:1)})); }
     rows.push(...tail); qDiscRows(rows,lang); }
   rows.forEach(x=>{ x.a=x.q*(x.p-(x.dc||0))*(x.m||1); });
   const sub=rows.reduce((t,x)=>t+x.a,0), vat=Math.round(sub*7)/100, total=sub+vat, monthly=rows.filter(x=>x.m).reduce((t,x)=>t+x.q*(x.p-(x.dc||0)),0);
@@ -3999,7 +4006,7 @@ const qnoFor=n=>`${(MPROF.prefix||'Q').toUpperCase()}-${ymNow()}-${String(n).pad
 const nextSeq=()=>MSEQ.ym===ymNow()?MSEQ.n+1:1;
 /* fields of the phone form: [phone id, desktop id, kind] - the phone edits the desktop inputs, so both views share one quotation */
 const MF_CUST=['cust','cContact','cTel','cMail','cAddr','cTax'], MF_PROJ=['project','site'], MF_REP=['sm','smTel','smMail','smLine','signer'];
-const MDRAFT_IDS=[...MF_CUST,...MF_PROJ,'acBrand','acBrandO','qno','rev','valid','n1','n2','ac','months','km','uRentP','uSaleP','discP','discSP','tOutP','tBackP','tDiscP','gDiscP','depWP','depSP','tWSP','tWSBP','rAcP18','rAcP12','rAcP9','sAcP18','sAcP12','sAcP9','depP','phEl','rKind','acBtu','q_aPart','q_aDW','q_aDoor','q_aEl','q_aWin','q_aBath'];
+const MDRAFT_IDS=[...MF_CUST,...MF_PROJ,'cond','asm','asmSz','uQty','uUnit','tQty','tUnit','acBrand','acBrandO','qno','rev','valid','n1','n2','ac','months','km','uRentP','uSaleP','discP','discSP','tOutP','tBackP','tDiscP','gDiscP','depWP','depSP','tWSP','tWSBP','rAcP18','rAcP12','rAcP9','sAcP18','sAcP12','sAcP9','depP','phEl','rKind','acBtu','q_aPart','q_aDW','q_aDoor','q_aEl','q_aWin','q_aBath'];
 function mWant(){ const p=load('ecosMobPref',''); if(/[?&]m=1/.test(location.search)) return true; if(/[?&]m=0/.test(location.search)) return false;
   if(p==='mob') return true; if(p==='desk') return false; return matchMedia('(max-width:820px)').matches&&matchMedia('(pointer:coarse)').matches; }
 function mSetOn(on,remember){
