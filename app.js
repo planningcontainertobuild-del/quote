@@ -735,8 +735,8 @@ function dxCell(x,type,ed){ const v=x.dc>0?fmt2(x.dc):''; if(!ed||x.note||!x.k) 
   return `<span class="sx dcv${mod?' mod':''}" data-dk="${esc(x.k)}" data-n="1" data-ph="0" inputmode="decimal" contenteditable="true" spellcheck="false">${v}</span>${mod?`<button type="button" class="sxb" data-dr="${esc(x.k)}" contenteditable="false" title="${esc(U().spReset1)}">×</button>`:''}`; }
 const DCOL={th:'ส่วนลด',ja:'値引き',en:'Discount'};
 function quoteHTML(L,type,ed){
-  const lang=dLang(), q=qlFor(lang,L), co=CO[S.co], I=qinfo(), r=calc(L,type,lang), T2=q.terms[type], rent=type==='rent', V=qeView(type,lang,!!ed), dv=x=>`<div>${x}</div>`, DC=r.rows.some(x=>x.dc>0)||(!!ed&&DC_ON);
-  const lines=r.rows.map((x,i)=>`<tr><td class="c">${i+1}</td><td class="c"><b>${esc(x.code||'')}</b></td><td>${x.d.map((t,j)=>V.line(`r:${x.k||'i'+i}:${j}`,t,dv)).join('')}</td>
+  const lang=dLang(), q=qlFor(lang,L), co=CO[S.co], I=qinfo(), r=calcQ(L,type,lang), T2=q.terms[type], rent=type==='rent', V=qeView(type,lang,!!ed), dv=x=>`<div>${x}</div>`, DC=r.rows.some(x=>x.dc>0)||(!!ed&&DC_ON);
+  let no=0; const lines=r.rows.map((x,i)=>x.hdr?`<tr class="qhd"><td></td><td></td><td><b>${esc(x.d[0])}</b></td><td></td><td></td>${DC?'<td></td>':''}${rent?'<td></td>':''}<td></td></tr>`:`<tr><td class="c">${++no}</td><td class="c"><b>${esc(x.code||'')}</b></td><td>${x.d.map((t,j)=>V.line(`r:${x.k||'i'+i}:${j}`,t,dv)).join('')}</td>
     <td class="r">${fmt(x.q)}&nbsp;&nbsp;${esc(q.u[x.u])}</td><td class="r">${x.note?'':pxCell(x,type,ed)}</td>${DC?`<td class="r">${dxCell(x,type,ed)}</td>`:''}${rent?`<td class="c">${x.note?esc(x.note):x.m?x.m+'&nbsp;&nbsp;'+q.u.mo:''}</td>`:''}<td class="r">${x.note&&!rent?esc(x.note):fmt2(x.a)}</td></tr>`).join('');
   const empties=Array.from({length:Math.max(1,9-r.rows.length)},(_,i)=>`<tr><td></td><td></td><td>${i===0?V.line('other',q.other,dv):''}</td><td></td><td></td>${DC?'<td></td>':''}${rent?'<td></td>':''}<td></td></tr>`).join('');
   const remark=[...I.remark.split('\n').filter(s=>s.trim()), q.ref('D-'+docNo(),noRng(L))];
@@ -1014,7 +1014,7 @@ function qeBind(){ const box=$('sheetbox'), sx=ev=>{ const el=ev.target&&ev.targ
 /* Google Docs import keeps inline styles and tables, not stylesheet classes: a plain, inline-styled copy of the same quotation.
    Docs ignores % widths and the body font, so every column gets a width in pt (A4, 1.5 cm margins = 510 pt) and every cell its own font. */
 function docHTML(L,type){
-  const lang=dLang(), q=qlFor(lang,L), co=CO[S.co], I=qinfo(), r=calc(L,type,lang), T2=q.terms[type], rent=type==='rent', V=qeView(type,lang,false), DC=r.rows.some(x=>x.dc>0);
+  const lang=dLang(), q=qlFor(lang,L), co=CO[S.co], I=qinfo(), r=calcQ(L,type,lang), T2=q.terms[type], rent=type==='rent', V=qeView(type,lang,false), DC=r.rows.some(x=>x.dc>0);
   const F="font-family:'Sarabun',Tahoma,sans-serif;", W=510;
   const cell=(w,x='')=>`${F}border:0.75pt solid #000;padding:2pt 4pt;font-size:10pt;vertical-align:top;${w?`width:${w}pt;`:''}${x}`;
   const P0=(sz,x='')=>`${F}font-size:${sz}pt;margin:0;line-height:1.15;${x}`;
@@ -1028,7 +1028,7 @@ function docHTML(L,type){
     <td style="${F}width:${W-lw-12}pt;font-size:8.5pt;vertical-align:middle;border:0.75pt solid #000;padding:3pt 5pt">${co.en||co.th?`<b style="${F}font-size:10pt">${esc(co.en)}</b>&nbsp;&nbsp;<span style="${F}font-size:9pt">${esc(co.th)}</span><br>`:''}${esc(co.lines[0])}<br>${esc(co.lines[1])}${co.tax?`&nbsp;&nbsp;เลขประจำตัวผู้เสียภาษี ${co.tax}`:''}<br>${esc(co.tel)}&nbsp;&nbsp;${esc(co.web)}</td></tr></table>`;
   const info=[[q.to,L.cust+(lang==='ja'&&L.cust?' 御中':''),q.no,I.no],[q.contact,I.contact+(lang==='ja'&&I.contact?' 様':''),q.date,dQ(today(),lang)],['E-mail:',I.mail,q.sm,I.sm+(I.smTel?q.telno+I.smTel:'')],['Tel.',I.tel,'E-mail:',I.smMail],[q.tax,I.tax,'LINE ID:',I.smLine],[q.addr,I.addr,'',''],[q.valid,I.valid+' '+q.days,'','']]
     .map(a=>`<tr><td style="${cell(82)}"><b>${esc(a[0])}</b></td><td style="${cell(188)}">${esc(a[1])}</td><td style="${cell(62)}"><b>${esc(a[2])}</b></td><td style="${cell(178)}">${esc(a[3])}</td></tr>`).join('');
-  const rows=r.rows.map((x,i)=>{ const c=[`${i+1}`,`<b>${esc(x.code||'')}</b>`,x.d.flatMap((t,j)=>V.plain(`r:${x.k||'i'+i}:${j}`,t)).map(esc).join('<br>'),`${fmt(x.q)} ${esc(q.u[x.u])}`,x.note?'':fmt2(x.p)];
+  let no=0; const rows=r.rows.map((x,i)=>{ if(x.hdr){ const n=5+(DC?1:0)+(rent?1:0)+1; return '<tr>'+Array.from({length:n},(_,k)=>`<td style="${td(k,'')}">${k===2?'<b>'+esc(x.d[0])+'</b>':''}</td>`).join('')+'</tr>'; } const c=[`${++no}`,`<b>${esc(x.code||'')}</b>`,x.d.flatMap((t,j)=>V.plain(`r:${x.k||'i'+i}:${j}`,t)).map(esc).join('<br>'),`${fmt(x.q)} ${esc(q.u[x.u])}`,x.note?'':fmt2(x.p)];
       if(DC) c.push(x.dc>0?`<span style="color:#c00">${fmt2(x.dc)}</span>`:''); if(rent) c.push(x.note?esc(x.note):x.m?x.m+' '+q.u.mo:''); c.push(x.note&&!rent?esc(x.note):fmt2(x.a));
       return '<tr>'+c.map((v,k)=>`<td style="${td(k,k===0||k===1||k===iM?'text-align:center;':k===2?'':'text-align:right;')}">${v}</td>`).join('')+'</tr>'; }).join('');
   const hd=[q.cols[0],q.cols[1],q.cols[2],q.cols[3],rent?q.priceRent:q.priceSale].concat(DC?[DCOL[lang]||DCOL.th]:[]).concat(rent?[q.cols[4]]:[]).concat([q.cols[5]]);
@@ -1320,9 +1320,9 @@ Object.assign(UI.en,{ libDlgFile:'Open a file (.json / PDF)', qhBtn:'Quotation h
   wcuHow:'Drag the basins (ส4), urinals (ส5), the men / women partition, the F tag and the sign to move them. Drag the square on the stall front to change the depth.', wcuReset:'Reset positions',
   wcuNote:'WCs, basins and piping are in the toilet unit price ("Toilet unit WT-A / B / C" in the price list).', wcuTip:'Click inside the unit near the wall for the stalls',
   gbOn:'Switched to a guard box: standard door, windows, counter and electrical placed again (Undo brings the old ones back)', wtOn:'Switched to a toilet unit: standard door, stalls and electrical placed again (Undo brings the old ones back)', wtOff:'Switched to an office unit: standard door, window and electrical placed again (Undo brings the old ones back)' });
-Object.assign(UI.th,{jtSgl:'ผนังเดี่ยว', eqJSgl:'ผนังเดี่ยว', pick2:'บ้านพักกั้น 2 ห้อง', acBrand:'ยี่ห้อแอร์', acBrand0:'— ไม่ระบุ —', acBrandX:'อื่นๆ (พิมพ์เอง)', acBrandO:'ชื่อยี่ห้อ', acEdT:'แอร์', acEdSub:'แอร์ที่เลือกในผัง', acEdSz:'ขนาด', acEdStd:'เครื่องนี้คือแอร์มาตรฐานที่รวมในราคาตู้แล้ว เปลี่ยนขนาดได้ แต่ไม่คิดเงินเพิ่ม', acPR:'ค่าเช่าแอร์เพิ่ม (บาท/เครื่อง/เดือน)', acPS:'ราคาขายแอร์เพิ่ม (บาท/เครื่อง)', acPHint:'เว้นว่าง = ใช้ราคามาตรฐาน (ตัวเลขสีจาง) · กรอกเองได้ตามที่เสนอลูกค้า', acPNone:'กรอกราคา', acSzH:'แอร์เพิ่ม (จำนวนเครื่อง แยกตามขนาด)', acSzHint:'พิมพ์จำนวนแล้วโปรแกรมวางแอร์ในแบบให้เอง ไม่ต้องวางซ้ำ · WH / WL / PH มีแอร์มาตรฐาน 18,000 BTU ตู้ละ 1 เครื่องอยู่แล้ว', tDiscP:'ส่วนลดค่าขนส่ง (บาท/เที่ยว)', eqAcN:'แอร์เพิ่ม (จำนวนเครื่อง)', eqAcHint:'พิมพ์จำนวนแต่ละขนาด แล้วโปรแกรมจะวางแอร์ (พร้อมคอยล์ร้อน) ในแบบให้เอง ไม่ต้องวางซ้ำ ลากย้ายตำแหน่งได้ · WH / WL / PH มีแอร์มาตรฐาน 18,000 BTU ตู้ละ 1 เครื่องอยู่แล้ว ช่องนี้คือที่เพิ่ม', qType:'เสนอราคา', qtRent:'เช่า', qtSale:'ขาย', qtBoth:'เทียบราคาเช่า/ซื้อ', addHint:'ของที่วาดในแบบแล้ว (ประตู หน้าต่าง ห้องน้ำ ฉากกั้น แอร์) ระบบคิดราคาให้เอง ไม่ต้องใส่ซ้ำตรงนี้', acBtu:'ขนาดแอร์ (ราคาขาย)', dcolOn:'+ ช่องส่วนลด', dcolOff:'ซ่อนช่องส่วนลดที่ว่าง', discP:'ส่วนลดค่าเช่าต่อตู้ (บาท/เดือน)', discSP:'ส่วนลดราคาขายต่อตู้ (บาท)', rKind:'แบบตู้', rKind0:'ตู้สำนักงาน มีไฟ+แอร์', rKind1:'บ้านพัก กั้น 2 ห้อง (มีไฟ ไม่มีแอร์)', addH:'รายการเพิ่มที่ไม่ได้วาดในแบบ (ขาย) กดเพื่อใส่จำนวน', phEl:'แบบตู้ขาย', phEl0:'พร้อมไฟฟ้า', phElA:'พร้อมไฟฟ้า + แอร์', phEl1:'ไม่มีไฟฟ้า', q_aPart:'ฉากกั้น (ชุด)', q_aDW:'ชุดประตูหน้าต่างแยก', q_aDoor:'ประตูอย่างเดียว (บาน)', q_aEl:'ชุดไฟเพิ่ม (ชุด)', q_aWin:'หน้าต่างเล็ก 0.8×0.8', q_aBath:'ห้องน้ำ (ห้อง)', q_aAc12:'แอร์ 12,000 BTU', q_aAc18:'แอร์ 18,000 BTU'});
-Object.assign(UI.ja,{jtSgl:'単壁', eqJSgl:'単壁', pick2:'2室仕切りの宿舎', acBrand:'エアコンのメーカー', acBrand0:'— 指定なし —', acBrandX:'その他（入力）', acBrandO:'メーカー名', acEdT:'エアコン', acEdSub:'平面図で選んだエアコン', acEdSz:'サイズ', acEdStd:'これはユニット価格に含まれる標準のエアコンです。サイズは変えられますが追加料金はかかりません。', acPR:'追加エアコン レンタル（1台・月額）', acPS:'追加エアコン 販売価格（1台）', acPHint:'空欄 = 標準価格（薄い数字）。見積ごとに入力できます。', acPNone:'価格を入力', acSzH:'追加エアコン（サイズ別の台数）', acSzHint:'台数を入れると図面に自動で配置されます（重ねて置かないでください）。WH / WL / PH は標準で 18,000 BTU が1台/ユニット付き。', tDiscP:'送料値引き（円/便）', eqAcN:'追加エアコン（台数）', eqAcHint:'台数を入れると図面にエアコン（室外機付き）を配置します。ドラッグで移動できます。WH / WL / PH は標準で1台/ユニット付き、ここはその追加分です。', qType:'見積の種類', qtRent:'レンタル', qtSale:'販売', qtBoth:'レンタル/購入の比較', addHint:'図面に描いたもの（ドア・窓・トイレ・間仕切り・エアコン）は自動で計上されます。ここに重ねて入れないでください。', acBtu:'エアコン能力（販売価格）', dcolOn:'+ 値引き欄', dcolOff:'空の値引き欄を隠す', discP:'レンタル値引き 1台・月額（バーツ）', discSP:'販売値引き 1台（バーツ）', rKind:'ユニットの種類', rKind0:'事務所 電気・エアコン付き', rKind1:'半分仕切り 2 室（電気付き・エアコンなし）', addH:'追加オプション（販売）数量', phEl:'販売タイプ', phEl0:'電気付き', phElA:'電気・エアコン付き', phEl1:'電気なし', q_aPart:'間仕切り（式）', q_aDW:'ドア・窓セット', q_aDoor:'ドアのみ（枚）', q_aEl:'電気セット追加', q_aWin:'小窓 0.8×0.8', q_aBath:'トイレ・シャワー室', q_aAc12:'エアコン 12,000 BTU', q_aAc18:'エアコン 18,000 BTU'});
-Object.assign(UI.en,{jtSgl:'Single wall', eqJSgl:'Single', pick2:'2-room house', acBrand:'A/C brand', acBrand0:'— not specified —', acBrandX:'Other (type it)', acBrandO:'Brand name', acEdT:'A/C', acEdSub:'the A/C selected in the plan', acEdSz:'Size', acEdStd:'This is the standard A/C included in the unit price; its size can change but it is not charged.', acPR:'Extra A/C rent (THB/unit/month)', acPS:'Extra A/C sale price (THB/unit)', acPHint:'Blank = standard price (the faint number); type your own for this quote.', acPNone:'Enter price', acSzH:'Extra A/C (units per size)', acSzHint:'Type the numbers and the A/C units are placed in the drawing; do not place them again. WH / WL / PH come with one 18,000 BTU A/C per unit.', tDiscP:'Delivery discount (THB/trip)', eqAcN:'Extra A/C (units)', eqAcHint:'Type a number and the A/C units (with condensers) are placed in the drawing; drag to move them. WH / WL / PH come with one A/C per unit; this is on top of that.', qType:'Quote', qtRent:'Rent', qtSale:'Sale', qtBoth:'Compare rent / buy', addHint:'Items drawn in the plan (doors, windows, bathrooms, partitions, A/C) are priced automatically; do not enter them again here.', acBtu:'A/C size (sale price)', dcolOn:'+ Discount column', dcolOff:'Hide empty discount column', discP:'Rent discount per unit (THB/month)', discSP:'Sale discount per unit (THB)', rKind:'Unit type', rKind0:'Office, electrical + A/C', rKind1:'Split in half, 2 rooms (electrical, no A/C)', addH:'Add-ons not drawn (sale), quantity', phEl:'Sale type', phEl0:'With electrical', phElA:'Electrical + A/C', phEl1:'No electrical', q_aPart:'Partition (sets)', q_aDW:'Door + window set', q_aDoor:'Door only', q_aEl:'Extra electrical set', q_aWin:'Small window 0.8×0.8', q_aBath:'Bathroom', q_aAc12:'A/C 12,000 BTU', q_aAc18:'A/C 18,000 BTU'});
+Object.assign(UI.th,{qiH:'รายการในใบเสนอราคานี้', qiAddFirst:'+ ลูกค้าเอาหลายอย่าง: เพิ่มรายการที่ 2 ในใบนี้', qiAddMore:'+ เพิ่มรายการใหม่ในใบนี้', qiHint1:'เช่น ตู้สำนักงานแยก 2 ตู้ + บ้านพัก + ห้องน้ำ ในใบเสนอราคาเดียว: ทำแบบแรกให้เสร็จ แล้วกดปุ่มนี้เพื่อทำแบบถัดไป', qiHint2:'แต่ละรายการมีแบบผลิตของตัวเอง ใบเสนอราคารวมทุกรายการ ค่าขนส่งคิดรวมครั้งเดียว ลูกค้าและข้อมูลใบเสนอราคาใช้ร่วมกัน', qiEditing:'กำลังแก้', qiOpen:'แก้ไข', qiDel:'ลบ', qiDelSure:'กดอีกครั้งเพื่อลบ', qiAdded:n=>`เพิ่มรายการที่ ${n} แล้ว ตั้งค่าตู้ของรายการนี้ได้เลย`, gDiscP:'ส่วนลดรวมท้ายใบ (บาท)', jtSgl:'ผนังเดี่ยว', eqJSgl:'ผนังเดี่ยว', pick2:'บ้านพักกั้น 2 ห้อง', acBrand:'ยี่ห้อแอร์', acBrand0:'— ไม่ระบุ —', acBrandX:'อื่นๆ (พิมพ์เอง)', acBrandO:'ชื่อยี่ห้อ', acEdT:'แอร์', acEdSub:'แอร์ที่เลือกในผัง', acEdSz:'ขนาด', acEdStd:'เครื่องนี้คือแอร์มาตรฐานที่รวมในราคาตู้แล้ว เปลี่ยนขนาดได้ แต่ไม่คิดเงินเพิ่ม', acPR:'ค่าเช่าแอร์เพิ่ม (บาท/เครื่อง/เดือน)', acPS:'ราคาขายแอร์เพิ่ม (บาท/เครื่อง)', acPHint:'เว้นว่าง = ใช้ราคามาตรฐาน (ตัวเลขสีจาง) · กรอกเองได้ตามที่เสนอลูกค้า', acPNone:'กรอกราคา', acSzH:'แอร์เพิ่ม (จำนวนเครื่อง แยกตามขนาด)', acSzHint:'พิมพ์จำนวนแล้วโปรแกรมวางแอร์ในแบบให้เอง ไม่ต้องวางซ้ำ · WH / WL / PH มีแอร์มาตรฐาน 18,000 BTU ตู้ละ 1 เครื่องอยู่แล้ว', tDiscP:'ส่วนลดค่าขนส่ง (บาท/เที่ยว)', eqAcN:'แอร์เพิ่ม (จำนวนเครื่อง)', eqAcHint:'พิมพ์จำนวนแต่ละขนาด แล้วโปรแกรมจะวางแอร์ (พร้อมคอยล์ร้อน) ในแบบให้เอง ไม่ต้องวางซ้ำ ลากย้ายตำแหน่งได้ · WH / WL / PH มีแอร์มาตรฐาน 18,000 BTU ตู้ละ 1 เครื่องอยู่แล้ว ช่องนี้คือที่เพิ่ม', qType:'เสนอราคา', qtRent:'เช่า', qtSale:'ขาย', qtBoth:'เทียบราคาเช่า/ซื้อ', addHint:'ของที่วาดในแบบแล้ว (ประตู หน้าต่าง ห้องน้ำ ฉากกั้น แอร์) ระบบคิดราคาให้เอง ไม่ต้องใส่ซ้ำตรงนี้', acBtu:'ขนาดแอร์ (ราคาขาย)', dcolOn:'+ ช่องส่วนลด', dcolOff:'ซ่อนช่องส่วนลดที่ว่าง', discP:'ส่วนลดค่าเช่าต่อตู้ (บาท/เดือน)', discSP:'ส่วนลดราคาขายต่อตู้ (บาท)', rKind:'แบบตู้', rKind0:'ตู้สำนักงาน มีไฟ+แอร์', rKind1:'บ้านพัก กั้น 2 ห้อง (มีไฟ ไม่มีแอร์)', addH:'รายการเพิ่มที่ไม่ได้วาดในแบบ (ขาย) กดเพื่อใส่จำนวน', phEl:'แบบตู้ขาย', phEl0:'พร้อมไฟฟ้า', phElA:'พร้อมไฟฟ้า + แอร์', phEl1:'ไม่มีไฟฟ้า', q_aPart:'ฉากกั้น (ชุด)', q_aDW:'ชุดประตูหน้าต่างแยก', q_aDoor:'ประตูอย่างเดียว (บาน)', q_aEl:'ชุดไฟเพิ่ม (ชุด)', q_aWin:'หน้าต่างเล็ก 0.8×0.8', q_aBath:'ห้องน้ำ (ห้อง)', q_aAc12:'แอร์ 12,000 BTU', q_aAc18:'แอร์ 18,000 BTU'});
+Object.assign(UI.ja,{qiH:'この見積の品目', qiAddFirst:'+ 複数品目: この見積に2つ目を追加', qiAddMore:'+ この見積に品目を追加', qiHint1:'例：事務所2台＋宿舎＋トイレを1枚の見積に。1つ目を作ってからこのボタンで次へ。', qiHint2:'品目ごとに図面があり、見積は全品目の合計。運送は全体で1回計算。顧客と見積情報は共通。', qiEditing:'編集中', qiOpen:'編集', qiDel:'削除', qiDelSure:'もう一度押すと削除', qiAdded:n=>`品目 ${n} を追加しました。`, gDiscP:'全体値引き（円）', jtSgl:'単壁', eqJSgl:'単壁', pick2:'2室仕切りの宿舎', acBrand:'エアコンのメーカー', acBrand0:'— 指定なし —', acBrandX:'その他（入力）', acBrandO:'メーカー名', acEdT:'エアコン', acEdSub:'平面図で選んだエアコン', acEdSz:'サイズ', acEdStd:'これはユニット価格に含まれる標準のエアコンです。サイズは変えられますが追加料金はかかりません。', acPR:'追加エアコン レンタル（1台・月額）', acPS:'追加エアコン 販売価格（1台）', acPHint:'空欄 = 標準価格（薄い数字）。見積ごとに入力できます。', acPNone:'価格を入力', acSzH:'追加エアコン（サイズ別の台数）', acSzHint:'台数を入れると図面に自動で配置されます（重ねて置かないでください）。WH / WL / PH は標準で 18,000 BTU が1台/ユニット付き。', tDiscP:'送料値引き（円/便）', eqAcN:'追加エアコン（台数）', eqAcHint:'台数を入れると図面にエアコン（室外機付き）を配置します。ドラッグで移動できます。WH / WL / PH は標準で1台/ユニット付き、ここはその追加分です。', qType:'見積の種類', qtRent:'レンタル', qtSale:'販売', qtBoth:'レンタル/購入の比較', addHint:'図面に描いたもの（ドア・窓・トイレ・間仕切り・エアコン）は自動で計上されます。ここに重ねて入れないでください。', acBtu:'エアコン能力（販売価格）', dcolOn:'+ 値引き欄', dcolOff:'空の値引き欄を隠す', discP:'レンタル値引き 1台・月額（バーツ）', discSP:'販売値引き 1台（バーツ）', rKind:'ユニットの種類', rKind0:'事務所 電気・エアコン付き', rKind1:'半分仕切り 2 室（電気付き・エアコンなし）', addH:'追加オプション（販売）数量', phEl:'販売タイプ', phEl0:'電気付き', phElA:'電気・エアコン付き', phEl1:'電気なし', q_aPart:'間仕切り（式）', q_aDW:'ドア・窓セット', q_aDoor:'ドアのみ（枚）', q_aEl:'電気セット追加', q_aWin:'小窓 0.8×0.8', q_aBath:'トイレ・シャワー室', q_aAc12:'エアコン 12,000 BTU', q_aAc18:'エアコン 18,000 BTU'});
+Object.assign(UI.en,{qiH:'Items in this quotation', qiAddFirst:'+ Several items: add a 2nd item to this quote', qiAddMore:'+ Add another item to this quote', qiHint1:'E.g. 2 separate offices + a 2-room house + a toilet in one quotation: finish the first, then press this to make the next.', qiHint2:'Each item has its own drawing; the quotation totals all items; delivery is counted once; customer and quotation details are shared.', qiEditing:'editing', qiOpen:'Edit', qiDel:'Delete', qiDelSure:'Press again to delete', qiAdded:n=>`Item ${n} added.`, gDiscP:'Overall discount (THB)', jtSgl:'Single wall', eqJSgl:'Single', pick2:'2-room house', acBrand:'A/C brand', acBrand0:'— not specified —', acBrandX:'Other (type it)', acBrandO:'Brand name', acEdT:'A/C', acEdSub:'the A/C selected in the plan', acEdSz:'Size', acEdStd:'This is the standard A/C included in the unit price; its size can change but it is not charged.', acPR:'Extra A/C rent (THB/unit/month)', acPS:'Extra A/C sale price (THB/unit)', acPHint:'Blank = standard price (the faint number); type your own for this quote.', acPNone:'Enter price', acSzH:'Extra A/C (units per size)', acSzHint:'Type the numbers and the A/C units are placed in the drawing; do not place them again. WH / WL / PH come with one 18,000 BTU A/C per unit.', tDiscP:'Delivery discount (THB/trip)', eqAcN:'Extra A/C (units)', eqAcHint:'Type a number and the A/C units (with condensers) are placed in the drawing; drag to move them. WH / WL / PH come with one A/C per unit; this is on top of that.', qType:'Quote', qtRent:'Rent', qtSale:'Sale', qtBoth:'Compare rent / buy', addHint:'Items drawn in the plan (doors, windows, bathrooms, partitions, A/C) are priced automatically; do not enter them again here.', acBtu:'A/C size (sale price)', dcolOn:'+ Discount column', dcolOff:'Hide empty discount column', discP:'Rent discount per unit (THB/month)', discSP:'Sale discount per unit (THB)', rKind:'Unit type', rKind0:'Office, electrical + A/C', rKind1:'Split in half, 2 rooms (electrical, no A/C)', addH:'Add-ons not drawn (sale), quantity', phEl:'Sale type', phEl0:'With electrical', phElA:'Electrical + A/C', phEl1:'No electrical', q_aPart:'Partition (sets)', q_aDW:'Door + window set', q_aDoor:'Door only', q_aEl:'Extra electrical set', q_aWin:'Small window 0.8×0.8', q_aBath:'Bathroom', q_aAc12:'A/C 12,000 BTU', q_aAc18:'A/C 18,000 BTU'});
 const PL_EN = {grpR:'Rent (per month)', rUnit:'Unit, 1 (with electrical and A/C)', rWalk:'2F walkway, per unit', rStair:'Stair, 1 set', rAc:'Extra A/C, 1', depU:'Deposit, per unit',
   grpS:'Sale', sUnit:'Unit, 1', sWalk:'2F walkway, per unit', sStair:'Stair, 1 set', sAc:'Extra A/C, 1',
   grpO:'Doors & windows (price per piece; 0 = included in the unit price)', oD1:'D1 half-glass swing door 0.90×1.90', oD4:'D4 solid door (toilet) 0.69×1.84', oDD1:'DD1 double swing door 1.60×2.00', oSD1:'SD1 aluminium sliding door 1.80×2.10', oTS1:'TS1 TOSTEM sliding door 1.80×2.00',
@@ -1381,9 +1381,10 @@ function unconfirm(){ S.confirmed=false; S.confirmedAt=null; }
 
 function render(){
   const L=layout(), lang=dLang(), u=U();
+  qiPaint(L);
   if(document.activeElement!==$('hAll')) $('hAll').value=Math.round(hVis(L));
   if(!L.free && +$('n2').value>L.n1) $('n2').value=L.n1;
-  const r=calc(L,'rent',lang), s=calc(L,'sale',lang);
+  const r=calcQ(L,'rent',lang), s=calcQ(L,'sale',lang);
   $('summary').innerHTML = [[u.sum[0],u.sum[1](L.total,noRng(L))],[u.sum[2],`${L.area} m²`],[u.sum[3],fmt(r.monthly)],[u.sum[4],fmt(r.total)],[u.sum[5],fmt(s.total)]]
     .map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
   ['tabRent','tabSale'].forEach(id=>$(id).disabled=!S.confirmed);
@@ -1514,8 +1515,12 @@ function modelPickSet(v){ const two=v.endsWith(PICK2), m=two?v.slice(0,-PICK2.le
   if($('model').value!==m){ $('model').value=m; $('model').dispatchEvent(new Event('change')); } }
 $('modelPick').addEventListener('change',()=>modelPickSet($('modelPick').value));
 let rKindWas=''; ['change','input'].forEach(ev=>$('rKind').addEventListener(ev,()=>{ if($('rKind').value===rKindWas) return; rKindWas=$('rKind').value; eqPush(); unconfirm(); render(); }));
-['change','input'].forEach(ev=>$('acBrand').addEventListener(ev,()=>{ $('acBrandOW').hidden=$('acBrand').value!=='*'; render(); })); $('acBrandO').addEventListener('input',()=>render());   // 2-room house: the drawing changes
-['uRentP','uSaleP','discP','discSP','tOutP','tBackP','tDiscP','depP','rAcP18','rAcP12','rAcP9','sAcP18','sAcP12','sAcP9','phEl','rKind','acBtu','q_aPart','q_aDW','q_aDoor','q_aEl','q_aWin','q_aBath'].forEach(id=>{ $(id).addEventListener('input',()=>render()); if($(id).tagName==='SELECT') $(id).addEventListener('change',()=>render()); });
+['change','input'].forEach(ev=>$('acBrand').addEventListener(ev,()=>{ $('acBrandOW').hidden=$('acBrand').value!=='*'; render(); })); $('acBrandO').addEventListener('input',()=>render());
+$('qiAdd').onclick=()=>{ qiArm=-1; qiAdd(); };
+$('qiList').addEventListener('click',ev=>{ const o=ev.target.closest('[data-qo]'), d=ev.target.closest('[data-qd]');
+  if(o){ qiArm=-1; qiMsg(''); qiOpen(+o.dataset.qo); return; }
+  if(d){ const i=+d.dataset.qd; if(qiArm!==i){ qiArm=i; render(); setTimeout(()=>{ if(qiArm===i){ qiArm=-1; render(); } },4000); return; } qiArm=-1; qiMsg(''); qiDel(i); } });   // 2-room house: the drawing changes
+['uRentP','uSaleP','discP','discSP','tOutP','tBackP','tDiscP','gDiscP','depP','rAcP18','rAcP12','rAcP9','sAcP18','sAcP12','sAcP9','phEl','rKind','acBtu','q_aPart','q_aDW','q_aDoor','q_aEl','q_aWin','q_aBath'].forEach(id=>{ $(id).addEventListener('input',()=>render()); if($(id).tagName==='SELECT') $(id).addEventListener('change',()=>render()); });
 $('blkOff').onclick=()=>{ S.blk=false; setSeg('blkOn','blkOff',false); render(); }; $('blkOn').onclick=()=>{ S.blk=true; setSeg('blkOn','blkOff',true); render(); };   // blocks under the units in 3D, off by default (user 2026-12-01)
 $('bFrame').onclick=()=>{ S.base='frame'; unconfirm(); render(); }; $('bTank').onclick=()=>{ S.base='tank'; unconfirm(); render(); };
 $('wallC').onchange=()=>{ S.wall=$('wallC').value; unconfirm(); render(); };
@@ -2858,7 +2863,13 @@ async function buildPdf(kind,img){
   const L=layout(), lang=dLang(); const {jsPDF}=window.jspdf; let pdf=null;
   const addSheet=async svg=>{ const png=await svgToPng(svg.replace('width="420mm" height="297mm"','width="3508" height="2481"'),3508,2481);
     if(!pdf) pdf=new jsPDF({orientation:'landscape',unit:'mm',format:'a3'}); else pdf.addPage('a3','landscape'); pdf.addImage(png,'PNG',0,0,420,297,undefined,'FAST'); /* compressed: uncompressed, the sheet made a 35 MB file */ };
-  const addDrawing=async()=>{ await addSheet(drawingSVG(L,lang,null)); if(img) await addSheet(sheet3DSVG(L,lang,img)); };   // all views on the drawing, the 3D picture on its own sheet
+  const addDrawing=async()=>{
+    if(QI.items.length>1&&QI.cur>=0){ const svgs=[], cur=QI.cur; QI.items[cur]=itemSnap();   // every item's drawing: switch to each item in turn (no awaits in between), then back
+      QI.items.forEach((it,i)=>{ if(i===cur){ svgs.push(null); return; } itemApply(it.body); svgs.push(drawingSVG(layout(),lang,null)); });
+      itemApply(QI.items[cur].body); render(); const Lc=layout();
+      for(let i=0;i<svgs.length;i++){ if(svgs[i]) await addSheet(svgs[i]); else { await addSheet(drawingSVG(Lc,lang,null)); if(img) await addSheet(sheet3DSVG(Lc,lang,img)); } }
+      return; }
+    await addSheet(drawingSVG(L,lang,null)); if(img) await addSheet(sheet3DSVG(L,lang,img)); };   // all views on the drawing, the 3D picture on its own sheet
   const addQuote=async(type)=>{ const j=await paperToJpeg(quoteHTML(L,type)); let w=210,h=j.h*210/794; if(h>297){ w=210*297/h; h=297; }
     if(!pdf) pdf=new jsPDF({orientation:'portrait',unit:'mm',format:'a4'}); else pdf.addPage('a4','portrait'); pdf.addImage(j.data,'JPEG',(210-w)/2,0,w,h); };
   const addSpec=async()=>{ if(!SP.on) return; const j=await paperToJpeg(specHTML(L,lang)); let w=210,h=j.h*210/794; if(h>297){ w=210*297/h; h=297; }
@@ -3443,16 +3454,18 @@ function ask3D(){
 
 /* ---------- design library: finished designs saved in the artifact's shared database (collection "designs"), so any salesperson can open one, change it and save it again or as a new design ----------
    A design = layout settings + doors/windows/electrical/AC + joints (+ customer fields). Rows are shared data written by other viewers: everything is checked again before it is used. */
-const CUST_IDS=['cust','acBrand','acBrandO','cContact','cTel','cMail','cTax','cAddr','project','site','uRentP','uSaleP','discP','discSP','tOutP','tBackP','tDiscP','rAcP18','rAcP12','rAcP9','sAcP18','sAcP12','sAcP9','depP','phEl','rKind','acBtu','q_aPart','q_aDW','q_aDoor','q_aEl','q_aWin','q_aBath'];
+const CUST_IDS=['cust','acBrand','acBrandO','cContact','cTel','cMail','cTax','cAddr','project','site','uRentP','uSaleP','discP','discSP','tOutP','tBackP','tDiscP','gDiscP','rAcP18','rAcP12','rAcP9','sAcP18','sAcP12','sAcP9','depP','phEl','rKind','acBtu','q_aPart','q_aDW','q_aDoor','q_aEl','q_aWin','q_aBath'];
 const LIB={local:false, fh:null, db:null, can:true, state:'off', slow:false, list:[], cur:null, base:'', saveOpen:false, busy:false, msg:'', err:false, arm:'', armT:0};
-function designBody(){
+function designBody(noMulti){
+  if(!noMulti&&QI.items.length&&QI.cur>=0) QI.items[QI.cur]=itemSnap();
   const L=layout(), keys=new Set(); [[1,L.n1],[2,L.n2]].forEach(([f,n])=>{ for(let k=0;k<n;k++) keys.add(f+':'+k); });
   const jn={}; jointKeys(L).forEach(key=>{ const v=JN[key]; if(v) jn[key]=v; });
   return { lay:{frame:S.frame, wall:S.wall, base:S.base, blk:S.blk, model:$('model').value, h:num('h',0), dir:S.dir, joint:S.joint, jn, n1:L.n1, n2:L.n2, ac:Math.round(num('ac',0)), stair:S.stair, months:L.months, km:L.km, rev:Math.round(num('rev',0)), co:S.co, mode:S.mode, free:S.mode==='free'?JSON.parse(JSON.stringify(FREE)):null, sk:SK.tok?{tok:SK.tok, x:SKP.x, y:SKP.y, w:SKP.w, rot:SKP.rot, op:SKP.op, on:SKP.on}:null},
     cust:Object.fromEntries(CUST_IDS.map(id=>[id,$(id).value])),
-    eq:eqVisible(L).map(e=>({t:e.t, f:e.f, k:e.k, fx:+e.fx.toFixed(4), fy:+e.fy.toFixed(4), h:e.h?1:0, d:e.d||null, std:e.std||e.d?1:0, r:e.r?1:0, ty:e.ty||null, cw:e.cw||null, ch:e.ch||null, cs:e.cs??null, ck:e.ck||null, pm:e.pm||null, pp:e.pp||null, out:e.out?1:0, lf:e.lf?1:0, bw:e.bw||null, bd:e.bd||null, bp:(e.t==='bath'||e.t==='wcu')&&e.bp?e.bp:null, sh:e.sh?1:0, tw:e.tw?1:0, dty:e.dty||null, dc:e.dc??null, sd:e.sd?1:0, n:e.n??null, m:e.m??null, y:e.y??null, sp:e.sp?1:0, g:e.g||'', cl:e.cl||null})),
+    eq:eqVisible(L).map(e=>({t:e.t, f:e.f, k:e.k, fx:+e.fx.toFixed(4), fy:+e.fy.toFixed(4), h:e.h?1:0, d:e.d||null, std:e.std||e.d?1:0, r:e.r?1:0, ty:e.ty||null, cw:e.cw||null, ch:e.ch||null, cs:e.cs??null, ck:e.ck||null, pm:e.pm||null, pp:e.pp||null, out:e.out?1:0, lf:e.lf?1:0, bw:e.bw||null, bd:e.bd||null, bp:(e.t==='bath'||e.t==='wcu')&&e.bp?e.bp:null, sh:e.sh?1:0, tw:e.tw?1:0, dty:e.dty||null, dc:e.dc??null, sd:e.sd?1:0, n:e.n??null, m:e.m??null, y:e.y??null, sp:e.sp?1:0, g:e.g||'', cl:e.cl||null, btu:e.btu||null})),
     opn:[...OPN].filter(k=>keys.has(k)), sp:spClean(SP), qe:qeClean(QE),
-    quote:{co:S.co, qno:$('qno').value, valid:$('valid').value, remark:$('remark').value, lang:$('lang').value, qtype:QTYPE.v, rep:Object.fromEntries(REP_IDS.map(id=>[id,$(id).value]))} };   // quotation number, days, remark, rent/sale, salesperson (user 2026-12-03)
+    quote:{co:S.co, qno:$('qno').value, valid:$('valid').value, remark:$('remark').value, lang:$('lang').value, qtype:QTYPE.v, rep:Object.fromEntries(REP_IDS.map(id=>[id,$(id).value]))},
+    ...(!noMulti&&QI.items.length?{multi:{cur:QI.cur, items:QI.items.map(it=>({body:it.body,title:it.title,units:it.units,rows:it.rows}))}}:{}) };   // quotation number, days, remark, rent/sale, salesperson (user 2026-12-03)
 }
 const stateJ=()=>JSON.stringify(designBody());
 const clampN=(v,a,b,dflt)=>{ v=Number(v); return isFinite(v)?Math.min(b,Math.max(a,v)):dflt; };
@@ -3468,19 +3481,19 @@ function cleanFree(f){ const out={start:1, seq:1, units:[]}; if(!f||typeof f!=='
 function cleanDesign(d){
   d=d&&typeof d==='object'?d:{}; const l=d.lay&&typeof d.lay==='object'?d.lay:{};
   const old={std:['grey','grey'],gc:['grey','cream'],cc:['cream','cream']}[l.color]||['grey','grey'];
-  const lay={ frame:FRAME_C[l.frame]?l.frame:old[0], wall:WALL_C[l.wall]?l.wall:old[1], base:l.base==='tank'?'tank':'frame', blk:!!l.blk, model:['W-House','WL-House','P-House','C-House','BH','KO','C20','WT-A','WT-B','WT','KT-S','KT-W','TW2','GB1','GB2','GB3'].includes(l.model==='KT'?'KT-W':l.model)?(l.model==='KT'?'KT-W':l.model):'W-House', h:Math.round(clampN(l.h,1800,4000,2690)), dir:l.dir==='short'?'short':'long', joint:l.joint==='open'?'open':l.joint==='sgl'?'sgl':'dbl', jn:{},
+  const lay={ frame:FRAME_C[l.frame]?l.frame:old[0], wall:WALL_C[l.wall]?l.wall:old[1], base:l.base==='tank'?'tank':'frame', blk:!!l.blk, model:['W-House','WL-House','P-House','C-House','BH','KO','C20','WT-A','WT-B','WT','KT-S','KT-W','TW2','GB1','GB2','GB3'].includes(l.model==='KT'?'KT-W':l.model)?(l.model==='KT'?'KT-W':l.model):'W-House', h:Math.round(clampN(l.h,1800,4000,2690)), dir:l.dir==='short'?'short':'long', joint:['open','sgl','sep'].includes(l.joint)?l.joint:'dbl', jn:{},
     n1:Math.round(clampN(l.n1,1,30,1)), n2:0, ac:Math.round(clampN(l.ac,0,60,0)), stair:l.stair==='R'?'R':'L', months:Math.round(clampN(l.months,1,120,6)), km:clampN(l.km,0,5000,0), rev:Math.round(clampN(l.rev,0,99,0)), co:CO[l.co]?l.co:null, mode:l.mode==='free'?'free':'row', free:cleanFree(l.free) };
   lay.n2=Math.round(clampN(l.n2,0,lay.n1,0));
   if(TM[lay.model]||GM[lay.model]||BM[lay.model]){ lay.n2=0; lay.mode='row'; lay.free=cleanFree(null); }
   lay.sk=skClean(l.sk);   // a toilet unit: one storey, in a row
   if(l.jn&&typeof l.jn==='object') Object.entries(l.jn).forEach(([k,v])=>{ if(KEY_RE.test(k)&&(v==='open'||v==='dbl'||v==='sgl')) lay.jn[k]=v; });
-  const TY=new Set([...OPT,'bath','wall','wcu',...EQT]), DS=new Set(['door','doorA2','winF','winB','gwL','gwR','chE',...[...Array(12)].map((_,i)=>'e'+i)]); let id=1;
+  const TY=new Set([...OPT,'bath','wall','wcu',...EQT]), DS=new Set(['door','doorA2','winF','winB','gwL','gwR','chE','r2wall','r2door','r2win','r2sw',...[...Array(12)].map((_,i)=>'e'+i)]); let id=1;
   const eq=(Array.isArray(d.eq)?d.eq:[]).slice(0,3000).filter(e=>e&&TY.has(e.t)).map(e=>({id:id++, t:e.t, f:e.f===2?2:1, k:Math.round(clampN(e.k,0,9999,0)), fx:clampN(e.fx,0,1,.5), fy:clampN(e.fy,0,1,.5), h:e.h?1:0, d:DS.has(e.d)?e.d:null, std:e.std?1:0, r:e.r?1:0,
     ty:typeof e.ty==='string'&&OP_TY[e.ty]?e.ty:null, cw:e.cw?Math.round(clampN(e.cw,300,6000,900)):null, ch:e.ch?Math.round(clampN(e.ch,300,3000,2000)):null,
     cs:e.cs!=null?Math.round(clampN(e.cs,0,2500,1000)):null, ck:['swing','dswing','slide','fix'].includes(e.ck)?e.ck:null, pm:e.pm==='pc'||e.pm==='m2'?e.pm:null, pp:e.pp?Math.round(clampN(e.pp,0,1e7,0)):null, out:e.out?1:0, lf:e.lf?1:0, bw:e.bw?Math.round(clampN(e.bw,900,5400,1200)):null, bd:e.bd?Math.round(clampN(e.bd,900,5700,1400)):null,
     sh:e.sh?1:0, tw:e.tw?1:0, dty:e.t==='wall'&&(e.dty==='D1'||e.dty==='D4')?e.dty:null, dc:e.dc!=null&&isFinite(+e.dc)?Math.round(clampN(e.dc,0,6000,0)):null, sd:e.sd?1:0,
     bp:(e.t==='bath'||e.t==='wcu')&&e.bp&&typeof e.bp==='object'?Object.fromEntries((e.t==='wcu'?WCU_PARTS:BATH_PARTS).filter(k=>Array.isArray(e.bp[k])&&e.bp[k].length===2&&e.bp[k].every(v=>isFinite(+v))).map(k=>[k,e.bp[k].map(v=>Math.round(clampN(v,0,6000,0)))])):null,
-    n:e.t==='wcu'?Math.round(clampN(e.n,1,6,3)):null, m:e.t==='wcu'?Math.round(clampN(e.m,0,4,2)):null, y:e.t==='wcu'?Math.round(clampN(e.y,0,4,0)):null, sp:e.t==='wcu'&&e.sp?1:0, g:e.t==='wcu'&&(e.g==='MAN'||e.g==='WOMAN')?e.g:'', cl:e.t==='counter'?Math.round(clampN(e.cl,300,6000,1000)):undefined}));
+    n:e.t==='wcu'?Math.round(clampN(e.n,1,6,3)):null, m:e.t==='wcu'?Math.round(clampN(e.m,0,4,2)):null, y:e.t==='wcu'?Math.round(clampN(e.y,0,4,0)):null, sp:e.t==='wcu'&&e.sp?1:0, g:e.t==='wcu'&&(e.g==='MAN'||e.g==='WOMAN')?e.g:'', cl:e.t==='counter'?Math.round(clampN(e.cl,300,6000,1000)):undefined, btu:e.t==='ac'&&['18','12','9'].includes(String(e.btu))?String(e.btu):undefined}));
   if(eq.some(e=>e.t==='ac')&&!eq.some(e=>e.t==='cdu')) eq.filter(e=>e.t==='ac').forEach(a=>eq.push({...a, id:id++, t:'cdu', r:0, lf:0, d:null}));
   const opn=(Array.isArray(d.opn)?d.opn:[]).filter(k=>typeof k==='string'&&KEY_RE.test(k));
   const c=d.cust&&typeof d.cust==='object'?d.cust:{}, cust={}; CUST_IDS.forEach(k=>cust[k]=typeof c[k]==='string'?c[k].slice(0,300):'');
@@ -3524,6 +3537,54 @@ async function libWrite(asNew){
 }
 function libApply(id){
   const row=LIB.list.find(x=>x.id===id); if(!row) return; libApplyData(row.data,id,$('libWithCust').checked,null); }
+/* ===== a quotation with several items (sales, 2026-12-04): e.g. 2 separate offices + a 2-room house + a toilet in one quotation.
+   Each item is a whole design; the one on screen is QI.cur, the others are kept as snapshots (design + their quotation rows).
+   The customer, the quotation details and the delivery are shared; delivery is counted once for all units. */
+let QI={items:[],cur:-1};
+const QI_SHARED=new Set(['cust','cContact','cTel','cMail','cTax','cAddr','project','site','tOutP','tBackP','tDiscP','gDiscP','gDiscP']);
+const clone=o=>JSON.parse(JSON.stringify(o));
+function itemTitle(L){ const v=$('model').value+(twoRooms()?PICK2:''), o=$('modelPick')&&[...$('modelPick').options].find(x=>x.value===v), nm=o?o.textContent:$('model').value, u=U();
+  return `${nm} × ${L.total}${L.sep?' ('+u.jtSep+')':''}`; }
+function itemSnap(){ const L=layout(), rows={}; ['rent','sale'].forEach(t=>{ rows[t]={}; ['th','ja'].forEach(lg=>{ rows[t][lg]=clone(calc(L,t,lg).rows); }); });
+  return {body:designBody(true), title:itemTitle(L), units:L.total, rows}; }
+function itemApply(body){ const d=cleanDesign(body), l=d.lay;
+  S.frame=l.frame; S.wall=l.wall; S.base=l.base||'frame'; S.blk=!!l.blk; setSeg('blkOn','blkOff',S.blk); $('model').value=l.model; $('h').value=l.h; S.dir=l.dir; setSeg('dirLong','dirShort',S.dir==='long');
+  S.joint=l.joint; JN={...l.jn}; S.mode=l.mode; FREE=l.free; $('n1').value=l.n1; $('n2').value=l.n2; $('ac').value=l.ac;
+  S.stair=l.stair; setSeg('stL','stR',S.stair==='L'); $('months').value=l.months;
+  EQ=d.eq; OPN=new Set(d.opn); QE=qeClean(d.qe); eqSeq=d.seq; H.past=[]; H.future=[]; E.sel=null; E.selU=null; E.msg=''; E.fmsg='';
+  CUST_IDS.forEach(k=>{ if(!QI_SHARED.has(k)&&d.cust[k]!=null) $(k).value=d.cust[k]; });   // this item's own prices, A/C, unit type
+  rKindWas=$('rKind').value; }
+function qiLoad(m){ QI={items:[],cur:-1}; if(!m||!Array.isArray(m.items)||m.items.length<1) return;
+  QI.items=m.items.slice(0,30).filter(it=>it&&it.body&&it.body.lay&&it.rows).map(it=>({body:it.body, title:String(it.title||'').slice(0,120), units:Math.max(1,+it.units||1), rows:it.rows}));
+  QI.cur=QI.items.length?Math.min(Math.max(0,+m.cur||0),QI.items.length-1):-1; }
+function qiAdd(){ if(!QI.items.length){ QI.items=[itemSnap()]; QI.cur=0; } else QI.items[QI.cur]=itemSnap();
+  const b=clone(QI.items[QI.cur].body);   // the next item starts as one standard unit, same customer
+  Object.assign(b.lay,{model:'W-House',h:2690,dir:'short',joint:'dbl',jn:{},n1:1,n2:0,ac:0,mode:'row',free:false,stair:'L'}); b.eq=[]; b.opn=[]; b.qe={}; Object.keys(b.cust||{}).forEach(k=>{ if(!QI_SHARED.has(k)) b.cust[k]=''; });
+  itemApply(b); QI.items.push(null); QI.cur=QI.items.length-1; unconfirm(); render(); QI.items[QI.cur]=itemSnap(); qiMsg(U().qiAdded(QI.cur+1)); render(); }
+function qiOpen(i){ if(i===QI.cur||!QI.items[i]) return; QI.items[QI.cur]=itemSnap(); itemApply(QI.items[i].body); QI.cur=i; unconfirm(); render(); }
+function qiDel(i){ if(!QI.items[i]) return; if(i===QI.cur){ const j=i>0?i-1:1; itemApply(QI.items[j].body); QI.cur=j; } else QI.items[QI.cur]=itemSnap();
+  QI.items.splice(i,1); if(QI.cur>i) QI.cur--; if(QI.items.length<2){ QI={items:[],cur:-1}; } unconfirm(); render(); }
+let qiArm=-1, qiNote='';
+function qiMsg(t){ qiNote=t; }
+function qiPaint(L){ const box=$('qiList'); if(!box) return; const u=U(), n=QI.items.length;
+  if(n&&QI.cur>=0&&QI.items[QI.cur]){ QI.items[QI.cur].title=itemTitle(L); QI.items[QI.cur].units=L.total; }
+  $('qiCnt').textContent=n?`(${n})`:''; $('qiAdd').textContent=n?u.qiAddMore:u.qiAddFirst; $('qiHint').textContent=n?u.qiHint2:u.qiHint1;
+  box.innerHTML=n?QI.items.map((it,i)=>!it?'':`<div class="qirow${i===QI.cur?' on':''}"><b>${i+1}.</b> <span>${esc(it.title)}</span>${i===QI.cur?`<em>${esc(u.qiEditing)}</em>`:`<button class="btn" data-qo="${i}">${esc(u.qiOpen)}</button>`}<button class="btn" data-qd="${i}">${esc(qiArm===i?u.qiDelSure:u.qiDel)}</button></div>`).join(''):'';
+  $('qiMsg').textContent=qiNote; }
+/* the quotation rows of all items: a heading per item, delivery once at the end, the overall discount */
+function calcQ(L,type,lang){ const r0=calc(L,type,lang), nOr=(id,d)=>{ const e=$(id), v=e?e.value.trim():''; return v!==''&&isFinite(+v)?Math.max(0,+v):d; }, ja=lang==='ja';
+  const g=nOr('gDiscP',0); let rows;
+  if(!QI.items.length||QI.cur<0) rows=r0.rows.slice();
+  else { rows=[]; let units=0;
+    QI.items.forEach((it,i)=>{ const cur=i===QI.cur, rs=cur?r0.rows:clone((it.rows[type]||{})[lang]||(it.rows[type]||{}).th||[]); units+=cur?L.total:it.units;
+      rows.push({hdr:1, d:[`${i+1}. ${cur?itemTitle(L):it.title}`], q:0, p:0, a:0});
+      rs.forEach(x=>{ if(x.k==='trip'||x.k==='tripB') return; if(!cur){ x.k=null; x.fixed=1; } rows.push(x); }); });
+    const per=Math.max(1,Math.round(P.tPer)), loads=Math.ceil(units/per);
+    r0.rows.filter(x=>x.k==='trip'||x.k==='tripB').forEach(x=>rows.push({...x,q:loads})); }
+  if(g>0) rows.push({k:null, fixed:1, d:[ja?'特別値引き':'ส่วนลดพิเศษ'], q:1, u:'set', p:-g});
+  rows.forEach(x=>{ x.a=x.hdr?0:x.q*(x.p-(x.dc||0))*(x.m||1); });
+  const sub=rows.reduce((t,x)=>t+x.a,0), vat=Math.round(sub*7)/100, total=sub+vat, monthly=rows.filter(x=>x.m).reduce((t,x)=>t+x.q*(x.p-(x.dc||0)),0);
+  return {rows,sub,vat,total,monthly}; }
 function libApplyData(data,id,withCust,skImg){
   const d=cleanDesign(data), l=d.lay, u=U();
   S.frame=l.frame; S.wall=l.wall; S.base=l.base||'frame'; S.blk=!!l.blk; setSeg('blkOn','blkOff',S.blk); $('model').value=l.model; $('h').value=l.h; S.dir=l.dir; setSeg('dirLong','dirShort',S.dir==='long');
@@ -3541,6 +3602,7 @@ function libApplyData(data,id,withCust,skImg){
       if(['rent','sale','both'].includes(q.qtype)){ QTYPE.v=q.qtype; save('ecosMobType',q.qtype); }
       if(q.rep&&typeof q.rep==='object') REP_IDS.forEach(id=>{ const v=str(q.rep[id]); if(v&&!$(id).value.trim()){ $(id).value=v; REPS[S.co]=REPS[S.co]||{}; REPS[S.co][id]=v; save('ecosQuoteReps',REPS); } });   // only where this computer has no salesperson details yet
     } }
+  qiLoad(data&&data.multi);
   unconfirm(); LIB.cur={id, name:d.name, savedAt:d.savedAt, createdAt:d.createdAt}; LIB.saveOpen=false;
   libMsg(u.libOpened(d.name)); render(); LIB.base=stateJ(); libPaint();
 }
@@ -3555,7 +3617,7 @@ function libNewDesign(){
   $('n1').value=1; $('n2').value=0; $('ac').value=0; $('rev').value=0; S.stair='L'; setSeg('stL','stR',true); $('months').value=6; $('km').value=0;
   CUST_IDS.forEach(k=>$(k).value='');
   skClear(); EQ=[]; OPN=new Set(); SP=spClean({}); QE=qeClean({}); E.sel=null; E.msg=''; E.src='1:0'; E.dst='all'; E.tool='sel'; E.selU=null; E.numPos=0; E.fmsg='';
-  H.past=[]; H.future=[]; H.lock=true; LIB.cur=null; LIB.saveOpen=false; libMsg(u.libNewDone);
+  H.past=[]; H.future=[]; H.lock=true; LIB.cur=null; LIB.saveOpen=false; libMsg(u.libNewDone); QI={items:[],cur:-1};
   unconfirm(); render(); LIB.base=stateJ(); libPaint();
 }
 $('libNew').onclick=libNewDesign;
@@ -3847,7 +3909,7 @@ const qnoFor=n=>`${(MPROF.prefix||'Q').toUpperCase()}-${ymNow()}-${String(n).pad
 const nextSeq=()=>MSEQ.ym===ymNow()?MSEQ.n+1:1;
 /* fields of the phone form: [phone id, desktop id, kind] - the phone edits the desktop inputs, so both views share one quotation */
 const MF_CUST=['cust','cContact','cTel','cMail','cAddr','cTax'], MF_PROJ=['project','site'], MF_REP=['sm','smTel','smMail','smLine','signer'];
-const MDRAFT_IDS=[...MF_CUST,...MF_PROJ,'acBrand','acBrandO','qno','rev','valid','n1','n2','ac','months','km','uRentP','uSaleP','discP','discSP','tOutP','tBackP','tDiscP','rAcP18','rAcP12','rAcP9','sAcP18','sAcP12','sAcP9','depP','phEl','rKind','acBtu','q_aPart','q_aDW','q_aDoor','q_aEl','q_aWin','q_aBath'];
+const MDRAFT_IDS=[...MF_CUST,...MF_PROJ,'acBrand','acBrandO','qno','rev','valid','n1','n2','ac','months','km','uRentP','uSaleP','discP','discSP','tOutP','tBackP','tDiscP','gDiscP','rAcP18','rAcP12','rAcP9','sAcP18','sAcP12','sAcP9','depP','phEl','rKind','acBtu','q_aPart','q_aDW','q_aDoor','q_aEl','q_aWin','q_aBath'];
 function mWant(){ const p=load('ecosMobPref',''); if(/[?&]m=1/.test(location.search)) return true; if(/[?&]m=0/.test(location.search)) return false;
   if(p==='mob') return true; if(p==='desk') return false; return matchMedia('(max-width:820px)').matches&&matchMedia('(pointer:coarse)').matches; }
 function mSetOn(on,remember){
@@ -3918,7 +3980,7 @@ function mSync(){
   { const tr=P.tTrip+L.km*P.tKm; ['tOutP','tBackP'].forEach(id=>{ const e=$('m_'+id); if(e) e.placeholder=fmt(tr); }); const d=$('m_depP'); if(d) d.placeholder=fmt(P.depU); }
   if(document.activeElement!==$('m_model')) $('m_model').value=$('model').value+(twoRooms()?PICK2:'');
   ['n1','n2','ac','months'].forEach(id=>{ const e=$('m_'+id); if(e&&document.activeElement!==e) e.value=$(id).value; });
-  const types=MOB.type==='both'?['rent','sale']:[MOB.type], R={}; types.forEach(t=>R[t]=calc(L,t,lang));
+  const types=MOB.type==='both'?['rent','sale']:[MOB.type], R={}; types.forEach(t=>R[t]=calcQ(L,t,lang));
   $('mSum').innerHTML=types.map(t=>`<div class="row"><span>${esc(t==='rent'?m.totR:m.totS)}</span><b>${fmt2(R[t].total)}</b></div>`+(t==='rent'?`<div class="row"><span>${esc(m.perMo)}</span><span>${fmt2(R.rent.monthly)} / ${esc(m.baht)}</span></div>`:'')).join('');
   const t0=types[0]; $('mTotL').textContent=types.length>1?m.totB:t0==='rent'?m.totR:m.totS; $('mTot').textContent=fmt2(R[t0].total)+(types.length>1?'  ·  '+fmt2(R.sale.total):'');
   $('mPvT').hidden=types.length<2; if(!types.includes(MOB.pvT)) MOB.pvT=types[0]; segSet('mPvT',MOB.pvT);
