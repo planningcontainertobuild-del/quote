@@ -1418,7 +1418,7 @@ function render(){
   { const o=$('phEl').options, u=U(), pk=PKG[L.model]||{}, lab={'':u.phElA,el:u.phEl0,'0':u.phEl1};
     [...o].forEach(op=>{ op.hidden=op.disabled=!pk[op.value]||(op.value===''&&twoRooms()); op.textContent=lab[op.value]; });   // the 2-room house comes without A/C
     if(!pk[$('phEl').value]||($('phEl').value===''&&twoRooms())) $('phEl').value=pkgOf(L); $('phElW').hidden=!PKG[L.model]; $('phElW').querySelector('span').textContent=u.phEl+' '+(L.code||'').replace('-','');
-    const ko=$('rKind').options, rp=QTYPE.v==='rent'; ko[0].textContent=u.rKind0+(rp?' '+fmt(+P.rUnit||0):''); ko[1].textContent=u.rKind1+(rp?' '+fmt(+P.rPart||0):''); $('rKindW').hidden=true; if(!$('modelPick').options.length) modelPickBuild(); { const pv=$('model').value+(twoRooms()?PICK2:''); if(document.activeElement!==$('modelPick')&&$('modelPick').value!==pv) $('modelPick').value=pv; }
+    const ko=$('rKind').options, rp=QTYPE.v==='rent'; ko[0].textContent=u.rKind0+(rp?' '+fmt(+P.rUnit||0):''); ko[1].textContent=u.rKind1+(rp?' '+fmt(+P.rPart||0):''); $('rKindW').hidden=true; { const sg=[...$('model').options].map(o=>o.textContent).join('|')+UL; if($('modelPick').dataset.sg!==sg){ modelPickBuild(); $('modelPick').dataset.sg=sg; } }   // the model names can change (language, labels) { const pv=$('model').value+(twoRooms()?PICK2:''); if(document.activeElement!==$('modelPick')&&$('modelPick').value!==pv) $('modelPick').value=pv; }
     const mk=$('m_rKind'); if(mk){ mk.options[0].textContent=ko[0].textContent; mk.options[1].textContent=ko[1].textContent; mk.value=$('rKind').value; $('mRkW').hidden=true; }
     const m=$('m_phEl'); if(m){ [...m.options].forEach((op,i)=>{ op.textContent=o[i].textContent; op.hidden=o[i].hidden; op.disabled=o[i].disabled; }); m.value=$('phEl').value; $('mPhW').hidden=!PKG[L.model]; m.previousElementSibling.textContent=$('phElW').querySelector('span').textContent; } }
   { const qt=QTYPE.v, rentOn=qt!=='sale', saleOn=qt!=='rent', lab=id=>{ const el=$(id); return el&&el.closest('label'); };
@@ -1506,7 +1506,7 @@ $('frameC').onchange=()=>{ S.frame=$('frameC').value; unconfirm(); render(); };
 /* the model list with the 2-room houses of WH / WL / PH in it (user 2026-12-04); the real model and the unit type stay in #model and #rKind */
 const PICK2='#2';
 function modelPickBuild(){ const v=$('model').value+(twoRooms()?PICK2:''), u=U();
-  $('modelPick').innerHTML=[...$('model').options].map(o=>`<option value="${o.value}">${esc(o.textContent)}</option>`+(AC_STD.has(o.value)?`<option value="${o.value}${PICK2}">${esc(o.textContent+' '+u.pick2)}</option>`:'')).join('');
+  $('modelPick').innerHTML=[...$('model').options].map(o=>`<option value="${o.value}">${esc(o.textContent)}</option>`+(AC_STD.has(o.value)?`<option value="${o.value}${PICK2}">${esc(((o.textContent.match(/\((\w+)\)/)||[])[1]||o.value)+' '+u.pick2)}</option>`:'')).join('');
   $('modelPick').value=v; }
 function modelPickSet(v){ const two=v.endsWith(PICK2), m=two?v.slice(0,-PICK2.length):v;
   if($('rKind').value!==(two?'part':'')){ $('rKind').value=two?'part':''; $('rKind').dispatchEvent(new Event('change')); }
