@@ -155,7 +155,7 @@ const BM={BH:{w:3700,d:2300,door:900,win:2450,h:2440},
 function layout(){
   const tm=TM[$('model').value], gm=GM[$('model').value], bm=BM[$('model').value];
   if(S.mode==='free'&&!tm&&!gm&&!bm) return layoutFree();
-  const n1=Math.round(num('n1',1)); const n2=tm||gm||bm||S.joint==='sep'?0:Math.min(n1,Math.round(num('n2',0)));
+  const n1=Math.round(num('n1',1)); const n2=tm||gm||bm?0:S.joint==='sep'&&n1>1?(num('n2',0)>0?n1:0):Math.min(n1,Math.round(num('n2',0)));   // separate 2-storey sets: every set has its upper unit, walkway and stairs (user 2026-12-04)
   const H=(num('h',1500)||2690)-(bm?BASE+ROOF:0); const long=tm||gm||bm?true:S.dir==='long', ux=tm?tm.w:gm?gm.w:bm?bm.w:long?3000:6000, uy=tm?tm.d:gm?gm.d:bm?bm.d:long?6000:3000;
   eqEnsure({two:twoRooms()&&ux>uy&&!tm&&!gm&&!bm,n1,n2,ux,uy,stair:S.stair,gb:!!gm,bh:!!bm,ct:!!(bm&&bm.ct),wt:!!tm,cab:!!(tm&&tm.cab),wtt:tm&&tm.wt||'',sq:tm&&tm.sq||'',model:$('model').value});   // every unit gets its standard door and windows the first time it appears
   // once sales place air conditioners on the plan, the counts come from there (rent: one per unit is in the unit price; sale: every one)
@@ -188,7 +188,7 @@ function drawingSVG(L, lang, img){
   if(L.free) return drawingSVGFree(L,lang,img);
   ELV_NOLUG=L.model==='KO';
   if(!L.hFix&&!L.wt&&!L.gb&&!L.bh&&oaH(L)===L.H) L={...L,H:L.H-BASE-ROOF,hFix:1};   // a house's height is its overall height (2.69 m): the frame rails are inside it (company drawing, user 2026-12-03)
-  if(L.sep){ const n=L.n1, svg=drawingSVG({...L,n1:1,n2:0,total:1,sep:false,sepN:n},lang,img), lab=(UI[lang]||UI.th).sepLab(n);   // separate units: the drawing of one unit, and how many
+  if(L.sep){ const n=L.n1, svg=drawingSVG({...L,n1:1,n2:L.n2?1:0,total:L.n2?2:1,sep:false,sepN:n},lang,img), lab=(UI[lang]||UI.th).sepLab(n,!!L.n2);   // separate units: the drawing of one unit, and how many
     return svg.replace(/<\/svg>\s*$/,`<rect x="12" y="238.5" width="${Math.min(200,lab.length*(lang==='ja'?3.4:2.05)+8)}" height="6.5" fill="#fff200" stroke="#111" stroke-width=".3"/><text x="16" y="243.4" font-size="3.6" font-weight="700" fill="#111" font-family="Sarabun,Tahoma,'Noto Sans JP',sans-serif">${esc(lab)}</text></svg>`); }
   const t=T[lang], two=L.n2>0, RL=L.n1*L.ux, co=CO[S.co];
   const stX0 = two ? (L.stair==='L' ? -STW : RL) : 0;
@@ -695,11 +695,13 @@ function calc(L,type,lang){
   if(rent){
     rows.push({k:'unit',code:L.code,d:colLine(tankLine(L.wt?R.wtRent(hm,noRng(L),wtInfo(L)):L.gb?R.gbRent(hm,noRng(L),gbZ(L)):(L.ct?ctTxt(true,lang,noRng(L)):bhTxt(R.unitRent(hm,noRng(L)),L)),L,lang),lang),q:L.total,u:'unit',p:L.wt?(+P['r'+L.model+(baseInfo(L).lit?'_T':'')]||0):L.gb||L.bh?(+P['r'+L.model]||0):P.rUnit,m:L.months});
     if(RKIND_OK(L)&&$('rKind')&&$('rKind').value==='part'){ rows[0].p=+P.rPart||0; rows[0].d=rows[0].d.map(x=>x.replace('พร้อมระบบไฟฟ้าและเครื่องปรับอากาศ','แบบกั้นครึ่ง 1 ตู้ได้ห้องพัก 2 ห้อง พร้อมระบบไฟฟ้า').replace('電気設備・エアコン付き','半分仕切り 2 室・電気設備付き（エアコンなし）')); }
-    if(L.n2){ rows.push({k:'walk',d:R.walk(L.n1+1,L.total,true),q:L.n2,u:'unit',p:P.rWalk,m:L.months}); rows.push({k:'stair',d:R.stair(true),q:1,u:'set',p:P.rStair,m:L.months}); }
+    if(L.n2&&L.sep) rows.push({k:'walk',d:[th?'ชุดระเบียงทางเดินชั้น 2 พร้อมราวกันตก + บันไดเหล็ก (แยกชุด)':'2階通路（手すり付き）＋鉄骨階段 1式（セット別）'],q:L.n2,u:'set',p:(+P.rWalk||0)+(+P.rStair||0),m:L.months});   // separate sets: walkway + stairs as one set each
+    else if(L.n2){ rows.push({k:'walk',d:R.walk(L.n1+1,L.total,true),q:L.n2,u:'unit',p:P.rWalk,m:L.months}); rows.push({k:'stair',d:R.stair(true),q:1,u:'set',p:P.rStair,m:L.months}); }
     if(L.acRent) AC_SZ.forEach(b=>{ const q=(L.acBy||{})[b]||0; if(q){ const d=R.ac(true); rows.push({k:b==='18'?'ac':'ac'+b,d:[d[0]+(acBrandTx()?` ${lang==='ja'?'':'ยี่ห้อ '}${acBrandTx()}`:'')+` ${b==='18'?'18,000':b==='12'?'12,000':'9,000'} BTU`,...d.slice(1)],q,u:'ac',p:nOr('rAcP'+b,+P.rAc||0),m:L.months}); } });   // price per A/C typed by sales (2026-12-04), blank = standard   // one row per size
     rows.push(...opQuoteRows(L,lang),...bathQuoteRows(L,lang),...wallQuoteRows(L,lang));
     rows.push({k:'dep',d:R.dep,q:L.total,u:'unit',p:depA});
-    if(L.n2){ rows.push({k:'depW',d:[th?'ค่ามัดจำทางเดินชั้น 2 พร้อมราวกันตก (ระเบียง)':'2階通路（手すり付き）保証金'],q:L.n2,u:'set',p:nOr('depWP',+P.depWalk||0)}); rows.push({k:'depS',d:[th?'ค่ามัดจำบันไดเหล็ก':'鉄骨階段 保証金'],q:1,u:'set',p:nOr('depSP',+P.depStair||0)}); }   // deposits for the walkway and the stairs (user 2026-12-04)
+    if(L.n2&&L.sep) rows.push({k:'depW',d:[th?'ค่ามัดจำชุดระเบียง + บันได':'通路・階段 保証金（1式）'],q:L.n2,u:'set',p:nOr('depWP',+P.depWalk||0)+nOr('depSP',+P.depStair||0)});
+    else if(L.n2){ rows.push({k:'depW',d:[th?'ค่ามัดจำทางเดินชั้น 2 พร้อมราวกันตก (ระเบียง)':'2階通路（手すり付き）保証金'],q:L.n2,u:'set',p:nOr('depWP',+P.depWalk||0)}); rows.push({k:'depS',d:[th?'ค่ามัดจำบันไดเหล็ก':'鉄骨階段 保証金'],q:1,u:'set',p:nOr('depSP',+P.depStair||0)}); }   // deposits for the walkway and the stairs (user 2026-12-04)
     rows.push({k:'sleep',d:R.sleeperR,q:L.n1,u:'set',p:0,note:R.lend});
     rows.push({k:'trip',d:tripTx(false,L.site),q:loads,u:'trip',p:tOut});   // delivery and return priced apart (user 2026-12-01)
     rows.push({k:'tripB',d:tripTx(true,L.site),q:loads,u:'trip',p:tBack});
@@ -710,7 +712,8 @@ function calc(L,type,lang){
     if(RKIND_OK(L)&&twoRooms()) rows[0].d=rows[0].d.map(x=>x.replace('พร้อมระบบไฟฟ้าและเครื่องปรับอากาศ','แบบกั้นครึ่ง 1 ตู้ได้ห้องพัก 2 ห้อง พร้อมระบบไฟฟ้า').replace('พร้อมระบบไฟฟ้า','แบบกั้นครึ่ง 1 ตู้ได้ห้องพัก 2 ห้อง พร้อมระบบไฟฟ้า').replace('電気設備付き','半分仕切り 2 室・電気設備付き'));
     { const pk=pkgOf(L); if(pk==='0') rows[0].d=rows[0].d.map(x=>x.replace('พร้อมระบบไฟฟ้า','ไม่รวมระบบไฟฟ้า').replace('電気設備付き','電気設備なし'));
       if(AC_STD.has(L.model)&&saleAcIn(L)) rows[0].d=rows[0].d.map(x=>x.replace('พร้อมระบบไฟฟ้า','พร้อมระบบไฟฟ้าและเครื่องปรับอากาศ').replace('電気設備付き','電気設備・エアコン付き')); }
-    if(L.n2){ rows.push({k:'walk',d:R.walk(L.n1+1,L.total,false),q:L.n2,u:'unit',p:P.sWalk}); rows.push({k:'stair',d:R.stair(false),q:1,u:'set',p:P.sStair}); }
+    if(L.n2&&L.sep) rows.push({k:'walk',d:[th?'ชุดระเบียงทางเดินชั้น 2 พร้อมราวกันตก + บันไดเหล็ก (แยกชุด)':'2階通路（手すり付き）＋鉄骨階段 1式（セット別）'],q:L.n2,u:'set',p:(+P.sWalk||0)+(+P.sStair||0)});
+    else if(L.n2){ rows.push({k:'walk',d:R.walk(L.n1+1,L.total,false),q:L.n2,u:'unit',p:P.sWalk}); rows.push({k:'stair',d:R.stair(false),q:1,u:'set',p:P.sStair}); }
     { const by=saleAcIn(L)?(L.acBy||{}):(L.acAll||{});   // sale: per size; a package with A/C has one per unit in the unit price
       AC_SZ.forEach(b=>{ const q=by[b]||0; if(q) rows.push({k:b==='18'?'ac':'ac'+b,d:[R.ac(false)[0]+(acBrandTx()?` ${lang==='ja'?'':'ยี่ห้อ '}${acBrandTx()}`:'')+` ${b==='18'?'18,000':b==='12'?'12,000':'9,000'} BTU`],q,u:'ac',p:nOr('sAcP'+b,acStdS(b))}); }); }
     rows.push(...saleDrawnRows(L,lang));
@@ -1074,7 +1077,7 @@ const UI = {
     aiBtn:'AI で下書きどおりに作図', aiNote:'写真を入れると、台数・連結方向・2階・階段の位置を AI が読み取ります。読み取り結果は必ず下で確認してください。',
     aiReading:'読み取り中…', aiDone:'下書きどおりに作図しました。建具・電気タブで確認してください（下書きは図の下に薄く表示）。', aiDrawn:n=>`${n} か所を配置`, aiMemo:' メモ: ', aiDenied:'AI の読み取りが許可されていません。下の欄に手で入力してください。', aiFail:'読み取れませんでした。下の欄に手で入力してください。', aiNA:'この画面では AI の読み取りが使えません。下の欄に手で入力してください。',
     p2:'配置（ここから製作図を描きます）', model:'機種', h:'全体高さ (mm)', dir:'連結の向き（1台 3×6m）', dirLong:'6m 側で横に連結', dirShort:'3m 側で縦に連結',
-    jt:'ユニット同士の継ぎ目', jtDbl:'二重壁', jtOpen:'壁なし連結（点線）', jtSep:'離して置く', uRentP:'レンタル 1台・月額', uSaleP:'販売価格 1台', tOutP:'運送費 往路（/便）', tBackP:'運送費 復路（/便）', depP:'保証金（/台）', tripHint:'空欄＝標準価格 · 販売：往路のみ · レンタル：往路＋復路と保証金', blk:'ユニット下の受け台（3D）', blkOff:'なし', blkOn:'あり', sepLab:n=>`離して置く ${n} 台（すべて同じユニット・図は 1 台分）`,
+    jt:'ユニット同士の継ぎ目', jtDbl:'二重壁', jtOpen:'壁なし連結（点線）', jtSep:'離して置く', uRentP:'レンタル 1台・月額', uSaleP:'販売価格 1台', tOutP:'運送費 往路（/便）', tBackP:'運送費 復路（/便）', depP:'保証金（/台）', tripHint:'空欄＝標準価格 · 販売：往路のみ · レンタル：往路＋復路と保証金', blk:'ユニット下の受け台（3D）', blkOff:'なし', blkOn:'あり', sepLab:(n,two)=>two?`離して置く ${n} セット（2階建て：下・上ユニット＋通路＋階段、図は 1 セット分）`:`離して置く ${n} 台（すべて同じユニット・図は 1 台分）`,
     jtNote:n=>n?`${n} か所を個別に設定しています。上のボタンを押すと、すべての継ぎ目がそろいます。`:'「建具・電気・エアコン」タブで継ぎ目の札を押すと、1 か所ずつ変えられます。',
     frameC:'フレームの色', wallC:'壁の色', cF:{grey:'グレー（標準）',black:'黒',cream:'クリーム',brown:'ブラウン（KO）'}, cW:{grey:'グレー（標準）',lgrey:'ライトグレー',cream:'クリーム'},
     colMeta:(f,w)=>`フレーム ${{grey:'グレー',black:'黒',cream:'クリーム',brown:'ブラウン'}[f]}・壁 ${{grey:'グレー',lgrey:'ライトグレー',cream:'クリーム'}[w]}`,
@@ -1152,7 +1155,7 @@ const UI = {
     aiBtn:'ให้ AI วาดแบบตามแบบร่าง', aiNote:'ใส่รูปแบบร่างแล้วกดปุ่มนี้ AI จะวาดแบบให้ตามแบบร่าง: รุ่น จำนวนตู้ การวางตู้ (เรียงแถวหรือวางอิสระ) ประตู หน้าต่าง แอร์ ไฟ ปลั๊ก ห้องน้ำ ฉากกั้น ตามตำแหน่งที่วาดมา ตรวจแบบทุกครั้ง ลากแก้ได้',
     aiReading:'กำลังอ่าน…', aiDone:'วาดตามแบบร่างแล้ว กรุณาตรวจแบบในแท็บ ประตู・หน้าต่าง・ไฟ・แอร์ (รูปแบบร่างอยู่ใต้ผังจางๆ ให้เทียบ) ลากแก้ได้', aiDrawn:n=>`วางของตามแบบร่าง ${n} จุด`, aiMemo:' หมายเหตุ: ', aiDenied:'ไม่ได้รับอนุญาตให้ใช้ AI กรุณากรอกข้อมูลเองด้านล่าง', aiFail:'อ่านแบบไม่ได้ กรุณากรอกข้อมูลเองด้านล่าง', aiNA:'หน้านี้ใช้ AI อ่านแบบไม่ได้ กรุณากรอกข้อมูลเองด้านล่าง',
     p2:'การวางตู้ (ใช้วาดแบบผลิต)', model:'รุ่น', h:'ความสูงรวม (มม.)', dir:'ทิศทางการต่อ (ตู้ 3×6 ม.)', dirLong:'ต่อด้านยาว 6 ม. (เรียงข้างกัน)', dirShort:'ต่อด้านสั้น 3 ม. (เรียงต่อท้าย)',
-    jt:'รอยต่อระหว่างตู้', jtDbl:'ผนังเบิ้ล', jtOpen:'จ๊อยตู้ (เส้นปะ)', jtSep:'แยกตู้ (ไม่ต่อกัน)', uRentP:'ค่าเช่าต่อตู้ (บาท/เดือน)', uSaleP:'ราคาขายต่อตู้ (บาท)', tOutP:'ค่าขนส่งไป (บาท/เที่ยว)', tBackP:'ค่าขนส่งกลับ (บาท/เที่ยว)', depP:'ค่ามัดจำ (บาท/ตู้)', tripHint:'เว้นว่าง = ใช้ราคามาตรฐาน · ขาย: คิดเฉพาะค่าขนส่งไป · เช่า: ขนส่งไป + กลับ และมัดจำ', blk:'หมอนรองตู้ (ภาพ 3D)', blkOff:'ไม่มี', blkOn:'มี', sepLab:n=>`วางแยก ${n} ตู้ (ทุกตู้เหมือนกัน แบบแสดง 1 ตู้)`,
+    jt:'รอยต่อระหว่างตู้', jtDbl:'ผนังเบิ้ล', jtOpen:'จ๊อยตู้ (เส้นปะ)', jtSep:'แยกตู้ (ไม่ต่อกัน)', uRentP:'ค่าเช่าต่อตู้ (บาท/เดือน)', uSaleP:'ราคาขายต่อตู้ (บาท)', tOutP:'ค่าขนส่งไป (บาท/เที่ยว)', tBackP:'ค่าขนส่งกลับ (บาท/เที่ยว)', depP:'ค่ามัดจำ (บาท/ตู้)', tripHint:'เว้นว่าง = ใช้ราคามาตรฐาน · ขาย: คิดเฉพาะค่าขนส่งไป · เช่า: ขนส่งไป + กลับ และมัดจำ', blk:'หมอนรองตู้ (ภาพ 3D)', blkOff:'ไม่มี', blkOn:'มี', sepLab:(n,two)=>two?`วางแยก ${n} ชุด (ชุดละ 2 ชั้น: ตู้ล่าง + ตู้บน + ระเบียง + บันได ทุกชุดเหมือนกัน แบบแสดง 1 ชุด)`:`วางแยก ${n} ตู้ (ทุกตู้เหมือนกัน แบบแสดง 1 ตู้)`,
     jtNote:n=>n?`ตั้งแยกไว้ ${n} จุด กดปุ่มด้านบนเพื่อให้ทุกรอยต่อเหมือนกัน`:'เปลี่ยนทีละจุดได้ โดยกดป้ายที่รอยต่อในแท็บ ประตู・หน้าต่าง・ไฟ・แอร์',
     frameC:'สีโครง', wallC:'สีผนัง', cF:{grey:'เทา (มาตรฐาน)',black:'ดำ',cream:'ครีม',brown:'น้ำตาล (KO)'}, cW:{grey:'เทา (มาตรฐาน)',lgrey:'เทาอ่อน',cream:'ครีม'},
     colMeta:(f,w)=>`โครง${{grey:'เทา',black:'ดำ',cream:'ครีม',brown:'น้ำตาล'}[f]} ผนัง${{grey:'เทา',lgrey:'เทาอ่อน',cream:'ครีม'}[w]}`,
@@ -1230,7 +1233,7 @@ const UI = {
     aiBtn:'Let AI draw the plan from the sketch', aiNote:'Add the sketch and press this: AI draws the plan from it (model, units, row or free layout, doors, windows, A/C, lights, outlets, bathrooms, partitions where they are drawn). Always check it; drag to fix.',
     aiReading:'Reading…', aiDone:'Drawn from the sketch. Please check it on the Doors · windows · electrical · A/C tab (the sketch is faint under the plan); drag to fix.', aiDrawn:n=>`${n} items placed from the sketch.`, aiMemo:' Note: ', aiDenied:'AI reading is not allowed. Please fill in the fields below by hand.', aiFail:'Could not read the sketch. Please fill in the fields below by hand.', aiNA:'AI reading is not available on this screen. Please fill in the fields below by hand.',
     p2:'Layout (the shop drawing is drawn from this)', model:'Model', h:'Overall height (mm)', dir:'Joining direction (unit 3 × 6 m)', dirLong:'Side by side on the 6 m side', dirShort:'End to end on the 3 m side',
-    jt:'Joints between units', jtDbl:'Double wall', jtOpen:'Open joint (dashed line)', jtSep:'Separate (not joined)', uRentP:'Rent per unit (THB/month)', uSaleP:'Sale price per unit (THB)', tOutP:'Delivery (THB/trip)', tBackP:'Return trip (THB/trip)', depP:'Deposit (THB/unit)', tripHint:'Blank = standard price · Sale: delivery only · Rental: delivery + return and deposit', blk:'Blocks under the unit (3D)', blkOff:'None', blkOn:'With blocks', sepLab:n=>`${n} separate units (all the same; drawing shows one)`,
+    jt:'Joints between units', jtDbl:'Double wall', jtOpen:'Open joint (dashed line)', jtSep:'Separate (not joined)', uRentP:'Rent per unit (THB/month)', uSaleP:'Sale price per unit (THB)', tOutP:'Delivery (THB/trip)', tBackP:'Return trip (THB/trip)', depP:'Deposit (THB/unit)', tripHint:'Blank = standard price · Sale: delivery only · Rental: delivery + return and deposit', blk:'Blocks under the unit (3D)', blkOff:'None', blkOn:'With blocks', sepLab:(n,two)=>two?`${n} separate 2-storey sets (lower + upper unit, walkway, stairs; drawing shows one set)`:`${n} separate units (all the same; drawing shows one)`,
     jtNote:n=>n?`${n} joint(s) are set individually. Press a button above to set all joints the same.`:'In the "Doors, windows, electrical & A/C" tab, press a joint tag to change one joint at a time.',
     frameC:'Frame colour', wallC:'Wall colour', cF:{grey:'Grey (standard)',black:'Black',cream:'Cream',brown:'Brown (KO)'}, cW:{grey:'Grey (standard)',lgrey:'Light grey',cream:'Cream'},
     colMeta:(f,w)=>`frame ${{grey:'grey',black:'black',cream:'cream',brown:'brown'}[f]} / walls ${{grey:'grey',lgrey:'light grey',cream:'cream'}[w]}`,
@@ -1453,7 +1456,7 @@ function render(){
       const mr=$('mAcPR'), ms=$('mAcPS'); if(mr) mr.hidden=$('acPR').hidden||MOB.type==='sale'; if(ms) ms.hidden=$('acPS').hidden||MOB.type==='rent'; }
     $('tabRent').hidden=!rentOn; $('tabSale').hidden=!saleOn; }
   { const tr=P.tTrip+L.km*P.tKm; $('tOutP').placeholder=fmt(tr); $('tBackP').placeholder=fmt(tr); $('depP').placeholder=fmt(P.depU); $('depWP').placeholder=fmt(+P.depWalk||0); $('depSP').placeholder=fmt(+P.depStair||0); $('depWSBox').hidden=QTYPE.v==='sale'; $('tWSBox').hidden=false; $('tWSBW').hidden=QTYPE.v==='sale'; $('tWSP').placeholder=fmt(+P.tWS||0); $('tWSBP').placeholder=$('tWSP').value||fmt(+P.tWS||0); }
-  setSeg('jtDbl','jtOpen',S.joint==='dbl'); $('jtSgl').setAttribute('aria-pressed',S.joint==='sgl'); $('jtOpen').setAttribute('aria-pressed',S.joint==='open'); $('jtSep').setAttribute('aria-pressed',S.joint==='sep'); if(L.sep){ $('n2Box').hidden=true; $('stBox').hidden=true; } $('jtNote').textContent=u.jtNote(jointKeys(L).filter(k=>JN[k]).length);
+  setSeg('jtDbl','jtOpen',S.joint==='dbl'); $('jtSgl').setAttribute('aria-pressed',S.joint==='sgl'); $('jtOpen').setAttribute('aria-pressed',S.joint==='open'); $('jtSep').setAttribute('aria-pressed',S.joint==='sep'); if(L.sep&&L.n2&&document.activeElement!==$('n2')) $('n2').value=L.n2; $('jtNote').textContent=u.jtNote(jointKeys(L).filter(k=>JN[k]).length);
   const box=$('sheetbox');
   if(S.tab!=='3d') stop3D();
   if(S.tab!=='3d') R3Q.sig='';
@@ -2965,6 +2968,7 @@ $('gdocBtn').onclick=async()=>{
 /* ---------- 3D view (three.js): the same layout as the shop drawing, orbit 360° ---------- */
 let V3=null, camKeep=null, autoRot=false;   // the 3D view starts still; auto rotate is a button (user 2026-12-02)
 function build3D(L){
+  if(L.sep&&L.n2) L={...L,n1:1,n2:1,total:2,sep:false};   // separate 2-storey sets: one set in 3D
   const scene=new THREE.Scene(); scene.background=new THREE.Color('#dfe9f0'); scene.fog=new THREE.Fog('#dfe9f0',60,160);
   const BLK=!!S.blk, two=L.n2>0, H=L.H/1000, B=BLK?0.15:0.12, RF=0.15, W=0.85, STW_=0.85;
   let ux=L.ux/1000, uy=L.uy/1000, tgt=scene;   // free layout: ux/uy change per unit, and each unit is built in its own group moved to its place
