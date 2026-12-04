@@ -348,7 +348,7 @@ body.mob{background:var(--bg)}
         <button id="coSh" aria-pressed="false">SUPERHOUSE</button>
       </div></div>
     <div class="cobar-r">
-      <span id="appVer" title="เวอร์ชันโปรแกรม" style="font-size:12px;color:#6b7280;white-space:nowrap">v 04/12 14:35</span>
+      <span id="appVer" title="เวอร์ชันโปรแกรม" style="font-size:12px;color:#6b7280;white-space:nowrap">v 04/12 14:40</span>
       <button class="btn" id="toMob"></button>
       <div class="seg" role="group" aria-label="Language" style="min-width:160px">
         <button id="uiTh" aria-pressed="true">ไทย</button>
@@ -400,10 +400,15 @@ body.mob{background:var(--bg)}
         <div class="row">
           <label class="f"><span data-t="model"></span>
             <select id="modelPick"></select><input type="hidden" id="usedU" value=""><input type="hidden" id="acL18" value="18000"><input type="hidden" id="acL12" value="12000"><input type="hidden" id="acL9" value="9000"><select id="model" hidden><option value="W-House">W-House (WH)</option><option value="WL-House">WL-House (WL)</option><option value="P-House">P-House (PH)</option><option value="C-House">C-House (CH)</option><option value="BH">BH (3.70×2.30)</option><option value="KO">KO 3×3 (3.07×2.84)</option><option value="C20">C20 ตู้คอนเทนเนอร์ 20 ฟุต (6.00×2.40)</option><option value="WT-A" data-t="mWTA">WT-A</option><option value="WT-B" data-t="mWTB">WT-B</option><option value="WT" data-t="mWT">WT</option><option value="KT-S" data-t="mKTS">KT-S</option><option value="KT-W" data-t="mKTW">KT-W</option><option value="TW2" data-t="mTW2">TW2</option><option value="GB1" data-t="mGB1">GB1</option><option value="GB2" data-t="mGB2">GB2</option><option value="GB3" data-t="mGB3">GB3</option></select></label>
-          <label class="f"><span data-t="h"></span><input type="number" id="hAll" value="2690" step="10"><input type="number" id="h" value="2690" hidden></label>
+          <label class="f"><span data-t="cond"></span><select id="cond"><option value="1">มือ 1</option><option value="2">มือ 2</option></select></label>
         </div>
         <p class="warnbox" id="tmNote" hidden></p>
         <div class="row">
+          <label class="f"><span data-t="asm"></span><select id="asm"><option value="" data-t="asm0"></option><option value="asm" data-t="asm1"></option></select></label>
+          <label class="f"><span data-t="asmSz"></span><input type="text" id="asmSz" list="asmSzL" autocomplete="off" placeholder="เช่น 6x6, 6x9"><datalist id="asmSzL"><option value="6x6"><option value="6x9"><option value="6x12"><option value="6x18"><option value="9x12"><option value="12x12"></datalist></label>
+        </div>
+        <div class="row three">
+          <label class="f"><span data-t="h"></span><input type="number" id="hAll" value="2690" step="10"><input type="number" id="h" value="2690" hidden></label>
           <label class="f"><span data-t="frameC"></span><select id="frameC"><option value="grey"></option><option value="black"></option><option value="cream"></option><option value="brown"></option></select></label>
           <label class="f"><span data-t="wallC"></span><select id="wallC"><option value="grey"></option><option value="lgrey"></option><option value="cream"></option></select></label>
         </div>
@@ -450,9 +455,11 @@ body.mob{background:var(--bg)}
           <label class="f" hidden><span data-t="km"></span><input type="number" id="km" value="0" min="0"></label>
         </div>
         <div class="row" id="rKindW"><label class="f"><span data-t="rKind"></span><select id="rKind"><option value=""></option><option value="part"></option></select></label></div>
-        <div class="row" id="uPBox">
+        <div class="row three" id="uPBox">
           <label class="f"><span data-t="uRentP"></span><input type="number" id="uRentP" min="0" inputmode="numeric"></label>
           <label class="f"><span data-t="uSaleP"></span><input type="number" id="uSaleP" min="0" inputmode="numeric"></label>
+          <label class="f"><span data-t="uQty"></span><input type="number" id="uQty" min="0" inputmode="numeric"></label>
+          <label class="f"><span data-t="uUnit"></span><input type="text" id="uUnit" list="uUnitL" autocomplete="off"><datalist id="uUnitL"><option value="ตู้"><option value="ชุด"><option value="หลัง"><option value="ห้อง"></datalist></label>
         </div>
         <div class="row" id="dPBox">
           <label class="f"><span data-t="discP"></span><input type="number" id="discP" min="0" inputmode="numeric" placeholder="0"></label>
@@ -462,10 +469,12 @@ body.mob{background:var(--bg)}
           <label class="f"><span data-t="tOutP"></span><input type="number" id="tOutP" min="0" inputmode="numeric"></label>
           <label class="f" id="tBackW"><span data-t="tBackP"></span><input type="number" id="tBackP" min="0" inputmode="numeric"></label>
           <label class="f" id="depW"><span data-t="depP"></span><input type="number" id="depP" min="0" inputmode="numeric"></label>
+          <label class="f"><span data-t="tQty"></span><input type="number" id="tQty" min="0" inputmode="numeric"></label>
+          <label class="f"><span data-t="tUnit"></span><input type="text" id="tUnit" list="tUnitL" autocomplete="off"><datalist id="tUnitL"><option value="เที่ยว"><option value="เหมา"></datalist></label>
         </div>
         <div class="row" id="tWSBox"><label class="f"><span data-t="tWSP"></span><input type="number" id="tWSP" min="0" inputmode="numeric"></label><label class="f" id="tWSBW"><span data-t="tWSBP"></span><input type="number" id="tWSBP" min="0" inputmode="numeric"></label></div>
         <div class="row" id="depWSBox"><label class="f"><span data-t="depWP"></span><input type="number" id="depWP" min="0" inputmode="numeric"></label><label class="f"><span data-t="depSP"></span><input type="number" id="depSP" min="0" inputmode="numeric"></label></div>
-        <div class="row" id="tDiscBox"><label class="f"><span data-t="tDiscP"></span><input type="number" id="tDiscP" min="0" inputmode="numeric" placeholder="0"></label><label class="f"><span data-t="gDiscP"></span><input type="number" id="gDiscP" min="0" inputmode="numeric" placeholder="0"></label></div>
+        <div class="row" id="tDiscBox"><label class="f"><span data-t="tDiscP"></span><input type="number" id="tDiscP" min="0" inputmode="numeric" placeholder="0"></label><label class="f" hidden><span data-t="gDiscP"></span><input type="number" id="gDiscP" min="0" inputmode="numeric" placeholder="0"></label></div>
         <p class="hint" data-t="tripHint" style="margin:0"></p>
         <div id="addBox">
           <div class="row" id="phElW"><label class="f"><span data-t="phEl"></span><select id="phEl"><option value=""></option><option value="el"></option><option value="0"></option></select></label></div>
@@ -628,6 +637,6 @@ body.mob{background:var(--bg)}
 
 
 
-<script src="https://cdn.jsdelivr.net/gh/planningcontainertobuild-del/quote@68898f9220373ae7d9913758771d029645a49935/app.js"></script><script>typeof render==="function"||document.write('<script src="app.js?68898f92"><\/script>')</script>
+<script src="https://cdn.jsdelivr.net/gh/planningcontainertobuild-del/quote@f6e68923c490f361887ef385b8a4219e9aed6735/app.js"></script><script>typeof render==="function"||document.write('<script src="app.js?f6e68923"><\/script>')</script>
 
 </body></html>
