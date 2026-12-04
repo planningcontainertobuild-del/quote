@@ -1444,7 +1444,7 @@ function render(){
         ['m_rAcP'+b,'m_sAcP'+b].forEach((id,i)=>{ const e=$(id); if(e){ e.placeholder=(i?sp:r).placeholder; e.closest('label').hidden=(i?sp:r).closest('label').hidden; } }); });
       const mr=$('mAcPR'), ms=$('mAcPS'); if(mr) mr.hidden=$('acPR').hidden||MOB.type==='sale'; if(ms) ms.hidden=$('acPS').hidden||MOB.type==='rent'; }
     $('tabRent').hidden=!rentOn; $('tabSale').hidden=!saleOn; }
-  { const tr=P.tTrip+L.km*P.tKm; $('tOutP').placeholder=fmt(tr); $('tBackP').placeholder=fmt(tr); $('depP').placeholder=fmt(P.depU); $('depWP').placeholder=fmt(+P.depWalk||0); $('depSP').placeholder=fmt(+P.depStair||0); $('depWSBox').hidden=QTYPE.v==='sale'||!L.n2; $('tWSBox').hidden=!L.n2; $('tWSBW').hidden=QTYPE.v==='sale'; $('tWSP').placeholder=fmt(+P.tWS||0); $('tWSBP').placeholder=$('tWSP').value||fmt(+P.tWS||0); }
+  { const tr=P.tTrip+L.km*P.tKm; $('tOutP').placeholder=fmt(tr); $('tBackP').placeholder=fmt(tr); $('depP').placeholder=fmt(P.depU); $('depWP').placeholder=fmt(+P.depWalk||0); $('depSP').placeholder=fmt(+P.depStair||0); $('depWSBox').hidden=QTYPE.v==='sale'; $('tWSBox').hidden=false;   // always there so sales can find them; the quotation rows appear when there is a 2nd floor $('tWSBW').hidden=QTYPE.v==='sale'; $('tWSP').placeholder=fmt(+P.tWS||0); $('tWSBP').placeholder=$('tWSP').value||fmt(+P.tWS||0); }
   setSeg('jtDbl','jtOpen',S.joint==='dbl'); $('jtSgl').setAttribute('aria-pressed',S.joint==='sgl'); $('jtOpen').setAttribute('aria-pressed',S.joint==='open'); $('jtSep').setAttribute('aria-pressed',S.joint==='sep'); if(L.sep){ $('n2Box').hidden=true; $('stBox').hidden=true; } $('jtNote').textContent=u.jtNote(jointKeys(L).filter(k=>JN[k]).length);
   const box=$('sheetbox');
   if(S.tab!=='3d') stop3D();
