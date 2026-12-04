@@ -348,7 +348,7 @@ body.mob{background:var(--bg)}
         <button id="coSh" aria-pressed="false">SUPERHOUSE</button>
       </div></div>
     <div class="cobar-r">
-      <span id="appVer" title="เวอร์ชันโปรแกรม" style="font-size:12px;color:#6b7280;white-space:nowrap">v 04/12 14:44</span>
+      <span id="appVer" title="เวอร์ชันโปรแกรม" style="font-size:12px;color:#6b7280;white-space:nowrap">v 04/12 16:27</span>
       <button class="btn" id="toMob"></button>
       <div class="seg" role="group" aria-label="Language" style="min-width:160px">
         <button id="uiTh" aria-pressed="true">ไทย</button>
@@ -467,13 +467,12 @@ body.mob{background:var(--bg)}
         </div>
         <div class="row three" id="tripBox">
           <label class="f"><span data-t="tOutP"></span><input type="number" id="tOutP" min="0" inputmode="numeric"></label>
-          <label class="f" id="tBackW"><span data-t="tBackP"></span><input type="number" id="tBackP" min="0" inputmode="numeric"></label>
-          <label class="f" id="depW"><span data-t="depP"></span><input type="number" id="depP" min="0" inputmode="numeric"></label>
+          <label class="f" id="tBackW" hidden><span data-t="tBackP"></span><input type="number" id="tBackP" min="0" inputmode="numeric"></label>
           <label class="f"><span data-t="tQty"></span><input type="number" id="tQty" min="0" inputmode="numeric"></label>
           <label class="f"><span data-t="tUnit"></span><input type="text" id="tUnit" list="tUnitL" autocomplete="off"><datalist id="tUnitL"><option value="เที่ยว"><option value="เหมา"></datalist></label>
         </div>
-        <div class="row" id="tWSBox"><label class="f"><span data-t="tWSP"></span><input type="number" id="tWSP" min="0" inputmode="numeric"></label><label class="f" id="tWSBW"><span data-t="tWSBP"></span><input type="number" id="tWSBP" min="0" inputmode="numeric"></label></div>
-        <div class="row" id="depWSBox"><label class="f"><span data-t="depWP"></span><input type="number" id="depWP" min="0" inputmode="numeric"></label><label class="f"><span data-t="depSP"></span><input type="number" id="depSP" min="0" inputmode="numeric"></label></div>
+        <div class="row" id="tWSBox" hidden><label class="f"><span data-t="tWSP"></span><input type="number" id="tWSP" min="0" inputmode="numeric"></label><label class="f" id="tWSBW"><span data-t="tWSBP"></span><input type="number" id="tWSBP" min="0" inputmode="numeric"></label></div>
+        <div class="row three" id="depWSBox"><label class="f" id="depW"><span data-t="depP"></span><input type="number" id="depP" min="0" inputmode="numeric"></label><label class="f"><span data-t="depWP"></span><input type="number" id="depWP" min="0" inputmode="numeric"></label><label class="f"><span data-t="depWQ"></span><input type="number" id="depWQ" min="0" inputmode="numeric"></label><label class="f" hidden><span data-t="depSP"></span><input type="number" id="depSP" min="0" inputmode="numeric"></label></div>
         <div class="row" id="tDiscBox"><label class="f"><span data-t="tDiscP"></span><input type="number" id="tDiscP" min="0" inputmode="numeric" placeholder="0"></label><label class="f" hidden><span data-t="gDiscP"></span><input type="number" id="gDiscP" min="0" inputmode="numeric" placeholder="0"></label></div>
         <p class="hint" data-t="tripHint" style="margin:0"></p>
         <div id="addBox">
@@ -637,6 +636,6 @@ body.mob{background:var(--bg)}
 
 
 
-<script src="https://cdn.jsdelivr.net/gh/planningcontainertobuild-del/quote@5be9f82c13481c1d1258f9f4ed7c91662a8856f3/app.js"></script><script>typeof render==="function"||document.write('<script src="app.js?5be9f82c"><\/script>')</script>
+<script src="https://cdn.jsdelivr.net/gh/planningcontainertobuild-del/quote@d4ae37f85c0b20c472bfd9efc8217775ebdbc5d8/app.js"></script><script>typeof render==="function"||document.write('<script src="app.js?d4ae37f8"><\/script>')</script>
 
 </body></html>
