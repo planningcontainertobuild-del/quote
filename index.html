@@ -228,7 +228,7 @@ details .row{margin-top:10px}
 .eqtab th{font-weight:600;color:var(--muted);font-size:12px}
 .eqnote{background:var(--accent-soft);border-radius:6px;padding:8px 10px;font-size:12px;margin-top:8px}
 .eqnote.warn{background:#fdecec;color:#8a1c22}
-.eqacn{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin-top:10px;padding:8px 12px;border:1px solid #93c5fd;background:#eff6ff;border-radius:8px}.eqacn input{width:70px;margin-left:6px}.eqacn .hint{font-size:12px}
+.eqacn{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin-top:10px;padding:8px 12px;border:1px solid #93c5fd;background:#eff6ff;border-radius:8px}.eqacn input{width:64px;margin-left:4px}.eqacn label{white-space:nowrap}.eqacn .hint{font-size:12px}
 .eqcopy{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:flex-end;margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--panel)}
 .eqcopy .ttl{flex-basis:100%;font-size:13px;font-weight:600}
 .eqcopy .ttl small{display:block;font-weight:400;color:var(--muted);font-size:12px;margin-top:2px}
@@ -341,7 +341,7 @@ body.mob{background:var(--bg)}
         <button id="coSh" aria-pressed="false">SUPERHOUSE</button>
       </div></div>
     <div class="cobar-r">
-      <span id="appVer" title="เวอร์ชันโปรแกรม" style="font-size:12px;color:#6b7280;white-space:nowrap">v 04/12 09:51</span>
+      <span id="appVer" title="เวอร์ชันโปรแกรม" style="font-size:12px;color:#6b7280;white-space:nowrap">v 04/12 10:00</span>
       <button class="btn" id="toMob"></button>
       <div class="seg" role="group" aria-label="Language" style="min-width:160px">
         <button id="uiTh" aria-pressed="true">ไทย</button>
@@ -429,9 +429,10 @@ body.mob{background:var(--bg)}
         <div class="row three">
           <label class="f" id="n1Box"><span data-t="n1"></span><input type="number" id="n1" value="1" min="1" max="30"></label>
           <label class="f" id="n2Box"><span data-t="n2"></span><input type="number" id="n2" value="0" min="0" max="30"></label>
-          <label class="f"><span data-t="ac"></span><input type="number" id="ac" value="0" min="0" max="60"></label>
+          <label class="f" hidden><span data-t="ac"></span><input type="number" id="ac" value="0" min="0" max="60"></label>
         </div>
-        <div class="row" id="acBtuW"><label class="f"><span data-t="acBtu"></span><select id="acBtu"><option value="18">18,000 BTU</option><option value="12">12,000 BTU</option><option value="9">9,000 BTU (กรอกราคาเอง)</option></select></label></div>
+        <div class="f acsz"><span data-t="acSzH"></span><div class="row three"><label class="f"><span>18,000 BTU</span><input type="number" id="ac18" value="0" min="0" max="60" inputmode="numeric"></label><label class="f"><span>12,000 BTU</span><input type="number" id="ac12" value="0" min="0" max="60" inputmode="numeric"></label><label class="f"><span>9,000 BTU</span><input type="number" id="ac9" value="0" min="0" max="60" inputmode="numeric"></label></div><p class="hint" data-t="acSzHint" style="margin:2px 0 0"></p></div>
+        <div class="row" id="acBtuW" hidden><label class="f"><span data-t="acBtu"></span><select id="acBtu"><option value="18">18,000 BTU</option><option value="12">12,000 BTU</option><option value="9">9,000 BTU (กรอกราคาเอง)</option></select></label></div>
         <div class="f" id="baseBox" hidden><span data-t="baseT"></span>
           <div class="seg" role="group"><button id="bFrame" aria-pressed="true"></button><button id="bTank" aria-pressed="false"></button></div>
           <p class="hint" id="baseNote" style="margin:4px 0 0"></p>
@@ -609,6 +610,6 @@ body.mob{background:var(--bg)}
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script><script>window.jspdf||document.write('<script src="libs/jspdf.umd.min.js"><\/script>')</script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script><script>window.THREE||document.write('<script src="libs/three.min.js"><\/script>')</script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script><script>window.THREE&&THREE.OrbitControls||document.write('<script src="libs/OrbitControls.js"><\/script>')</script>
-<script src="https://cdn.jsdelivr.net/gh/planningcontainertobuild-del/quote@4c164fd0a68b2d490f7d214bf3a62578fcdbea53/app.js"></script><script>typeof render==="function"||document.write('<script src="app.js?4c164fd0"><\/script>')</script>
+<script src="https://cdn.jsdelivr.net/gh/planningcontainertobuild-del/quote@8e594b47d4fdab094bf78a8c0c9770e7d16c4ade/app.js"></script><script>typeof render==="function"||document.write('<script src="app.js?8e594b47"><\/script>')</script>
 
 </body></html>
