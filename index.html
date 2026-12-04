@@ -231,6 +231,7 @@ details .row{margin-top:10px}
 .eqnote.warn{background:#fdecec;color:#8a1c22}
 .qibox{margin:0 0 12px;padding:10px 12px;border:1px dashed #9cc5a8;border-radius:10px;background:#f6fbf7}.qihd{margin-bottom:6px}.qirow{display:flex;gap:8px;align-items:center;padding:4px 6px;border-radius:6px}.qirow span{flex:1}.qirow.on{background:#e3f2e7}.qirow em{font-style:normal;color:#13612e;font-size:12px}.qirow .btn{padding:3px 10px;font-size:12px}
 tr.qhd td{background:#f3f6f4}
+.acrow{display:grid;gap:6px;align-items:center;margin:0 0 6px}.acrow.acrh span{font-size:11px;color:var(--muted)}.acrow .btn{padding:4px 10px}
 .eqacn{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin-top:10px;padding:8px 12px;border:1px solid #93c5fd;background:#eff6ff;border-radius:8px}.eqacn input{width:64px;margin-left:4px}.eqacn label{white-space:nowrap}.eqacn .hint{font-size:12px}
 .eqcopy{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:flex-end;margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--panel)}
 .eqcopy .ttl{flex-basis:100%;font-size:13px;font-weight:600}
@@ -344,7 +345,7 @@ body.mob{background:var(--bg)}
         <button id="coSh" aria-pressed="false">SUPERHOUSE</button>
       </div></div>
     <div class="cobar-r">
-      <span id="appVer" title="เวอร์ชันโปรแกรม" style="font-size:12px;color:#6b7280;white-space:nowrap">v 04/12 11:41</span>
+      <span id="appVer" title="เวอร์ชันโปรแกรม" style="font-size:12px;color:#6b7280;white-space:nowrap">v 04/12 11:50</span>
       <button class="btn" id="toMob"></button>
       <div class="seg" role="group" aria-label="Language" style="min-width:160px">
         <button id="uiTh" aria-pressed="true">ไทย</button>
@@ -426,7 +427,7 @@ body.mob{background:var(--bg)}
           <label class="f" id="n2Box"><span data-t="n2"></span><input type="number" id="n2" value="0" min="0" max="30"></label>
           <label class="f" hidden><span data-t="ac"></span><input type="number" id="ac" value="0" min="0" max="60"></label>
         </div>
-        <div class="f acsz"><span data-t="acSzH"></span><div class="row three"><label class="f"><span>18,000 BTU</span><input type="number" id="ac18" value="0" min="0" max="60" inputmode="numeric"></label><label class="f"><span>12,000 BTU</span><input type="number" id="ac12" value="0" min="0" max="60" inputmode="numeric"></label><label class="f"><span>9,000 BTU</span><input type="number" id="ac9" value="0" min="0" max="60" inputmode="numeric"></label></div><p class="hint" data-t="acSzHint" style="margin:2px 0 0"></p>
+        <div class="f acsz"><span data-t="acSzH"></span><div id="acRows"></div><button type="button" class="btn" id="acRowAdd" data-t="acRowAdd" style="align-self:flex-start;margin:2px 0 4px"></button><div class="row three" id="acOldCnt" hidden><label class="f"><span>18,000 BTU</span><input type="number" id="ac18" value="0" min="0" max="60" inputmode="numeric"></label><label class="f"><span>12,000 BTU</span><input type="number" id="ac12" value="0" min="0" max="60" inputmode="numeric"></label><label class="f"><span>9,000 BTU</span><input type="number" id="ac9" value="0" min="0" max="60" inputmode="numeric"></label></div><p class="hint" data-t="acSzHint" style="margin:2px 0 0" hidden></p>
           <div class="row"><label class="f"><span data-t="acBrand"></span><select id="acBrand"><option value="" data-t="acBrand0"></option><option value="Central Air">Central Air</option><option value="Hisense">Hisense</option><option value="Daikin">Daikin</option><option value="Mitsubishi Electric">Mitsubishi Electric</option><option value="Mitsubishi Heavy Duty">Mitsubishi Heavy Duty</option><option value="Carrier">Carrier</option><option value="Panasonic">Panasonic</option><option value="LG">LG</option><option value="Samsung">Samsung</option><option value="Sharp">Sharp</option><option value="Haier">Haier</option><option value="Toshiba">Toshiba</option><option value="Hitachi">Hitachi</option><option value="Fujitsu">Fujitsu</option><option value="Midea">Midea</option><option value="Gree">Gree</option><option value="TCL">TCL</option><option value="Saijo Denki">Saijo Denki</option><option value="Eminent">Eminent</option><option value="Tasaki">Tasaki</option><option value="Uni-Aire">Uni-Aire</option><option value="Amena">Amena</option><option value="Star Aire">Star Aire</option><option value="York">York</option><option value="Trane">Trane</option><option value="Electrolux">Electrolux</option><option value="Aconatic">Aconatic</option><option value="Beko">Beko</option><option value="Mavell">Mavell</option><option value="*" data-t="acBrandX"></option></select></label><label class="f" id="acBrandOW" hidden><span data-t="acBrandO"></span><input id="acBrandO"></label></div></div>
         <div class="f acsz" id="acPR"><span data-t="acPR"></span><div class="row three"><label class="f"><span>18,000 BTU</span><input type="number" id="rAcP18" min="0" inputmode="numeric"></label><label class="f"><span>12,000 BTU</span><input type="number" id="rAcP12" min="0" inputmode="numeric"></label><label class="f"><span>9,000 BTU</span><input type="number" id="rAcP9" min="0" inputmode="numeric"></label></div></div>
         <div class="f acsz" id="acPS"><span data-t="acPS"></span><div class="row three"><label class="f"><span>18,000 BTU</span><input type="number" id="sAcP18" min="0" inputmode="numeric"></label><label class="f"><span>12,000 BTU</span><input type="number" id="sAcP12" min="0" inputmode="numeric"></label><label class="f"><span>9,000 BTU</span><input type="number" id="sAcP9" min="0" inputmode="numeric"></label></div><p class="hint" data-t="acPHint" style="margin:2px 0 0"></p></div>
@@ -624,6 +625,6 @@ body.mob{background:var(--bg)}
 
 
 
-<script src="https://cdn.jsdelivr.net/gh/planningcontainertobuild-del/quote@aef879834257ec3768ddd9b83a404460e258c3c0/app.js"></script><script>typeof render==="function"||document.write('<script src="app.js?aef87983"><\/script>')</script>
+<script src="https://cdn.jsdelivr.net/gh/planningcontainertobuild-del/quote@9c8d14dc411a2cca3b3b87b422057c18a9c8a3d2/app.js"></script><script>typeof render==="function"||document.write('<script src="app.js?9c8d14dc"><\/script>')</script>
 
 </body></html>
