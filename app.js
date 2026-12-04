@@ -156,7 +156,8 @@ function layout(){
   eqEnsure({n1,n2,ux,uy,stair:S.stair,gb:!!gm,bh:!!bm,ct:!!(bm&&bm.ct),wt:!!tm,cab:!!(tm&&tm.cab),wtt:tm&&tm.wt||'',sq:tm&&tm.sq||'',model:$('model').value});   // every unit gets its standard door and windows the first time it appears
   // once sales place air conditioners on the plan, the counts come from there (rent: one per unit is in the unit price; sale: every one)
   const AI=eqAcInfo(n1,n2), acIn=Math.round(num('ac',0));
-  return { n1,n2,H,long, ux, uy, ac:AI?AI.extra:acIn, acRent:AI?AI.extra:acIn, acSale:AI?AI.placed:acIn, months:Math.max(1,Math.round(num('months',1))), km:0,
+  const acDef=($('acBtu')&&$('acBtu').value)||'18', acBy=AI?AI.by:{[acDef]:acIn}, acAll=AI?AI.all:{[acDef]:acIn};
+  return { n1,n2,H,long, ux, uy, acBy, acAll, ac:AI?AI.extra:acIn, acRent:AI?AI.extra:acIn, acSale:AI?AI.placed:acIn, months:Math.max(1,Math.round(num('months',1))), km:0,
     model:$('model').value, code:tm?(tm.code||$('model').value):gm||bm?$('model').value:({'W-House':'W-H','WL-House':'W-L','P-House':'P-H','C-House':'C-H'})[$('model').value]||'W-H', cust:$('cust').value, project:$('project').value, site:$('site').value,
     stair:S.stair, total:n1+n2, area:tm||gm||bm?Math.round(n1*ux*uy/1e5)/10:(n1+n2)*18, gb:!!gm, bh:!!bm, ct:!!(bm&&bm.ct), sep:S.joint==='sep'&&n1>1, free:false, first:1, base:tm?S.base:'frame', wt:!!tm, cab:!!(tm&&tm.cab), wtt:tm&&tm.wt||'', sq:tm&&tm.sq||'' };
 }
@@ -165,7 +166,7 @@ function layoutFree(){
   let bx0=0, by0=0, bx1=6000, by1=6000;
   if(n){ bx0=Math.min(...list.map(u=>u.x0)); by0=Math.min(...list.map(u=>u.y0)); bx1=Math.max(...list.map(u=>u.x0+u.ux)); by1=Math.max(...list.map(u=>u.y0+u.uy)); }
   return { n1:n, n2:0, H, long:true, ux:3000, uy:6000, free:true, units:list, first:FREE.start, bx0, by0, bw:bx1-bx0, bd:by1-by0,
-    ac:AI?AI.extra:acIn, acRent:AI?AI.extra:acIn, acSale:AI?AI.placed:acIn, months:Math.max(1,Math.round(num('months',1))), km:0,
+    acBy:AI?AI.by:{[($('acBtu')&&$('acBtu').value)||'18']:acIn}, acAll:AI?AI.all:{[($('acBtu')&&$('acBtu').value)||'18']:acIn}, ac:AI?AI.extra:acIn, acRent:AI?AI.extra:acIn, acSale:AI?AI.placed:acIn, months:Math.max(1,Math.round(num('months',1))), km:0,
     model:$('model').value, code:({'W-House':'W-H','WL-House':'W-L','P-House':'P-H','C-House':'C-H'})[$('model').value]||'W-H', cust:$('cust').value, project:$('project').value, site:$('site').value,
     stair:'L', total:n, area:n*18 };
 }
@@ -669,6 +670,7 @@ const QSIZE={'P-House':'2.95 x 5.95','C-House':'3.00 x 5.95'};
 const PKG={'W-House':{'':'sWH_AC',el:'sWH','0':'sWH0'}, 'WL-House':{'':'sWL_AC',el:'sWL','0':'sWL0'}, 'P-House':{'':'sPH_AC',el:'sPH','0':'sPH0'}, 'C-House':{el:'sCH'}};   // '' = with A/C (standard, user 2026-12-02)
 const pkgOf=L=>{ let v=$('phEl')?$('phEl').value:''; if(v==='ac') v=''; const p=PKG[L.model]; return p?(p[v]?v:Object.keys(p)[0]):''; };
 const QTYPE={v:load('ecosMobType','rent')};   // rent / sale / both: shared by the desktop and the phone view
+const AC_SZ=['18','12','9'], acBtu=e=>AC_SZ.includes(String(e.btu))?String(e.btu):'18';
 const AC_STD=new Set(['W-House','WL-House','P-House']);   // these come with one A/C per unit, drawn as standard
 const saleAcIn=L=>!!PKG[L.model]&&pkgOf(L)==='';   // the sale price includes that A/C
 const stdAcOff=()=>{ const m=$('model')&&$('model').value; return QTYPE.v==='sale'&&AC_STD.has(m)&&!!PKG[m]&&pkgOf({model:m})!==''; };   // sale without A/C: the standard A/C leaves the drawing
@@ -684,7 +686,7 @@ function calc(L,type,lang){
     rows.push({k:'unit',code:L.code,d:colLine(tankLine(L.wt?R.wtRent(hm,noRng(L),wtInfo(L)):L.gb?R.gbRent(hm,noRng(L),gbZ(L)):(L.ct?ctTxt(true,lang,noRng(L)):bhTxt(R.unitRent(hm,noRng(L)),L)),L,lang),lang),q:L.total,u:'unit',p:L.wt?(+P['r'+L.model+(baseInfo(L).lit?'_T':'')]||0):L.gb||L.bh?(+P['r'+L.model]||0):P.rUnit,m:L.months});
     if(RKIND_OK(L)&&$('rKind')&&$('rKind').value==='part'){ rows[0].p=+P.rPart||0; rows[0].d=rows[0].d.map(x=>x.replace('พร้อมระบบไฟฟ้าและเครื่องปรับอากาศ','แบบกั้นครึ่ง 1 ตู้ได้ห้องพัก 2 ห้อง พร้อมระบบไฟฟ้า').replace('電気設備・エアコン付き','半分仕切り 2 室・電気設備付き（エアコンなし）')); }
     if(L.n2){ rows.push({k:'walk',d:R.walk(L.n1+1,L.total,true),q:L.n2,u:'unit',p:P.rWalk,m:L.months}); rows.push({k:'stair',d:R.stair(true),q:1,u:'set',p:P.rStair,m:L.months}); }
-    if(L.acRent) rows.push({k:'ac',d:R.ac(true),q:L.acRent,u:'ac',p:P.rAc,m:L.months});
+    if(L.acRent) AC_SZ.forEach(b=>{ const q=(L.acBy||{})[b]||0; if(q){ const d=R.ac(true); rows.push({k:b==='18'?'ac':'ac'+b,d:[d[0]+` ${b==='18'?'18,000':b==='12'?'12,000':'9,000'} BTU`,...d.slice(1)],q,u:'ac',p:P.rAc,m:L.months}); } });   // one row per size
     rows.push(...opQuoteRows(L,lang),...bathQuoteRows(L,lang),...wallQuoteRows(L,lang));
     rows.push({k:'dep',d:R.dep,q:L.total,u:'unit',p:depA});
     rows.push({k:'sleep',d:R.sleeperR,q:L.n1,u:'set',p:0,note:R.lend});
@@ -695,8 +697,8 @@ function calc(L,type,lang){
     { const pk=pkgOf(L); if(pk==='0') rows[0].d=rows[0].d.map(x=>x.replace('พร้อมระบบไฟฟ้า','ไม่รวมระบบไฟฟ้า').replace('電気設備付き','電気設備なし'));
       if(AC_STD.has(L.model)&&saleAcIn(L)) rows[0].d=rows[0].d.map(x=>x.replace('พร้อมระบบไฟฟ้า','พร้อมระบบไฟฟ้าและเครื่องปรับอากาศ').replace('電気設備付き','電気設備・エアコン付き')); }
     if(L.n2){ rows.push({k:'walk',d:R.walk(L.n1+1,L.total,false),q:L.n2,u:'unit',p:P.sWalk}); rows.push({k:'stair',d:R.stair(false),q:1,u:'set',p:P.sStair}); }
-    { const sa=eqVisible(L).filter(e=>e.t==='ac'&&e.std).length, qa=saleAcIn(L)?Math.max(0,L.acSale-(sa||(PKG[L.model]?L.total:0))):L.acSale; if(qa){ const bt=($('acBtu')&&$('acBtu').value)||'18', pk={'9':'aAc9','12':'aAc12'}[bt];   // a package with A/C: one A/C per unit is in the unit price
-        rows.push({k:'ac',d:[R.ac(false)[0]+` ${bt==='9'?'9,000':bt==='12'?'12,000':'18,000'} BTU`],q:qa,u:'ac',p:pk?(+P[pk]||0):(+P.aAc18||+P.sAc||0)}); } }   // a package with A/C: one A/C per unit is in the unit price
+    { const by=saleAcIn(L)?(L.acBy||{}):(L.acAll||{});   // sale: per size; a package with A/C has one per unit in the unit price
+      AC_SZ.forEach(b=>{ const q=by[b]||0; if(q) rows.push({k:b==='18'?'ac':'ac'+b,d:[R.ac(false)[0]+` ${b==='18'?'18,000':b==='12'?'12,000':'9,000'} BTU`],q,u:'ac',p:+P[{'9':'aAc9','12':'aAc12','18':'aAc18'}[b]]||(b==='18'?+P.sAc||0:0)}); }); }
     rows.push(...saleDrawnRows(L,lang));
     rows.push({k:'sleep',d:R.sleeperS,q:L.n1,u:'set',p:0,note:R.free});
     ADDS.forEach(k=>{ const n=nOr('q_'+k,0); if(n>0) rows.push({k:'add:'+k,d:[ADD_TX[lang==='ja'?'ja':'th'][k]],q:n,u:ADD_U[k],p:+P[k]||0}); });   // add-ons from the price sheet (user 2026-12-01)
@@ -1313,9 +1315,9 @@ Object.assign(UI.en,{ libDlgFile:'Open a file (.json / PDF)', qhBtn:'Quotation h
   wcuHow:'Drag the basins (ส4), urinals (ส5), the men / women partition, the F tag and the sign to move them. Drag the square on the stall front to change the depth.', wcuReset:'Reset positions',
   wcuNote:'WCs, basins and piping are in the toilet unit price ("Toilet unit WT-A / B / C" in the price list).', wcuTip:'Click inside the unit near the wall for the stalls',
   gbOn:'Switched to a guard box: standard door, windows, counter and electrical placed again (Undo brings the old ones back)', wtOn:'Switched to a toilet unit: standard door, stalls and electrical placed again (Undo brings the old ones back)', wtOff:'Switched to an office unit: standard door, window and electrical placed again (Undo brings the old ones back)' });
-Object.assign(UI.th,{tDiscP:'ส่วนลดค่าขนส่ง (บาท/เที่ยว)', eqAcN:'แอร์เพิ่ม (จำนวนเครื่อง)', eqAcHint:'พิมพ์จำนวน แล้วโปรแกรมจะวางแอร์ (พร้อมคอยล์ร้อน) ในแบบให้ ลากย้ายตำแหน่งได้ · WH / WL / PH มีแอร์มาตรฐานตู้ละ 1 เครื่องอยู่แล้ว ช่องนี้คือที่เพิ่มจากนั้น', qType:'เสนอราคา', qtRent:'เช่า', qtSale:'ขาย', qtBoth:'เทียบราคาเช่า/ซื้อ', addHint:'ของที่วาดในแบบแล้ว (ประตู หน้าต่าง ห้องน้ำ ฉากกั้น แอร์) ระบบคิดราคาให้เอง ไม่ต้องใส่ซ้ำตรงนี้', acBtu:'ขนาดแอร์ (ราคาขาย)', dcolOn:'+ ช่องส่วนลด', dcolOff:'ซ่อนช่องส่วนลดที่ว่าง', discP:'ส่วนลดค่าเช่าต่อตู้ (บาท/เดือน)', discSP:'ส่วนลดราคาขายต่อตู้ (บาท)', rKind:'แบบตู้เช่า', rKind0:'ตู้สำนักงาน มีไฟ+แอร์', rKind1:'กั้นครึ่ง ห้องพัก 2 ห้อง (มีไฟ ไม่มีแอร์)', addH:'รายการเพิ่มที่ไม่ได้วาดในแบบ (ขาย) กดเพื่อใส่จำนวน', phEl:'แบบตู้ขาย', phEl0:'พร้อมไฟฟ้า', phElA:'พร้อมไฟฟ้า + แอร์', phEl1:'ไม่มีไฟฟ้า', q_aPart:'ฉากกั้น (ชุด)', q_aDW:'ชุดประตูหน้าต่างแยก', q_aDoor:'ประตูอย่างเดียว (บาน)', q_aEl:'ชุดไฟเพิ่ม (ชุด)', q_aWin:'หน้าต่างเล็ก 0.8×0.8', q_aBath:'ห้องน้ำ (ห้อง)', q_aAc12:'แอร์ 12,000 BTU', q_aAc18:'แอร์ 18,000 BTU'});
-Object.assign(UI.ja,{tDiscP:'送料値引き（円/便）', eqAcN:'追加エアコン（台数）', eqAcHint:'台数を入れると図面にエアコン（室外機付き）を配置します。ドラッグで移動できます。WH / WL / PH は標準で1台/ユニット付き、ここはその追加分です。', qType:'見積の種類', qtRent:'レンタル', qtSale:'販売', qtBoth:'レンタル/購入の比較', addHint:'図面に描いたもの（ドア・窓・トイレ・間仕切り・エアコン）は自動で計上されます。ここに重ねて入れないでください。', acBtu:'エアコン能力（販売価格）', dcolOn:'+ 値引き欄', dcolOff:'空の値引き欄を隠す', discP:'レンタル値引き 1台・月額（バーツ）', discSP:'販売値引き 1台（バーツ）', rKind:'レンタルの種類', rKind0:'事務所 電気・エアコン付き', rKind1:'半分仕切り 2 室（電気付き・エアコンなし）', addH:'追加オプション（販売）数量', phEl:'販売タイプ', phEl0:'電気付き', phElA:'電気・エアコン付き', phEl1:'電気なし', q_aPart:'間仕切り（式）', q_aDW:'ドア・窓セット', q_aDoor:'ドアのみ（枚）', q_aEl:'電気セット追加', q_aWin:'小窓 0.8×0.8', q_aBath:'トイレ・シャワー室', q_aAc12:'エアコン 12,000 BTU', q_aAc18:'エアコン 18,000 BTU'});
-Object.assign(UI.en,{tDiscP:'Delivery discount (THB/trip)', eqAcN:'Extra A/C (units)', eqAcHint:'Type a number and the A/C units (with condensers) are placed in the drawing; drag to move them. WH / WL / PH come with one A/C per unit; this is on top of that.', qType:'Quote', qtRent:'Rent', qtSale:'Sale', qtBoth:'Compare rent / buy', addHint:'Items drawn in the plan (doors, windows, bathrooms, partitions, A/C) are priced automatically; do not enter them again here.', acBtu:'A/C size (sale price)', dcolOn:'+ Discount column', dcolOff:'Hide empty discount column', discP:'Rent discount per unit (THB/month)', discSP:'Sale discount per unit (THB)', rKind:'Rental type', rKind0:'Office, electrical + A/C', rKind1:'Split in half, 2 rooms (electrical, no A/C)', addH:'Add-ons not drawn (sale), quantity', phEl:'Sale type', phEl0:'With electrical', phElA:'Electrical + A/C', phEl1:'No electrical', q_aPart:'Partition (sets)', q_aDW:'Door + window set', q_aDoor:'Door only', q_aEl:'Extra electrical set', q_aWin:'Small window 0.8×0.8', q_aBath:'Bathroom', q_aAc12:'A/C 12,000 BTU', q_aAc18:'A/C 18,000 BTU'});
+Object.assign(UI.th,{acSzH:'แอร์เพิ่ม (จำนวนเครื่อง แยกตามขนาด)', acSzHint:'พิมพ์จำนวนแล้วโปรแกรมวางแอร์ในแบบให้เอง ไม่ต้องวางซ้ำ · WH / WL / PH มีแอร์มาตรฐาน 18,000 BTU ตู้ละ 1 เครื่องอยู่แล้ว', tDiscP:'ส่วนลดค่าขนส่ง (บาท/เที่ยว)', eqAcN:'แอร์เพิ่ม (จำนวนเครื่อง)', eqAcHint:'พิมพ์จำนวนแต่ละขนาด แล้วโปรแกรมจะวางแอร์ (พร้อมคอยล์ร้อน) ในแบบให้เอง ไม่ต้องวางซ้ำ ลากย้ายตำแหน่งได้ · WH / WL / PH มีแอร์มาตรฐาน 18,000 BTU ตู้ละ 1 เครื่องอยู่แล้ว ช่องนี้คือที่เพิ่ม', qType:'เสนอราคา', qtRent:'เช่า', qtSale:'ขาย', qtBoth:'เทียบราคาเช่า/ซื้อ', addHint:'ของที่วาดในแบบแล้ว (ประตู หน้าต่าง ห้องน้ำ ฉากกั้น แอร์) ระบบคิดราคาให้เอง ไม่ต้องใส่ซ้ำตรงนี้', acBtu:'ขนาดแอร์ (ราคาขาย)', dcolOn:'+ ช่องส่วนลด', dcolOff:'ซ่อนช่องส่วนลดที่ว่าง', discP:'ส่วนลดค่าเช่าต่อตู้ (บาท/เดือน)', discSP:'ส่วนลดราคาขายต่อตู้ (บาท)', rKind:'แบบตู้เช่า', rKind0:'ตู้สำนักงาน มีไฟ+แอร์', rKind1:'กั้นครึ่ง ห้องพัก 2 ห้อง (มีไฟ ไม่มีแอร์)', addH:'รายการเพิ่มที่ไม่ได้วาดในแบบ (ขาย) กดเพื่อใส่จำนวน', phEl:'แบบตู้ขาย', phEl0:'พร้อมไฟฟ้า', phElA:'พร้อมไฟฟ้า + แอร์', phEl1:'ไม่มีไฟฟ้า', q_aPart:'ฉากกั้น (ชุด)', q_aDW:'ชุดประตูหน้าต่างแยก', q_aDoor:'ประตูอย่างเดียว (บาน)', q_aEl:'ชุดไฟเพิ่ม (ชุด)', q_aWin:'หน้าต่างเล็ก 0.8×0.8', q_aBath:'ห้องน้ำ (ห้อง)', q_aAc12:'แอร์ 12,000 BTU', q_aAc18:'แอร์ 18,000 BTU'});
+Object.assign(UI.ja,{acSzH:'追加エアコン（サイズ別の台数）', acSzHint:'台数を入れると図面に自動で配置されます（重ねて置かないでください）。WH / WL / PH は標準で 18,000 BTU が1台/ユニット付き。', tDiscP:'送料値引き（円/便）', eqAcN:'追加エアコン（台数）', eqAcHint:'台数を入れると図面にエアコン（室外機付き）を配置します。ドラッグで移動できます。WH / WL / PH は標準で1台/ユニット付き、ここはその追加分です。', qType:'見積の種類', qtRent:'レンタル', qtSale:'販売', qtBoth:'レンタル/購入の比較', addHint:'図面に描いたもの（ドア・窓・トイレ・間仕切り・エアコン）は自動で計上されます。ここに重ねて入れないでください。', acBtu:'エアコン能力（販売価格）', dcolOn:'+ 値引き欄', dcolOff:'空の値引き欄を隠す', discP:'レンタル値引き 1台・月額（バーツ）', discSP:'販売値引き 1台（バーツ）', rKind:'レンタルの種類', rKind0:'事務所 電気・エアコン付き', rKind1:'半分仕切り 2 室（電気付き・エアコンなし）', addH:'追加オプション（販売）数量', phEl:'販売タイプ', phEl0:'電気付き', phElA:'電気・エアコン付き', phEl1:'電気なし', q_aPart:'間仕切り（式）', q_aDW:'ドア・窓セット', q_aDoor:'ドアのみ（枚）', q_aEl:'電気セット追加', q_aWin:'小窓 0.8×0.8', q_aBath:'トイレ・シャワー室', q_aAc12:'エアコン 12,000 BTU', q_aAc18:'エアコン 18,000 BTU'});
+Object.assign(UI.en,{acSzH:'Extra A/C (units per size)', acSzHint:'Type the numbers and the A/C units are placed in the drawing; do not place them again. WH / WL / PH come with one 18,000 BTU A/C per unit.', tDiscP:'Delivery discount (THB/trip)', eqAcN:'Extra A/C (units)', eqAcHint:'Type a number and the A/C units (with condensers) are placed in the drawing; drag to move them. WH / WL / PH come with one A/C per unit; this is on top of that.', qType:'Quote', qtRent:'Rent', qtSale:'Sale', qtBoth:'Compare rent / buy', addHint:'Items drawn in the plan (doors, windows, bathrooms, partitions, A/C) are priced automatically; do not enter them again here.', acBtu:'A/C size (sale price)', dcolOn:'+ Discount column', dcolOff:'Hide empty discount column', discP:'Rent discount per unit (THB/month)', discSP:'Sale discount per unit (THB)', rKind:'Rental type', rKind0:'Office, electrical + A/C', rKind1:'Split in half, 2 rooms (electrical, no A/C)', addH:'Add-ons not drawn (sale), quantity', phEl:'Sale type', phEl0:'With electrical', phElA:'Electrical + A/C', phEl1:'No electrical', q_aPart:'Partition (sets)', q_aDW:'Door + window set', q_aDoor:'Door only', q_aEl:'Extra electrical set', q_aWin:'Small window 0.8×0.8', q_aBath:'Bathroom', q_aAc12:'A/C 12,000 BTU', q_aAc18:'A/C 18,000 BTU'});
 const PL_EN = {grpR:'Rent (per month)', rUnit:'Unit, 1 (with electrical and A/C)', rWalk:'2F walkway, per unit', rStair:'Stair, 1 set', rAc:'Extra A/C, 1', depU:'Deposit, per unit',
   grpS:'Sale', sUnit:'Unit, 1', sWalk:'2F walkway, per unit', sStair:'Stair, 1 set', sAc:'Extra A/C, 1',
   grpO:'Doors & windows (price per piece; 0 = included in the unit price)', oD1:'D1 half-glass swing door 0.90×1.90', oD4:'D4 solid door (toilet) 0.69×1.84', oDD1:'DD1 double swing door 1.60×2.00', oSD1:'SD1 aluminium sliding door 1.80×2.10', oTS1:'TS1 TOSTEM sliding door 1.80×2.00',
@@ -1392,6 +1394,7 @@ function render(){
   $('tab3d').setAttribute('aria-selected',S.tab==='3d'); $('tabEq').setAttribute('aria-selected',S.tab==='elec'); $('tabSpec').setAttribute('aria-selected',S.tab==='spec'); box0.hidden=S.tab==='spec';
   $('pdfBtn').disabled = S.tab==='3d' || S.tab==='elec';
   const AI=eqAcInfo(L.n1,L.n2), acIn=$('ac'); acIn.readOnly=false; acIn.title=AI?u.acAuto:''; if(AI && +acIn.value!==AI.extra) acIn.value=AI.extra;
+  AC_SZ.forEach(b=>{ const e=$('ac'+b), v=AI?AI.by[b]:(b===(($('acBtu')&&$('acBtu').value)||'18')?Math.round(+acIn.value||0):0); if(document.activeElement!==e) e.value=v; const m=$('m_ac'+b); if(m&&document.activeElement!==m) m.value=v; });
   { const ko=L.model==='KO', ob=$('frameC').querySelector('option[value="brown"]'); ob.hidden=ob.disabled=!ko; if(!ko&&S.frame==='brown') S.frame='grey'; }   // the brown frame is a KO colour
   $('frameC').value=S.frame; $('wallC').value=S.wall;
   { const bb=$('baseBox'); bb.hidden=!L.wt;
@@ -1405,7 +1408,7 @@ function render(){
   { const sp=t=>{ const e=$(t==='rent'?'uRentP':'uSaleP'), v=e.value; e.value=''; const u=calc(L,t,dLang()).rows.find(r=>r.k==='unit'); e.value=v; return u?fmt(u.p):''; }; $('uRentP').placeholder=sp('rent'); $('uSaleP').placeholder=sp('sale'); }
   { const n=['aPart','aDW','aDoor','aEl','aWin','aBath'].filter(k=>+($('q_'+k).value||0)>0).length, tx=n?`(${n} ${UL==='en'?'items':'รายการ'})`:'';
     ['addCnt','mAddCnt'].forEach(id=>{ const el=$(id); if(el) el.textContent=tx; }); }
-  { const L_=L, na=(L_.acSale||0)>0; $('acBtuW').hidden=!na; const ma=$('m_acBtu'); if(ma){ ma.value=$('acBtu').value; $('mAcBtuW').hidden=!na||MOB.type==='rent'; } }
+  { $('acBtuW').hidden=true; const ma=$('m_acBtu'); if(ma){ ma.value=$('acBtu').value; $('mAcBtuW').hidden=true; } }   // the size is set per A/C now
   { const o=$('phEl').options, u=U(), pk=PKG[L.model]||{}, lab={'':u.phElA,el:u.phEl0,'0':u.phEl1};
     [...o].forEach(op=>{ op.hidden=op.disabled=!pk[op.value]; op.textContent=lab[op.value]; });
     if(!pk[$('phEl').value]) $('phEl').value=pkgOf(L); $('phElW').hidden=!PKG[L.model]; $('phElW').querySelector('span').textContent=u.phEl+' '+(L.code||'').replace('-','');
@@ -1458,8 +1461,16 @@ spBind(); qeBind();
 function hVis(L){ return BM[L.model]?L.H+BASE+ROOF:oaH(L); }
 $('hAll').addEventListener('input',()=>{ const v=parseFloat($('hAll').value); if(!isFinite(v)) return; const L=layout(), d=hVis(L)-num('h',0);
   $('h').value=Math.max(500,Math.round(v-d)); $('h').dispatchEvent(new Event('input')); });
+AC_SZ.forEach(b=>$('ac'+b).addEventListener('input',()=>{ H.src='ac'+b; acSetSize(b,Math.max(0,Math.min(60,Math.round(+$('ac'+b).value||0)))); unconfirm(); render(); }));
 ['h','n1','n2','ac'].forEach(id=>$(id).addEventListener('input',()=>{ H.src=id; if(id==='ac') acSetExtra(Math.max(0,Math.round(+$('ac').value||0))); unconfirm(); render(); }));
 /* "แอร์เพิ่ม" when A/C units are drawn (the standard one in WH / WL / PH): add or take away extra A/C (+ condenser) in the drawing (user 2026-12-02) */
+function acSetSize(b,n){ if(S.mode==='free') return; const L=layout(), std=AC_STD.has($('model').value), vis=eqVisible(L);
+  const mine=vis.filter(e=>e.t==='ac'&&acBtu(e)===b&&(!std||!e.std)); let cur=mine.length; if(n===cur) return; eqPush();
+  if(n>cur){ const have=vis.filter(e=>e.t==='ac'&&e.xa).length; for(let i=0;i<n-cur;i++){ const j=have+i, k=j%L.n1, fx=[.2,.8,.35,.65][Math.floor(j/L.n1)%4];
+      EQ.push({id:eqSeq++,t:'ac',f:1,k,fx,fy:0,h:0,xa:1,btu:b},{id:eqSeq++,t:'cdu',f:1,k,fx,fy:0,h:0,xa:1}); } }
+  else { let drop=cur-n; for(const a of mine.slice().reverse()){ if(drop<=0) break; const c=EQ.find(e=>e.t==='cdu'&&!e.std&&e.f===a.f&&e.k===a.k&&Math.abs(e.fx-a.fx)<.02)||EQ.slice().reverse().find(e=>e.t==='cdu'&&!e.std&&e.f===a.f&&e.k===a.k);
+      EQ.splice(EQ.indexOf(a),1); if(c) EQ.splice(EQ.indexOf(c),1); drop--; } }
+  const AI=eqAcInfo(L.n1,L.n2); $('ac').value=AI?AI.extra:0; }
 function acSetExtra(n){ if(S.mode==='free') return; const L=layout(), AI=eqAcInfo(L.n1,L.n2); let cur=AI?AI.extra:0; if(n===cur) return; eqPush();
   const vis=eqVisible(L);
   if(n>cur){ for(let i=0;i<n-cur;i++){ const k=(vis.filter(e=>e.t==='ac'&&e.xa).length+i)%L.n1, fx=[.2,.8,.35,.65][Math.floor(((vis.filter(e=>e.t==='ac'&&e.xa).length+i)/L.n1))%4];
@@ -1573,7 +1584,8 @@ function ktPipes(L,lang){ const ja=lang==='ja', bi=baseInfo(L), w=L.sq==='W';
   return ja?['汚水管：PVC 3 インチ','給水管：PVC 0.5 インチ（'+(w?'便器・ハンドシャワーへ、':'')+'外部に止水バルブ）','床排水管：PVC 1 インチ',...(bi.lit?[`汚物タンク ${fmt(bi.lit)} L`]:[])]
     :['ท่อของเสียจาก'+(w?'ชักโครก':'สุขภัณฑ์นั่งยอง')+' ใช้ท่อ PVC ขนาด 3 นิ้ว','ท่อน้ำดี'+(w?'ต่อกับชักโครกและสายฉีดชำระ':'ต่อกับก๊อกน้ำ')+' ใช้ท่อ PVC ขนาด 0.5 นิ้ว (ด้านนอกมีวาล์วสำหรับกักน้ำ)','ท่อน้ำทิ้งสำหรับระบายน้ำจากพื้น ใช้ท่อ PVC ขนาด 1 นิ้ว',...(bi.lit?[`ถังเก็บของเสีย ขนาด ${fmt(bi.lit)} ลิตร`]:[])]; }
 function detRows(L,lang){ const T_=spT(lang,L), vis=eqVisible(L), rows=[];
-  SP_EL.forEach(t=>{ const n=vis.filter(e=>e.t===t).length; if(n) rows.push([EQ_CODE[t], T_.el[t], DET_H[t]?((+P[DET_H[t]]||0)/100).toFixed(2):'—', String(n)]); });
+  SP_EL.forEach(t=>{ if(t==='ac'){ AC_SZ.forEach(b=>{ const n=vis.filter(e=>e.t==='ac'&&acBtu(e)===b).length; if(n) rows.push([EQ_CODE.ac, T_.el.ac+` ${b==='18'?'18,000':b==='12'?'12,000':'9,000'} BTU`, DET_H.ac?((+P[DET_H.ac]||0)/100).toFixed(2):'—', String(n)]); }); return; }
+    const n=vis.filter(e=>e.t===t).length; if(n) rows.push([EQ_CODE[t], T_.el[t], DET_H[t]?((+P[DET_H[t]]||0)/100).toFixed(2):'—', String(n)]); });
   const nb=vis.filter(e=>e.t==='bath').length;
   if(nb){ rows.push(['N1',T_.l1,'—',String(nb)]); T_.wcL.slice(0,4).forEach((x,i)=>rows.push(['ส'+(i+1),x.replace(/^ส\d\s*/,''),'—',String(nb)])); rows.push(['F1',T_.F1,'—',String(nb)]); }
   const wcs=vis.filter(e=>e.t==='wcu');
@@ -1867,7 +1879,8 @@ function eqAcInfo(n1,n2){
   const acs=eqVisible({n1,n2}).filter(e=>e.t==='ac'); if(!acs.length) return null;
   const per={}; acs.forEach(e=>{ const key=e.f+':'+e.k; per[key]=(per[key]||0)+1; });
   const std=AC_STD.has($('model').value);   // WH / WL / PH: one per unit is in the unit price; other models: every A/C is extra (2026-12-04)
-  return { placed:acs.length, extra:std?Object.values(per).reduce((t,n)=>t+Math.max(0,n-1),0):acs.length };
+  const by={'18':0,'12':0,'9':0}, all={'18':0,'12':0,'9':0}; acs.forEach(e=>{ const b=acBtu(e); all[b]++; if(!std||!e.std) by[b]++; });   // per size: 18,000 / 12,000 / 9,000 BTU (sales, 2026-12-04)
+  return { placed:acs.length, extra:std?Object.values(per).reduce((t,n)=>t+Math.max(0,n-1),0):acs.length, by, all };
 }
 /* where an item sits in its unit (mm from the unit's back-left corner); wall-mounted items snap to the nearest wall */
 /* the size of the unit an item sits in: the row's unit size, or in the free layout that unit's own (3×6 or 6×3) */
@@ -2086,7 +2099,7 @@ function eqEditorHTML(L){
   return `<div class="seg eqtools${L.free?' free':''}" role="group" aria-label="${esc(u.tabEq)}">${tb(tools)}</div>
     <div class="seg eqtools eqtools2" role="group" aria-label="${esc(u.eqElec)}">${tb(tools2)}</div>
     <div class="actions eqacts">${L.free?`<button class="btn" id="fuOrdRow">${esc(u.fuOrdRow)}</button><button class="btn" id="fuOrdCol">${esc(u.fuOrdCol)}</button>`:''}<button class="btn" id="eqDel"${E.sel==null&&E.selU==null?' disabled':''}>${esc(u.eqDel)}</button><button class="btn" id="eqFlip"${selE&&(selE.t==='bath'||selE.t==='wcu'||selE.t==='wall'&&selE.dty||selE.t==='door'&&opSpec(selE).k==='swing')?'':' disabled'}>${esc(u.eqFlip)}</button><button class="btn" id="eqRot" title="${esc(u.eqRotTip)}"${selE&&selE.t==='light'?'':' disabled'}>${esc(u.eqRot)}</button><button class="btn" id="eqUndo"${H.past.length?'':' disabled'}>${esc(u.eqUndo)}</button><button class="btn" id="eqRedo"${H.future.length?'':' disabled'}>${esc(u.eqRedo)}</button><button class="btn" id="eqBasic">${esc(u.eqBasic)}</button><button class="btn" id="eqClear">${esc(u.eqClear)}</button></div>
-    ${L.free?'':`<div class="eqacn"><label>${esc(u.eqAcN)} <input type="number" id="eqAcN" min="0" max="60" inputmode="numeric" value="${AI?AI.extra:Math.round(+$('ac').value||0)}"></label><span class="hint">${esc(u.eqAcHint)}</span></div>`}
+    ${L.free?'':`<div class="eqacn"><b>${esc(u.eqAcN)}</b>${AC_SZ.map(b=>`<label>${b==='18'?'18,000':b==='12'?'12,000':'9,000'} BTU <input type="number" id="eqAc${b}" min="0" max="60" inputmode="numeric" value="${AI?AI.by[b]:+$('ac'+b).value||0}"></label>`).join('')}<span class="hint">${esc(u.eqAcHint)}</span></div>`}
     <div class="eqcopy" id="opEdit"></div>
     <p class="fumsg" id="fuMsg" role="status">${esc(E.fmsg||'')}</p>
     ${skBar}
@@ -2120,7 +2133,7 @@ function eqBind(L){
     const r=wrap.getBoundingClientRect(); eqSetZoom(E.zoom*Math.exp(-Math.max(-60,Math.min(60,ev.deltaY))*.006), ev.clientX-r.left, ev.clientY-r.top); },{passive:false});
   eqZoomPaint();
   $('eqDel').onclick=eqDelete;
-  if($('eqAcN')) $('eqAcN').addEventListener('change',()=>{ const v=Math.max(0,Math.min(60,Math.round(+$('eqAcN').value||0))); $('ac').value=v; $('ac').dispatchEvent(new Event('input')); });   // the extra A/C count, from the equipment tab
+  AC_SZ.forEach(b=>{ const e=$('eqAc'+b); if(e) e.addEventListener('change',()=>{ $('ac'+b).value=Math.max(0,Math.min(60,Math.round(+e.value||0))); $('ac'+b).dispatchEvent(new Event('input')); }); });   // the extra A/C per size, from the equipment tab   // the extra A/C count, from the equipment tab
   $('eqRot').onclick=eqRotate;
   $('eqPop').onclick=ev=>{ const b=ev.target.closest('[data-pop]'); if(!b) return; const a=b.dataset.pop; if(a==='rot') eqRotate(); else if(a==='flip') $('eqFlip').click(); else if(a==='out') eqOut(); else if(a==='lab') eqLabFlip(); else if(a==='breset') bathReset(); else if(a==='wreset') wcuReset(); else if(a==='pside') wallSide(); else if(a==='del') eqDelete(); else if(a==='urot') fuRotate(); else if(a==='udel') fuDelete(); };
   svg.addEventListener('dblclick',ev=>{ const g=ev.target.closest('.eqi'), id=g?+g.dataset.id:E.lastHit; if(id==null||E.tool!=='sel') return; const e=EQ.find(x=>x.id===id); if(e&&e.t==='light'){ E.sel=e.id; eqRotate(); } });
@@ -3834,7 +3847,7 @@ function mBuild(){
       <div class="mf" id="mDirW"><span>${esc(m.dir)}</span><div class="mseg" id="mDir"><button data-v="long">${esc(u.dirLong)}</button><button data-v="short">${esc(u.dirShort)}</button></div></div>
       <div class="mf" id="mStW"><span>${esc(m.stair)}</span><div class="mseg" id="mSt"><button data-v="L">${esc(u.stL)}</button><button data-v="R">${esc(u.stR)}</button></div></div>
       <div class="mf" id="mBaseW"><span>${esc(m.base)}</span><div class="mseg" id="mBase"><button data-v="frame"></button><button data-v="tank"></button></div></div></div>
-    <div class="mcard"><h3>${esc(m.unitH)}</h3><div class="m2"><span id="mMoW">${mStep('months',m.months,1,120)}</span>${mStep('ac',m.ac,0,60)}</div><label class="mf" id="mAcBtuW"><span>${esc(U().acBtu)}</span><select id="m_acBtu" data-d="acBtu"><option value="18">18,000 BTU</option><option value="12">12,000 BTU</option><option value="9">9,000 BTU (กรอกราคาเอง)</option></select></label></div>
+    <div class="mcard"><h3>${esc(m.unitH)}</h3><div class="m2"><span id="mMoW">${mStep('months',m.months,1,120)}</span>${mStep('ac18','แอร์ 18,000 BTU',0,60)}${mStep('ac12','แอร์ 12,000 BTU',0,60)}${mStep('ac9','แอร์ 9,000 BTU',0,60)}</div><label class="mf" id="mAcBtuW"><span>${esc(U().acBtu)}</span><select id="m_acBtu" data-d="acBtu"><option value="18">18,000 BTU</option><option value="12">12,000 BTU</option><option value="9">9,000 BTU (กรอกราคาเอง)</option></select></label></div>
     <div class="mcard"><h3>${esc(m.priceH)}</h3><div id="mURw"><label class="mf" id="mRkW"><span>${esc(u.rKind)}</span><select id="m_rKind" data-d="rKind"><option value=""></option><option value="part"></option></select></label>${mFld('uRentP',u.uRentP,'number','inputmode="numeric" min="0"')}${mFld('discP',u.discP,'number','inputmode="numeric" min="0" placeholder="0"')}</div><div id="mUSw">${mFld('uSaleP',u.uSaleP,'number','inputmode="numeric" min="0"')}${mFld('discSP',u.discSP,'number','inputmode="numeric" min="0" placeholder="0"')}</div>
       <div id="mAddW"><label class="mf" id="mPhW"><span>${esc(u.phEl)}</span><select id="m_phEl" data-d="phEl"><option value=""></option><option value="el"></option><option value="0"></option></select></label><details class="addDet" id="mAddDet"><summary>${esc(u.addH)} <b class="addCnt" id="mAddCnt"></b></summary><p class="mhint" style="margin:0 0 8px;font-size:13px;color:#5b6b61">${esc(u.addHint)}</p>${['aPart','aDW','aDoor','aEl','aWin','aBath'].map(k=>mFld('q_'+k,u['q_'+k],'number','inputmode="numeric" min="0" placeholder="0"')).join('')}</details></div>
       <h3>${esc(m.tripH)}</h3>${mFld('tOutP',u.tOutP,'number','inputmode="numeric" min="0"')}<div id="mRentOnly">${mFld('tBackP',u.tBackP,'number','inputmode="numeric" min="0"')}${mFld('depP',u.depP,'number','inputmode="numeric" min="0"')}</div>${mFld('tDiscP',u.tDiscP,'number','inputmode="numeric" min="0" placeholder="0"')}<p class="mhint">${esc(m.tripHint)}</p></div>
