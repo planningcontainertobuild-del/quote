@@ -1426,9 +1426,9 @@ function render(){
     ['months','uRentP','discP','tBackP','depP'].forEach(id=>{ const l=lab(id); if(l) l.hidden=!rentOn; }); 
     ['uSaleP','discSP'].forEach(id=>{ const l=lab(id); if(l) l.hidden=!saleOn; }); $('addDet').hidden=!saleOn; $('phElW').hidden=$('phElW').hidden||!saleOn; $('acBtuW').hidden=$('acBtuW').hidden||!saleOn;
     { const sb=saleAcIn(L)?(L.acBy||{}):(L.acAll||{}), nb=b=>sb[b]||0, any=AC_SZ.some(b=>nb(b)>0);
-      $('acPR').hidden=!rentOn||!AC_SZ.some(b=>(L.acBy||{})[b]>0); $('acPS').hidden=!saleOn||!any;
+      $('acPR').hidden=!rentOn; $('acPS').hidden=!saleOn;   // always there, so sales can find them (user 2026-12-04)
       AC_SZ.forEach(b=>{ const r=$('rAcP'+b), sp=$('sAcP'+b); r.placeholder=fmt(+P.rAc||0); sp.placeholder=acStdS(b)?fmt(acStdS(b)):U().acPNone;
-        r.closest('label').hidden=!((L.acBy||{})[b]>0); sp.closest('label').hidden=!(nb(b)>0);
+        r.closest('label').hidden=false; sp.closest('label').hidden=false;
         ['m_rAcP'+b,'m_sAcP'+b].forEach((id,i)=>{ const e=$(id); if(e){ e.placeholder=(i?sp:r).placeholder; e.closest('label').hidden=(i?sp:r).closest('label').hidden; } }); });
       const mr=$('mAcPR'), ms=$('mAcPS'); if(mr) mr.hidden=$('acPR').hidden||MOB.type==='sale'; if(ms) ms.hidden=$('acPS').hidden||MOB.type==='rent'; }
     $('tabRent').hidden=!rentOn; $('tabSale').hidden=!saleOn; }
