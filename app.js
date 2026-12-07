@@ -568,7 +568,7 @@ const QL = {
           walk:(a,b,rent)=>[`${rent?'ค่าเช่า ':''}ทางเดินชั้น 2 พร้อมราวกันตก`,`(ตู้ชั้น 2 หมายเลข ${a}–${b})`], stair:rent=>[`${rent?'ค่าเช่า ':''}บันไดเหล็กขึ้นชั้น 2`],
           ac:rent=>[rent?'ค่าเช่า เครื่องปรับอากาศ (เพิ่ม)':'เครื่องปรับอากาศ'], dep:['ค่ามัดจำตู้สำนักงาน'],
           sleeperR:['หมอนรองตู้สำนักงาน ขนาด 10 cm.( จำนวน 6 ก้อน ต่อตู้ )','ห้ามนำเหล็กมาวางเป็นฐานรองตู้'], sleeperS:['หมอนรองตู้สำนักงาน ขนาด 10 cm.( จำนวน 6 ก้อน ต่อตู้ )'],
-          lend:'ยืมใช้/ส่งคืน', free:'แถมฟรี', tripR:s=>['ค่าบริการขนส่ง ไป - กลับ โดยรถหกล้อ ติดเครน :',s], tripS:s=>['ค่าบริการขนส่ง (เที่ยวเดียว) โดยรถหกล้อ ติดเครน :',s],
+          lend:'ยืมใช้', free:'แถมฟรี', tripR:s=>['ค่าบริการขนส่ง ไป - กลับ โดยรถหกล้อ ติดเครน :',s], tripS:s=>['ค่าบริการขนส่ง (เที่ยวเดียว) โดยรถหกล้อ ติดเครน :',s],
           inst:['ค่าติดตั้ง'], inst2:['ค่าติดตั้งชั้น 2 (เพิ่ม)'] },
       terms:{
         rent:{ left:[['กำหนดส่งสินค้า',['7-10 วันทำการ หลังได้รับเอกสาร ยืนยัน การเช่าตู้สำนักงาน']],
@@ -692,7 +692,7 @@ const twoRooms=()=>{ const m=$('model')&&$('model').value; return AC_STD.has(m)&
    one "ไป - กลับ" delivery row when both ways cost the same, the delivery discount as its own red row */
 const RMK_DMG={th:'--- ความเสียหายที่เกิดจากการเช่า จะเป็นความรับผิดชอบของทางลูกค้า ---', ja:'--- レンタル期間中の損傷はお客様のご負担となります ---'};
 const Q_CODE={'W-H':'WH','W-L':'WL','P-H':'PH','C-H':'CH','WT-A':'WT','WT-B':'WT','WT-C':'WT','KT-S':'KT','KT-W':'KT','TW2':'TW','GB1':'GH','GB2':'GH','GB3':'GH'};
-const WALK_TH=(L,rent)=>[(rent?'ค่าเช่า ':'')+'ระเบียง บันได'+(L.sep?' (แยกชุด)':'')];   // short, like the sales' own sheets (user 2026-12-04)
+const WALK_TH=(L,rent)=>[(rent?'ค่าเช่า ':'')+'ระเบียง บันได'];   // short, like the sales' own sheets (user 2026-12-04)
 function qTidy(rows,L,type,lang){ const th=lang!=='ja', rent=type==='rent', at=k=>rows.findIndex(r=>r.k===k);
   if(S.co==='ecos') rows.forEach(r=>{ if(r.k==='unit'&&r.code) r.code=Q_CODE[r.code]||r.code; });
   const u=rows.find(r=>r.k==='unit');
@@ -706,14 +706,19 @@ function qTidy(rows,L,type,lang){ const th=lang!=='ja', rent=type==='rent', at=k
     u.d=[...u.d, th?`- ประกอบติดตั้ง${s?' เป็นขนาด '+s+' ม.':''}${L.n2?' ต่อสองชั้น':''} (ผลิตตามแบบ)`:`・連結設置${s?' '+s.replace(' x ',' × ')+' m':''}${L.n2?'（2段積み）':''}（図面どおり製作）`]; }
   if(rent&&at('walk')>=0&&at('dep')>=0){ const [w]=rows.splice(at('walk'),1); rows.splice(at('dep')+1,0,w); }
   if(rent){ const a=at('trip'), b=at('tripB');
-    if(a>=0&&b>=0&&rows[a].p===rows[b].p&&rows[a].q===rows[b].q){ const x=rows[a]; x.rt=1; x.q=x.q*2; x.d=[th?'ค่าบริการขนส่ง ไป - กลับ โดยรถหกล้อ ติดเครน :':'運送費 往復（6輪クレーン付きトラック）：', L.site]; rows.splice(b,1); }
+    if(a>=0&&b>=0&&rows[a].p===rows[b].p&&rows[a].q===rows[b].q){ const x=rows[a]; x.rt=1; x.q=x.q*2; x.d=[th?'ค่าบริการขนส่ง ไป - กลับ รถหกล้อ ติดเครน :':'運送費 往復（6輪クレーン付きトラック）：', L.site]; rows.splice(b,1); }
     const c=at('tripWS'), d=at('tripWSB');
     if(c>=0&&d>=0&&rows[c].p===rows[d].p&&rows[c].q===rows[d].q){ const x=rows[c]; x.rt=1; x.q=x.q*2; x.d=[th?'ค่าบริการขนส่ง ไป - กลับ ระเบียง บันได':'2階通路・階段 運送 往復']; rows.splice(d,1); } }
   else { const c=at('tripWS'); if(c>=0&&th) rows[c].d=['ค่าขนส่ง ระเบียง บันได']; }
   { for(let i=rows.length-1;i>=0;i--) if(rows[i].k==='tripWS'||rows[i].k==='tripWSB') rows.splice(i,1); }
   if(th) rows.forEach(r=>{   // compact rows (sales' sheet): no unit numbers, "พร้อม…" on the same line, sleepers one line
     let d=r.d.map(t=>String(t).replace(/\s*\((?:ตู้)?(?:ชั้น 2 )?(?:ตู้)?หมายเลข[^)]*\)/g,'').trim()).filter(Boolean);
-    if(r.k==='unit'&&d.length>1&&/^พร้อม/.test(d[1])) d=[d[0]+' '+d[1],...d.slice(2)];
+    if(rent&&r.k==='unit'){   // as on the latest sales sheet: "ตู้สำนักงานขนาด 3.0x6.0x2.60 m พร้อมระบบไฟฟ้า แบ่งครึ่งเป็นสองห้อง" on one line
+      d=d.map(t=>t.replace(/^ค่าเช่า\s*/,'').replace(/(\d+\.\d+) x (\d+\.\d+) x (\d+\.\d+) ม\./g,(m,a,b,c)=>`${(+a).toFixed(1)}x${(+b).toFixed(1)}x${c} m`).replace(/^แบบกั้นครึ่ง 1 ตู้ได้ห้องพัก 2 ห้อง (พร้อม.*)$/,'$1 แบ่งครึ่งเป็นสองห้อง'));
+      const main=d.filter(t=>!/^-/.test(t)), sub=d.filter(t=>/^-/.test(t)); d=[main.join(' '),...sub]; }
+    else if(r.k==='unit'&&d.length>1&&/^พร้อม/.test(d[1])) d=[d[0]+' '+d[1],...d.slice(2)];
+    if(rent&&r.k==='dep') d=d.map(t=>t.replace(/^ค่ามัดจำตู้สำนักงาน$/,'ค่ามัดจำตู้'));
+    if(rent&&r.k==='trip'&&r.rt) d=d.map(t=>t.replace('ค่าบริการขนส่ง ไป - กลับ โดยรถหกล้อ','ค่าบริการขนส่ง ไป - กลับ รถหกล้อ'));
     if(r.k==='sleep'&&rent) d=d.slice(0,1);
     r.d=d; });
   const uq=fn('uQty'), ut=fv('uUnit'), tq=fn('tQty'), tu=fv('tUnit');   // quantity / unit typed by sales (user 2026-12-04)
@@ -721,8 +726,7 @@ function qTidy(rows,L,type,lang){ const th=lang!=='ja', rent=type==='rent', at=k
     if(r.k==='trip'||r.k==='tripB'){ if(tq) r.q=tq; if(tu) r.ut=tu; } }); }
 /* note lines under the rent rows, as on the sales' sheet */
 function qNotes(type,lang,r){ if(type!=='rent'||lang==='ja') return []; const m=(r.rows.find(x=>x.m)||{}).m||0, out=[': หน้างานพร้อมยกวาง พื้นที่โล่งแจ้ง ไม่มีสิ่งกีดขวาง หรือ อุปสรรคในการยก'];
-  if(r.rows.some(x=>x.k==='sleep'||x.k0==='sleep')) out.push(': ห้ามนำเหล็กมาวางเป็นฐานรองตู้');
-  if(m>0) out.push(`: ราคาที่แจ้งเป็นราคาเช่า ${m} เดือนขึ้นไป ถ้าผู้เช่าเช่าไม่ครบ ${m} เดือน ทางบริษัทจะไม่คืนเงินมัดจำ`,': หากไม่มีการแจ้งคืน จะถือว่าเช่าต่อเนื่องจนกว่าบริษัทรับตู้คืนเรียบร้อยแล้ว');
+  if(m>0) out.push(`: ราคาที่แจ้งเป็นราคาเช่า ${m} เดือนขึ้นไป ถ้าผู้เช่าเช่าไม่ครบ ${m} เดือน ทางบริษัทจะไม่คืนเงินมัดจำ`,'หากไม่มีการแจ้งคืน จะถือว่าเช่าต่อเนื่องจนกว่าบริษัทรับตู้คืนเรียบร้อยแล้ว');
   return out; }
 const TRIP_K=new Set(['trip','tripB','tripWS','tripWSB']);
 /* the delivery discount (per trip) and the overall discount: red rows of their own under the delivery (company sheet) */
@@ -800,8 +804,8 @@ const DCOL={th:'ส่วนลด',ja:'値引き',en:'Discount'};
 function quoteHTML(L,type,ed){
   const lang=dLang(), q=qlFor(lang,QI.items.length>1?null:L), co=CO[S.co], I=qinfo(), r=calcQ(L,type,lang), T2=q.terms[type], rent=type==='rent', V=qeView(type,lang,!!ed), dv=x=>`<div>${x}</div>`, DC=r.rows.some(x=>x.dc>0)||(!!ed&&DC_ON);
   let no=0; const lines=r.rows.map((x,i)=>x.neg?`<tr class="qneg"><td></td><td></td><td>${x.d.map(esc).join('<br>')}</td><td></td><td></td>${DC?'<td></td>':''}${rent?'<td></td>':''}<td class="r">${fmt2(x.a)}</td></tr>`:x.hdr?`<tr class="qhd"><td></td><td></td><td><b>${esc(x.d[0])}</b></td><td></td><td></td>${DC?'<td></td>':''}${rent?'<td></td>':''}<td></td></tr>`:`<tr><td class="c">${++no}</td><td class="c"><b>${esc(x.code||'')}</b></td><td>${x.d.map((t,j)=>V.line(`r:${x.k||'i'+i}:${j}`,t,dv)).join('')}</td>
-    <td class="r">${ed&&x.k&&QX_OK.has(x.k)&&!x.rt?qxCell(x,type):fmt(x.q)}&nbsp;&nbsp;${esc(x.ut||q.u[x.u])}</td><td class="r">${x.note?'':pxCell(x,type,ed)}</td>${DC?`<td class="r">${dxCell(x,type,ed)}</td>`:''}${rent?`<td class="c">${x.note?esc(x.note):x.m?x.m+'&nbsp;&nbsp;'+q.u.mo:''}</td>`:''}<td class="r">${x.note&&!rent?esc(x.note):fmt2(x.a)}</td></tr>`).join('');
-  const QN=qNotes(type,lang,r), empties=Array.from({length:Math.max(QN.length+1,9-r.rows.length)},(_,i)=>`<tr${i===QN.length?' class="qoth"':''}><td></td><td></td><td>${i<QN.length?esc(QN[i]):i===QN.length?V.line('other',q.other,dv):''}</td><td></td><td></td>${DC?'<td></td>':''}${rent?'<td></td>':''}<td></td></tr>`).join('');
+    <td class="r">${ed&&x.k&&QX_OK.has(x.k)&&!x.rt?qxCell(x,type):fmt(x.q)}&nbsp;&nbsp;${esc(x.ut||q.u[x.u])}</td><td class="r">${x.note?'':pxCell(x,type,ed)}</td>${DC?`<td class="r">${dxCell(x,type,ed)}</td>`:''}${rent?`<td class="c">${x.note?esc(x.note):x.m?x.m+'&nbsp;&nbsp;'+q.u.mo:''}</td>`:''}<td class="r">${x.note&&!rent?esc(x.note):x.note&&!x.a?'':fmt2(x.a)}</td></tr>`).join('');
+  const QN=qNotes(type,lang,r), OI=QN.length?1:0, NL=[...QN.slice(0,OI),null,...QN.slice(OI)], empties=Array.from({length:Math.max(NL.length,9-r.rows.length)},(_,i)=>`<tr><td></td><td></td><td>${i<NL.length?(NL[i]===null?V.line('other',q.other,dv):esc(NL[i])):''}</td><td></td><td></td>${DC?'<td></td>':''}${rent?'<td></td>':''}<td></td></tr>`).join('');
   const remark=[...I.remark.split('\n').filter(s=>s.trim()), q.ref('D-'+docNo(),allRng(L))];
   const left=T2.left.map(([h,b],i)=>b==='BANK'&&!bankLines(lang).length?'':`<h4>${V.sp('th:'+i,h,1)}</h4>${b==='BANK'&&!bankLines(lang).length?'':b==='BANK'?`<p>${bankLines(lang).map(esc).join('<br>')}<br>${esc(q.bankAfter)}</p>`:b.map((s0,j)=>V.line(`tp:${i}:${j}`,s0.replace('LEAD',P.lead),x=>`<p>${x}</p>`)).join('')}`).join('');
   const c=q.cols;
@@ -1096,7 +1100,7 @@ function docHTML(L,type){
   const info=[[q.to,L.cust+(lang==='ja'&&L.cust?' 御中':''),q.no,I.no],[q.contact,I.contact+(lang==='ja'&&I.contact?' 様':''),q.date,dQ(today(),lang)],['E-mail:',I.mail,q.sm,I.sm+(I.smTel?q.telno+I.smTel:'')],['Tel.',I.tel,'E-mail:',I.smMail],[q.tax,I.tax,'LINE ID:',I.smLine],[q.addr,I.addr,'',''],[q.valid,I.valid+' '+q.days,'','']]
     .map(a=>`<tr><td style="${cell(82)}"><b>${esc(a[0])}</b></td><td style="${cell(188)}">${esc(a[1])}</td><td style="${cell(62)}"><b>${esc(a[2])}</b></td><td style="${cell(178)}">${esc(a[3])}</td></tr>`).join('');
   let no=0; const rows=r.rows.map((x,i)=>{ if(x.neg){ const n=5+(DC?1:0)+(rent?1:0)+1; return '<tr>'+Array.from({length:n},(_,k)=>`<td style="${td(k,k===n-1?'text-align:right;color:#c00;':'color:#c00;')}">${k===2?esc(x.d[0]):k===n-1?fmt2(x.a):''}</td>`).join('')+'</tr>'; } if(x.hdr){ const n=5+(DC?1:0)+(rent?1:0)+1; return '<tr>'+Array.from({length:n},(_,k)=>`<td style="${td(k,'')}">${k===2?'<b>'+esc(x.d[0])+'</b>':''}</td>`).join('')+'</tr>'; } const c=[`${++no}`,`<b>${esc(x.code||'')}</b>`,x.d.flatMap((t,j)=>V.plain(`r:${x.k||'i'+i}:${j}`,t)).map(esc).join('<br>'),`${fmt(x.q)} ${esc(x.ut||q.u[x.u])}`,x.note?'':fmt2(x.p)];
-      if(DC) c.push(x.dc>0?`<span style="color:#c00">${fmt2(x.dc)}</span>`:''); if(rent) c.push(x.note?esc(x.note):x.m?x.m+' '+q.u.mo:''); c.push(x.note&&!rent?esc(x.note):fmt2(x.a));
+      if(DC) c.push(x.dc>0?`<span style="color:#c00">${fmt2(x.dc)}</span>`:''); if(rent) c.push(x.note?esc(x.note):x.m?x.m+' '+q.u.mo:''); c.push(x.note&&!rent?esc(x.note):x.note&&!x.a?'':fmt2(x.a));
       return '<tr>'+c.map((v,k)=>`<td style="${td(k,k===0||k===1||k===iM?'text-align:center;':k===2?'':'text-align:right;')}">${v}</td>`).join('')+'</tr>'; }).join('');
   const hd=[q.cols[0],q.cols[1],q.cols[2],q.cols[3],rent?q.priceRent:q.priceSale].concat(DC?[DCOL[lang]||DCOL.th]:[]).concat(rent?[q.cols[4]]:[]).concat([q.cols[5]]);
   const remark=[...I.remark.split('\n').filter(s=>s.trim()), q.ref('D-'+docNo(),allRng(L))];
