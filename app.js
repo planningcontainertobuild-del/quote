@@ -1177,7 +1177,7 @@ const UI = {
     eqJDbl:'二重壁', eqJOpen:'連結', eqJTip:'押すと二重壁と壁なし連結が切り替わります',
     eqOnJoint:list=>`No.${list}：壁なし連結の継ぎ目（壁がない所）に壁付けのものがあります。移動してください。`,
     eqZoom:'図の大きさ', eqZoomIn:'拡大', eqZoomOut:'縮小', eqZoomFit:'全体を表示', eqZoomTip:'Ctrl + マウスホイール（トラックパッドはピンチ）でも拡大・縮小できます。',
-    eqDel:'選んだものを削除', eqFlip:'ドアの吊元を反対にする', eqRot:'照明を 90° 回す', labOut:'文字を外側へ', labIn:'文字を内側へ', labSide:'文字を反対側へ', eqDelShort:'削除', eqRotTip:'照明を選んで押す（照明をダブルクリック、または R キーでも回せます）', eqUndo:'元に戻す', eqRedo:'やり直す', hUndo:'元に戻す', hRedo:'やり直す', hUndoTip:'元に戻す（Ctrl+Z）', hRedoTip:'やり直す（Ctrl+Y）', eqBasic:'空いているユニットに基本セットを置く', eqClear:'最初に戻す', eqClearSure:'もう一度押すと最初に戻ります',
+    eqDel:'選んだものを削除', eqFlip:'ドアの吊元を反対にする', eqRot:'照明を 90° 回す', labOut:'文字を外側へ', labIn:'文字を内側へ', labSide:'文字を反対側へ', eqDelShort:'削除', eqRotTip:'照明を選んで押す（照明をダブルクリック、または R キーでも回せます）', eqUndo:'元に戻す', eqRedo:'やり直す', hUndo:'元に戻す', hRedo:'やり直す', hUndoTip:'元に戻す（Ctrl+Z）', hRedoTip:'やり直す（Ctrl+Y）', eqBasic:'空いているユニットに基本セットを置く', fuRotAll:'全ユニットを 90° 回す', nLight:'1 ユニットの照明数:', eqClear:'最初に戻す', eqClearSure:'もう一度押すと最初に戻ります',
     eqBasicHint:'基本セット（1 ユニットあたり、標準ユニットの図面どおり）：照明 N 2・スイッチ S 1・コンセント P 2・分電盤 BK 1・外部電源プラグ PP 1・換気扇 EF 1（エアコンは入っていないので、必要なら追加してください）。機器がないユニットに置きます。「最初に戻す」を押すと、すべてのユニットが標準ユニットに戻ります。',
     eqCopyT:'ユニットの配置をコピー', eqCopySub:'1 つのユニットを作り込んでから、同じ配置を他のユニットへ写せます。コピー先にあった同じ種類のものは置き換わります。',
     eqSrc:'コピー元', eqDst:'コピー先', eqWhat:'コピーする内容', eqAll:'他のすべてのユニット', eqAll1:'1階のすべてのユニット', eqAll2:'2階のすべてのユニット',
@@ -1255,7 +1255,7 @@ const UI = {
     eqJDbl:'เบิ้ล', eqJOpen:'จ๊อย', eqJTip:'กดเพื่อสลับระหว่างผนังเบิ้ลกับจ๊อยตู้',
     eqOnJoint:list=>`ตู้ No.${list} มีของติดผนังอยู่ตรงรอยต่อแบบจ๊อย ซึ่งไม่มีผนัง กรุณาย้าย`,
     eqZoom:'ขนาดผัง', eqZoomIn:'ขยาย', eqZoomOut:'ย่อ', eqZoomFit:'ดูทั้งหมด', eqZoomTip:'กด Ctrl ค้างแล้วหมุนล้อเมาส์ (หรือถ่างนิ้วบนทัชแพด) เพื่อย่อขยายก็ได้',
-    eqDel:'ลบที่เลือก', eqFlip:'สลับด้านบานพับประตู', eqRot:'หมุนไฟ 90°', labOut:'ย้ายป้ายไปด้านนอก', labIn:'ย้ายป้ายไปด้านใน', labSide:'สลับด้านป้าย', eqDelShort:'ลบ', eqRotTip:'เลือกไฟแล้วกด (ดับเบิลคลิกที่ไฟ หรือกดปุ่ม R ก็ได้)', eqUndo:'ย้อนกลับ', eqRedo:'ถัดไป', hUndo:'ย้อนกลับ', hRedo:'ถัดไป', hUndoTip:'ย้อนกลับ (Ctrl+Z)', hRedoTip:'ถัดไป (Ctrl+Y)', eqBasic:'วางชุดพื้นฐานในตู้ที่ยังว่าง', eqClear:'เริ่มใหม่ทั้งหมด', eqClearSure:'กดอีกครั้งเพื่อเริ่มใหม่',
+    eqDel:'ลบที่เลือก', eqFlip:'สลับด้านบานพับประตู', eqRot:'หมุนไฟ 90°', labOut:'ย้ายป้ายไปด้านนอก', labIn:'ย้ายป้ายไปด้านใน', labSide:'สลับด้านป้าย', eqDelShort:'ลบ', eqRotTip:'เลือกไฟแล้วกด (ดับเบิลคลิกที่ไฟ หรือกดปุ่ม R ก็ได้)', eqUndo:'ย้อนกลับ', eqRedo:'ถัดไป', hUndo:'ย้อนกลับ', hRedo:'ถัดไป', hUndoTip:'ย้อนกลับ (Ctrl+Z)', hRedoTip:'ถัดไป (Ctrl+Y)', eqBasic:'วางชุดพื้นฐานในตู้ที่ยังว่าง', fuRotAll:'หันตู้ทั้งหมด 90°', nLight:'ไฟต่อตู้ (ดวง):', eqClear:'เริ่มใหม่ทั้งหมด', eqClearSure:'กดอีกครั้งเพื่อเริ่มใหม่',
     eqBasicHint:'ชุดพื้นฐาน (ต่อตู้) ตามแบบตู้มาตรฐาน: ไฟ N 2 สวิตช์ S 1 ปลั๊ก P 2 เบรกเกอร์ BK 1 ปลั๊กพาวเวอร์ PP 1 พัดลมระบายอากาศ EF 1 (แอร์ไม่อยู่ในชุด วางเพิ่มเองได้) ใช้กับตู้ที่ยังไม่มีอุปกรณ์ ปุ่ม "เริ่มใหม่ทั้งหมด" จะทำให้ทุกตู้กลับเป็นตู้มาตรฐาน',
     eqCopyT:'คัดลอกการวางจากตู้หนึ่งไปตู้อื่น', eqCopySub:'ออกแบบตู้เดียวให้เสร็จ แล้วคัดลอกไปตู้ที่เหลือ ของประเภทเดียวกันที่มีอยู่ในตู้ปลายทางจะถูกแทนที่',
     eqSrc:'ตู้ต้นแบบ', eqDst:'คัดลอกไปที่', eqWhat:'สิ่งที่คัดลอก', eqAll:'ตู้อื่นทั้งหมด', eqAll1:'ทุกตู้ชั้น 1', eqAll2:'ทุกตู้ชั้น 2',
@@ -1333,7 +1333,7 @@ const UI = {
     eqJDbl:'Double', eqJOpen:'Open', eqJTip:'Press to switch between double wall and open joint',
     eqOnJoint:list=>`No.${list}: a wall item is on an open joint (where there is no wall). Please move it.`,
     eqZoom:'Drawing size', eqZoomIn:'Zoom in', eqZoomOut:'Zoom out', eqZoomFit:'Show all', eqZoomTip:'Ctrl + mouse wheel (pinch on a trackpad) also zooms.',
-    eqDel:'Delete selected', eqFlip:'Flip the door hinge', eqRot:'Turn light 90°', labOut:'Tag outside', labIn:'Tag inside', labSide:'Tag to the other side', eqDelShort:'Delete', eqRotTip:'Select a light and press (double-click a light or press R also works)', eqUndo:'Undo', eqRedo:'Redo', hUndo:'Undo', hRedo:'Redo', hUndoTip:'Undo (Ctrl+Z)', hRedoTip:'Redo (Ctrl+Y)', eqBasic:'Put the basic set in empty units', eqClear:'Start over', eqClearSure:'Press again to start over',
+    eqDel:'Delete selected', eqFlip:'Flip the door hinge', eqRot:'Turn light 90°', labOut:'Tag outside', labIn:'Tag inside', labSide:'Tag to the other side', eqDelShort:'Delete', eqRotTip:'Select a light and press (double-click a light or press R also works)', eqUndo:'Undo', eqRedo:'Redo', hUndo:'Undo', hRedo:'Redo', hUndoTip:'Undo (Ctrl+Z)', hRedoTip:'Redo (Ctrl+Y)', eqBasic:'Put the basic set in empty units', fuRotAll:'Turn all units 90°', nLight:'Lights per unit:', eqClear:'Start over', eqClearSure:'Press again to start over',
     eqBasicHint:'Basic set (per unit, as on the standard unit drawing): 2 lights N, 1 switch S, 2 outlets P, 1 breaker BK, 1 power plug PP, 1 exhaust fan EF (no A/C: add one if needed). It goes into units with no items. "Start over" puts every unit back to the standard unit.',
     eqCopyT:'Copy a unit layout', eqCopySub:'Finish one unit, then copy its layout to other units. Items of the same kind in the target units are replaced.',
     eqSrc:'Copy from', eqDst:'Copy to', eqWhat:'What to copy', eqAll:'All other units', eqAll1:'All units on 1F', eqAll2:'All units on 2F',
@@ -1924,13 +1924,33 @@ const eqVisible=L=>{ const v=eqVisible0(L); if(stdElOff()) return v.filter(e=>!(
 const opStd=(d,ux)=>d==='door'?(ux>3100?[1550/ux,1]:[(ux-750)/ux,1]) : d==='winF'?[(ux>3100?3850:950)/ux,1] : [.5,0];
 /* the standard electrical set of one unit, as on the company drawing: [type, fx, fy, turned 90°]. Lights N across the unit, switch S, outlet P, breaker BK
    and the outside power plug PP on the left end wall near the front, an outlet P and the exhaust fan EF on the right end wall near the back. No A/C on the drawing. */
+/* lights per office unit: 2 as standard, 3 or 4 when sales choose (user 2026-12-08); evenly spread along the long side */
+const nLights=()=>{ const v=Math.round(+(($('nLight')&&$('nLight').value)||2)); return v>=1&&v<=6?v:2; };
+const lightPos=(n,wide)=>n===2?(wide?[.32,.71]:[.3,.7]):n===1?[.5]:Array.from({length:n},(_,i)=>+(.22+i*.56/(n-1)).toFixed(3));
+const lightsAt=wide=>lightPos(nLights(),wide).map(p=>wide?['light',p,.5,1]:['light',.5,p,1]);
+function lightsApply(n){ $('nLight').value=String(n); const L=layout(); if(!AC_STD.has(L.model)&&!['C-House'].includes(L.model)) { render(); return; }
+  const units=L.free?L.units.map(u=>[1,u.id,u.ux,u.uy]):[]; if(!L.free) [[1,L.n1],[2,L.n2]].forEach(([f,c])=>{ for(let k=0;k<c;k++) units.push([f,k,L.ux,L.uy]); });
+  eqPush(); units.forEach(([f,k,ux,uy])=>{ const old=EQ.filter(e=>e.f===f&&e.k===k&&e.t==='light'); if(!old.length&&L.free) return;
+    EQ=EQ.filter(e=>!(e.f===f&&e.k===k&&e.t==='light')); lightPos(n,ux>uy).forEach((p,i)=>EQ.push({std:L.free?undefined:1,id:eqSeq++,t:'light',f,k,fx:ux>uy?p:.5,fy:ux>uy?.5:p,h:0,r:1,d:null})); });
+  eqChanged(); }
+/* free layout: turn every unit a quarter turn, keeping the groups and the gaps between them; the units get the standard set for the new direction
+   (door, window, A/C, lights on the right walls) and the joint types stay (user 2026-12-08) */
+function fuRotAll(){ if(!FREE.units.length) return; const to=FREE.units[0].o==='h'?'v':'h';
+  const nu=FREE.units.map(u=>({o:to, gx:to==='v'?Math.floor(u.gx/2):u.gx*2, gy:to==='v'?u.gy*2:Math.floor(u.gy/2)}));
+  const occ=new Set(); for(const u of nu){ for(const c of fuCells(u.gx,u.gy,u.o)){ const k=c.join(','); if(occ.has(k)){ E.fmsg=U().fuRotBusy; fuMsgPaint(); return; } occ.add(k); } }
+  const oldIds=FREE.units.map(u=>u.id), oldJn={...JN}, start=FREE.start;
+  eqPush(); S.mode='row'; EQ=[]; OPN=new Set(); JN={}; $('n1').value=String(nu.length); $('n2').value='0'; S.dir=to==='v'?'long':'short'; render();
+  setMode('free'); FREE.start=start; FREE.units.forEach((u,i)=>{ if(nu[i]){ u.gx=nu[i].gx; u.gy=nu[i].gy; u.o=to; } });
+  const nid=new Map(oldIds.map((id,i)=>[id,FREE.units[i]&&FREE.units[i].id])); JN={};
+  Object.entries(oldJn).forEach(([k,v])=>{ const m=k.match(/^u(\d+)-(\d+)$/); if(m&&nid.get(+m[1])&&nid.get(+m[2])) JN[jKey(nid.get(+m[1]),nid.get(+m[2]))]=v; });
+  E.fmsg=''; eqChanged(); }
 const STD_EL=(ux,uy,shL,shR)=>{
   if(ux>uy){   // the drawing; a side wall shared with the next unit has no outside, so its items move to the back wall at that end
     const Lw=shL?[['sw',.07,0],['outlet',.12,0],['db',.17,0],['pp',.17,0]]:[['sw',0,.66],['outlet',0,.76],['db',0,.87],['pp',0,.87]];
     const Rw=shR?[['outlet',.93,0],['vent',.86,0]]:[['outlet',1,.3],['vent',1,.17]];
-    return [['light',.32,.5,1],['light',.71,.5,1],...Lw,...Rw]; }
+    return [...lightsAt(true),...Lw,...Rw]; }
   // a 3 × 6 m unit turned (door in the 3 m end): the side walls are usually shared, so everything goes on the back wall
-  return [['light',.5,.3,1],['light',.5,.7,1],['sw',.15,0],['outlet',.27,0],['db',.4,0],['pp',.4,0],['outlet',.85,0],['vent',.7,0]]; };
+  return [...lightsAt(false),['sw',.15,0],['outlet',.27,0],['db',.4,0],['pp',.4,0],['outlet',.85,0],['vent',.7,0]]; };
 /* the standard electrical set of a toilet unit WT, as on the company drawing: exhaust fan EF in the middle of the back wall, breaker BK inside
    and power plug PP outside at its right end, one light N on the stall front (its tag in the corridor), switch S on the left wall near the door, air vent AV in the front wall */
 /* KT / TW2 cabins (provisional): a light in every stall, a switch inside beside each door, an exhaust fan on the side walls, the power plug outside on the back */
@@ -2244,7 +2264,7 @@ function eqEditorHTML(L){
   const selE=EQ.find(x=>x.id===E.sel);
   return `<div class="seg eqtools${L.free?' free':''}" role="group" aria-label="${esc(u.tabEq)}">${tb(tools)}</div>
     <div class="seg eqtools eqtools2" role="group" aria-label="${esc(u.eqElec)}">${tb(tools2)}</div>
-    <div class="actions eqacts">${L.free?`<button class="btn" id="fuOrdRow">${esc(u.fuOrdRow)}</button><button class="btn" id="fuOrdCol">${esc(u.fuOrdCol)}</button>`:''}<button class="btn" id="eqDel"${E.sel==null&&E.selU==null?' disabled':''}>${esc(u.eqDel)}</button><button class="btn" id="eqFlip"${selE&&(selE.t==='bath'||selE.t==='wcu'||selE.t==='wall'&&selE.dty||selE.t==='door'&&opSpec(selE).k==='swing')?'':' disabled'}>${esc(u.eqFlip)}</button><button class="btn" id="eqRot" title="${esc(u.eqRotTip)}"${selE&&selE.t==='light'?'':' disabled'}>${esc(u.eqRot)}</button><button class="btn" id="eqUndo"${H.past.length?'':' disabled'}>${esc(u.eqUndo)}</button><button class="btn" id="eqRedo"${H.future.length?'':' disabled'}>${esc(u.eqRedo)}</button><button class="btn" id="eqBasic">${esc(u.eqBasic)}</button><button class="btn" id="eqClear">${esc(u.eqClear)}</button></div>
+    <div class="actions eqacts">${L.free?`<button class="btn" id="fuOrdRow">${esc(u.fuOrdRow)}</button><button class="btn" id="fuOrdCol">${esc(u.fuOrdCol)}</button>`:''}<button class="btn" id="eqDel"${E.sel==null&&E.selU==null?' disabled':''}>${esc(u.eqDel)}</button><button class="btn" id="eqFlip"${selE&&(selE.t==='bath'||selE.t==='wcu'||selE.t==='wall'&&selE.dty||selE.t==='door'&&opSpec(selE).k==='swing')?'':' disabled'}>${esc(u.eqFlip)}</button><button class="btn" id="eqRot" title="${esc(u.eqRotTip)}"${selE&&selE.t==='light'?'':' disabled'}>${esc(u.eqRot)}</button><button class="btn" id="eqUndo"${H.past.length?'':' disabled'}>${esc(u.eqUndo)}</button><button class="btn" id="eqRedo"${H.future.length?'':' disabled'}>${esc(u.eqRedo)}</button><button class="btn" id="eqBasic">${esc(u.eqBasic)}</button><button class="btn" id="eqClear">${esc(u.eqClear)}</button>${L.free?`<button class="btn" id="fuRotAll">${esc(u.fuRotAll)}</button>`:''}<label class="nlsel">${esc(u.nLight)} <select id="nLightSel">${[1,2,3,4,5,6].map(n=>`<option value="${n}"${n===nLights()?' selected':''}>${n}</option>`).join('')}</select></label></div>
     ${L.free?'':`<div class="eqacn"><b>${esc(u.eqAcN)}</b>${AC_SZ.map(b=>`<label>${btuTx(b)} <input type="number" id="eqAc${b}" min="0" max="60" inputmode="numeric" value="${AI?AI.by[b]:+$('ac'+b).value||0}"></label>`).join('')}<span class="hint">${esc(u.eqAcHint)}</span></div>`}
     <div class="eqcopy" id="opEdit"></div>
     <p class="fumsg" id="fuMsg" role="status">${esc(E.fmsg||'')}</p>
@@ -2286,6 +2306,8 @@ function eqBind(L){
   $('eqFlip').onclick=()=>{ const e=EQ.find(x=>x.id===E.sel); if(!e||(e.t!=='door'&&!ROOMT[e.t])) return; eqPush(); e.h=e.h?0:1; eqChanged(); };
   $('eqUndo').onclick=histUndo; $('eqRedo').onclick=histRedo;
   $('eqBasic').onclick=()=>eqBasic(L);
+  if($('fuRotAll')) $('fuRotAll').onclick=fuRotAll;
+  $('nLightSel').onchange=e=>lightsApply(+e.target.value);
   $('eqSrc').onchange=ev=>{ E.src=ev.target.value; render(); };
   $('eqDst').onchange=ev=>{ E.dst=ev.target.value; };
   $('eqWhat').onchange=ev=>{ E.what=ev.target.value; };
@@ -3564,7 +3586,7 @@ function ask3D(){
 
 /* ---------- design library: finished designs saved in the artifact's shared database (collection "designs"), so any salesperson can open one, change it and save it again or as a new design ----------
    A design = layout settings + doors/windows/electrical/AC + joints (+ customer fields). Rows are shared data written by other viewers: everything is checked again before it is used. */
-const CUST_IDS=['usedU','bathIn','cond','asm','asmSz','uQty','uUnit','tQty','tUnit','acL18','acL12','acL9','cust','acBrand','acBrandO','cContact','cTel','cMail','cTax','cAddr','project','site','uRentP','uSaleP','discP','discSP','tOutP','tBackP','tDiscP','gDiscP','depWP','depWQ','depSP','tWSP','tWSBP','rAcP18','rAcP12','rAcP9','sAcP18','sAcP12','sAcP9','depP','phEl','rKind','acBtu','q_aPart','q_aDW','q_aDoor','q_aEl','q_aWin','q_aBath'];
+const CUST_IDS=['usedU','bathIn','nLight','cond','asm','asmSz','uQty','uUnit','tQty','tUnit','acL18','acL12','acL9','cust','acBrand','acBrandO','cContact','cTel','cMail','cTax','cAddr','project','site','uRentP','uSaleP','discP','discSP','tOutP','tBackP','tDiscP','gDiscP','depWP','depWQ','depSP','tWSP','tWSBP','rAcP18','rAcP12','rAcP9','sAcP18','sAcP12','sAcP9','depP','phEl','rKind','acBtu','q_aPart','q_aDW','q_aDoor','q_aEl','q_aWin','q_aBath'];
 const LIB={local:false, fh:null, db:null, can:true, state:'off', slow:false, list:[], cur:null, base:'', saveOpen:false, busy:false, msg:'', err:false, arm:'', armT:0};
 function designBody(noMulti){
   if(!noMulti&&QI.items.length&&QI.cur>=0) QI.items[QI.cur]=itemSnap();
