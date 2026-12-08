@@ -1196,7 +1196,7 @@ const UI = {
     eqAcNote:(p,x)=>`エアコンを ${p} 台置きました。レンタル見積：レンタル単価に 1 ユニット 1 台が含まれるので、追加エアコンは ${x} 台（「追加エアコン」欄に自動で入ります）。販売見積：エアコン ${p} 台。`,
     eqAcNone:'エアコンを 1 台も置いていない間は、「追加エアコン」欄に手で入れた台数を使います。', acAuto:'「建具・電気・エアコン」タブで置いたエアコンから自動で計算しています',
     tab3d:'3D 表示', v3rot:'自動回転', v3png:'画像で保存', v3hint:'ドラッグで 360° 回転、ホイール・2 本指で拡大縮小', v3na:'この端末では 3D を表示できません。',
-    mode:'配置のしかた', modeRow:'1 列に並べる', modeFree:'自由配置（平屋）', startNo:'番号の始まり', goFree:'ユニットを置く',
+    mode:'配置のしかた', modeRow:'1 列に並べる', modeFree:'自由配置（2 階建て可）', flPick:'配置する階', flPick1:'1 階', flPick2:'2 階（1 階の上）', startNo:'番号の始まり', goFree:'ユニットを置く',
     freeHint:'自由配置では「ユニット配置・建具・電気・エアコン」タブでユニットを置きます。ユニットはすべて 3×6 m、平屋だけです。2 階建ての建物は、階ごとに 1 つの図面にして「番号の始まり」で番号をつなげます。',
     tabEqFree:'ユニット配置・建具・電気・エアコン', fuH:'横向きユニット', fuV:'縦向きユニット', fuNum:'番号を振り直す', fuRot:'ユニットを 90° 回す', fuDel:'ユニットを削除',
     fuOrdRow:'自動で番号：左→右（上の段から）', fuOrdCol:'自動で番号：上→下（左の列から）', fuOrdDone:'番号を振り直しました。',
@@ -1274,7 +1274,7 @@ const UI = {
     eqAcNote:(p,x)=>`วางแอร์ ${p} เครื่อง ใบเสนอราคาเช่า: ค่าเช่าตู้รวมแอร์ตู้ละ 1 เครื่องแล้ว จึงคิดแอร์เพิ่ม ${x} เครื่อง (ใส่ในช่อง "แอร์เพิ่ม" ให้อัตโนมัติ) ใบเสนอราคาขาย: แอร์ ${p} เครื่อง`,
     eqAcNone:'ถ้ายังไม่ได้วางแอร์ จะใช้จำนวนที่กรอกในช่อง "แอร์เพิ่ม" เหมือนเดิม', acAuto:'คำนวณอัตโนมัติจากแอร์ที่วางในแท็บ ประตู・หน้าต่าง・ไฟ・แอร์',
     tab3d:'ภาพ 3D', v3rot:'หมุนอัตโนมัติ', v3png:'บันทึกเป็นรูปภาพ', v3hint:'ลากเพื่อหมุน 360° ใช้ล้อเมาส์หรือสองนิ้วเพื่อซูม', v3na:'อุปกรณ์นี้แสดงภาพ 3D ไม่ได้',
-    mode:'รูปแบบการวาง', modeRow:'เรียงเป็นแถว', modeFree:'วางอิสระ (ซ้อน 2 ชั้นได้)', startNo:'เลขตู้เริ่มที่', goFree:'ไปวางตู้',
+    mode:'รูปแบบการวาง', modeRow:'เรียงเป็นแถว', modeFree:'วางอิสระ (ซ้อน 2 ชั้นได้)', flPick:'วางตู้ชั้นไหน', flPick1:'ชั้น 1', flPick2:'ชั้น 2 (วางบนตู้ชั้น 1)', startNo:'เลขตู้เริ่มที่', goFree:'ไปวางตู้',
     freeHint:'โหมดวางอิสระ วางตู้ได้ในแท็บ "วางตู้・ประตู・หน้าต่าง・ไฟ・แอร์" ตู้ขนาด 3×6 ม. ทุกตู้ ซ้อน 2 ชั้นได้: กดปุ่ม "ผังชั้น 2" ในแท็บวางตู้ แล้ววางตู้ทับตู้ชั้น 1',
     tabEqFree:'วางตู้・ประตู・หน้าต่าง・ไฟ・แอร์', fuH:'ตู้แนวนอน', fuV:'ตู้แนวตั้ง', fuNum:'เรียงเลขตู้ใหม่', fuRot:'หมุนตู้ 90°', fuDel:'ลบตู้',
     fuOrdRow:'เรียงเลขอัตโนมัติ: ซ้าย→ขวา (เริ่มแถวบน)', fuOrdCol:'เรียงเลขอัตโนมัติ: บน→ล่าง (เริ่มคอลัมน์ซ้าย)', fuOrdDone:'เรียงเลขตู้ใหม่แล้ว',
@@ -1352,7 +1352,7 @@ const UI = {
     eqAcNote:(p,x)=>`${p} A/C placed. Rental quote: one A/C per unit is included in the rent, so ${x} extra A/C (filled in "Extra A/C" automatically). Sale quote: ${p} A/C.`,
     eqAcNone:'While no A/C is placed, the number typed in "Extra A/C" is used.', acAuto:'Counted automatically from the A/C placed in the "Doors, windows, electrical & A/C" tab',
     tab3d:'3D view', v3rot:'Auto rotate', v3png:'Save as image', v3hint:'Drag to turn 360°, wheel or two fingers to zoom', v3na:'3D cannot be shown on this device.',
-    mode:'Layout type', modeRow:'In a row', modeFree:'Free layout (single storey)', startNo:'First number', goFree:'Place units',
+    mode:'Layout type', modeRow:'In a row', modeFree:'Free layout (2 storeys OK)', flPick:'Floor to place on', flPick1:'1F', flPick2:'2F (on top of 1F)', startNo:'First number', goFree:'Place units',
     freeHint:'In the free layout, place units in the "Units, doors, windows, electrical & A/C" tab. All units are 3 × 6 m, single storey only. For a two-storey building, make one drawing per floor and continue the numbers with "First number".',
     tabEqFree:'Units, doors, windows, electrical & A/C', fuH:'Horizontal unit', fuV:'Vertical unit', fuNum:'Renumber', fuRot:'Turn unit 90°', fuDel:'Delete unit',
     fuOrdRow:'Auto number: left → right (top row first)', fuOrdCol:'Auto number: top → bottom (left column first)', fuOrdDone:'Units renumbered.',
@@ -1491,7 +1491,7 @@ function render(){
       $('bFrame').textContent=u.baseNo(bf.k); $('bTank').textContent=u.baseTank(bt.lit); setSeg('bFrame','bTank',S.base!=='tank');
       $('baseNote').textContent=u.baseH(fmt(bi.h+BASE+L.H+ROOF)); } }
   { const tm=TM[L.model], n=$('tmNote'); n.hidden=!(tm&&tm.tmp); if(!n.hidden) n.textContent=u.tmTmp(L.model); }
-  const fm=!!L.free; setSeg('mRow','mFree',!fm); ['dirBox','n1Box','n2Box','stBox'].forEach(id=>$(id).hidden=fm||((!!L.wt||!!L.gb||!!L.bh)&&id!=='n1Box')); $('freeBox').hidden=!fm; $('mFree').disabled=!!L.wt||!!L.gb||!!L.bh;   // a toilet unit: one storey, in a row
+  const fm=!!L.free; setSeg('mRow','mFree',!fm); document.querySelectorAll('#flSeg button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.v===(E.fl||1)))); ['dirBox','n1Box','n2Box','stBox'].forEach(id=>$(id).hidden=fm||((!!L.wt||!!L.gb||!!L.bh)&&id!=='n1Box')); $('freeBox').hidden=!fm; $('mFree').disabled=!!L.wt||!!L.gb||!!L.bh;   // a toilet unit: one storey, in a row
   if(document.activeElement!==$('startNo')) $('startNo').value=FREE.start;
   $('tabEq').textContent=fm?u.tabEqFree:u.tabEq;
   { const sp=t=>{ const e=$(t==='rent'?'uRentP':'uSaleP'), v=e.value; e.value=''; const u=calc(L,t,dLang()).rows.find(r=>r.k==='unit'); e.value=v; return u?fmt(u.p):''; }; $('uRentP').placeholder=sp('rent'); $('uSaleP').placeholder=sp('sale'); }
@@ -1640,6 +1640,7 @@ $('jtDbl').onclick=()=>jtSet('dbl'); $('jtSgl').onclick=()=>jtSet('sgl'); $('jtO
 $('stL').onclick=()=>{S.stair='L';setSeg('stL','stR',true);unconfirm();render();};
 $('stR').onclick=()=>{S.stair='R';setSeg('stL','stR',false);unconfirm();render();};
 $('mRow').onclick=()=>setMode('row'); $('mFree').onclick=()=>setMode('free');
+document.querySelectorAll('#flSeg button').forEach(b=>b.onclick=()=>{ E.fl=+b.dataset.v; E.selU=null; E.sel=null; S.tab='elec'; E.tool=E.fl===2&&!FREE.units.some(u=>fuFl(u)===2)?((FREE.units[0]||{}).o==='h'?'uh':'uv'):E.tool; if(E.fl===2&&!FREE.units.some(u=>fuFl(u)===2)) E.fmsg=U().fu2Hint; render(); });
 $('startNo').addEventListener('input',()=>{ H.src='startNo'; FREE.start=Math.round(Math.min(9999,Math.max(1,num('startNo',1)))); unconfirm(); render(); });
 $('goFree').onclick=()=>{ S.tab='elec'; E.tool=FREE.units.length?'sel':'uv'; E.fmsg=''; render(); };
 $('coEcos').onclick=()=>{S.co='ecos';applyCompany();render();};
@@ -2274,7 +2275,7 @@ function eqEditorHTML(L){
   const selE=EQ.find(x=>x.id===E.sel);
   return `<div class="seg eqtools${L.free?' free':''}" role="group" aria-label="${esc(u.tabEq)}">${tb(tools)}</div>
     <div class="seg eqtools eqtools2" role="group" aria-label="${esc(u.eqElec)}">${tb(tools2)}</div>
-    <div class="actions eqacts">${L.free?`<span class="seg flseg" role="group"><button id="fuFl1" aria-pressed="${(E.fl||1)===1}">${esc(T[UL]?T[UL].p1:T.en.p1)}</button><button id="fuFl2" aria-pressed="${E.fl===2}">${esc(T[UL]?T[UL].p2:T.en.p2)}</button></span><button class="btn" id="fuOrdRow">${esc(u.fuOrdRow)}</button><button class="btn" id="fuOrdCol">${esc(u.fuOrdCol)}</button>`:''}<button class="btn" id="eqDel"${E.sel==null&&E.selU==null?' disabled':''}>${esc(u.eqDel)}</button><button class="btn" id="eqFlip"${selE&&(selE.t==='bath'||selE.t==='wcu'||selE.t==='wall'&&selE.dty||selE.t==='door'&&opSpec(selE).k==='swing')?'':' disabled'}>${esc(u.eqFlip)}</button><button class="btn" id="eqRot" title="${esc(u.eqRotTip)}"${selE&&selE.t==='light'?'':' disabled'}>${esc(u.eqRot)}</button><button class="btn" id="eqUndo"${H.past.length?'':' disabled'}>${esc(u.eqUndo)}</button><button class="btn" id="eqRedo"${H.future.length?'':' disabled'}>${esc(u.eqRedo)}</button><button class="btn" id="eqBasic">${esc(u.eqBasic)}</button><button class="btn" id="eqClear">${esc(u.eqClear)}</button>${L.free?`<button class="btn" id="fuRotAll">${esc(u.fuRotAll)}</button>`:''}<label class="nlsel">${esc(u.nLight)} <select id="nLightSel">${[1,2,3,4,5,6].map(n=>`<option value="${n}"${n===nLights()?' selected':''}>${n}</option>`).join('')}</select></label></div>
+    ${L.free?`<div class="seg flseg" role="group" style="max-width:420px;margin:0 0 8px"><button id="fuFl1" aria-pressed="${(E.fl||1)===1}">${esc(T[UL]?T[UL].p1:T.en.p1)}</button><button id="fuFl2" aria-pressed="${E.fl===2}">${esc((T[UL]?T[UL].p2:T.en.p2)+' ▲')}</button></div>`:''}<div class="actions eqacts">${L.free?`<button class="btn" id="fuOrdRow">${esc(u.fuOrdRow)}</button><button class="btn" id="fuOrdCol">${esc(u.fuOrdCol)}</button>`:''}<button class="btn" id="eqDel"${E.sel==null&&E.selU==null?' disabled':''}>${esc(u.eqDel)}</button><button class="btn" id="eqFlip"${selE&&(selE.t==='bath'||selE.t==='wcu'||selE.t==='wall'&&selE.dty||selE.t==='door'&&opSpec(selE).k==='swing')?'':' disabled'}>${esc(u.eqFlip)}</button><button class="btn" id="eqRot" title="${esc(u.eqRotTip)}"${selE&&selE.t==='light'?'':' disabled'}>${esc(u.eqRot)}</button><button class="btn" id="eqUndo"${H.past.length?'':' disabled'}>${esc(u.eqUndo)}</button><button class="btn" id="eqRedo"${H.future.length?'':' disabled'}>${esc(u.eqRedo)}</button><button class="btn" id="eqBasic">${esc(u.eqBasic)}</button><button class="btn" id="eqClear">${esc(u.eqClear)}</button>${L.free?`<button class="btn" id="fuRotAll">${esc(u.fuRotAll)}</button>`:''}<label class="nlsel">${esc(u.nLight)} <select id="nLightSel">${[1,2,3,4,5,6].map(n=>`<option value="${n}"${n===nLights()?' selected':''}>${n}</option>`).join('')}</select></label></div>
     ${L.free?'':`<div class="eqacn"><b>${esc(u.eqAcN)}</b>${AC_SZ.map(b=>`<label>${btuTx(b)} <input type="number" id="eqAc${b}" min="0" max="60" inputmode="numeric" value="${AI?AI.by[b]:+$('ac'+b).value||0}"></label>`).join('')}<span class="hint">${esc(u.eqAcHint)}</span></div>`}
     <div class="eqcopy" id="opEdit"></div>
     <p class="fumsg" id="fuMsg" role="status">${esc(E.fmsg||'')}</p>
@@ -2317,7 +2318,7 @@ function eqBind(L){
   $('eqUndo').onclick=histUndo; $('eqRedo').onclick=histRedo;
   $('eqBasic').onclick=()=>eqBasic(L);
   if($('fuRotAll')) $('fuRotAll').onclick=fuRotAll;
-  if($('fuFl1')){ $('fuFl1').onclick=()=>{ E.fl=1; E.selU=null; E.sel=null; render(); }; $('fuFl2').onclick=()=>{ E.fl=2; E.selU=null; E.sel=null; if(!FREE.units.some(u=>fuFl(u)===2)) E.fmsg=U().fu2Hint; render(); }; }
+  if($('fuFl1')){ $('fuFl1').onclick=()=>{ E.fl=1; E.selU=null; E.sel=null; render(); }; $('fuFl2').onclick=()=>{ E.fl=2; E.selU=null; E.sel=null; if(!FREE.units.some(u=>fuFl(u)===2)){ E.fmsg=U().fu2Hint; E.tool=(FREE.units[0]||{}).o==='h'?'uh':'uv'; } render(); }; }
   $('nLightSel').onchange=e=>lightsApply(+e.target.value);
   $('eqSrc').onchange=ev=>{ E.src=ev.target.value; render(); };
   $('eqDst').onchange=ev=>{ E.dst=ev.target.value; };
