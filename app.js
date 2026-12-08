@@ -156,7 +156,7 @@ const GM={GB1:{w:1200,d:1200,dx:600,dw:780,wb:'W3',ws:'W3',el:0,wy:.46,ey:[.82,.
 /* BH office unit (company drawing B-H, 2026-11-30): 3.70 × 2.30 m, 2.44 m overall, one storey; door D1 and window W1 in the 3.70 m front */
 const BM={BH:{w:3700,d:2300,door:900,win:2450,h:2440},
   KO:{w:3070,d:2840,door:550,win:2020,h:2500,dw:800,ww:1600},
-  C20:{w:6000,d:2400,h:2500,ct:1}};   /* 20 ft storage container (rental price list 2026-12-01): 2.40 × 6.00 × 2.50 m, no electrical, cargo doors at one end */   /* KO 3×3 (CTB drawing 2.84 × 3.07 m, 2026-11-30): door D1 at the left of the 3.07 m front, window W1 beside it; overall height 2.50 m taken from the drawing's proportions */
+  C20:{w:6000,d:2400,h:2400,ct:1}};   /* 2.40 × 6.00 × 2.40 m (sales 2026-12-08) */   /* 20 ft storage container (rental price list 2026-12-01): 2.40 × 6.00 × 2.50 m, no electrical, cargo doors at one end */   /* KO 3×3 (CTB drawing 2.84 × 3.07 m, 2026-11-30): door D1 at the left of the 3.07 m front, window W1 beside it; overall height 2.50 m taken from the drawing's proportions */
 function layout(){
   const tm=TM[$('model').value], gm=GM[$('model').value], bm=BM[$('model').value];
   if(S.mode==='free'&&!tm&&!gm&&!bm) return layoutFree();
@@ -669,7 +669,7 @@ function qlFor(lang,L){ const q=QL[lang]||QL.th; if(!L||!(L.wt||L.gb)) return q;
 /* what the quote says about a toilet unit: model, size, stalls and basins (of its first unit) */
 const wtInfo=L=>{ const e=eqVisible(L).find(x=>x.t==='wcu'), g=e?wcuGeo(e,L):null; return {md:L.code, sq:L.sq||'', n:g?g.n:0, m:g?g.m:0, y:g?g.y:0, sp:g?g.sp:0, z:(L.ux/1000).toFixed(2)+' x '+(L.uy/1000).toFixed(2)}; };
 /* BH: its own size in the unit line, and it is not stacked */
-const ctTxt=(rent,lang,n)=>lang==='ja'?[`${rent?'レンタル ':''}20フィート 倉庫コンテナ 2.40 × 6.00 × 2.50 m`,`電気設備なし（No.${n}）`]:[`${rent?'ค่าเช่า ':''}ตู้คอนเทนเนอร์เก็บของ 20 ฟุต ขนาด 2.40 x 6.00 x 2.50 ม.`,`ไม่มีระบบไฟฟ้า (ตู้หมายเลข ${n})`];
+const ctTxt=(rent,lang,n,hm)=>lang==='ja'?[`${rent?'レンタル ':''}コンテナ 2.40 × 6.00 × ${hm||'2.40'} m`,`電気設備なし（No.${n}）`]:[`${rent?'ค่าเช่า ':''}ตู้คอนเทนเนอร์ ขนาด 2.40 x 6.00 x ${hm||'2.40'} ม.`,`ไม่มีระบบไฟฟ้า (ตู้หมายเลข ${n})`];
 const bhTxt=(a,L)=>!L.bh?a:a.map(x=>x.replace(/3\.00 ?([x×]) ?6\.00/,`${(L.uy/1000).toFixed(2)} $1 ${(L.ux/1000).toFixed(2)}`).replace(/ ต่อ 2 ชั้นได้|（2段積み可）| \(stackable[^)]*\)/,''));
 const oaH=L=>L.wt?baseInfo(L).h+BASE+L.H+ROOF:L.gb||L.bh?BASE+L.H+ROOF:L.H;   // the overall height the documents give
 const tankLine=(d,L,lang)=>{ const bi=baseInfo(L); return bi.lit?[...d, lang==='ja'?`汚物タンク ${fmt(bi.lit)} L 付き`:`พร้อมถังเก็บของเสีย ${fmt(bi.lit)} ลิตร`]:d; };
@@ -729,6 +729,7 @@ function qTidy(rows,L,type,lang){ const th=lang!=='ja', rent=type==='rent', at=k
     if(rent&&r.k==='trip'&&r.rt) d=d.map(t=>t.replace('ค่าบริการขนส่ง ไป - กลับ โดยรถหกล้อ','ค่าบริการขนส่ง ไป - กลับ รถหกล้อ'));
     if(r.k==='sleep'&&rent) d=d.slice(0,1);
     r.d=d; });
+  if(u&&fv('cond')==='3'&&!rent) u.d=[u.d[0]+(th?' (ตู้เช่า)':'（レンタル品）'),...u.d.slice(1)];
   const uq=fn('uQty'), ut=fv('uUnit'), tq=fn('tQty'), tu=fv('tUnit');   // quantity / unit typed by sales (user 2026-12-04)
   rows.forEach(r=>{ if(r.k==='unit'||r.k==='dep'||r.k==='sleep'){ if(uq) r.q=uq; if(ut&&r.k==='unit') r.ut=ut; }
     if(r.k==='trip'||r.k==='tripB'){ if(tq) r.q=tq; if(tu) r.ut=tu; } }); }
@@ -750,7 +751,7 @@ function calc(L,type,lang){
   const tripTx=(back,s)=>[th?(back?'ค่าขนส่งกลับ (รับตู้คืน) โดยรถหกล้อ ติดเครน :':'ค่าขนส่งไป (ส่งตู้) โดยรถหกล้อ ติดเครน :'):(back?'運送費 復路・引き取り（6輪クレーン付きトラック）：':'運送費 往路・設置（6輪クレーン付きトラック）：'),s];
   const rows=[], uOv=nOr(rent?'uRentP':'uSaleP',null);   // a unit price typed by sales for this quote
   if(rent){
-    rows.push({k:'unit',code:L.code,d:colLine(tankLine(L.wt?R.wtRent(hm,noRng(L),wtInfo(L)):L.gb?R.gbRent(hm,noRng(L),gbZ(L)):(L.ct?ctTxt(true,lang,noRng(L)):bhTxt(R.unitRent(hm,noRng(L)),L)),L,lang),lang),q:L.total,u:'unit',p:L.wt?(+P['r'+L.model+(baseInfo(L).lit?'_T':'')]||0):L.gb||L.bh?(+P['r'+L.model]||0):P.rUnit,m:L.months});
+    rows.push({k:'unit',code:L.code,d:colLine(tankLine(L.wt?R.wtRent(hm,noRng(L),wtInfo(L)):L.gb?R.gbRent(hm,noRng(L),gbZ(L)):(L.ct?ctTxt(true,lang,noRng(L),hm):bhTxt(R.unitRent(hm,noRng(L)),L)),L,lang),lang),q:L.total,u:'unit',p:L.wt?(+P['r'+L.model+(baseInfo(L).lit?'_T':'')]||0):L.gb||L.bh?(+P['r'+L.model]||0):P.rUnit,m:L.months});
     if(RKIND_OK(L)&&$('rKind')&&$('rKind').value==='part'){ rows[0].p=+P.rPart||0; rows[0].d=rows[0].d.map(x=>x.replace('พร้อมระบบไฟฟ้าและเครื่องปรับอากาศ','แบบกั้นครึ่ง 1 ตู้ได้ห้องพัก 2 ห้อง พร้อมระบบไฟฟ้า').replace('電気設備・エアコン付き','半分仕切り 2 室・電気設備付き（エアコンなし）')); }
     if(L.n2||L.nUp){ const N2=L.n2||L.nUp, sets=L.sep?N2:1, per=N2/sets; rows.push({k:'walk',d:(th?WALK_TH(L,rent):['2階通路（手すり付き）＋鉄骨階段 1式',...(L.sep?['（セット別）']:[])]),q:sets,u:'set',p:(+P.rWalk||0)*per+(+P.rStair||0),m:L.months}); }   // walkway + stairs as one set (user 2026-12-04)
 
@@ -764,7 +765,7 @@ function calc(L,type,lang){
     rows.push({k:'tripB',d:tripTx(true,L.site),q:loads,u:'trip',p:tBack});
     if(L.n2){ const tw=nOr('tWSP',+P.tWS||0); rows.push({k:'tripWS',d:[th?'ค่าขนส่งไป ระเบียงทางเดินชั้น 2 และบันได':'2階通路・階段 運送（往路）'],q:1,u:'trip',p:tw},{k:'tripWSB',d:[th?'ค่าขนส่งกลับ ระเบียงทางเดินชั้น 2 และบันได':'2階通路・階段 運送（復路）'],q:1,u:'trip',p:nOr('tWSBP',tw)}); }   // walkway and stairs travel apart, priced apart (sales, 2026-12-04)
   } else {
-    rows.push({k:'unit',code:L.code,d:colLine(tankLine(L.wt?R.wtSale(hm,noRng(L),wtInfo(L)):L.gb?R.gbSale(hm,noRng(L),gbZ(L)):(L.ct?ctTxt(false,lang,noRng(L)):bhTxt(R.unitSale(hm,noRng(L)),L)),L,lang),lang),q:L.total,u:'unit',p:L.wt?(+P['s'+L.model+(baseInfo(L).lit?'_T':'')]||0):L.gb||L.bh?(+P['s'+L.model]||0):PKG[L.model]?(+P[PKG[L.model][pkgOf(L)]]||0):P.sUnit});
+    rows.push({k:'unit',code:L.code,d:colLine(tankLine(L.wt?R.wtSale(hm,noRng(L),wtInfo(L)):L.gb?R.gbSale(hm,noRng(L),gbZ(L)):(L.ct?ctTxt(false,lang,noRng(L),hm):bhTxt(R.unitSale(hm,noRng(L)),L)),L,lang),lang),q:L.total,u:'unit',p:L.wt?(+P['s'+L.model+(baseInfo(L).lit?'_T':'')]||0):L.gb||L.bh?(+P['s'+L.model]||0):PKG[L.model]?(+P[PKG[L.model][pkgOf(L)]]||0):P.sUnit});
     if(isUsed()&&L.model==='W-House'){ rows[0].p=+P.sWH_U||105000; rows[0].d=rows[0].d.map((x,i)=>i?x:x.replace('ตู้สำนักงาน','ตู้สำนักงานมือสอง').replace(/ユニット|事務所/,'中古$&')); }
     if(RKIND_OK(L)&&twoRooms()) rows[0].d=rows[0].d.map(x=>x.replace('พร้อมระบบไฟฟ้าและเครื่องปรับอากาศ','แบบกั้นครึ่ง 1 ตู้ได้ห้องพัก 2 ห้อง พร้อมระบบไฟฟ้า').replace('พร้อมระบบไฟฟ้า','แบบกั้นครึ่ง 1 ตู้ได้ห้องพัก 2 ห้อง พร้อมระบบไฟฟ้า').replace('電気設備付き','半分仕切り 2 室・電気設備付き'));
     { const pk=pkgOf(L); if(pk==='0') rows[0].d=rows[0].d.map(x=>x.replace('พร้อมระบบไฟฟ้า','ไม่รวมระบบไฟฟ้า').replace('電気設備付き','電気設備なし'));
@@ -1500,7 +1501,7 @@ function render(){
   { $('acBtuW').hidden=true; const ma=$('m_acBtu'); if(ma){ ma.value=$('acBtu').value; $('mAcBtuW').hidden=true; } }   // the size is set per A/C now
   { const o=$('phEl').options, u=U(), pk=PKG[L.model]||{}, lab={'':u.phElA,el:u.phEl0,'0':u.phEl1};
     [...o].forEach(op=>{ op.hidden=op.disabled=!pk[op.value]||(op.value===''&&twoRooms()); op.textContent=lab[op.value]; });   // the 2-room house comes without A/C
-    if(!pk[$('phEl').value]||($('phEl').value===''&&twoRooms())) $('phEl').value=pkgOf(L); $('phElW').hidden=!PKG[L.model]||isUsed(); if(L.model==='W-House') $('cond').value=isUsed()?'2':'1'; $('phElW').querySelector('span').textContent=u.phEl+' '+(L.code||'').replace('-','');
+    if(!pk[$('phEl').value]||($('phEl').value===''&&twoRooms())) $('phEl').value=pkgOf(L); $('phElW').hidden=!PKG[L.model]||isUsed(); if(L.model==='W-House'){ if(isUsed()) $('cond').value='2'; else if($('cond').value==='2') $('cond').value='1'; } $('phElW').querySelector('span').textContent=u.phEl+' '+(L.code||'').replace('-','');
     const ko=$('rKind').options, rp=QTYPE.v==='rent'; ko[0].textContent=u.rKind0+(rp?' '+fmt(+P.rUnit||0):''); ko[1].textContent=u.rKind1+(rp?' '+fmt(+P.rPart||0):''); $('rKindW').hidden=true; { const sg=[...$('model').options].map(o=>o.textContent).join('|')+UL; if($('modelPick').dataset.sg!==sg){ modelPickBuild(); $('modelPick').dataset.sg=sg; } }   // the model names can change (language, labels) { const pv=pickVal(); if(document.activeElement!==$('modelPick')&&$('modelPick').value!==pv) $('modelPick').value=pv; }
     const mk=$('m_rKind'); if(mk){ mk.options[0].textContent=ko[0].textContent; mk.options[1].textContent=ko[1].textContent; mk.value=$('rKind').value; $('mRkW').hidden=true; }
     const m=$('m_phEl'); if(m){ [...m.options].forEach((op,i)=>{ op.textContent=o[i].textContent; op.hidden=o[i].hidden; op.disabled=o[i].disabled; }); m.value=$('phEl').value; $('mPhW').hidden=!PKG[L.model]||isUsed(); m.previousElementSibling.textContent=$('phElW').querySelector('span').textContent; } }
