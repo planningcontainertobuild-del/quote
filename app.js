@@ -80,11 +80,16 @@ const S = { blk:false, mode:'row', dir:'short', joint:'dbl', frame:'grey', wall:
 /* ---------- free layout (one storey; user 2026-11-18) ----------
    Every unit is 3 × 6 m, placed on a 3 m grid, lying across ('h': 6 m left-right) or upright ('v': 6 m top-bottom on the plan).
    Unit numbers follow the order of FREE.units, starting at FREE.start. Doors, windows and equipment of a unit use f = 1 and k = the unit's id. */
-const CELL=3000;
+let CELL=3000;
+/* the grid: office units 3 × 6 m on a 3 m grid (2 × 1 cells); a 20 ft container 2.40 × 6.00 m on a 0.6 m grid (10 × 4 cells) (user 2026-12-08) */
+const FG={c:3000,a:2,b:1};
+function fuGridSync(){ const bm=BM[$('model').value], ct=!!(bm&&bm.ct), c=ct?600:3000;
+  if(c!==CELL&&FREE.units.length){ const r=CELL/c; FREE.units.forEach(u=>{ u.gx=Math.round(u.gx*r); u.gy=Math.round(u.gy*r); }); }
+  CELL=c; FG.c=c; FG.a=ct?10:2; FG.b=ct?4:1; FG.ct=ct; }
 let FREE={start:1, seq:1, units:[]};
-const fuDims=u=>u.o==='h'?{ux:6000,uy:3000}:{ux:3000,uy:6000};
+const fuDims=u=>{ const L_=FG.a*FG.c, S_=FG.b*FG.c; return u.o==='h'?{ux:L_,uy:S_}:{ux:S_,uy:L_}; };
 const fuById=id=>FREE.units.find(u=>u.id===id);
-const fuCells=(gx,gy,o)=>o==='h'?[[gx,gy],[gx+1,gy]]:[[gx,gy],[gx,gy+1]];
+const fuCells=(gx,gy,o)=>{ const w=o==='h'?FG.a:FG.b, h=o==='h'?FG.b:FG.a, r=[]; for(let i=0;i<w;i++) for(let j=0;j<h;j++) r.push([gx+i,gy+j]); return r; };
 /* 2 storeys in the free layout (user 2026-12-08): a unit has fl 1 or 2; a 2F unit stands exactly on a 1F unit (same cells, same direction) */
 const fuFl=u=>(u&&u.fl)||1;
 const fuBelow=(gx,gy,o)=>FREE.units.find(v=>fuFl(v)===1&&v.o===o&&v.gx===gx&&v.gy===gy);
@@ -119,9 +124,9 @@ const FU_GHOST='<g id="fuGhost" pointer-events="none"></g>';
 function fuGhost(items){ const g=document.getElementById('fuGhost'); if(!g) return;
   g.innerHTML=(items||[]).map(({gx,gy,o,ok})=>{ const d=fuDims({o}), col=ok?'#13612e':'#c0262d';
     return `<rect x="${gx*CELL}" y="${gy*CELL}" width="${d.ux}" height="${d.uy}" fill="${col}" fill-opacity=".14" stroke="${col}" stroke-width="50" stroke-dasharray="220 130"/>`; }).join(''); }
-const fuSnap=(p,o)=>({gx:o==='h'?Math.round(p.x/CELL-1):Math.floor(p.x/CELL), gy:o==='v'?Math.round(p.y/CELL-1):Math.floor(p.y/CELL)});
+const fuSnap=(p,o)=>{ const w=o==='h'?FG.a:FG.b, h=o==='h'?FG.b:FG.a; return {gx:Math.round(p.x/CELL-w/2), gy:Math.round(p.y/CELL-h/2)}; };
 /* units placed by one press-and-drag: a straight run from where the press started, along the longer direction of the drag (at most 60) */
-function fuRun(g0,g1,o){ const sx=o==='h'?2:1, sy=o==='h'?1:2, dx=g1.gx-g0.gx, dy=g1.gy-g0.gy, across=Math.abs(dx)*sy>=Math.abs(dy)*sx;
+function fuRun(g0,g1,o){ const sx=o==='h'?FG.a:FG.b, sy=o==='h'?FG.b:FG.a, dx=g1.gx-g0.gx, dy=g1.gy-g0.gy, across=Math.abs(dx)*sy>=Math.abs(dy)*sx;
   const n=Math.min(60,Math.round(Math.abs(across?dx/sx:dy/sy))+1), sg=Math.sign(across?dx:dy)||1, r=[];
   for(let i=0;i<n;i++) r.push(across?{gx:g0.gx+i*sx*sg, gy:g0.gy, o}:{gx:g0.gx, gy:g0.gy+i*sy*sg, o});
   return r.map(q=>({...q, ok:fuFree(q.gx,q.gy,o)})); }
@@ -159,7 +164,8 @@ const BM={BH:{w:3700,d:2300,door:900,win:2450,h:2440},
   C20:{w:6000,d:2400,h:2400,ct:1}};   /* 2.40 × 6.00 × 2.40 m (sales 2026-12-08) */   /* 20 ft storage container (rental price list 2026-12-01): 2.40 × 6.00 × 2.50 m, no electrical, cargo doors at one end */   /* KO 3×3 (CTB drawing 2.84 × 3.07 m, 2026-11-30): door D1 at the left of the 3.07 m front, window W1 beside it; overall height 2.50 m taken from the drawing's proportions */
 function layout(){
   const tm=TM[$('model').value], gm=GM[$('model').value], bm=BM[$('model').value];
-  if(S.mode==='free'&&!tm&&!gm&&!bm) return layoutFree();
+  fuGridSync();
+  if(S.mode==='free'&&!tm&&!gm&&(!bm||bm.ct)) return layoutFree();
   const n1=Math.round(num('n1',1)); const n2=tm||gm||bm?0:S.joint==='sep'&&n1>1?(num('n2',0)>0?n1:0):Math.min(n1,Math.round(num('n2',0)));   // separate 2-storey sets: every set has its upper unit, walkway and stairs (user 2026-12-04)
   const H=(num('h',1500)||2690)-(bm?BASE+ROOF:0); const long=tm||gm||bm?true:S.dir==='long', ux=tm?tm.w:gm?gm.w:bm?bm.w:long?3000:6000, uy=tm?tm.d:gm?gm.d:bm?bm.d:long?6000:3000;
   eqEnsure({bathIn:withBath()&&!tm&&!gm&&!bm,two:twoRooms()&&ux>uy&&!tm&&!gm&&!bm,n1,n2,ux,uy,stair:S.stair,gb:!!gm,bh:!!bm,ct:!!(bm&&bm.ct),wt:!!tm,cab:!!(tm&&tm.cab),wtt:tm&&tm.wt||'',sq:tm&&tm.sq||'',model:$('model').value});   // every unit gets its standard door and windows the first time it appears
@@ -171,13 +177,13 @@ function layout(){
     stair:S.stair, total:n1+n2, area:tm||gm||bm?Math.round(n1*ux*uy/1e5)/10:(n1+n2)*18, gb:!!gm, bh:!!bm, ct:!!(bm&&bm.ct), sep:S.joint==='sep'&&n1>1, free:false, first:1, base:tm?S.base:'frame', wt:!!tm, cab:!!(tm&&tm.cab), wtt:tm&&tm.wt||'', sq:tm&&tm.sq||'' };
 }
 function layoutFree(){
-  const H=num('h',1500)||2690, list=freeList(), n=list.length, AI=eqAcInfo(n,0), acIn=Math.round(num('ac',0));
+  const bm=BM[$('model').value], H=(num('h',1500)||2690)-(bm?BASE+ROOF:0), list=freeList(), n=list.length, AI=eqAcInfo(n,0), acIn=Math.round(num('ac',0));
   let bx0=0, by0=0, bx1=6000, by1=6000;
   if(n){ bx0=Math.min(...list.map(u=>u.x0)); by0=Math.min(...list.map(u=>u.y0)); bx1=Math.max(...list.map(u=>u.x0+u.ux)); by1=Math.max(...list.map(u=>u.y0+u.uy)); }
-  return { n1:n, n2:0, H, long:true, ux:3000, uy:6000, free:true, units:list, first:FREE.start, bx0, by0, bw:bx1-bx0, bd:by1-by0,
+  return { n1:n, n2:0, H, long:true, ux:bm?bm.w:3000, uy:bm?bm.d:6000, free:true, units:list, first:FREE.start, bx0, by0, bw:bx1-bx0, bd:by1-by0,
     acBy:AI?AI.by:{[($('acBtu')&&$('acBtu').value)||'18']:acIn}, acAll:AI?AI.all:{[($('acBtu')&&$('acBtu').value)||'18']:acIn}, ac:AI?AI.extra:acIn, acRent:AI?AI.extra:acIn, acSale:AI?AI.placed:acIn, months:Math.max(1,Math.round(num('months',1))), km:0,
     model:$('model').value, code:({'W-House':'W-H','WL-House':'W-L','P-House':'P-H','C-House':'C-H'})[$('model').value]||'W-H', cust:$('cust').value, project:$('project').value, site:$('site').value,
-    stair:'L', total:n, area:n*18, nUp:list.filter(u=>u.fl===2).length };
+    stair:'L', total:n, area:bm?Math.round(n*bm.w*bm.d/1e5)/10:n*18, nUp:list.filter(u=>u.fl===2).length, ...(bm?{bh:true, ct:!!bm.ct, code:bm.code||$('model').value}:{}) };
 }
 
 /* ---------- drawing (SVG in paper millimetres, A3 landscape) ---------- */
@@ -938,7 +944,7 @@ function specHTML(L,lang,ed){
   const wcL2=wcus.length&&L.sq ? [...ktItems(L,lang).map(([c,t])=>c+' '+t), ...ktPipes(L,lang)] : wcus.length&&T_.wtQ ? [...T_.wcL.map((x,i)=>i===2&&L.cab?[]:i<3?`${x} ${ns} ${T_.wtQ.q}`:i===3?[...(nm?[`${x} ${nm} ${T_.wtQ.qm}`]:[]),...(ny?[`${T_.wtQ.ur} ${ny} ${T_.wtQ.qy}`]:[])]:i===4?`${x} ${ns} ${T_.wtQ.qd}`:x).flat(), ...(baseInfo(L).lit?[baseLab(baseInfo(L),lang)]:[])]
     : [...T_.wcL, ...(baths.some(e=>e.sh)?[T_.wcSh]:[]), ...(baths.some(e=>e.tw)?[T_.wcTw]:[])];
   const wcT=wcus.length&&T_.wcT ? T_.wcT(ns,nm,ny) : T_.wc(bsz.length?bsz.join(', '):'1.20'+bx+'1.40', baths.length);
-  const ux=L.free?3000:L.ux, uy=L.free?6000:L.uy, mc=({'W-House':'WH','WL-House':'WL','P-House':'PH','C-House':'CH','BH':'BH','KO':'KO'})[L.model]||L.code||'WH';
+  const ux=L.free?(L.ct?2400:3000):L.ux, uy=L.free?6000:L.uy, mc=({'W-House':'WH','WL-House':'WL','P-House':'PH','C-House':'CH','BH':'BH','KO':'KO'})[L.model]||L.code||'WH';
   const OV=(SP.ed&&SP.ed[lang])||{}, EX=SP.ex||{}, done=new Set();
   const tx=(k,d)=>typeof OV[k]==='string'?OV[k]:d, has=(k,d)=>!!ed||String(tx(k,d)).trim()!=='';
   // one line: editable span (preview) or text (PDF); n = Enter adds no line here (title, quantities…)
@@ -1492,7 +1498,7 @@ function render(){
       $('bFrame').textContent=u.baseNo(bf.k); $('bTank').textContent=u.baseTank(bt.lit); setSeg('bFrame','bTank',S.base!=='tank');
       $('baseNote').textContent=u.baseH(fmt(bi.h+BASE+L.H+ROOF)); } }
   { const tm=TM[L.model], n=$('tmNote'); n.hidden=!(tm&&tm.tmp); if(!n.hidden) n.textContent=u.tmTmp(L.model); }
-  const fm=!!L.free; setSeg('mRow','mFree',!fm); document.querySelectorAll('#flSeg button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.v===(E.fl||1)))); ['dirBox','n1Box','n2Box','stBox'].forEach(id=>$(id).hidden=fm||((!!L.wt||!!L.gb||!!L.bh)&&id!=='n1Box')); $('freeBox').hidden=!fm; $('mFree').disabled=!!L.wt||!!L.gb||!!L.bh;   // a toilet unit: one storey, in a row
+  const fm=!!L.free; setSeg('mRow','mFree',!fm); document.querySelectorAll('#flSeg button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.v===(E.fl||1)))); ['dirBox','n1Box','n2Box','stBox'].forEach(id=>$(id).hidden=fm||((!!L.wt||!!L.gb||!!L.bh)&&id!=='n1Box')); $('freeBox').hidden=!fm; $('mFree').disabled=!!L.wt||!!L.gb||(!!L.bh&&!L.ct);   // a toilet unit: one storey, in a row
   if(document.activeElement!==$('startNo')) $('startNo').value=FREE.start;
   $('tabEq').textContent=fm?u.tabEqFree:u.tabEq;
   { const sp=t=>{ const e=$(t==='rent'?'uRentP':'uSaleP'), v=e.value; e.value=''; const u=calc(L,t,dLang()).rows.find(r=>r.k==='unit'); e.value=v; return u?fmt(u.p):''; }; $('uRentP').placeholder=sp('rent'); $('uSaleP').placeholder=sp('sale'); }
@@ -1605,7 +1611,7 @@ function acSetExtra(n){ if(S.mode==='free') return; const L=layout(), AI=eqAcInf
 $('model').addEventListener('change',()=>{ H.src='model'; const m=$('model').value, was=H.last&&H.last.lay.model, sw=!!was&&was!==m&&(!!TM[was]||!!TM[m]||!!GM[was]!==!!GM[m]||!!BM[was]!==!!BM[m]||(was==='C20')!==(m==='C20')||(was==='C-House')!==(m==='C-House'));   // BH <-> 3×6 office: the standard door and window of the other size
   $('h').value = BM[m]?BM[m].h:GM[m]?2250:m==='P-House'?2550:m==='WL-House'?2600:TM[m]&&TM[m].sq?1850:m==='TW2'?2400:TM[m]?2390:2690;   // toilet units: the body heights of the price list (KT 2.15, TW2 2.70, WT 2.69 m)
   if(sw){ EQ=[]; OPN=new Set(); JN={}; E.sel=null; E.selU=null; E.tool='sel'; if(TM[m]||GM[m]||BM[m]) S.mode='row'; E.fmsg=TM[m]?U().wtOn:GM[m]?U().gbOn:U().wtOff; }
-  if(BM[m]&&S.mode==='free') S.mode='row';   // office <-> toilet unit: the standard set of the other kind (undo brings the old one back)
+  if(BM[m]&&!BM[m].ct&&S.mode==='free') S.mode='row';   // office <-> toilet unit: the standard set of the other kind (undo brings the old one back)
   unconfirm(); render(); if(sw) status(esc(E.fmsg)); });
 $('lang').addEventListener('change',()=>{ save('ecosQuoteDocLang',$('lang').value); showRemark(); render(); });
 $('uiTh').onclick=()=>{ UL='th'; save('ecosQuoteUiLang',UL); applyUi(); render(); };
@@ -2162,9 +2168,9 @@ const eqIcon=t=>t==='wcu'?WCU_IC:t==='bath'?BATH_IC:t==='wall'?WALL_IC:OPD[t]
 
 /* the free layout in the placement editor: a 3 m grid with room around the units to add more, the units, and a tag on every shared wall */
 function freePlanEd(L,P,PJ,txt,u,t){
-  const C=CELL, all=L.units, fl=E.fl||1, list=all.filter(a=>(a.fl||1)===fl); let x0=0, y0=0, x1=10*C, y1=6*C;
-  if(all.length){ x0=Math.min(...all.map(a=>a.x0))-2*C; y0=Math.min(...all.map(a=>a.y0))-2*C; x1=Math.max(...all.map(a=>a.x0+a.ux))+2*C; y1=Math.max(...all.map(a=>a.y0+a.uy))+2*C; }
-  if(x1-x0<10*C) x1=x0+10*C; if(y1-y0<6*C) y1=y0+6*C;
+  const C=CELL, all=L.units, fl=E.fl||1, list=all.filter(a=>(a.fl||1)===fl), M2=FG.ct?2400:2*C; let x0=0, y0=0, x1=30000, y1=18000;
+  if(all.length){ x0=Math.floor((Math.min(...all.map(a=>a.x0))-M2)/C)*C; y0=Math.floor((Math.min(...all.map(a=>a.y0))-M2)/C)*C; x1=Math.max(...all.map(a=>a.x0+a.ux))+M2; y1=Math.max(...all.map(a=>a.y0+a.uy))+M2; }
+  if(x1-x0<30000) x1=x0+30000; if(y1-y0<18000) y1=y0+18000;
   EQG={free:true}; EQB=[];
   for(let x=x0;x<=x1;x+=C) P.push(`<line x1="${x}" y1="${y0}" x2="${x}" y2="${y1}" stroke="#e1e6e1" stroke-width="14"/>`);
   for(let y=y0;y<=y1;y+=C) P.push(`<line x1="${x0}" y1="${y}" x2="${x1}" y2="${y}" stroke="#e1e6e1" stroke-width="14"/>`);
@@ -2779,12 +2785,13 @@ function eqRotate(){ const e=EQ.find(x=>x.id===E.sel); if(!e||(e.t!=='light'&&!R
 /* switch between one straight row and the free layout. Going free keeps the 1st-floor row as it is (same units, joints, doors and equipment);
    going back to a row starts that row's standard doors and windows again ("undo" brings the free layout back). */
 function setMode(m){
-  if(S.mode===m||(m==='free'&&(TM[$('model').value]||GM[$('model').value]||BM[$('model').value]))) return; eqPush();
+  if(S.mode===m||(m==='free'&&(TM[$('model').value]||GM[$('model').value]||(BM[$('model').value]&&!BM[$('model').value].ct)))) return; eqPush();
   if(m==='free'){
-    const L=layout(), o=L.long?'v':'h', map={}; FREE={start:1, seq:1, units:[]};
-    for(let k=0;k<L.n1;k++){ const id=FREE.seq++; map[k]=id; FREE.units.push({id, gx:L.long?k:2*k, gy:0, o}); }
+    const L=layout(), o=L.ux>L.uy?'h':'v', map={}; FREE={start:1, seq:1, units:[]};
+    const stp=Math.round((o==='v'?fuDims({o}).ux:fuDims({o}).ux)/CELL);
+    for(let k=0;k<L.n1;k++){ const id=FREE.seq++; map[k]=id; FREE.units.push({id, gx:k*stp, gy:0, o}); }
     const f2=L.sep?0:(L.stair==='L'?0:L.n1-L.n2), map2={};   // 2F units stay, on top of the units under them
-    if(!L.sep) for(let k=0;k<L.n2;k++){ const id=FREE.seq++; map2[k]=id; FREE.units.push({id, gx:L.long?f2+k:2*(f2+k), gy:0, o, fl:2}); }
+    if(!L.sep) for(let k=0;k<L.n2;k++){ const id=FREE.seq++; map2[k]=id; FREE.units.push({id, gx:(f2+k)*stp, gy:0, o, fl:2}); }
     const jn={}; Object.entries(JN).forEach(([key,v])=>{ const [f,k]=key.split(':').map(Number); const m=f===1?map:map2; if(m[k]!=null&&m[k+1]!=null) jn[jKey(m[k],m[k+1])]=v; }); JN=jn;
     EQ=EQ.filter(e=>(e.f===1?map:map2)[e.k]!=null).map(e=>({...e, f:1, k:(e.f===1?map:map2)[e.k], d:null})); OPN=new Set();
     S.mode='free'; E.fl=1; E.fmsg=L.n2&&L.sep?U().fuFrom2F:'';
@@ -3500,7 +3507,7 @@ function build3D(L){
     label(String(no),x0+ux/2,top+0.6,uy/2);
   };
   if(L.free) L.units.forEach(q=>{ ux=q.ux/1000; uy=q.uy/1000; const g=new THREE.Group(), u2=q.fl===2; g.position.set((q.x0-L.bx0)/1000,0,(q.y0-L.by0)/1000); scene.add(g); tgt=g;
-    (PH?unitPH(0,u2?f2:B,q.no,'',1,q.id):unit(0,u2?f2:B,q.no,'',1,q.id)); if(BLK&&!u2) [0.5,uy/2,uy-0.5].forEach(z=>boxAt(0.3,ux-0.3,0,B,z-.15,z+.15,M.sleeper)); tgt=scene; });
+    (CTm?unitCT(0,(BLK?0.15:0)+(u2?(L.H+BASE+ROOF)/1000:0),q.no):PH?unitPH(0,u2?f2:B,q.no,'',1,q.id):unit(0,u2?f2:B,q.no,'',1,q.id)); if(BLK&&!u2&&!CTm) [0.5,uy/2,uy-0.5].forEach(z=>boxAt(0.3,ux-0.3,0,B,z-.15,z+.15,M.sleeper)); tgt=scene; });
   else if(CTm) for(let k=0;k<L.n1;k++) unitCT(k*(ux+GAP),BLK?0.15:0,k+1);
   else if(BHm||KOm||GBm) for(let k=0;k<L.n1;k++) (KOm?unitKO:unitBH)(k*(ux+GAP),BLK?0.15:0,k+1,1,k);
   else if(KTm) for(let k=0;k<L.n1;k++) unitKT(k*(ux+GAP),k+1,1,k);
