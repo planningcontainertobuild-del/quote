@@ -3033,13 +3033,15 @@ async function buildPdf(kind,img){
   return pdf.output('arraybuffer');
 }
 async function makePdf(kind){
-  const u=U();
+  const u=U(); let gdTok=null;
+  if(gdWant()) gdTok=gdToken(true).catch(()=>null);   // asked now, while the click still counts, so Google's window may open
   if(window.LIBQ) await LIBQ.all();
   const img = (kind==='drw'||kind.startsWith('all:')) && await ask3D() ? snapshot3D(layout(),1280,960) : null;
   status(u.pdfMaking);
   try{
     const data=await buildPdf(kind,img); const filename=fileBase(kind)+'.pdf';
     qhAdd(filename,kind);
+    if(gdTok) gdTok.then(tk=>{ if(tk) gdUpload(filename,data,'application/pdf'); });
     if(!downloadsApi){ localSave(filename,data,'application/pdf'); status(u.saved+esc(filename)); return; }
     await downloadsApi.save({filename,data}); status(u.saved+esc(filename));
   }catch(e){
@@ -3908,6 +3910,76 @@ async function fileDesign(file){   // .ecos.json or a PDF made by this program
   if(file.size>60e6) throw new Error('size');
   const head=new Uint8Array(await file.slice(0,5).arrayBuffer()); if(String.fromCharCode(...head)==='%PDF-'){ const d=await pdfDesign(file); if(!d) throw {code:'nopdf'}; return {d, pdf:true}; }
   const d=JSON.parse(await file.text()); if(!d||typeof d!=='object'||!d.lay||typeof d.lay!=='object') throw new Error('format'); return {d, pdf:false}; }
+/* ---------- Google Drive (user 2026-12-09): sign in with the sales e-mail, every PDF also goes to the company's shared folder,
+   and a colleague can open it from there on another computer. Folders: one per company, shared in Drive with the allowed e-mails only. */
+const GDV={cid:'367380193072-0c9kmi0h9j5p9c0gi0vrtdmfd20mp9ak.apps.googleusercontent.com', scope:'https://www.googleapis.com/auth/drive email',
+  dir:{ecos:'11nuUYMtKYVxjW3bMIHPN8AH3s0MgwZjI', ctb:'1Kb6XzIKOYDs3LWBg41SXmKG4JTb1RGw2', sh:'1OfOB0STMuSzchfFeydJA6yvlQvaOZXiK'},
+  coN:{ecos:'ECOS', ctb:'ContainerToBuild', sh:'SUPERHOUSE'}, tok:null, exp:0, who:'', tc:null, files:[]};
+const gdOk=()=>/(^|\.)github\.io$/.test(location.hostname)||location.hostname==='localhost';
+const GDT={th:{in:'เข้าสู่ระบบ Google', open:'เปิดจาก Google Drive', out:'ออกจากระบบ', auto:'บันทึก PDF ขึ้น Drive อัตโนมัติทุกครั้งที่กดบันทึก PDF', who:e=>'เข้าใช้งานเป็น '+e, none:'ยังไม่ได้เข้าสู่ระบบ',
+    onlyWeb:'ใช้ได้เฉพาะลิงก์เว็บ GitHub (planningcontainertobuild-del.github.io/quote)', saving:'กำลังบันทึกขึ้น Drive…', saved:(f,c)=>'บันทึกขึ้น Drive แล้ว: '+c+' / '+f, noAccess:c=>'อีเมลนี้ไม่มีสิทธิ์ในโฟลเดอร์ '+c+' (ขอสิทธิ์จากผู้ดูแล)',
+    fail:'บันทึกขึ้น Drive ไม่สำเร็จ', title:'ใบเสนอราคาใน Google Drive', search:'ค้นหาเลขที่ใบ ลูกค้า โครงการ', loading:'กำลังโหลดรายการ…', empty:'ไม่พบใบเสนอราคาในโฟลเดอร์ที่อีเมลนี้มีสิทธิ์', openBtn:'เปิด', opened:n=>'เปิดจาก Drive แล้ว: '+n, nopdf:'ไฟล์นี้ไม่มีข้อมูลแบบ (ไม่ได้บันทึกจากแอปนี้)', denied:'ยกเลิกการเข้าสู่ระบบ'},
+  ja:{in:'Google にログイン', open:'Google ドライブから開く', out:'ログアウト', auto:'PDF 保存のたびにドライブにも保存', who:e=>e+' でログイン中', none:'未ログイン',
+    onlyWeb:'GitHub のウェブ版でのみ使えます', saving:'ドライブに保存中…', saved:(f,c)=>'ドライブに保存しました: '+c+' / '+f, noAccess:c=>'このアカウントは '+c+' フォルダの権限がありません', fail:'ドライブへの保存に失敗しました',
+    title:'Google ドライブの見積', search:'番号・顧客・案件で検索', loading:'読み込み中…', empty:'見つかりません', openBtn:'開く', opened:n=>'ドライブから開きました: '+n, nopdf:'このファイルには図面データがありません', denied:'ログインを取り消しました'}};
+const gdU=()=>GDT[UL==='ja'?'ja':'th'];
+function gdPaint(){ const t=gdU(), on=!!GDV.tok&&Date.now()<GDV.exp, web=gdOk();
+  $('gdIn').textContent=t.in; $('gdOpen').textContent=t.open; $('gdOut').textContent=t.out; $('gdAutoT').textContent=t.auto;
+  $('gdWho').textContent=!web?t.onlyWeb:GDV.who?t.who(GDV.who):t.none; $('gdIn').hidden=!web||on; $('gdOut').hidden=!web||!on; $('gdOpen').disabled=!web; $('gdAuto').disabled=!web;
+  try{ $('gdAuto').checked=localStorage.getItem('gdAuto')!=='0'; }catch(_){} }
+function gdMsg(m,bad){ $('gdMsg').textContent=m||''; $('gdMsg').style.color=bad?'#c0262d':''; }
+function gdLoadLib(){ return new Promise((res,rej)=>{ if(window.google&&google.accounts&&google.accounts.oauth2) return res(); const sc=document.createElement('script'); sc.src='https://accounts.google.com/gsi/client'; sc.async=true; sc.onload=()=>res(); sc.onerror=()=>rej(new Error('gsi')); document.head.appendChild(sc); }); }
+/* a token; asks Google (popup) only when there is none or it ran out. Call it straight from a click so the popup is allowed. */
+function gdToken(interactive){ if(GDV.tok&&Date.now()<GDV.exp-60000) return Promise.resolve(GDV.tok);
+  if(!interactive) return Promise.reject({code:'login'});
+  return gdLoadLib().then(()=>new Promise((res,rej)=>{
+    let hint=''; try{ hint=localStorage.getItem('gdWho')||''; }catch(_){}
+    const tc=google.accounts.oauth2.initTokenClient({client_id:GDV.cid, scope:GDV.scope, hint, callback:async r=>{
+      if(!r||r.error||!r.access_token){ rej({code:r&&r.error||'denied'}); return; }
+      GDV.tok=r.access_token; GDV.exp=Date.now()+(+r.expires_in||3600)*1000;
+      try{ const me=await (await fetch('https://www.googleapis.com/oauth2/v3/userinfo',{headers:{Authorization:'Bearer '+GDV.tok}})).json(); GDV.who=me.email||''; localStorage.setItem('gdWho',GDV.who); }catch(_){}
+      try{ sessionStorage.setItem('gdTok',JSON.stringify({t:GDV.tok,e:GDV.exp,w:GDV.who})); }catch(_){}
+      gdPaint(); res(GDV.tok); }, error_callback:e=>rej({code:e&&e.type||'denied'})});
+    tc.requestAccessToken({prompt:''}); })); }
+try{ const x=JSON.parse(sessionStorage.getItem('gdTok')||'null'); if(x&&x.e>Date.now()){ GDV.tok=x.t; GDV.exp=x.e; GDV.who=x.w||''; } else GDV.who=localStorage.getItem('gdWho')||''; if(GDV.tok) GDV.who=x.w||GDV.who; }catch(_){}
+async function gdApi(url,opt){ const r=await fetch(url,{...(opt||{}), headers:{...((opt&&opt.headers)||{}), Authorization:'Bearer '+GDV.tok}});
+  if(!r.ok){ let j=null; try{ j=await r.json(); }catch(_){} const e=new Error('drive '+r.status); e.status=r.status; e.j=j; throw e; } return r; }
+const gdEsc=s=>String(s).replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+/* upload (or replace the file of the same name in the company folder) */
+async function gdUpload(filename,data,mime){ const co=S.co, dir=GDV.dir[co], cn=GDV.coN[co]; if(!dir) return;
+  gdMsg(gdU().saving);
+  try{ const q=encodeURIComponent(`'${dir}' in parents and name='${gdEsc(filename)}' and trashed=false`);
+    const ex=await (await gdApi(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id)&supportsAllDrives=true&includeItemsFromAllDrives=true`)).json();
+    const id=ex.files&&ex.files[0]&&ex.files[0].id, meta=id?{name:filename}:{name:filename, parents:[dir]};
+    const fd=new FormData(); fd.append('metadata',new Blob([JSON.stringify(meta)],{type:'application/json'})); fd.append('file',new Blob([data],{type:mime||'application/pdf'}));
+    await gdApi(id?`https://www.googleapis.com/upload/drive/v3/files/${id}?uploadType=multipart&supportsAllDrives=true`:'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&supportsAllDrives=true',{method:id?'PATCH':'POST', body:fd});
+    gdMsg(gdU().saved(filename,cn)); }
+  catch(e){ gdMsg(e&&(e.status===404||e.status===403)?gdU().noAccess(cn):gdU().fail+(e&&e.status?' ('+e.status+')':''),true); } }
+const gdWant=()=>{ try{ return gdOk()&&localStorage.getItem('gdAuto')!=='0'&&!!(GDV.tok||localStorage.getItem('gdWho')); }catch(_){ return false; } };
+async function gdList(){ const out=[]; for(const co of Object.keys(GDV.dir)){ try{
+    const q=encodeURIComponent(`'${GDV.dir[co]}' in parents and trashed=false and (mimeType='application/pdf' or name contains '.ecos.json')`);
+    const j=await (await gdApi(`https://www.googleapis.com/drive/v3/files?q=${q}&orderBy=modifiedTime desc&pageSize=500&fields=files(id,name,modifiedTime,lastModifyingUser(displayName,emailAddress))&supportsAllDrives=true&includeItemsFromAllDrives=true`)).json();
+    (j.files||[]).forEach(f=>out.push({...f, co})); }catch(_){ } }
+  return out.sort((a,b)=>b.modifiedTime.localeCompare(a.modifiedTime)); }
+function gdPaintList(){ const t=gdU(), q=$('gdQ').value.trim().toLowerCase(), a=GDV.files.filter(f=>!q||f.name.toLowerCase().includes(q));
+  $('gdList').innerHTML=!a.length?`<p class="hint" style="padding:12px 16px">${esc(t.empty)}</p>`:a.map(f=>{ const d=new Date(f.modifiedTime);
+    return `<div style="display:flex;gap:10px;align-items:center;padding:10px 16px;border-top:1px solid #e5e7eb"><div style="flex:1;min-width:0"><b>${esc(f.name)}</b><br><span class="hint">${esc(GDV.coN[f.co])} · ${esc(dstr(d,UL))} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}${f.lastModifyingUser?' · '+esc(f.lastModifyingUser.displayName||f.lastModifyingUser.emailAddress||''):''}</span></div><button class="btn primary" data-gd="${esc(f.id)}">${esc(t.openBtn)}</button></div>`; }).join(''); }
+$('gdIn').onclick=async()=>{ try{ await gdToken(true); gdMsg(''); }catch(e){ gdMsg(gdU().denied,true); } gdPaint(); };
+$('gdOut').onclick=()=>{ try{ if(GDV.tok&&window.google&&google.accounts) google.accounts.oauth2.revoke(GDV.tok,()=>{}); sessionStorage.removeItem('gdTok'); localStorage.removeItem('gdWho'); }catch(_){} GDV.tok=null; GDV.exp=0; GDV.who=''; gdMsg(''); gdPaint(); };
+$('gdAuto').onchange=()=>{ try{ localStorage.setItem('gdAuto',$('gdAuto').checked?'1':'0'); }catch(_){} };
+$('gdOpen').onclick=async()=>{ const t=gdU(); try{ await gdToken(true); }catch(_){ gdMsg(t.denied,true); return; } gdPaint();
+  $('gdT').textContent=t.title; $('gdQ').placeholder=t.search; $('gdQ').value=''; $('gdList').innerHTML=`<p class="hint" style="padding:12px 16px">${esc(t.loading)}</p>`;
+  const d=$('gdDlg'); if(!d.open){ try{ d.showModal(); }catch(_){ d.setAttribute('open',''); } }
+  GDV.files=await gdList(); gdPaintList(); };
+$('gdClose').onclick=()=>$('gdDlg').close();
+$('gdQ').addEventListener('input',gdPaintList);
+$('gdList').addEventListener('click',async e=>{ const b=e.target.closest('[data-gd]'); if(!b) return; const f=GDV.files.find(x=>x.id===b.dataset.gd); if(!f) return; const t=gdU();
+  try{ b.disabled=true; const r=await gdApi(`https://www.googleapis.com/drive/v3/files/${f.id}?alt=media&supportsAllDrives=true`); const blob=await r.blob();
+    const {d:data}=await fileDesign(new File([blob],f.name)); if(typeof data.name!=='string'||!data.name.trim()) data.name=f.name.replace(/\.ecos\.json$|\.json$|\.pdf$/i,'');
+    if(f.co&&CO[f.co]&&f.co!==S.co){ const c=$('co'+{ecos:'Ecos',ctb:'Ctb',sh:'Sh'}[f.co]); if(c) c.click(); }
+    libApplyData(data,null,true,data.skImg||null); LIB.cur=null; libPaint(); $('gdDlg').close(); gdMsg(t.opened(f.name)); if(MOB.on){ mBuild(); render(); } }
+  catch(err){ b.disabled=false; gdMsg(err&&err.code==='nopdf'?t.nopdf:t.fail,true); } });
+gdPaint();
 /* the history dialog */
 function qhOpen(){ $('qhQ').value=''; $('qhQ').placeholder=U().qhSearch; $('qhT').textContent=U().qhTitle; $('qhHint').textContent=U().qhHint; qhPaint(); const d=$('qhDlg'); if(!d.open){ try{ d.showModal(); }catch(_){ d.setAttribute('open',''); } } $('qhQ').focus(); }
 function qhPaint(){ const u=U(), q=$('qhQ').value.trim().toLowerCase(), a=qhRead();
