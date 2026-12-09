@@ -818,9 +818,14 @@ function dxCell(x,type,ed){ const v=x.dc>0?fmt2(x.dc):''; if(!ed||x.note||!x.k) 
 const DCOL={th:'ส่วนลด',ja:'値引き',en:'Discount'};
 function quoteHTML(L,type,ed){
   const lang=dLang(), q=qlFor(lang,QI.items.length>1?null:L), co=CO[S.co], I=qinfo(), r=calcQ(L,type,lang), T2=q.terms[type], rent=type==='rent', V=qeView(type,lang,!!ed), dv=x=>`<div>${x}</div>`, DC=r.rows.some(x=>x.dc>0)||(!!ed&&DC_ON);
-  let no=0; const lines=r.rows.map((x,i)=>x.neg?`<tr class="qneg"><td></td><td></td><td>${x.d.map(esc).join('<br>')}</td><td></td><td></td>${DC?'<td></td>':''}${rent?'<td></td>':''}<td class="r">${fmt2(x.a)}</td></tr>`:x.hdr?`<tr class="qhd"><td></td><td></td><td><b>${esc(x.d[0])}</b></td><td></td><td></td>${DC?'<td></td>':''}${rent?'<td></td>':''}<td></td></tr>`:`<tr><td class="c">${++no}</td><td class="c"><b>${esc(x.code||'')}</b></td><td>${x.d.map((t,j)=>V.line(`r:${x.k||'i'+i}:${j}`,t,dv)).join('')}</td>
+  const xc=(i,f,v,num,ph)=>ed?`<span class="sx xrc${num?' xrn':''}" data-xr="${i}" data-xf="${f}"${num?' data-n="1" inputmode="decimal"':''}${ph?` data-ph="${esc(ph)}"`:''} contenteditable="true" spellcheck="false">${esc(v)}</span>`:esc(v);
+  const xn=v=>v===''||v==null?'':fmt2(+v), XR=(QE[type]&&QE[type].xr)||[];
+  const xrow=(x,i,num)=>`<tr class="xrow"><td class="c">${xc(i,'n',x?x.n||num:'',false,x?'':'+')}</td><td class="c"><b>${xc(i,'c',x?x.code||'':'')}</b></td><td>${xc(i,'d',x?x.d[0]:'',false,x?'':(lang==='ja'?'ここに入力して項目を追加':'พิมพ์รายการเพิ่มตรงนี้'))}</td>
+    <td class="r">${xc(i,'q',x?x.qs:'',true)}&nbsp;${xc(i,'u',x?x.ut||'':'')}</td><td class="r">${xc(i,'p',x?xn(x.ps):'',true)}</td>${DC?'<td></td>':''}${rent?`<td class="c">${xc(i,'m',x&&x.m?x.m:'',true)}${x&&x.m?'&nbsp;'+q.u.mo:''}</td>`:''}<td class="r">${x?(ed?xc(i,'a',fmt2(x.a),true)+`<button type="button" class="sxb" data-xd="${i}" contenteditable="false" title="ลบแถวนี้">×</button>`:fmt2(x.a)):''}</td></tr>`;
+  let no=0; const lines=r.rows.map((x,i)=>x.xr!=null?xrow(x,x.xr,++no):x.neg?`<tr class="qneg"><td></td><td></td><td>${x.d.map(esc).join('<br>')}</td><td></td><td></td>${DC?'<td></td>':''}${rent?'<td></td>':''}<td class="r">${fmt2(x.a)}</td></tr>`:x.hdr?`<tr class="qhd"><td></td><td></td><td><b>${esc(x.d[0])}</b></td><td></td><td></td>${DC?'<td></td>':''}${rent?'<td></td>':''}<td></td></tr>`:`<tr><td class="c">${++no}</td><td class="c"><b>${esc(x.code||'')}</b></td><td>${x.d.map((t,j)=>V.line(`r:${x.k||'i'+i}:${j}`,t,dv)).join('')}</td>
     <td class="r">${ed&&x.k&&QX_OK.has(x.k)&&!x.rt?qxCell(x,type):fmt(x.q)}&nbsp;&nbsp;${esc(x.ut||q.u[x.u])}</td><td class="r">${x.note?'':pxCell(x,type,ed)}</td>${DC?`<td class="r">${dxCell(x,type,ed)}</td>`:''}${rent?`<td class="c">${x.note?esc(x.note):x.m?x.m+'&nbsp;&nbsp;'+q.u.mo:''}</td>`:''}<td class="r">${x.note&&!rent?esc(x.note):x.note&&!x.a?'':fmt2(x.a)}</td></tr>`).join('');
-  const QN=qNotes(type,lang,r), OI=QN.length?1:0, NL=[...QN.slice(0,OI),null,...QN.slice(OI)], empties=Array.from({length:Math.max(NL.length,9-r.rows.length)},(_,i)=>`<tr><td></td><td></td><td>${i<NL.length?(NL[i]===null?V.line('other',q.other,dv):esc(NL[i])):''}</td><td></td><td></td>${DC?'<td></td>':''}${rent?'<td></td>':''}<td></td></tr>`).join('');
+  const xnew=ed?xrow(null,XR.length,''):'';
+  const QN=qNotes(type,lang,r), OI=QN.length?1:0, NL=[...QN.slice(0,OI),null,...QN.slice(OI)], empties=Array.from({length:Math.max(NL.length,9-r.rows.length)},(_,i)=>`<tr><td></td><td></td><td>${i<NL.length?(NL[i]===null?V.line('other',q.other,dv):V.line('qn'+i,NL[i],dv)):''}</td><td></td><td></td>${DC?'<td></td>':''}${rent?'<td></td>':''}<td></td></tr>`).join('');
   const remark=[...I.remark.split('\n').filter(s=>s.trim()), q.ref('D-'+docNo(),allRng(L))];
   const left=T2.left.map(([h,b],i)=>b==='BANK'&&!bankLines(lang).length?'':`<h4>${V.sp('th:'+i,h,1)}</h4>${b==='BANK'&&!bankLines(lang).length?'':b==='BANK'?`<p>${bankLines(lang).map(esc).join('<br>')}<br>${esc(q.bankAfter)}</p>`:b.map((s0,j)=>V.line(`tp:${i}:${j}`,s0.replace('LEAD',P.lead),x=>`<p>${x}</p>`)).join('')}`).join('');
   const c=q.cols;
@@ -843,8 +848,8 @@ function quoteHTML(L,type,ed){
     ${V.line('intro',q.intro,x=>`<p class="intro">${x}</p>`)}
     <table class="it"><colgroup><col style="width:42px"><col style="width:40px"><col><col style="width:${DC?58:62}px"><col style="width:${DC?(rent?80:90):(rent?84:96)}px">${DC?`<col style="width:${rent?66:74}px">`:''}${rent?'<col style="width:64px">':''}<col style="width:86px"></colgroup>
       <thead><tr><th>${c[0]}</th><th>${c[1]}</th><th>${c[2]}</th><th>${c[3]}</th><th>${rent?q.priceRent:q.priceSale}</th>${DC?`<th>${DCOL[lang]||DCOL.th}</th>`:''}${rent?`<th>${c[4]}</th>`:''}<th>${c[5]}</th></tr></thead>
-      <tbody>${lines}${empties}</tbody></table>
-    <table class="ft"><tr><td rowspan="3" style="width:62%"><b>${q.note}</b>&nbsp; ${rent&&S.co==='ecos'?`<span class="rmk-red">${esc(RMK_DMG[lang]||RMK_DMG.th)}</span><br>`:''}${remark.map(esc).join('<br>')}</td><td>${q.sub}</td><td class="r">${fmt2(r.sub)}</td></tr>
+      <tbody>${lines}${xnew}${empties}</tbody></table>
+    <table class="ft"><tr><td rowspan="3" style="width:62%"><b>${q.note}</b>&nbsp; ${rent&&S.co==='ecos'?V.line('rmkDmg',RMK_DMG[lang]||RMK_DMG.th,x=>`<div class="rmk-red">${x}</div>`):''}${remark.map((t,j)=>V.line('rmk'+j,t,dv)).join('')}</td><td>${q.sub}</td><td class="r">${fmt2(r.sub)}</td></tr>
       <tr><td>${q.vat}</td><td class="r">${fmt2(r.vat)}</td></tr><tr class="g"><td>${q.total}</td><td class="r">${fmt2(r.total)}</td></tr></table>
     <div class="terms"><div>${left}</div><div><h4>${V.sp('tt',T2.title,1)}</h4><ol>${T2.items.map((s0,i)=>V.line('ti:'+i,s0,x=>`<li>${x}</li>`)).join('')}</ol></div></div>
     <div class="sg">
@@ -1036,11 +1041,13 @@ function qeClean(o){ o=o&&typeof o==='object'?o:{}; const out={}, str=v=>typeof 
     Object.keys(p0).slice(0,200).forEach(k=>{ if(/^[\w:.\-]{1,40}$/.test(k)&&isFinite(+p0[k])&&p0[k]!==''&&p0[k]!==null) px[k]=Math.max(0,+p0[k]); }); out[t].px=px;
     { const q0=o[t]&&o[t].qx&&typeof o[t].qx==='object'?o[t].qx:{}, qx={}; Object.keys(q0).forEach(k=>{ if(QX_OK.has(k)&&isFinite(+q0[k])&&q0[k]!==''&&q0[k]!==null) qx[k]=Math.max(0,Math.round(+q0[k])); }); out[t].qx=qx; }   // quantities typed on the sheet
     const d0=o[t]&&o[t].dx&&typeof o[t].dx==='object'?o[t].dx:{}, dx={};   // discount per unit typed on the sheet (row key -> baht)
-    Object.keys(d0).slice(0,200).forEach(k=>{ if(/^[\w:.\-]{1,40}$/.test(k)&&isFinite(+d0[k])&&+d0[k]>0) dx[k]=+d0[k]; }); out[t].dx=dx; });
+    Object.keys(d0).slice(0,200).forEach(k=>{ if(/^[\w:.\-]{1,40}$/.test(k)&&isFinite(+d0[k])&&+d0[k]>0) dx[k]=+d0[k]; }); out[t].dx=dx;
+    { const x0=o[t]&&Array.isArray(o[t].xr)?o[t].xr:[], nm=v=>v===''||v==null||!isFinite(+v)?'':+v;   // rows typed straight into the quotation table (user 2026-12-09)
+      out[t].xr=x0.slice(0,40).filter(r=>r&&typeof r==='object').map(r=>({n:str(r.n).slice(0,10), c:str(r.c).slice(0,40), d:str(r.d), q:nm(r.q), u:str(r.u).slice(0,20), p:nm(r.p), m:nm(r.m), a:nm(r.a)})); } });
   return out; }
 let QE=qeClean({}), QEF=false;
 const qeStore=()=>{ const t=S.tab==='sale'?'sale':'rent', lg=dLang(); return QE[t][lg]; };
-const qeEdited=()=>{ const st=qeStore(), t=S.tab==='sale'?'sale':'rent'; return Object.keys(st.ed).length>0||Object.keys(st.ex).length>0||Object.keys((QE[t]&&QE[t].px)||{}).length>0||Object.keys((QE[t]&&QE[t].dx)||{}).length>0; };
+const qeEdited=()=>{ const st=qeStore(), t=S.tab==='sale'?'sale':'rent'; return ((QE[t]&&QE[t].xr)||[]).length>0||Object.keys(st.ed).length>0||Object.keys(st.ex).length>0||Object.keys((QE[t]&&QE[t].px)||{}).length>0||Object.keys((QE[t]&&QE[t].dx)||{}).length>0; };
 const qeTyping=()=>{ const a=document.activeElement; return !!(a&&a.classList&&a.classList.contains('sx')&&$('sheetbox').contains(a)); };
 const qeBarHTML=()=>{ const u=U(); return `<div class="qebar"><p class="hint">${esc(u.qeHint)}</p><button type="button" class="btn" id="qeDcol" aria-pressed="${DC_ON}">${esc(DC_ON?u.dcolOff:u.dcolOn)}</button><button type="button" class="btn" id="qeReset"${qeEdited()?'':' disabled'}>${esc(u.spReset)}</button></div>`; };
 let DC_ON=false;   // the discount column while editing; on the document it shows only when a row has a discount (user 2026-12-01)
@@ -1060,6 +1067,11 @@ function qeBind(){ const box=$('sheetbox'), sx=ev=>{ const el=ev.target&&ev.targ
   const repaint=(sel,pos)=>{ QEF=true; render(); QEF=false; const el=$('pf')&&$('pf').querySelector(sel); if(!el) return;
     el.focus(); const r=document.createRange(); r.selectNodeContents(el); r.collapse(pos!=='end'); const g=getSelection(); g.removeAllRanges(); g.addRange(r); };
   const save=el=>{ const v=(el.textContent||'').replace(/\s*\n\s*/g,' ').slice(0,1500), st=qeStore();
+    if(el.dataset.xr!=null){ const t=S.tab==='sale'?'sale':'rent', a=QE[t].xr||(QE[t].xr=[]), i=+el.dataset.xr, f=el.dataset.xf;
+      while(a.length<=i) a.push({n:'',c:'',d:'',q:'',u:'',p:'',m:'',a:''});
+      const num=/^[qpma]$/.test(f), n=v.replace(/[^\d.\-]/g,''); a[i][f]=num?(n!==''&&isFinite(+n)?+n:''):v.trim();
+      if(f==='q'||f==='p'||f==='m') a[i].a='';   // amount follows quantity x price again
+      const rb=$('qeReset'); if(rb) rb.disabled=!qeEdited(); return; }
     if(el.dataset.dk){ const t=S.tab==='sale'?'sale':'rent', k=el.dataset.dk, n=v.replace(/[^\d.]/g,''), ok=n!==''&&isFinite(+n)&&+n>0;
       if(k==='unit') $(t==='rent'?'discP':'discSP').value=ok?String(+n):''; else if(k==='trip'||k==='tripB') $('tDiscP').value=ok?String(+n):''; else { const dx=QE[t].dx||(QE[t].dx={}); if(ok) dx[k]=+n; else delete dx[k]; }
       el.classList.toggle('mod',ok); const rb=$('qeReset'); if(rb) rb.disabled=!qeEdited(); return; }
@@ -1074,6 +1086,7 @@ function qeBind(){ const box=$('sheetbox'), sx=ev=>{ const el=ev.target&&ev.targ
   box.addEventListener('input',ev=>{ const el=sx(ev); if(!el) return; save(el); H.src='qeEd'; histCommit(); });
   box.addEventListener('keydown',ev=>{ const el=sx(ev); if(!el) return;
     if(ev.isComposing||ev.keyCode===229) return;
+    if(ev.key==='Enter'&&el.dataset.xr!=null){ ev.preventDefault(); const all=[...$('pf').querySelectorAll('.xrc')], j=all.indexOf(el); if(all[j+1]) all[j+1].focus(); else el.blur(); return; }
     if(ev.key==='Enter'){ ev.preventDefault(); if(el.dataset.n) return;
       let after=''; const g=getSelection();
       if(g.rangeCount&&el.contains(g.anchorNode)){ const r=g.getRangeAt(0); r.deleteContents(); const post=document.createRange(); post.selectNodeContents(el); post.setStart(r.endContainer,r.endOffset); after=post.toString(); post.deleteContents(); }
@@ -1088,7 +1101,8 @@ function qeBind(){ const box=$('sheetbox'), sx=ev=>{ const el=ev.target&&ev.targ
   box.addEventListener('mousedown',ev=>{ const b=ev.target.closest&&ev.target.closest('#pf .sxb'); if(b) ev.preventDefault(); });
   box.addEventListener('click',ev=>{
     if(ev.target.closest&&ev.target.closest('#qeDcol')){ DC_ON=!DC_ON; render(); return; }
-    if(ev.target.closest&&ev.target.closest('#qeReset')){ const st=qeStore(); st.ed={}; st.ex={}; QE[S.tab==='sale'?'sale':'rent'].px={}; QE[S.tab==='sale'?'sale':'rent'].dx={}; QE[S.tab==='sale'?'sale':'rent'].qx={}; H.src=''; render(); return; }
+    { const xd=ev.target.closest&&ev.target.closest('[data-xd]'); if(xd){ const t=S.tab==='sale'?'sale':'rent', a=QE[t].xr||[]; a.splice(+xd.dataset.xd,1); H.src=''; histCommit(); render(); return; } }
+    if(ev.target.closest&&ev.target.closest('#qeReset')){ const st=qeStore(); st.ed={}; st.ex={}; QE[S.tab==='sale'?'sale':'rent'].xr=[]; QE[S.tab==='sale'?'sale':'rent'].px={}; QE[S.tab==='sale'?'sale':'rent'].dx={}; QE[S.tab==='sale'?'sale':'rent'].qx={}; H.src=''; render(); return; }
     const b=ev.target.closest&&ev.target.closest('#pf .sxb'); if(!b) return; ev.preventDefault(); const st=qeStore();
     if(b.dataset.dr){ const t=S.tab==='sale'?'sale':'rent'; if(b.dataset.dr==='unit') $(t==='rent'?'discP':'discSP').value=''; else if(b.dataset.dr==='trip'||b.dataset.dr==='tripB') $('tDiscP').value=''; else if(QE[t].dx) delete QE[t].dx[b.dataset.dr]; }
     else if(b.dataset.qr){ const t=S.tab==='sale'?'sale':'rent'; if(QE[t].qx) delete QE[t].qx[b.dataset.qr]; }
@@ -1127,7 +1141,7 @@ function docHTML(L,type){
     <p style="${P0(9.5,'margin:4pt 0')}">${V.plain('intro',q.intro).map(esc).join('<br>')}</p>
     <table style="width:${W}pt;border-collapse:collapse" width="${Math.round(W*4/3)}">${cg(cw)}<tr>${hd.map((h,k)=>`<td style="${td(k,'text-align:center;background-color:#f2f2f2;')}"><b>${h}</b></td>`).join('')}</tr>
       ${rows}${qNotes(type,lang,r).map(t=>`<tr>${cw.map((w,k)=>`<td style="${td(k)}">${k===2?esc(t):''}</td>`).join('')}</tr>`).join('')}<tr>${cw.map((w,k)=>`<td style="${td(k)}">${k===2?V.plain('other',q.other).map(esc).join('<br>'):''}</td>`).join('')}</tr>
-      <tr><td colspan="${nC-2}" rowspan="3" style="${cell(sumW,'font-size:9pt;')}"><b>${q.note}</b> ${rent&&S.co==='ecos'?`<span style="color:#c00">${esc(RMK_DMG[lang]||RMK_DMG.th)}</span><br>`:''}${remark.map(esc).join('<br>')}</td>${sum(q.sub,fmt2(r.sub))}</tr>
+      <tr><td colspan="${nC-2}" rowspan="3" style="${cell(sumW,'font-size:9pt;')}"><b>${q.note}</b> ${rent&&S.co==='ecos'?V.plain('rmkDmg',RMK_DMG[lang]||RMK_DMG.th).map(t=>`<span style="color:#c00">${esc(t)}</span>`).join('<br>')+'<br>':''}${remark.flatMap((t,j)=>V.plain('rmk'+j,t)).map(esc).join('<br>')}</td>${sum(q.sub,fmt2(r.sub))}</tr>
       <tr>${sum(q.vat,fmt2(r.vat))}</tr><tr>${sum(q.total,fmt2(r.total),1)}</tr></table>
     <table style="width:${W}pt;border-collapse:collapse;margin-top:6pt"><tr><td style="${cell(255)}">${left}</td>
       <td style="${cell(255)}"><p style="${P0(8.5,'margin-top:4pt')}"><b><u>${esc(V.tx('tt',T2.title))}</u></b></p><p style="${P0(8.5)}">${T2.items.flatMap((s0,i)=>V.plain('ti:'+i,s0)).map((t,i)=>`${i+1}. ${esc(t)}`).join('<br>')}</p></td></tr></table>
@@ -3743,7 +3757,10 @@ function calcQ(L,type,lang){ const r0=calc(L,type,lang);
     if(type==='rent'){ const sl=rows.filter(x=>(x.k||x.k0)==='sleep'); if(sl.length>1){ const t=sl.reduce((a,x)=>a+x.q,0), f={...sl[0],q:t,k:null,k0:'sleep',fixed:1,d:[lang==='ja'?sl[0].d[0]:'หมอนรองตู้ ขนาด 10 cm.( จำนวน 6 ก้อน ต่อตู้ )']}; rows=rows.filter(x=>!sl.includes(x)); rows.push(f); } }
     const nt=rows.length; { const tq=+($('tQty').value||0); r0.rows.filter(x=>x.k==='trip'||x.k==='tripB').forEach(x=>rows.push({...x,q:tq>0?tq:loads*(x.rt?2:1)})); }
     rows.push(...tail); qDiscRows(rows,lang); }
-  rows.forEach(x=>{ x.a=x.q*(x.p-(x.dc||0))*(x.m||1); });
+  if(QE[type]&&QE[type].xr&&!qeTyping()) QE[type].xr=QE[type].xr.filter(e=>e.d||e.c||e.q!==''||e.p!==''||e.a!=='');   // a row emptied out is gone
+  { const xr=(QE[type]&&QE[type].xr)||[], at=rows.findIndex(x=>x.neg), add=xr.map((e,i)=>({k:null, xr:i, fixed:1, n:e.n, code:e.c, d:[e.d], q:e.q===''?0:+e.q, u:'unit', ut:e.u, p:e.p===''?0:+e.p, m:type==='rent'&&e.m!==''?+e.m:0, aOv:e.a===''?null:+e.a, qs:e.q, ps:e.p}));
+    rows.splice(at<0?rows.length:at,0,...add); }
+  rows.forEach(x=>{ x.a=x.aOv!=null?x.aOv:x.q*(x.p-(x.dc||0))*(x.m||1); });
   const sub=rows.reduce((t,x)=>t+x.a,0), vat=Math.round(sub*7)/100, total=sub+vat, monthly=rows.filter(x=>x.m).reduce((t,x)=>t+x.q*(x.p-(x.dc||0)),0);
   return {rows,sub,vat,total,monthly}; }
 function libApplyData(data,id,withCust,skImg){
