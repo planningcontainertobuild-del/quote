@@ -2833,10 +2833,10 @@ function wcuSVG(e,L,ox,oy,k,o,mode){
     else part('k'+i, R2(F(kL-45,PT),F(kL+45,PT+65),`fill="#e6e6e6" ${LW1}`)+Ci(F(kL,PT+105),Math.max(o.min*.3,28*k),`fill="#fff" ${LW1}`)+pill(F(kL,PT+300),F(kL,PT+133),'ส2'), F(kL,PT+105), 140*k);
     if(g.sq==='S'&&g.tank){ out.push(tap(g.D*0.62,'ส4')); const t=140; out.push(R2(F(xr-95,t-70),F(xr,t+70),`fill="#fff" ${LW1}`)+pill(F(xr-260,t),F(xr-95,t),'ส3')); }   // tissue high on the right wall near the back, its tag above the pan
     else if(!g.cab||g.sq==='W') part('m'+i, R2(F(kR-80,PT),F(kR+80,PT+95),`fill="#fff" ${LW1}`)+Ci(F(kR,PT+48),Math.max(o.min*.3,30*k),`fill="none" ${LW1}`)+pill(F(kR,PT+300),F(kR,PT+95),'ส3'), F(kR,PT+48), 140*k);
-    const dc=Array.isArray(BP['r'+i])?[bathCl(+BP['r'+i][0]||0,st.a+80,st.b-80),bathCl(+BP['r'+i][1]||0,80,(g.cab?g.D:g.bd)-80)]:g.sq?[st.b-120,g.D*0.56]:(g.wt==='B'||g.wt==='A')&&!g.cab?[st.b-75,170]:g.cab&&g.n>1?[i<g.n/2?st.b-150:st.a+150,PT+480]:[e.h?st.a+190:st.b-190,g.bd-PT-210], p=Q(dc[0],dc[1]), r=Math.max(o.min*.75,62*k), d=r*.62;   // floor drain, front corner away from the door
+    const dc=Array.isArray(BP['r'+i])?[bathCl(+BP['r'+i][0]||0,st.a+80,st.b-80),bathCl(+BP['r'+i][1]||0,80,(g.cab?g.D:g.bd)-80)]:g.sq?[st.b-120,g.D*0.56]:!g.cab?[st.b-75,170]:g.cab&&g.n>1?[i<g.n/2?st.b-150:st.a+150,PT+480]:[e.h?st.a+190:st.b-190,g.bd-PT-210], p=Q(dc[0],dc[1]), r=Math.max(o.min*.75,62*k), d=r*.62;   // floor drain, front corner away from the door
     part('r'+i, Ci(dc,r,`fill="#fff" ${LW1}`)+Ci(dc,r*.55,'fill="#444" stroke="none"')+`<path d="M${f(p[0]-d)} ${f(p[1])}H${f(p[0]+d)}M${f(p[0])} ${f(p[1]-d)}V${f(p[1]+d)}" stroke="#fff" stroke-width="${f(Math.max(o.ln*.9,14*k))}"/>`, dc, 130*k); });
   // WT type B (company standard drawing, user 2026-12-09): more floor drains — in the front corners of the stalls and in the aisle by the partitions
-  if(san&&(g.wt==='B'||g.wt==='A')&&!g.cab&&g.n>=2){   // and type A (user 2026-12-09)
+  if(san&&!g.cab&&g.n>=2){   // types A, B and C   // and type A (user 2026-12-09)
  const r=Math.max(o.min*.75,62*k), dd=r*.62, fr=g.bd-PT-100, ai=g.bd+90, pts=[];
     sts.forEach((st,i)=>pts.push([i===g.n-1&&g.n>2?st.a+100:st.b-100, fr]));
     for(let i=1;i<g.n;i++){ const x=i*g.sw; if(i===1) pts.push([x-80,ai]); else pts.push([x-80,ai],[x+80,ai]); }
