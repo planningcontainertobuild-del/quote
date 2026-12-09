@@ -4337,6 +4337,7 @@ if(!CLD()&&location.protocol==='https:'){
   const add=(tag,a)=>{ const e=document.createElement(tag); Object.keys(a).forEach(k=>e.setAttribute(k,a[k])); document.head.appendChild(e); };
   add('link',{rel:'manifest',href:'manifest.webmanifest'}); add('meta',{name:'theme-color',content:'#13612e'});
   add('link',{rel:'apple-touch-icon',href:'icons/icon-192.png'}); add('link',{rel:'icon',href:'icons/icon-192.png'});
-  if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+  /* no offline worker on the web version (sw.js is not published): drop any old one so a stale copy never keeps the page from loading (2026-12-09) */
+  if('serviceWorker' in navigator&&navigator.serviceWorker.getRegistrations) navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister())).catch(()=>{});
   window.addEventListener('appinstalled',()=>{ MOB.inst=null; save('ecosMobPref','mob'); if($('mSet').open) mSetPaint(); });
 }
