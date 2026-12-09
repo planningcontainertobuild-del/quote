@@ -374,14 +374,14 @@ function drawingSVG(L, lang, img){
       // the left end wall of the row: doors and windows placed on the left wall of the first unit of each floor
       const opsSide=(fl,fz)=>eqVisible(L).filter(e=>OPD[e.t]&&e.f===fl&&e.k===0).forEach(e=>{ const p=eqPlace(e,L); if(p.w!=='L') return; const D=opSpec(e), top=fz+D.sill+D.h;
         rect(X(p.y-D.w/2),Z(top),D.w/s,D.h/s,e.t==='door'?.2:.18); if(D.k==='slide'||D.k==='dswing') line(X(p.y),Z(top),X(p.y),Z(top-D.h),.12); });
-      if(L.sq) elvKT(ctxS,{a0:0,w:L.uy,z0:BI.h,z1:f1+L.H+ROOF,view:'S'}); else elvFace(ctxS,{a0:0,w:L.uy,zb:f1,H:L.H,items:elvItems(L,1,0,'L',v=>v,false),pockets:FKs,wt:!!L.wt&&!L.cab,wta:L.wtt==='A',base:true,wtag:true,code:SCs});
+      if(L.sq) elvKT(ctxS,{a0:0,w:L.uy,z0:BI.h,z1:f1+L.H+ROOF,view:'S'}); else elvFace(ctxS,{a0:0,w:L.uy,zb:f1,H:L.H,items:elvItems(L,1,0,'L',v=>v,false),pockets:FKs,side:1,wt:!!L.wt&&!L.cab,wta:L.wtt==='A',base:true,wtag:true,code:SCs});
       if(L.ct){ const corr=(X,Z,a0,w,zb,H)=>{ const n=Math.max(2,Math.round(w/280)); for(let j=1;j<n;j++){ const xx=X(a0+w*j/n); line(xx,Z(zb+30),xx,Z(zb+H-30),.07); } };   // a storage container: corrugated walls
         corr(X,Z,0,L.uy,f1,L.H);
         var ctSE=()=>{         if(dualSE){ const a1=L.uy+1500, m=a1+L.uy/2; line(X(m),Z(f1),X(m),Z(f1+L.H),.25);   // cargo doors at the right end: two leaves, lock bars and handles
           [0.17,0.38,0.62,0.83].forEach(f=>{ const xx=X(a1+L.uy*f); line(xx,Z(f1+60),xx,Z(f1+L.H-60),.18); line(xx,Z(f1+950),xx+(f<.5?-1:1)*120/s*(f===0.17||f===0.83?1:-1),Z(f1+950),.18); });
           [0.12,0.5,0.88].forEach(f=>{ [a1+60,a1+L.uy-60].forEach(xh=>rect(X(xh)-.4,Z(f1+L.H*f+60),.8,120/s,.12,'#999')); }); } }; }
       if(dualSE){ const a1=L.uy+1500;   // the right end, seen from the right: back and front swap sides
-        if(L.sq) elvKT(ctxS,{a0:a1,w:L.uy,z0:BI.h,z1:f1+L.H+ROOF,view:'S'}); else elvFace(ctxS,{a0:a1,w:L.uy,zb:f1,H:L.H,items:elvItems(L,1,L.n1-1,'R',v=>a1+L.uy-v,true),pockets:FKs,wt:!!L.wt&&!L.cab,wta:L.wtt==='A',base:true,wtag:true,code:SCs});
+        if(L.sq) elvKT(ctxS,{a0:a1,w:L.uy,z0:BI.h,z1:f1+L.H+ROOF,view:'S'}); else elvFace(ctxS,{a0:a1,w:L.uy,zb:f1,H:L.H,items:elvItems(L,1,L.n1-1,'R',v=>a1+L.uy-v,true),pockets:FKs,side:1,wt:!!L.wt&&!L.cab,wta:L.wtt==='A',base:true,wtag:true,code:SCs});
         dimH(X(a1),X(a1+L.uy),Z(0)+5,mm(L.uy)); text(X(L.uy/2),Z(0)+9.6,t.sL,2,'middle'); text(X(a1+L.uy/2),Z(0)+9.6,t.sR,2,'middle'); }
       if(L.ct) ctSE();
       if(two){
@@ -1835,7 +1835,7 @@ function elvFace(c,f){
   if(ELV_NOLUG&&f.base){}   // KO: no lifting lugs (user 2026-12-03)
   else if(f.base||f.wt) [a0,a0+w-150].forEach(x=>{ R(x,top+150,150,150,.25,'#fff'); Cc(x+75,top+75,40,.2); });
   else [a0+15,a0+w-135].forEach(x=>{ R(x,top-15,120,120,.18,'#fff'); Cc(x+60,top-75,36,.15); });
-  if(f.base&&((f.pockets&&w>4000)||f.wt)){ const d=w>4000?510:405, pw=w>4000?360:210; [-1,1].forEach(sg=>R(a0+w/2+sg*d-pw/2,zf+RBh/2+45,pw,90,.25,'#fff')); }
+  if(f.base&&((f.pockets&&w>4000)||(f.wt&&!f.side))){ /* toilet unit: forklift pockets in the front and rear rails only, none at the ends (user 2026-12-09) */ const d=w>4000?510:405, pw=w>4000?360:210; [-1,1].forEach(sg=>R(a0+w/2+sg*d-pw/2,zf+RBh/2+45,pw,90,.25,'#fff')); }
   else if(f.pockets&&w>4000) [-1,1].forEach(sg=>R(a0+w/2+sg*1000-180,zb+130,360,90,.2,'#fff'));
   if(f.inLab){ const xi=a0+w-PO-60, col='#c62828', zA=FL, zB=top-TB;   // the inside clear height, in red
     Ln(xi,zA,xi,zB,.25,col); [[zA,1],[zB,-1]].forEach(([z,d])=>P.push(`<path d="M${q(X(xi)-.8)} ${q(Z(z)-d*1.6)} L${q(X(xi))} ${q(Z(z))} L${q(X(xi)+.8)} ${q(Z(z)-d*1.6)}" fill="${col}" stroke="none"/>`));
