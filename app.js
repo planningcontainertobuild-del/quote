@@ -308,7 +308,7 @@ function drawingSVG(L, lang, img, opt){
       const mine=eqVisible(L).filter(e=>e.f===fl&&!OPD[e.t]&&!ROOMT[e.t]&&(!v.san||e.t==='av'||SAN[e.t])&&!(v.pe&&SAN[e.t])), bathF=eqVisible(L).filter(e=>e.f===fl&&e.t==='bath');
       if(mine.length||bathF.length){
         const kq=L.wt||L.gb?Math.min(1/s,1/90):Math.max(1/s,1/250), ts=Math.max(1.1,250*kq);
-        [...mine].sort((a,b)=>eqZ(a)-eqZ(b)).forEach(e=>{ const p=eqPlace(e,L), x0=(fl===1?e.k:first2+e.k)*L.ux; parts.push(`<g transform="translate(${X(x0+p.x).toFixed(2)} ${Y(p.y).toFixed(2)})">${eqSym(e.t,p.w,eqHoriz(e,L),SAN[e.t]?1/s:kq,ts,e.lf,e.cl,1/s)}</g>`); });
+        [...mine].sort((a,b)=>eqZ(a)-eqZ(b)).forEach(e=>{ const p=eqPlace(e,L), x0=(fl===1?e.k:first2+e.k)*L.ux; parts.push(`<g transform="translate(${X(x0+p.x).toFixed(2)} ${Y(p.y).toFixed(2)})">${eqSym(e.t,p.w,eqHoriz(e,L),SAN[e.t]?1/s:kq,ts,e.lf,e.cl,1/s,e.tg)}</g>`); });
         let lx=cx+3; const ly=cy+5;
         (L.wt?[]:LEG_ORDER).forEach(tp=>{ const n=mine.filter(e=>e.t===tp).length; if(!n) return; const str=`${EQ_CODE[tp]} ${(EQ_L[lang]||EQ_L.en)[tp]} ×${n}`;
           parts.push(`<g transform="translate(${(lx+2.2).toFixed(2)} ${(ly-(tp==='light'?0.75:1.3)).toFixed(2)})">${eqSym(tp,'B',true,0.0036,0)}</g>`);
@@ -540,7 +540,7 @@ function drawingSVGFree(L, lang, img, opt){ const PO=!!(opt&&opt.plans);
       parts.push(`<g transform="translate(${X(u.x0+p.x).toFixed(2)} ${Y(u.y0+p.y).toFixed(2)})">${opSym(e,p.w,1/s,OP_DRW)}</g>`); opCodeTxt(parts,SCm.get(e.id),p.w,X,Y,u.x0+p.x,u.y0+p.y,opOut(e),e); });
     const mine=vis.filter(e=>!OPD[e.t]&&!ROOMT[e.t]), bathF=vis.filter(e=>e.t==='bath');
     if(mine.length||bathF.length){ const kq=Math.max(1/s,1/250), ts=Math.max(1.1,250*kq);
-      mine.forEach(e=>{ const u=U_(e.k); if(!u) return; const p=eqPlace(e,L); parts.push(`<g transform="translate(${X(u.x0+p.x).toFixed(2)} ${Y(u.y0+p.y).toFixed(2)})">${eqSym(e.t,p.w,eqHoriz(e,L),SAN[e.t]?1/s:kq,ts,e.lf,e.cl,1/s)}</g>`); });
+      mine.forEach(e=>{ const u=U_(e.k); if(!u) return; const p=eqPlace(e,L); parts.push(`<g transform="translate(${X(u.x0+p.x).toFixed(2)} ${Y(u.y0+p.y).toFixed(2)})">${eqSym(e.t,p.w,eqHoriz(e,L),SAN[e.t]?1/s:kq,ts,e.lf,e.cl,1/s,e.tg)}</g>`); });
       let lx=cx+3; const ly=cy+5;
       LEG_ORDER.forEach(tp=>{ const n=mine.filter(e=>e.t===tp).length; if(!n) return; const str=`${EQ_CODE[tp]} ${(EQ_L[lang]||EQ_L.en)[tp]} ×${n}`;
         parts.push(`<g transform="translate(${(lx+2.2).toFixed(2)} ${(ly-(tp==='light'?0.75:1.3)).toFixed(2)})">${eqSym(tp,'B',true,0.0036,0)}</g>`);
@@ -2110,8 +2110,8 @@ const CAB_EL=(ux,uy)=>ux>1500?[['light',.25,.5,1],['light',.75,.5,1],['sw',0,.8]
   :[['light',.5,.5],['sw',0,.8],['vent',1,.35],['pp',.5,0]];
 const WTA_EL=(ux,uy,shL,shR)=>[['vent',.14,0],['vent',.66,0],['db',.88,0],['pp',.88,0],['light',.26,.38,1],['light',.65,.71],shL?['sw',.31,1]:['sw',0,.9],shR?['sw',.93,1]:['sw',1,.9],['av',.1,1],['av',.9,1]];   // AV beside the doors so their tags clear the door codes
 const WTB_EL=(ux,uy,shL,shR)=>[['vent',.5,0],['db',.88,0],['pp',.88,0],['light',.42,.7],shL?['sw',.5,1]:['sw',0,.9]];   // no front grille on WT-B (user 2026-12-03)
-const KTS_EL=(ux,uy)=>[['db',.25,0],['pp',.25,0],['bulb',0,.3],['sw',.08,1],['av',0,.5],['av',1,.5]];   // KT squat, company standard (user 2026-12-09): BK + PP top left, N below them on the left wall, S by the door
-const KTW_EL=(ux,uy)=>[['db',.25,0],['pp',.25,0],['bulb',0,.45],['sw',.08,1],['av',0,.72],['av',1,.5]];   // KT with WC: the same, N lower to clear ส2
+const KTS_EL=(ux,uy)=>[['db',.25,0],['pp',.25,0],['bulb',.25,0,0,0,0,330],['sw',.08,1],['av',0,.5],['av',1,.5]];   // KT squat, company standard (user 2026-12-09): BK + PP top left, N below them on the left wall, S by the door
+const KTW_EL=(ux,uy)=>[['db',.25,0],['pp',.25,0],['bulb',.25,0,0,0,0,330],['sw',.08,1],['av',0,.5],['av',1,.5]];   // N at the breaker box (the bulb sits on top of it), its tag below BK (user 2026-12-09)   // KT with WC: the same, N lower to clear ส2
 const KT_EL=(ux,uy)=>[['bulb',.2,0],['sw',.45,0],['pp',.62,0],['av',0,.5],['av',1,.5]];
 const TW_EL=(ux,uy)=>[['db',.074,0],['pp',.074,0],['vent',.27,0],['vent',.74,0],['av',0,.7],['av',1,.7],['sw',.045,1],['sw',.955,1],['light',.255,.465,1,1],['light',.766,.47,1,0],['xtp',.39,0],['xtp',.907,0]];   // TW standard as set by the user (2026-12-09): a tube light in each stall, S in the front corners, ส3 on the back wall
 /* guard box (company sheet): counter A along the back wall, the orbit fan in the middle, one light N, switch S, outlet P and breaker BK on one side wall
@@ -2133,7 +2133,7 @@ function eqEnsure(L){
     else EQ.push({std:1,id:eqSeq++,t:'win',f,k,fx:0,fy:0,h:0,d:'winF'});
     if(L.model==='C-House') EQ.push({std:1,id:eqSeq++,t:'win',f,k,fx:1,fy:.5,h:0,d:'chE'});
     if(L.gb) EQ.push({std:1,id:eqSeq++,t:'win',f,k,fx:0,fy:0,h:0,d:'gwL'},{std:1,id:eqSeq++,t:'win',f,k,fx:0,fy:0,h:0,d:'gwR'});   // a guard box: windows on the back and both sides
-    elSet(L)(L.ux,uy,...sh(f,k)).forEach((q,i)=>EQ.push({std:1,id:eqSeq++,t:q[0],f,k,fx:q[1],fy:q[2],h:0,r:q[3]?1:0,lf:q[4]?1:0,cl:q[5]||undefined,d:'e'+i})); } });
+    elSet(L)(L.ux,uy,...sh(f,k)).forEach((q,i)=>EQ.push({std:1,id:eqSeq++,t:q[0],f,k,fx:q[1],fy:q[2],h:0,r:q[3]?1:0,lf:q[4]?1:0,cl:q[5]||undefined,tg:q[6]||0,d:'e'+i})); } });
   // the 2-room house: a partition in the middle, the second room's door, window and switch (standard items, not charged)
   if(L.two){ [[1,L.n1],[2,L.n2]].forEach(([f,n])=>{ for(let k=0;k<n;k++){ const has=d=>EQ.some(e=>e.f===f&&e.k===k&&e.d===d);
       if(!has('r2wall')) EQ.push({std:1,id:eqSeq++,t:'wall',f,k,fx:.5,fy:.5,h:0,r:0,dty:'',sd:0,d:'r2wall'});
@@ -2146,7 +2146,7 @@ function eqEnsure(L){
   // standard items follow the standard place (also when the direction changes) until someone moves them
   EQ.forEach(e=>{ if(!e.d) return;
     if(String(e.d).startsWith('r2')){ const q={r2wall:[.5,.5],r2door:[.625,1],r2win:[.86,1],r2sw:[.54,0]}[e.d]; if(q){ e.fx=q[0]; e.fy=q[1]; } if(e.d==='r2door') e.ty='D1'; if(e.d==='r2win') e.ty='W2'; return; }   // a W1 does not fit beside the door in a 3 m room
-    if(e.d[0]==='e'){ const q=elSet(L)(L.ux,uy,...sh(e.f,e.k))[+e.d.slice(1)]; if(q&&q[0]===e.t){ e.fx=q[1]; e.fy=q[2]; e.r=q[3]?1:0; if(q[5]) e.cl=q[5]; if(L.two&&e.t==='light') e.fx=e.fx<.5?.25:.75; } return; }   // 2 rooms: one light in each
+    if(e.d[0]==='e'){ const q=elSet(L)(L.ux,uy,...sh(e.f,e.k))[+e.d.slice(1)]; if(q&&q[0]===e.t){ e.fx=q[1]; e.fy=q[2]; e.r=q[3]?1:0; if(q[5]) e.cl=q[5]; e.tg=q[6]||0; if(L.two&&e.t==='light') e.fx=e.fx<.5?.25:.75; } return; }   // 2 rooms: one light in each
     if(L.gb){ const g=GM[L.model]; if(e.d==='door'){ e.fx=g.dx/L.ux; e.fy=1; e.ty='D1'; if(g.dw){ e.zw=g.dw; e.zt='D1'; } else delete e.zw; } else if(e.d==='winF'){ e.fx=.5; e.fy=0; e.ty=g.wb; } else if(e.d==='gwL'||e.d==='gwR'){ e.fx=e.d==='gwL'?0:1; e.fy=g.wy; e.ty=g.ws; } return; }
     if(L.bh){ const b=BM[L.model]||BM.BH; if(e.d==='door'){ e.fx=b.door/L.ux; e.fy=1; e.ty='D1'; if(b.dw){ e.zw=b.dw; e.zt='D1'; } else delete e.zw; } else if(e.d==='winF'){ e.fx=b.win/L.ux; e.fy=1; e.ty='W1'; if(b.ww){ e.zw=b.ww; e.zt='W1'; } else delete e.zw; } return; }   // KO: its D1 and W1 are narrower (0.80 and 1.60 m, CTB drawing)
     if(L.model==='C-House'){ if(e.d==='door'){ e.fx=3250/L.ux; e.fy=1; e.ty='CHD'; e.h=1; } else if(e.d==='winF'){ e.fx=1250/L.ux; e.fy=1; e.ty='CHW'; } else if(e.d==='chE'){ e.fx=1; e.fy=.5; e.ty='CHW'; } return; }   // CH photos 2026-12-01
@@ -2223,7 +2223,7 @@ const labOut=e=>!!EQ_WALL[e.t]&&!OPD[e.t]&&!SAN[e.t]&&((e.t==='pp'||e.t==='cdu'|
 const EQ_CODE={fan:'FN',counter:'A',ac:'AC',cdu:'CDU',vent:'EF',light:'N',bulb:'N',sw:'S',outlet:'P',db:'BK',pp:'PP',av:'AV',xwc:'ส1',xsq:'ส1',xsp:'ส2',xtp:'ส3',xbs:'ส4',xur:'ส5'};
 const EL_C='#7a3fc0';
 const EQ_COL={fan:'#0f6b62',counter:'#8a5a2b',ac:'#1d5fbf',cdu:'#3a5f8a',vent:'#0f6b62',light:'#a87400',bulb:'#a87400',sw:'#6a3fb5',outlet:'#c0262d',db:'#2b2f33',pp:'#2a63c9',av:'#2e9e4f'};
-function eqSym(t,w,horiz,k,ts,lf,cl,rk){
+function eqSym(t,w,horiz,k,ts,lf,cl,rk,tg){
   const C=SAN[t]?'#333':EQ_COL[t]||EL_C;   // each kind keeps its own colour (user 2026-11-19), shapes as on the company drawing
   const n=v=>(v*k).toFixed(3), sw=v=>`stroke-width="${n(v)}"`;
   // the letter in a small box, upright, at (x, y) in output units
@@ -2267,8 +2267,10 @@ function eqSym(t,w,horiz,k,ts,lf,cl,rk){
   else if(t==='av'){ body=`<rect x="${n(-250)}" y="${n(-45)}" width="${n(500)}" height="${n(90)}" fill="#dff3e4" stroke="${C}" ${sw(22)}/><path d="M${n(-165)} ${n(-45)}V${n(45)}M0 ${n(-45)}V${n(45)}M${n(165)} ${n(-45)}V${n(45)}" stroke="${C}" ${sw(12)}/>`; ly=-520; }   // grille in the wall, tag outside
   else if(t==='pp'){ body=`<rect x="${n(-110)}" y="${n(-250)}" width="${n(220)}" height="${n(200)}" fill="#fff" stroke="${C}" ${sw(22)}/><path d="M${n(-55)} ${n(-250)}V${n(-350)}M${n(55)} ${n(-250)}V${n(-350)}" stroke="${C}" ${sw(26)}/>`; ly=-560; }   // outside the wall
   if(lf) ly=(t==='pp'||t==='cdu'||t==='av')?330:-380;   // tag moved to the other side of the wall
+  let lead='';
+  if(tg&&ts){ const y0=ly; ly+=tg*(ly<0?-1:1); lead=`<path d="M0 ${n(y0>0?320:-320)}V${n(ly-(ly>0?1:-1)*ts*0.75*0.66/k)}" stroke="${C}" ${sw(14)} stroke-dasharray="${n(40)} ${n(30)}"/>`; }   // the same spot as another item (N above BK): its tag further out, a leader to it (user 2026-12-09)
   const rot={B:0,R:90,F:180,L:270}[w]||0, a=rot*Math.PI/180, tx=-Math.sin(a)*ly*k, ty=Math.cos(a)*ly*k;
-  return `<g transform="rotate(${rot})">${body}</g>`+lab(tx,ty);
+  return `<g transform="rotate(${rot})">${body}${lead}</g>`+lab(tx,ty);
 }
 /* a door or window in plan at the origin, turned to its wall: a gap in the wall, then the window (3 lines; a glass box in the editor)
    or the door leaf with its swing (opening inward, hinge at the +along end unless h). k = output units per mm, o = line widths in output units */
@@ -2314,7 +2316,7 @@ function eqItemInner(e,L,p){
   if(e.t==='counter'){ const rot={B:0,R:90,F:180,L:270}[p.w]||0, Lc=e.cl||1000;
     return `<g transform="rotate(${rot})"><rect class="hl" x="${-Lc/2}" y="-60" width="${Lc}" height="570" fill="#000" fill-opacity="0"/></g>${eqSym('counter',p.w,true,sk,250*sk,0,Lc,1)}`; }
   let cx=0, cy=0; if(p.w){ const a={B:0,R:90,F:180,L:270}[p.w]*Math.PI/180, d0=(SAN[e.t]?(e.t==='xdr'?0:250):e.t==='pp'?-260:e.t==='cdu'?-180:e.t==='vent'||e.t==='av'?0:170)*sk; cx=-Math.sin(a)*d0; cy=Math.cos(a)*d0; }
-  return `<circle class="hl" cx="${cx.toFixed(0)}" cy="${cy.toFixed(0)}" r="${((e.t==='light'?520:e.t==='cdu'?440:SAN[e.t]?(e.t==='xdr'?150:e.t==='xwc'||e.t==='xsq'?420:300):360)*sk).toFixed(0)}" fill="#000" fill-opacity="0"/>${eqSym(e.t,p.w,eqHoriz(e,L),sk,tsz,e.lf)}`;
+  return `<circle class="hl" cx="${cx.toFixed(0)}" cy="${cy.toFixed(0)}" r="${((e.t==='light'?520:e.t==='cdu'?440:SAN[e.t]?(e.t==='xdr'?150:e.t==='xwc'||e.t==='xsq'?420:300):360)*sk).toFixed(0)}" fill="#000" fill-opacity="0"/>${eqSym(e.t,p.w,eqHoriz(e,L),sk,tsz,e.lf,undefined,undefined,e.tg)}`;
 }
 const eqZ=e=>e.t==='light'||e.t==='bulb'?2:e.t==='db'||e.t==='pp'?0:1;   // lights drawn over the breaker, so N stays visible (user 2026-12-09)
 function eqItemSVG(e,L){ const {x0,y0}=eqUnitXY(e.f,e.k,L), p=eqPlace(e,L);
@@ -2772,7 +2774,7 @@ function bathQuoteRows(L,lang,pSale){ const p=pSale!=null?pSale:(+P.oBath||0); i
    spray ส2 on its left, paper holder ส3 on its right, a floor drain; 55 mm panels between the stalls and across their front with a door D4 per stall
    opening out — and m wash basins ส4 on the opposite wall; floor tag F. The wall: back (fy < .5) or front; r = a side wall (fx < .5 = left).
    bd = stall depth; h = each door at the other end of its stall; g = sign MAN / WOMAN (electrical plan); bp = basins, F and sign moved by hand. ---------- */
-const WCU_PARTS=['b0','b1','b2','b3','p0','p1','p2','p3','f1','f2','gl','g2','sp'];
+const WCU_PARTS=['b0','b1','b2','b3','p0','p1','p2','p3','f1','f2','gl','g2','sp',...[0,1,2,3,4,5].flatMap(i=>['w'+i,'k'+i,'m'+i,'r'+i])];   // + the stall fittings moved by hand
 const WCU_ED={ln:12,col:'#2f3a33',fill:'#fbe5d8',min:0,edit:true}, WCU_DRW={ln:.15,col:'#111',min:.75,tag:true};
 const WCU_IC=`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="18" fill="#fbe5d8" stroke="#17201a" stroke-width="1.4"/><path d="M8.7 3v8M15.3 3v8M2 11h2.6M7.4 11h3.4M13.2 11h3.4M19 11h3" stroke="#17201a" stroke-width="1.6"/><ellipse cx="5.4" cy="6.6" rx="1.4" ry="1.8" fill="#fff" stroke="#17201a" stroke-width=".9"/><ellipse cx="12" cy="6.6" rx="1.4" ry="1.8" fill="#fff" stroke="#17201a" stroke-width=".9"/><ellipse cx="18.6" cy="6.6" rx="1.4" ry="1.8" fill="#fff" stroke="#17201a" stroke-width=".9"/><ellipse cx="9.5" cy="18.3" rx="2" ry="1.3" fill="#fff" stroke="#17201a" stroke-width=".9"/><ellipse cx="15.5" cy="18.3" rx="2" ry="1.3" fill="#fff" stroke="#17201a" stroke-width=".9"/></svg>`;
 /* s = along the wall, t = away from it; P: (s, t) -> unit mm, inv: unit mm -> (s, t) */
@@ -3788,7 +3790,7 @@ function designBody(noMulti){
   const jn={}; jointKeys(L).forEach(key=>{ const v=JN[key]; if(v) jn[key]=v; });
   return { lay:{frame:S.frame, wall:S.wall, base:S.base, blk:S.blk, model:$('model').value, h:num('h',0), dir:S.dir, joint:S.joint, jn, n1:L.n1, n2:L.n2, ac:Math.round(num('ac',0)), stair:S.stair, months:L.months, km:L.km, rev:Math.round(num('rev',0)), co:S.co, mode:S.mode, free:S.mode==='free'?JSON.parse(JSON.stringify(FREE)):null, sk:SK.tok?{tok:SK.tok, x:SKP.x, y:SKP.y, w:SKP.w, rot:SKP.rot, op:SKP.op, on:SKP.on}:null},
     cust:Object.fromEntries(CUST_IDS.map(id=>[id,$(id).value])),
-    eq:eqVisible(L).map(e=>({t:e.t, f:e.f, k:e.k, fx:+e.fx.toFixed(4), fy:+e.fy.toFixed(4), h:e.h?1:0, d:e.d||null, std:e.std||e.d?1:0, r:e.r?1:0, ty:e.ty||null, cw:e.cw||null, ch:e.ch||null, cs:e.cs??null, ck:e.ck||null, pm:e.pm||null, pp:e.pp||null, out:e.out?1:0, lf:e.lf?1:0, bw:e.bw||null, bd:e.bd||null, bp:(e.t==='bath'||e.t==='wcu')&&e.bp?e.bp:null, sh:e.sh?1:0, tw:e.tw?1:0, dty:e.dty||null, dc:e.dc??null, sd:e.sd?1:0, n:e.n??null, m:e.m??null, y:e.y??null, sp:e.sp?1:0, g:e.g||'', cl:e.cl||null, btu:e.btu||null})),
+    eq:eqVisible(L).map(e=>({t:e.t, f:e.f, k:e.k, fx:+e.fx.toFixed(4), fy:+e.fy.toFixed(4), h:e.h?1:0, d:e.d||null, std:e.std||e.d?1:0, r:e.r?1:0, ty:e.ty||null, cw:e.cw||null, ch:e.ch||null, cs:e.cs??null, ck:e.ck||null, pm:e.pm||null, pp:e.pp||null, out:e.out?1:0, lf:e.lf?1:0, bw:e.bw||null, bd:e.bd||null, bp:(e.t==='bath'||e.t==='wcu')&&e.bp?e.bp:null, sh:e.sh?1:0, tw:e.tw?1:0, dty:e.dty||null, dc:e.dc??null, sd:e.sd?1:0, n:e.n??null, m:e.m??null, y:e.y??null, sp:e.sp?1:0, g:e.g||'', cl:e.cl||null, btu:e.btu||null, tg:e.tg||null})),
     opn:[...OPN].filter(k=>keys.has(k)), sp:spClean(SP), qe:qeClean(QE),
     quote:{co:S.co, qno:$('qno').value, valid:$('valid').value, remark:$('remark').value, lang:$('lang').value, qtype:QTYPE.v, rep:Object.fromEntries(REP_IDS.map(id=>[id,$(id).value]))},
     ...(!noMulti&&QI.items.length?{multi:{cur:QI.cur, items:QI.items.map(it=>({body:it.body,title:it.title,units:it.units,rows:it.rows}))}}:{}) };   // quotation number, days, remark, rent/sale, salesperson (user 2026-12-03)
@@ -3816,7 +3818,7 @@ function cleanDesign(d){
   const TY=new Set([...OPT,'bath','wall','wcu',...EQT,...SANT]), DS=new Set(['door','doorA2','winF','winB','gwL','gwR','chE','r2wall','r2door','r2win','r2sw','rbath',...[...Array(12)].map((_,i)=>'e'+i)]); let id=1;
   const eq=(Array.isArray(d.eq)?d.eq:[]).slice(0,3000).filter(e=>e&&TY.has(e.t)).map(e=>({id:id++, t:e.t, f:e.f===2?2:1, k:Math.round(clampN(e.k,0,9999,0)), fx:clampN(e.fx,0,1,.5), fy:clampN(e.fy,0,1,.5), h:e.h?1:0, d:DS.has(e.d)?e.d:null, std:e.std?1:0, r:e.r?1:0,
     ty:typeof e.ty==='string'&&OP_TY[e.ty]?e.ty:null, cw:e.cw?Math.round(clampN(e.cw,300,6000,900)):null, ch:e.ch?Math.round(clampN(e.ch,300,3000,2000)):null,
-    cs:e.cs!=null?Math.round(clampN(e.cs,0,2500,1000)):null, ck:['swing','dswing','slide','fix'].includes(e.ck)?e.ck:null, pm:e.pm==='pc'||e.pm==='m2'?e.pm:null, pp:e.pp?Math.round(clampN(e.pp,0,1e7,0)):null, out:e.out?1:0, lf:e.lf?1:0, bw:e.bw?Math.round(clampN(e.bw,900,5400,1200)):null, bd:e.bd?Math.round(clampN(e.bd,900,5700,1400)):null,
+    cs:e.cs!=null?Math.round(clampN(e.cs,0,2500,1000)):null, ck:['swing','dswing','slide','fix'].includes(e.ck)?e.ck:null, pm:e.pm==='pc'||e.pm==='m2'?e.pm:null, pp:e.pp?Math.round(clampN(e.pp,0,1e7,0)):null, out:e.out?1:0, lf:e.lf?1:0, tg:e.tg?Math.round(clampN(e.tg,0,1500,0)):null, bw:e.bw?Math.round(clampN(e.bw,900,5400,1200)):null, bd:e.bd?Math.round(clampN(e.bd,900,5700,1400)):null,
     sh:e.sh?1:0, tw:e.tw?1:0, dty:e.t==='wall'&&(e.dty==='D1'||e.dty==='D4')?e.dty:null, dc:e.dc!=null&&isFinite(+e.dc)?Math.round(clampN(e.dc,0,6000,0)):null, sd:e.sd?1:0,
     bp:(e.t==='bath'||e.t==='wcu')&&e.bp&&typeof e.bp==='object'?Object.fromEntries((e.t==='wcu'?WCU_PARTS:BATH_PARTS).filter(k=>Array.isArray(e.bp[k])&&e.bp[k].length===2&&e.bp[k].every(v=>isFinite(+v))).map(k=>[k,e.bp[k].map(v=>Math.round(clampN(v,0,6000,0)))])):null,
     n:e.t==='wcu'?Math.round(clampN(e.n,1,6,3)):null, m:e.t==='wcu'?Math.round(clampN(e.m,0,4,2)):null, y:e.t==='wcu'?Math.round(clampN(e.y,0,4,0)):null, sp:e.t==='wcu'&&e.sp?1:0, g:e.t==='wcu'&&(e.g==='MAN'||e.g==='WOMAN')?e.g:'', cl:e.t==='counter'?Math.round(clampN(e.cl,300,6000,1000)):undefined, btu:e.t==='ac'&&['18','12','9'].includes(String(e.btu))?String(e.btu):undefined}));
