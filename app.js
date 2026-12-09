@@ -2848,10 +2848,9 @@ function wcuSVG(e,L,ox,oy,k,o,mode){
     pts.forEach(c=>{ const p=Q(c[0],c[1]); out.push(Ci(c,r,`fill="#fff" ${LW1}`)+Ci(c,r*.55,'fill="#444" stroke="none"')+`<path d="M${f(p[0]-dd)} ${f(p[1])}H${f(p[0]+dd)}M${f(p[0])} ${f(p[1]-dd)}V${f(p[1]+dd)}" stroke="#fff" stroke-width="${f(Math.max(o.ln*.9,14*k))}"/>`); }); }
   // panels between the stalls and across their front (gaps for the doors)
   for(let i=1;i<g.n;i++){ const s0=i*g.sw; out.push(R2([s0-PT/2,0],[s0+PT/2,g.bd-PT],PA)); }
-  if(mode==='el') out.push(R2([0,g.bd-PT],[g.len,g.bd],PA));
-  else { let s0=0; sts.forEach(st=>{ if(st.g0>s0+1) out.push(R2([s0,g.bd-PT],[st.g0,g.bd],PA)); s0=st.g1; }); if(g.len>s0+1) out.push(R2([s0,g.bd-PT],[g.len,g.bd],PA)); }
+  { /* the doors on the electrical plan too (user 2026-12-09) */ let s0=0; sts.forEach(st=>{ if(st.g0>s0+1) out.push(R2([s0,g.bd-PT],[st.g0,g.bd],PA)); s0=st.g1; }); if(g.len>s0+1) out.push(R2([s0,g.bd-PT],[g.len,g.bd],PA)); }
   // doors D4: the leaf at the hinge end, swinging out of the stall; the code in the swing
-  if(mode!=='el') sts.forEach(st=>{ const hA=e.h?st.g0:st.g1, fA=e.h?st.g1:st.g0, lw=e.h?40:-40, C=Q(hA,g.bd), S0=Q(fA,g.bd), E0=Q(hA,g.bd+st.DW), cr=(S0[0]-C[0])*(E0[1]-C[1])-(S0[1]-C[1])*(E0[0]-C[0]);
+  sts.forEach(st=>{ const hA=e.h?st.g0:st.g1, fA=e.h?st.g1:st.g0, lw=e.h?40:-40, C=Q(hA,g.bd), S0=Q(fA,g.bd), E0=Q(hA,g.bd+st.DW), cr=(S0[0]-C[0])*(E0[1]-C[1])-(S0[1]-C[1])*(E0[0]-C[0]);
     let body=R2([hA,g.bd],[hA+lw,g.bd+st.DW],PA)+`<path d="M${f(S0[0])} ${f(S0[1])}A${f(st.DW*k)} ${f(st.DW*k)} 0 0 ${cr>0?1:0} ${f(E0[0])} ${f(E0[1])}" fill="none" stroke="${o.col}" stroke-width="${f(o.ln)}"/>`;
     const tc=[(st.g0+st.g1)/2,g.bd+st.DW*0.42];
     if(o.tag){ const p=Q(tc[0],tc[1]); drwTag(tg,p[0],p[1],'D4','circle','#111'); } else body+=Tx(tc,'D4',130,'#b3261e');
