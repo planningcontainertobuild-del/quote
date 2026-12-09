@@ -2111,7 +2111,7 @@ const CAB_EL=(ux,uy)=>ux>1500?[['light',.25,.5,1],['light',.75,.5,1],['sw',0,.8]
 const WTA_EL=(ux,uy,shL,shR)=>[['vent',.14,0],['vent',.66,0],['db',.88,0],['pp',.88,0],['light',.26,.38,1],['light',.65,.71],shL?['sw',.31,1]:['sw',0,.9],shR?['sw',.93,1]:['sw',1,.9],['av',.1,1],['av',.9,1]];   // AV beside the doors so their tags clear the door codes
 const WTB_EL=(ux,uy,shL,shR)=>[['vent',.5,0],['db',.88,0],['pp',.88,0],['light',.42,.7],shL?['sw',.5,1]:['sw',0,.9]];   // no front grille on WT-B (user 2026-12-03)
 const KT_EL=(ux,uy)=>[['bulb',.2,0],['sw',.45,0],['pp',.62,0],['av',0,.5],['av',1,.5]];
-const TW_EL=(ux,uy)=>[['db',.1,0],['pp',.1,0],['vent',.27,0],['vent',.74,0],['av',0,.7],['av',1,.7],['sw',.045,1],['sw',.955,1],['light',.255,.465,1,1],['light',.766,.47,1,0],['xtp',.39,0],['xtp',.907,0]];   // TW standard as set by the user (2026-12-09): a tube light in each stall, S in the front corners, ส3 on the back wall
+const TW_EL=(ux,uy)=>[['db',.074,0],['pp',.074,0],['vent',.27,0],['vent',.74,0],['av',0,.7],['av',1,.7],['sw',.045,1],['sw',.955,1],['light',.255,.465,1,1],['light',.766,.47,1,0],['xtp',.39,0],['xtp',.907,0]];   // TW standard as set by the user (2026-12-09): a tube light in each stall, S in the front corners, ส3 on the back wall
 /* guard box (company sheet): counter A along the back wall, the orbit fan in the middle, one light N, switch S, outlet P and breaker BK on one side wall
    near the front (PP outside it). [type, fx, fy, turned, tag other side, counter length] */
 const GB_EL=md=>{ const g=GM[md]||GM.GB3, x=g.el?1:0; return (ux,uy)=>[['counter',.5,0,0,0,ux-160],['fan',.5,.52],['light',.5,.8],['sw',x,g.ey[2]],['outlet',x,g.ey[1]],['db',x,g.ey[0]],['pp',x,g.ey[0]]]; };
