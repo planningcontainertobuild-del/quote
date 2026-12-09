@@ -308,7 +308,7 @@ function drawingSVG(L, lang, img, opt){
       const mine=eqVisible(L).filter(e=>e.f===fl&&!OPD[e.t]&&!ROOMT[e.t]&&(!v.san||e.t==='av'||SAN[e.t])&&!(v.pe&&SAN[e.t])), bathF=eqVisible(L).filter(e=>e.f===fl&&e.t==='bath');
       if(mine.length||bathF.length){
         const kq=L.wt||L.gb?Math.min(1/s,1/90):Math.max(1/s,1/250), ts=Math.max(1.1,250*kq);
-        mine.forEach(e=>{ const p=eqPlace(e,L), x0=(fl===1?e.k:first2+e.k)*L.ux; parts.push(`<g transform="translate(${X(x0+p.x).toFixed(2)} ${Y(p.y).toFixed(2)})">${eqSym(e.t,p.w,eqHoriz(e,L),SAN[e.t]?1/s:kq,ts,e.lf,e.cl,1/s)}</g>`); });
+        [...mine].sort((a,b)=>eqZ(a)-eqZ(b)).forEach(e=>{ const p=eqPlace(e,L), x0=(fl===1?e.k:first2+e.k)*L.ux; parts.push(`<g transform="translate(${X(x0+p.x).toFixed(2)} ${Y(p.y).toFixed(2)})">${eqSym(e.t,p.w,eqHoriz(e,L),SAN[e.t]?1/s:kq,ts,e.lf,e.cl,1/s)}</g>`); });
         let lx=cx+3; const ly=cy+5;
         (L.wt?[]:LEG_ORDER).forEach(tp=>{ const n=mine.filter(e=>e.t===tp).length; if(!n) return; const str=`${EQ_CODE[tp]} ${(EQ_L[lang]||EQ_L.en)[tp]} ×${n}`;
           parts.push(`<g transform="translate(${(lx+2.2).toFixed(2)} ${(ly-(tp==='light'?0.75:1.3)).toFixed(2)})">${eqSym(tp,'B',true,0.0036,0)}</g>`);
@@ -1852,10 +1852,10 @@ const DET={ th:{t:'รายละเอียด',c:['รหัส','ราย�
 const DET_H={outlet:'hP',sw:'hS',db:'hBK',ac:'hAC',vent:'hEF',pp:'hPP',av:'hAV'};
 /* beside the door & window schedule (x0 = its left edge, w = width): electrical items with their heights, then the bathroom fittings */
 function ktItems(L,lang){ const ja=lang==='ja', tk=L.base==='tank';
-  if(lang==='en'){ if(L.sq==='W') return [['ส1','Flush toilet (floor outlet)'],['ส2','Bidet spray'],['ส3','Toilet paper holder']];
-    return tk?[['ส1','Squat toilet'],['ส2','Bidet spray'],['ส3','Toilet paper holder'],['ส4','Tap']]:[['ส1','Squat toilet'],['ส2','Wall tap']]; }
-  if(L.sq==='W') return ja?[['ส1','洋式便器（床排水）'],['ส2','洗浄用ハンドシャワー'],['ส3','トイレットペーパーホルダー']]:[['ส1','โถชักโครกแบบนั่งราบ (ท่อลงล่าง)'],['ส2','สายฉีดชำระ'],['ส3','ที่ใส่กระดาษทิชชู่']];
-  if(tk) return ja?[['ส1','和式便器'],['ส2','洗浄用ハンドシャワー'],['ส3','トイレットペーパーホルダー'],['ส4','水栓']]:[['ส1','สุขภัณฑ์แบบนั่งยอง'],['ส2','สายฉีดชำระ'],['ส3','ที่ใส่กระดาษทิชชู่'],['ส4','ก๊อกน้ำ']];
+  if(lang==='en'){ if(L.sq==='W') return [['ส1','Flush toilet (floor outlet)'],['ส2','Bidet spray']];
+    return tk?[['ส1','Squat toilet'],['ส2','Bidet spray'],['ส4','Tap']]:[['ส1','Squat toilet'],['ส2','Wall tap']]; }
+  if(L.sq==='W') return ja?[['ส1','洋式便器（床排水）'],['ส2','洗浄用ハンドシャワー']]:[['ส1','โถชักโครกแบบนั่งราบ (ท่อลงล่าง)'],['ส2','สายฉีดชำระ']];
+  if(tk) return ja?[['ส1','和式便器'],['ส2','洗浄用ハンドシャワー'],['ส4','水栓']]:[['ส1','สุขภัณฑ์แบบนั่งยอง'],['ส2','สายฉีดชำระ'],['ส4','ก๊อกน้ำ']];
   return ja?[['ส1','和式便器'],['ส2','壁付け水栓']]:[['ส1','สุขภัณฑ์แบบนั่งยอง'],['ส2','ก๊อกน้ำแบบติดกำแพง']]; }
 function ktPipes(L,lang){ const ja=lang==='ja', bi=baseInfo(L), w=L.sq==='W';
   if(lang==='en') return ['Waste pipe from the '+(w?'toilet':'squat toilet')+': PVC 3 in','Water supply '+(w?'to the toilet and bidet spray':'to the tap')+': PVC 0.5 in (shut-off valve outside)','Floor drain: PVC 1 in',...(bi.lit?[`Waste tank ${fmt(bi.lit)} L`]:[])];
@@ -2120,7 +2120,7 @@ const GB_EL=md=>{ const g=GM[md]||GM.GB3, x=g.el?1:0; return (ux,uy)=>[['counter
 /* BH (company drawing): two lights N across the room, breaker BK and switch S on the left wall by the front, power plug PP outside it, outlet P beside the door */
 const BH_EL=(ux,uy)=>[['light',.29,.5,1],['light',.76,.5,1],['db',0,.78],['pp',0,.78],['sw',0,.87],['outlet',.08,1]];
 const STD_EL_AC=(ux,uy,shL,shR)=>{ const a=ux>uy?(shL?[.25,0]:[0,.4]):[.6,0]; return [...STD_EL(ux,uy,shL,shR),['ac',...a],['cdu',...a]]; };   // WH / WL / PH: one A/C as standard (user 2026-12-02)
-const elSet=L=>L.ct?()=>[]:AC_STD.has(L.model)&&!L.wt&&!L.gb&&!L.bh?STD_EL_AC:L.bh?BH_EL:L.gb?GB_EL(L.model):L.sq==='S'&&L.base!=='tank'?KTS_EL:L.sq==='W'&&L.base!=='tank'?KTW_EL:L.sq?KT_EL:L.model==='TW2'?TW_EL:L.cab?CAB_EL:L.wtt==='A'?WTA_EL:L.wtt==='B'?WTB_EL:L.wt?WT_EL:STD_EL;
+const elSet=L=>L.ct?()=>[]:AC_STD.has(L.model)&&!L.wt&&!L.gb&&!L.bh?STD_EL_AC:L.bh?BH_EL:L.gb?GB_EL(L.model):L.sq==='S'?KTS_EL:L.sq==='W'?KTW_EL:L.sq?KT_EL:L.model==='TW2'?TW_EL:L.cab?CAB_EL:L.wtt==='A'?WTA_EL:L.wtt==='B'?WTB_EL:L.wt?WT_EL:STD_EL;
 const wcuNew=(f,k,md)=>{ const tm=TM[md]||TM.WT, A=tm.wt==='A', B=tm.wt==='B';
   return {id:eqSeq++,t:'wcu',f,k,fx:.5,fy:.2,h:0,r:0,n:tm.n,bd:1500,m:tm.cab?0:B?1:2,y:A?1:B?2:0,sp:A?1:0,g:tm.cab||A?'':B?'MAN':'WOMAN',d:null,...(md==='TW2'?{bp:{r0:[845,95],r1:[1055,95],k0:[190,0],k1:[1165,0]}}:{})}; };   // TW: drains in the back corners by the partition, ส2 by the outer walls (user 2026-12-09)
 const WT_EL=(ux,uy,shL,shR)=>[['vent',.5,0],['db',.88,0],['pp',.88,0],['light',.5,Math.min(.85,1500/uy),0,1],shL?['sw',Math.min(.6,1250/ux),1]:['sw',0,Math.max(.5,1-400/uy)]];   // no front grille on WT-C (user 2026-12-03)
@@ -2316,6 +2316,7 @@ function eqItemInner(e,L,p){
   let cx=0, cy=0; if(p.w){ const a={B:0,R:90,F:180,L:270}[p.w]*Math.PI/180, d0=(SAN[e.t]?(e.t==='xdr'?0:250):e.t==='pp'?-260:e.t==='cdu'?-180:e.t==='vent'||e.t==='av'?0:170)*sk; cx=-Math.sin(a)*d0; cy=Math.cos(a)*d0; }
   return `<circle class="hl" cx="${cx.toFixed(0)}" cy="${cy.toFixed(0)}" r="${((e.t==='light'?520:e.t==='cdu'?440:SAN[e.t]?(e.t==='xdr'?150:e.t==='xwc'||e.t==='xsq'?420:300):360)*sk).toFixed(0)}" fill="#000" fill-opacity="0"/>${eqSym(e.t,p.w,eqHoriz(e,L),sk,tsz,e.lf)}`;
 }
+const eqZ=e=>e.t==='light'||e.t==='bulb'?2:e.t==='db'||e.t==='pp'?0:1;   // lights drawn over the breaker, so N stays visible (user 2026-12-09)
 function eqItemSVG(e,L){ const {x0,y0}=eqUnitXY(e.f,e.k,L), p=eqPlace(e,L);
   return `<g class="eqi${E.sel===e.id?' on':''}" data-id="${e.id}" transform="translate(${(x0+p.x).toFixed(0)} ${(y0+p.y).toFixed(0)})">${eqItemInner(e,L,p)}</g>`; }
 const eqIcon=t=>t==='wcu'?WCU_IC:t==='bath'?BATH_IC:t==='wall'?WALL_IC:OPD[t]
@@ -2394,7 +2395,7 @@ function eqEditorHTML(L){
   vis.filter(e=>e.t==='wall').forEach(e=>P.push(eqItemSVG(e,L)));   // bathrooms at the bottom (their floor colour)
   vis.filter(e=>OPD[e.t]).forEach(e=>P.push(eqItemSVG(e,L)));     // doors and windows underneath, so equipment next to a door stays easy to grab
   P.push(...PJ);                                                   // joint tags above the walls, below the equipment
-  vis.filter(e=>!OPD[e.t]&&!ROOMT[e.t]).forEach(e=>P.push(eqItemSVG(e,L)));
+  vis.filter(e=>!OPD[e.t]&&!ROOMT[e.t]).sort((a,b)=>eqZ(a)-eqZ(b)).forEach(e=>P.push(eqItemSVG(e,L)));
   P.push(SKL.over);
   const skBar=SK.src?`<div class="skbar" role="group" aria-label="${esc(u.skT)}"><b>${esc(u.skT)}</b>
       <label><input type="checkbox" id="skOn"${SKP.on?' checked':''}>${esc(u.skOn)}</label>
@@ -2838,8 +2839,8 @@ function wcuSVG(e,L,ox,oy,k,o,mode){
     const tap=(t,lb)=>Ci(F(xl+70,t),Math.max(o.min*.3,32*k),`fill="#fff" ${LW1}`)+R2(F(xl,t-25),F(xl+45,t+25),`fill="#e6e6e6" ${LW1}`)+pill(F(xl+150,t+210),F(xl+70,t+40),lb);   // the tag in front of the tap, clear of the pan
     if(g.sq==='S'&&!g.tank){ const kx=bpS('k'+i,st.b-130,st.a+60,st.b-60)-c; part('k'+i, R2(F(kx-45,PT),F(kx+45,PT+65),`fill="#e6e6e6" ${LW1}`)+Ci(F(kx,PT+105),Math.max(o.min*.3,28*k),`fill="#fff" ${LW1}`)+pill(F(kx,PT+300),F(kx,PT+133),'ส2'), F(kx,PT+105), 140*k); }   // the tap ส2 in the back right corner
     else part('k'+i, R2(F(kL-45,PT),F(kL+45,PT+65),`fill="#e6e6e6" ${LW1}`)+Ci(F(kL,PT+105),Math.max(o.min*.3,28*k),`fill="#fff" ${LW1}`)+pill(F(kL,PT+300),F(kL,PT+133),'ส2'), F(kL,PT+105), 140*k);
-    if(g.sq==='S'&&g.tank){ out.push(tap(g.D*0.62,'ส4')); const t=140; out.push(R2(F(xr-95,t-70),F(xr,t+70),`fill="#fff" ${LW1}`)+pill(F(xr-260,t),F(xr-95,t),'ส3')); }   // tissue high on the right wall near the back, its tag above the pan
-    else if(!g.cab||g.sq==='W') part('m'+i, R2(F(kR-80,PT),F(kR+80,PT+95),`fill="#fff" ${LW1}`)+Ci(F(kR,PT+48),Math.max(o.min*.3,30*k),`fill="none" ${LW1}`)+pill(F(kR,PT+300),F(kR,PT+95),'ส3'), F(kR,PT+48), 140*k);
+    if(g.sq==='S'&&g.tank){ out.push(tap(g.D*0.62,'ส4')); }   // no ส3 in a KT (user 2026-12-09)   // tissue high on the right wall near the back, its tag above the pan
+    else if(!g.cab) part('m'+i, R2(F(kR-80,PT),F(kR+80,PT+95),`fill="#fff" ${LW1}`)+Ci(F(kR,PT+48),Math.max(o.min*.3,30*k),`fill="none" ${LW1}`)+pill(F(kR,PT+300),F(kR,PT+95),'ส3'), F(kR,PT+48), 140*k);
     const dc=Array.isArray(BP['r'+i])?[bathCl(+BP['r'+i][0]||0,st.a+80,st.b-80),bathCl(+BP['r'+i][1]||0,80,(g.cab?g.D:g.bd)-80)]:g.sq==='S'&&!g.tank?[st.a+90,95]:g.sq?[st.b-120,g.D*0.56]:!g.cab?[st.b-75,170]:g.cab&&g.n>1?[i<g.n/2?st.b-150:st.a+150,PT+480]:[e.h?st.a+190:st.b-190,g.bd-PT-210], p=Q(dc[0],dc[1]), r=Math.max(o.min*.75,62*k), d=r*.62;   // floor drain, front corner away from the door
     part('r'+i, Ci(dc,r,`fill="#fff" ${LW1}`)+Ci(dc,r*.55,'fill="#444" stroke="none"')+`<path d="M${f(p[0]-d)} ${f(p[1])}H${f(p[0]+d)}M${f(p[0])} ${f(p[1]-d)}V${f(p[1]+d)}" stroke="#fff" stroke-width="${f(Math.max(o.ln*.9,14*k))}"/>`, dc, 130*k); });
   // WT type B (company standard drawing, user 2026-12-09): more floor drains — in the front corners of the stalls and in the aisle by the partitions
