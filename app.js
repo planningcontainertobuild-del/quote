@@ -2638,7 +2638,7 @@ function bathSVG(e,L,ox,oy,k,o){
   const frame=(c,half)=>{ const w=nearW(c,ALL), T=w[0]==='T', len=T?A:B, lo=(w==='T0'||w==='S0'?150:0)+half, hi=len-55-half, a=lo<=hi?bathCl(T?c[0]:c[1],lo,hi):len/2;
     return { F:w==='T0'?(u,v)=>[a+u,v]:w==='TB'?(u,v)=>[a+u,B-v]:w==='S0'?(u,v)=>[v,a+u]:(u,v)=>[A-v,a+u], rr:(ru,rv)=>T?[ru,rv]:[rv,ru] }; };
   { const p=Q(0,0), r=Q(A,B), i=o.ins; out.push(`<rect x="${f(Math.min(p[0],r[0])+i)}" y="${f(Math.min(p[1],r[1])+i)}" width="${f(Math.abs(r[0]-p[0])-2*i)}" height="${f(Math.abs(r[1]-p[1])-2*i)}" fill="${o.fill}" stroke="none"/>`); }
-  const TC='#222', PT=55;
+  const TC='#222', PT=Math.min(55,o.wall/k/2);   // fittings flush with the inner face of the wall line (user 2026-12-09)
   // code tag: an oval with the code, and an arrow to the fitting (tag at tc, fitting at ic; both s, t)
   const tagW=Math.max(o.min*3,230*k), tagH=Math.max(o.min*1.75,130*k), tagZ=Math.max(o.min*1.05,92*k);
   const pill=(tc,ic,lb)=>{ const P0=Q(tc[0],tc[1]), P1=Q(ic[0],ic[1]); let dx=P1[0]-P0[0], dy=P1[1]-P0[1]; const d=Math.hypot(dx,dy)||1; dx/=d; dy/=d;
