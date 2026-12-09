@@ -2111,7 +2111,7 @@ const CAB_EL=(ux,uy)=>ux>1500?[['light',.25,.5,1],['light',.75,.5,1],['sw',0,.8]
 const WTA_EL=(ux,uy,shL,shR)=>[['vent',.14,0],['vent',.66,0],['db',.88,0],['pp',.88,0],['light',.26,.38,1],['light',.65,.71],shL?['sw',.31,1]:['sw',0,.9],shR?['sw',.93,1]:['sw',1,.9],['av',.1,1],['av',.9,1]];   // AV beside the doors so their tags clear the door codes
 const WTB_EL=(ux,uy,shL,shR)=>[['vent',.5,0],['db',.88,0],['pp',.88,0],['light',.42,.7],shL?['sw',.5,1]:['sw',0,.9]];   // no front grille on WT-B (user 2026-12-03)
 const KT_EL=(ux,uy)=>[['bulb',.2,0],['sw',.45,0],['pp',.62,0],['av',0,.5],['av',1,.5]];
-const TW_EL=(ux,uy)=>[['db',.1,0],['pp',.1,0],['vent',.27,0],['vent',.74,0],['av',0,.7],['av',1,.7],['sw',0,.9],['sw',1,.9],['bulb',0,.4],['bulb',1,.4]];
+const TW_EL=(ux,uy)=>[['db',.1,0],['pp',.1,0],['vent',.27,0],['vent',.74,0],['av',0,.7],['av',1,.7],['sw',.045,1],['sw',.955,1],['light',.255,.465,1,1],['light',.766,.47,1,0],['xtp',.39,0],['xtp',.907,0]];   // TW standard as set by the user (2026-12-09): a tube light in each stall, S in the front corners, ส3 on the back wall
 /* guard box (company sheet): counter A along the back wall, the orbit fan in the middle, one light N, switch S, outlet P and breaker BK on one side wall
    near the front (PP outside it). [type, fx, fy, turned, tag other side, counter length] */
 const GB_EL=md=>{ const g=GM[md]||GM.GB3, x=g.el?1:0; return (ux,uy)=>[['counter',.5,0,0,0,ux-160],['fan',.5,.52],['light',.5,.8],['sw',x,g.ey[2]],['outlet',x,g.ey[1]],['db',x,g.ey[0]],['pp',x,g.ey[0]]]; };
@@ -2120,7 +2120,7 @@ const BH_EL=(ux,uy)=>[['light',.29,.5,1],['light',.76,.5,1],['db',0,.78],['pp',0
 const STD_EL_AC=(ux,uy,shL,shR)=>{ const a=ux>uy?(shL?[.25,0]:[0,.4]):[.6,0]; return [...STD_EL(ux,uy,shL,shR),['ac',...a],['cdu',...a]]; };   // WH / WL / PH: one A/C as standard (user 2026-12-02)
 const elSet=L=>L.ct?()=>[]:AC_STD.has(L.model)&&!L.wt&&!L.gb&&!L.bh?STD_EL_AC:L.bh?BH_EL:L.gb?GB_EL(L.model):L.sq?KT_EL:L.model==='TW2'?TW_EL:L.cab?CAB_EL:L.wtt==='A'?WTA_EL:L.wtt==='B'?WTB_EL:L.wt?WT_EL:STD_EL;
 const wcuNew=(f,k,md)=>{ const tm=TM[md]||TM.WT, A=tm.wt==='A', B=tm.wt==='B';
-  return {id:eqSeq++,t:'wcu',f,k,fx:.5,fy:.2,h:0,r:0,n:tm.n,bd:1500,m:tm.cab?0:B?1:2,y:A?1:B?2:0,sp:A?1:0,g:tm.cab||A?'':B?'MAN':'WOMAN',d:null}; };
+  return {id:eqSeq++,t:'wcu',f,k,fx:.5,fy:.2,h:0,r:0,n:tm.n,bd:1500,m:tm.cab?0:B?1:2,y:A?1:B?2:0,sp:A?1:0,g:tm.cab||A?'':B?'MAN':'WOMAN',d:null,...(md==='TW2'?{bp:{r0:[845,95],r1:[1055,95],k0:[190,0],k1:[1165,0]}}:{})}; };   // TW: drains in the back corners by the partition, ส2 by the outer walls (user 2026-12-09)
 const WT_EL=(ux,uy,shL,shR)=>[['vent',.5,0],['db',.88,0],['pp',.88,0],['light',.5,Math.min(.85,1500/uy),0,1],shL?['sw',Math.min(.6,1250/ux),1]:['sw',0,Math.max(.5,1-400/uy)]];   // no front grille on WT-C (user 2026-12-03)
 function eqEnsure(L){
   const uy=L.uy||(L.ux>3100?3000:6000), sh=(f,k)=>{ const n=f===1?L.n1:L.n2, st=L.n2>0; return [k>0||(st&&L.stair==='L'&&k===0), k<n-1||(st&&L.stair==='R'&&k===n-1)]; };   // the stairs side has no outside either
