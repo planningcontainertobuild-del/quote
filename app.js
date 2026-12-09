@@ -2768,10 +2768,10 @@ function wcuLay(e,g){ const bp=e.bp&&typeof e.bp==='object'?e.bp:{}, P={}, st=Ma
   if(g.cab){ df.f1=g.sq?[g.len-170,g.D-200]:g.n>1?[200,g.D*0.55]:[g.sw/2+Math.min(330,g.sw/2-120),g.D*0.62]; df.f2=[g.len-200,g.D*0.55]; df.gl=[g.len/2,g.D-200]; }   // a cabin: F inside the first stall, the sign on the front
   ['f1','f2','gl','g2'].forEach(k=>{ const v=Array.isArray(bp[k])?bp[k]:df[k]; P[k]=[bathCl(+v[0]||0,150,g.len-150),g.cab?bathCl(+v[1]||0,150,g.D-150):bathCl(+v[1]||0,g.bd+150,g.D-150)]; });
   return P; }
-function wcuPose(g,P,v,half){ const s=v[0], t=v[1], c=[{d:g.D-t, w:[bathCl(s,half+60,g.len-half-60),g.D], n:[0,-1]}];
-  if(g.cab||t>g.bd+half+150){ const tt=bathCl(t,(g.cab?0:g.bd)+half+60,g.D-half-60); c.push({d:s,w:[0,tt],n:[1,0]},{d:g.len-s,w:[g.len,tt],n:[-1,0]});
-    if(g.cab) for(let i=1;i<g.n;i++){ const a=i*g.sw-PART_T/2, b=i*g.sw+PART_T/2; if(s<a) c.push({d:a-s,w:[a-PART_T,tt],n:[-1,0]}); else if(s>b) c.push({d:s-b,w:[b+PART_T,tt],n:[1,0]}); }
-    if(g.sp){ const a=P.sp[0]-PART_T/2, b=P.sp[0]+PART_T/2; if(s<a) c.push({d:a-s,w:[a-PART_T,tt],n:[-1,0]}); else if(s>b) c.push({d:s-b,w:[b+PART_T,tt],n:[1,0]}); } }
+function wcuPose(g,P,v,half){ const s=v[0], t=v[1], c=[{d:g.D-t, w:[bathCl(s,half+60,g.len-half-60),g.cab?g.D:g.D+PART_T], n:[0,-1]}];   // w + PART_T along n = the wall face: fittings flush with the wall (user 2026-12-09)
+  if(g.cab||t>g.bd+half+150){ const tt=bathCl(t,(g.cab?0:g.bd)+half+60,g.D-half-60); c.push({d:s,w:[-PART_T,tt],n:[1,0]},{d:g.len-s,w:[g.len+PART_T,tt],n:[-1,0]});
+    if(g.cab) for(let i=1;i<g.n;i++){ const a=i*g.sw-PART_T/2, b=i*g.sw+PART_T/2; if(s<a) c.push({d:a-s,w:[a+PART_T,tt],n:[-1,0]}); else if(s>b) c.push({d:s-b,w:[b-PART_T,tt],n:[1,0]}); }
+    if(g.sp){ const a=P.sp[0]-PART_T/2, b=P.sp[0]+PART_T/2; if(s<a) c.push({d:a-s,w:[a+PART_T,tt],n:[-1,0]}); else if(s>b) c.push({d:s-b,w:[b-PART_T,tt],n:[1,0]}); } }
   const r=c.reduce((x,y)=>y.d<x.d?y:x); return {w:r.w, n:r.n, side:r.n[1]===0}; }
 /* stall i: its inside from a to b along the wall, the door opening g0..g1 in its front (on the drawing: at one end, hinge at the other end of the opening) */
 function wcuStall(g,i,h){ const a=i*g.sw+(i?PART_T/2:0), b=(i+1)*g.sw-(i<g.n-1?PART_T/2:0), room=b-a, DW=Math.max(400,Math.min(BATH_DW,room-120));
@@ -2797,7 +2797,7 @@ function wcuSVG(e,L,ox,oy,k,o,mode){
   const hexT=(c,r,txt,col)=>{ const p=Q(c[0],c[1]); return `<polygon points="${[0,1,2,3,4,5].map(i=>{ const a=Math.PI/3*i; return f(p[0]+r*1.18*Math.cos(a))+','+f(p[1]+r*Math.sin(a)); }).join(' ')}" fill="#fff" stroke="${col}" stroke-width="${f(o.ln)}"/><text x="${f(p[0])}" y="${f(p[1]+r*0.36)}" font-size="${f(r)}" text-anchor="middle" font-weight="700" fill="${col}" font-family="Sarabun,Tahoma,sans-serif">${esc(txt)}</text>`; };
   if(ed) out.push(R2([0,0],[g.len,g.bd],`fill="${o.fill}" stroke="none"`));   // the stalls' floor = where the item is grabbed
   const sts=[...Array(g.n)].map((_,i)=>wcuStall(g,i,e.h));
-  if(san) sts.forEach((st,i)=>{ const c=st.c, hf=Math.max(150,Math.min(330,st.room/2-110)), F=(u,v)=>[c+u,v];
+  if(san) sts.forEach((st,i)=>{ const c=st.c, hf=Math.max(150,Math.min(330,st.room/2-110)), F=(u,v)=>[c+u,v-PT];   // WC, tank and fittings flush with the outer wall (user 2026-12-09)
     const uL=Math.max(-hf,(i===0?250:st.a+100)-c), uR=Math.min(hf,(i===g.n-1?g.len-250:st.b-100)-c);
     if(g.sq==='S'){ const t0=g.D*0.47, pw=210, pl=310;   // squat pan: the tray with foot treads, the bowl and the outlet at the back
       let tr=''; [-1,1].forEach(sd=>{ for(let j=0;j<4;j++) tr+=R2(F(sd*(pw-55),t0-40-j*70),F(sd*(pw-20),t0-15-j*70),`fill="#fff" ${LW1}`); });
@@ -2810,7 +2810,7 @@ function wcuSVG(e,L,ox,oy,k,o,mode){
     else out.push(R2(F(kL-45,PT),F(kL+45,PT+65),`fill="#e6e6e6" ${LW1}`)+Ci(F(kL,PT+105),Math.max(o.min*.3,28*k),`fill="#fff" ${LW1}`)+pill(F(kL,PT+300),F(kL,PT+133),'ส2'));
     if(g.sq==='S'&&g.tank){ out.push(tap(g.D*0.62,'ส4')); const t=140; out.push(R2(F(xr-95,t-70),F(xr,t+70),`fill="#fff" ${LW1}`)+pill(F(xr-260,t),F(xr-95,t),'ส3')); }   // tissue high on the right wall near the back, its tag above the pan
     else if(!g.cab||g.sq==='W') out.push(R2(F(kR-80,PT),F(kR+80,PT+95),`fill="#fff" ${LW1}`)+Ci(F(kR,PT+48),Math.max(o.min*.3,30*k),`fill="none" ${LW1}`)+pill(F(kR,PT+300),F(kR,PT+95),'ส3'));
-    const dc=g.sq?[st.b-120,g.D*0.56]:g.cab&&g.n>1?[i<g.n/2?st.b-150:st.a+150,PT+180]:[e.h?st.a+190:st.b-190,g.bd-PT-210], p=Q(dc[0],dc[1]), r=Math.max(o.min*.75,62*k), d=r*.62;   // floor drain, front corner away from the door
+    const dc=g.sq?[st.b-120,g.D*0.56]:g.cab&&g.n>1?[i<g.n/2?st.b-150:st.a+150,PT+480]:[e.h?st.a+190:st.b-190,g.bd-PT-210], p=Q(dc[0],dc[1]), r=Math.max(o.min*.75,62*k), d=r*.62;   // floor drain, front corner away from the door
     out.push(Ci(dc,r,`fill="#fff" ${LW1}`)+Ci(dc,r*.55,'fill="#444" stroke="none"')+`<path d="M${f(p[0]-d)} ${f(p[1])}H${f(p[0]+d)}M${f(p[0])} ${f(p[1]-d)}V${f(p[1]+d)}" stroke="#fff" stroke-width="${f(Math.max(o.ln*.9,14*k))}"/>`); });
   // panels between the stalls and across their front (gaps for the doors)
   for(let i=1;i<g.n;i++){ const s0=i*g.sw; out.push(R2([s0-PT/2,0],[s0+PT/2,g.bd-PT],PA)); }
@@ -2830,7 +2830,7 @@ function wcuSVG(e,L,ox,oy,k,o,mode){
   if(san) for(let i=0;i<g.y;i++){ const q=wcuPose(g,P,P['p'+i],220), F=(u,v)=>at(q,u,v), pg=[[-190,PT],[190,PT],[190,PT+210],[0,PT+380],[-190,PT+210]].map(([u,v])=>Q(...F(u,v)).map(f).join(',')).join(' ');
     let body=`<polygon points="${pg}" fill="#fff" ${LW1}/>`+Ci(F(0,PT+190),Math.max(o.min*.35,55*k),`fill="none" ${LW1}`)+pill(F(0,PT+640),F(0,PT+400),'ส5');
     if(!q.side) [-330,330].forEach(du=>{ const sx=q.w[0]+du; if(sx<160||sx>g.len-160||(g.sp&&Math.abs(sx-P.sp[0])<160)||(du>0&&i<g.y-1&&Math.abs(sx-P['p'+(i+1)][0])<500)) return;
-      body+=R2(F(du-PT/2,0),F(du+PT/2,520),PA); });
+      body+=R2(F(du-PT/2,PT),F(du+PT/2,PT+520),PA); });
     part('p'+i, body, F(0,PT+190), 260*k); }
   // men / women partition, from the stall front to the outer wall
   if(g.sp){ const x0=P.sp[0]; part('sp', R2([x0-PT/2,g.bd],[x0+PT/2,g.D],PA), [x0,(g.bd+g.D)/2], 200*k); }
