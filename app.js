@@ -196,30 +196,36 @@ const T = {
 Object.assign(T.th,{ps:'ผังสุขภัณฑ์', pe:'ผังไฟฟ้า', fb:'รูปด้านหน้า・ด้านหลัง'}); Object.assign(T.en,{ps:'SANITARY PLAN', pe:'ELECTRICAL PLAN', fb:'FRONT & REAR ELEVATIONS'}); Object.assign(T.ja,{ps:'衛生設備平面図', pe:'電気設備平面図', fb:'正面図・背面図'});
 const WALK=850, STW=850, BASE=150, ROOF=150, RAIL=1100;
 
-function drawingSVG(L, lang, img){
-  if(L.free) return drawingSVGFree(L,lang,img);
+let DRW_SP=0;
+/* the enlarged plan sheet, only when it draws the plans larger than the drawing sheet does */
+function planSheet(L,lang){ drawingSVG(L,lang,null); const a=DRW_SP, b=drawingSVG(L,lang,null,{plans:true}); return DRW_SP<a?b:''; }
+function drawingSVG(L, lang, img, opt){
+  if(L.free) return drawingSVGFree(L,lang,img,opt);
+  const PO=!!(opt&&opt.plans);   // the plan sheet: only the floor plans, as large as the A4 sheet allows (user 2026-12-09)
   ELV_NOLUG=L.model==='KO';
   if(!L.hFix&&!L.wt&&!L.gb&&!L.bh&&oaH(L)===L.H) L={...L,H:L.H-BASE-ROOF,hFix:1};   // a house's height is its overall height (2.69 m): the frame rails are inside it (company drawing, user 2026-12-03)
-  if(L.sep){ const n=L.n1, svg=drawingSVG({...L,n1:1,n2:L.n2?1:0,total:L.n2?2:1,sep:false,sepN:n},lang,img), lab=(UI[lang]||UI.th).sepLab(n,!!L.n2);   // separate units: the drawing of one unit, and how many
+  if(L.sep){ const n=L.n1, svg=drawingSVG({...L,n1:1,n2:L.n2?1:0,total:L.n2?2:1,sep:false,sepN:n},lang,img,opt), lab=(UI[lang]||UI.th).sepLab(n,!!L.n2);   // separate units: the drawing of one unit, and how many
     return svg.replace(/<\/svg>\s*$/,`<rect x="12" y="238.5" width="${Math.min(200,lab.length*(lang==='ja'?3.4:2.05)+8)}" height="6.5" fill="#fff200" stroke="#111" stroke-width=".3"/><text x="16" y="243.4" font-size="3.6" font-weight="700" fill="#111" font-family="Sarabun,Tahoma,'Noto Sans JP',sans-serif">${esc(lab)}</text></svg>`); }
   const t=T[lang], two=L.n2>0, RL=L.n1*L.ux, co=CO[S.co];
   const stX0 = two ? (L.stair==='L' ? -STW : RL) : 0;
   const minX = two && L.stair==='L' ? -STW : 0, maxX = two && L.stair==='R' ? RL+STW : RL;
   const BI=baseInfo(L), PW=maxX-minX, PD=L.uy+(two?WALK:0), EH=BI.h+(two?2:1)*(BASE+L.H+ROOF);   // the upper unit stands on the lower one: same frame, same height
   // toilet unit: sanitary plan, electrical plan and the tables on top (as on the company drawing), front + rear and the sides below
-  const cells = L.wt ? {A:[12,14,128,120],B:[144,14,128,120],T:[276,14,132,120],C:[12,140,196,100],D:[212,140,196,100]} : img ? {A:[12,14,128,110],B:[144,14,128,110],T:[276,14,132,110],C:[12,130,260,110],D:[276,130,132,110]}
+  let cells = L.wt ? {A:[12,14,128,120],B:[144,14,128,120],T:[276,14,132,120],C:[12,140,196,100],D:[212,140,196,100]} : img ? {A:[12,14,128,110],B:[144,14,128,110],T:[276,14,132,110],C:[12,130,260,110],D:[276,130,132,110]}
                     : {A:[12,14,196,110],B:[212,14,196,110],C:[12,130,196,110],D:[212,130,196,110]};
   const WIDE={A:[12,14,396,100],B:[12,118,250,59],D:[12,181,250,59],C:[266,118,142,122]};   // a long one-floor row: the plan across the sheet (user 2026-12-09)
   const IC=L.wt?'D':'T';   // where the 3D picture goes
-  const views = L.wt ? [['p1','A'],['pe','B'],['tb','T'],['fb','C'],...(img?[]:[['se','D']])] : two ? [['p1','A'],['p2','B'],['fe','C'],['se','D']] : (img ? [['p1','A'],['se','B'],['fe','C']] : [['p1','A'],['fe','B'],['se','C'],['be','D']]);
+  let views = L.wt ? [['p1','A'],['pe','B'],['tb','T'],['fb','C'],...(img?[]:[['se','D']])] : two ? [['p1','A'],['p2','B'],['fe','C'],['se','D']] : (img ? [['p1','A'],['se','B'],['fe','C']] : [['p1','A'],['fe','B'],['se','C'],['be','D']]);
   const outR=fl=>Math.max(0,Math.max(L.cab?BATH_DW+120:0,opOutReach(eqVisible(L).filter(e=>OPD[e.t]&&e.f===fl&&eqPlace(e,L).w==='F')),eqVisible(L).some(e=>e.f===fl&&labOut(e)&&eqPlace(e,L).w==='F')?620:0)-(two?WALK:0)), oR={1:outR(1),2:two?outR(2):0};
   const dualSE=!two&&!img, SEW=dualSE?2*L.uy+1500:PD;
   const ext={p1:[PW,PD+oR[1]],p2:[PW,PD+oR[2]],fe:[PW,EH],se:[SEW,EH],be:[PW,EH],pe:[PW,PD+oR[1]],fb:[2*PW+1500,EH],tb:[0,0]};
   const isPl=v=>v==='p1'||v==='p2'||v==='pe', SLIST=SCA([...(L.cab?[20,25,30,40]:[]),50,60,75,80,100,125,150,175,200,250,300,400,500,600,800]);
   const fitG=(cl,pl)=>SLIST.find(k=>views.filter(([v])=>v!=='tb'&&isPl(v)===pl).every(([v,c])=>{ const [mw,mh]=pl?[26,32]:v==='se'?[30,36]:[38,26];   // plans and elevations each at their own scale: the plans as big as their cells allow (user 2026-12-09)
     return ext[v][0]/k<=cl[c][2]-mw && ext[v][1]/k+(((v==='p1'||v==='pe')&&L.n1>1)||(v==='p2'&&L.n2>1)?6:0)<=cl[c][3]-mh; }))||1000*KA4;
+  if(PO){ views=views.filter(([v])=>isPl(v)); if(views.length===1){ views=[[views[0][0],'A']]; cells={A:[12,14,396,226]}; }
+    else { views=[[views[0][0],'A'],[views[1][0],'B']]; const st={A:[12,14,396,111],B:[12,129,396,111]}, sd={A:[12,14,196,226],B:[212,14,196,226]}; cells=fitG(st,true)<=fitG(sd,true)?st:sd; } }
   let sP=fitG(cells,true), sE=fitG(cells,false);
-  if(!L.wt&&!img&&!two&&L.n1>=2){ const p2=fitG(WIDE,true), e2=fitG(WIDE,false); if(p2<sP*0.9&&e2<=sE*2.1){ Object.assign(cells,WIDE); sP=p2; sE=e2; } }
+  if(!PO&&!L.wt&&!img&&!two&&L.n1>=2){ const p2=fitG(WIDE,true), e2=fitG(WIDE,false); if(p2<sP*0.9&&e2<=sE*2.1){ Object.assign(cells,WIDE); sP=p2; sE=e2; } }
   const s=sP;
   const parts=[]; const F='font-family="Sarabun,Tahoma,\'Leelawadee UI\',Thonburi,\'Noto Sans Thai\',\'Noto Sans JP\',sans-serif"';
   const line=(x1,y1,x2,y2,w=.25,extra='')=>parts.push(`<line x1="${x1.toFixed(2)}" y1="${y1.toFixed(2)}" x2="${x2.toFixed(2)}" y2="${y2.toFixed(2)}" stroke="#111" stroke-width="${w}" ${extra}/>`);
@@ -400,7 +406,8 @@ function drawingSVG(L, lang, img){
   if(img){ const [cx,cy,cw,ch]=cells[IC]; parts.push(`<rect x="${cx}" y="${cy}" width="${cw}" height="${ch}" fill="none" stroke="#bbb" stroke-width=".2"/><image href="${img}" x="${cx+2}" y="${cy+2}" width="${cw-4}" height="${ch-12}" preserveAspectRatio="xMidYMid meet"/>`);
     text(cx+3,cy+ch-3,t.v3,3.2,'start','font-weight="700"'); }
 
-  return drwFrame(parts,line,text,L,lang,sE===sP?s:`1:${SCL(sP)} / 1:${SCL(sE)} (A4)`,two);
+  DRW_SP=SCL(sP);
+  return drwFrame(parts,line,text,L,lang,PO||sE===sP?s:`1:${SCL(sP)} / 1:${SCL(sE)} (A4)`,two);
 }
 /* the base under a toilet unit on an elevation: a steel frame, a waste tank (wider / longer than the unit, a step at the front) or legs with the tank between.
    view F = front, B = back, S = side with the front at the right, SM = side with the front at the left */
@@ -484,7 +491,7 @@ function sheet3DSVG(L, lang, img){
   text(cx+4,cy+ch-4,t.v3,4,'start','font-weight="700"');
   return drwFrame(parts,line,text,L,lang,({th:'ภาพประกอบ ไม่ใช้สเกล (A4)',ja:'参考図・縮尺なし (A4)',en:'Not to scale (A4)'})[lang]||'Not to scale (A4)',two);
 }
-function drawingSVGFree(L, lang, img){
+function drawingSVGFree(L, lang, img, opt){ const PO=!!(opt&&opt.plans);
   const t=T[lang], list=L.units, parts=[]; const F='font-family="Sarabun,Tahoma,\'Leelawadee UI\',Thonburi,\'Noto Sans Thai\',\'Noto Sans JP\',sans-serif"';
   const line=(x1,y1,x2,y2,w=.25,extra='')=>parts.push(`<line x1="${x1.toFixed(2)}" y1="${y1.toFixed(2)}" x2="${x2.toFixed(2)}" y2="${y2.toFixed(2)}" stroke="#111" stroke-width="${w}" ${extra}/>`);
   const rect=(x,y,w,h,sw=.35,fill='none',extra='')=>parts.push(`<rect x="${x.toFixed(2)}" y="${y.toFixed(2)}" width="${w.toFixed(2)}" height="${h.toFixed(2)}" fill="${fill}" stroke="#111" stroke-width="${sw}" ${extra}/>`);
@@ -493,7 +500,7 @@ function drawingSVGFree(L, lang, img){
   const dimV=(x,y1,y2,label)=>{ line(x,y1,x,y2,.18); [y1,y2].forEach(y=>{line(x-1.6,y,x+1.6,y,.18); line(x-.9,y+.9,x+.9,y-.9,.35);}); const cy=(y1+y2)/2; text(x-1.2,cy,label,2.3,'middle',`transform="rotate(-90 ${(x-1.2).toFixed(2)} ${cy.toFixed(2)})"`); };
   const jl=(x1,y1,x2,y2,w,col,extra='')=>parts.push(`<line x1="${x1.toFixed(2)}" y1="${y1.toFixed(2)}" x2="${x2.toFixed(2)}" y2="${y2.toFixed(2)}" stroke="${col}" stroke-width="${w}" ${extra}/>`);
   const mm=v=>fmt(v), tw=str=>[...str].reduce((a,c)=>a+(c.charCodeAt(0)>0x2e80?2.1:0.92),0);
-  const fit=(w,h,c)=>SCA([50,75,100,125,150,200,250,300,400,500,600,800,1000,1500,2000]).find(k=>w/k<=c[2]-28&&h/k<=c[3]-32)||2500*KA4;
+  const fit=(w,h,c)=>SCA([50,60,75,80,100,125,150,200,250,300,400,500,600,800,1000,1500,2000]).find(k=>w/k<=c[2]-28&&h/k<=c[3]-32)||2500*KA4;
   const up=list.some(u=>u.fl===2), bx=L.bx0, by=L.by0, PW=L.bw, PD=L.bd, EH=(up?2:1)*(BASE+L.H+ROOF), f1=BASE, zb2=2*BASE+L.H+ROOF, zOf=u=>u.fl===2?zb2:f1, vis=eqVisible(L), U_=k=>list.find(q=>q.id===k);
   // two sheet arrangements: plan across the top with the elevations below (wide layouts), or plan on the left with the elevations on the right (deep layouts);
   // the one that draws the plan larger wins, the elevations counting half
@@ -501,14 +508,14 @@ function drawingSVGFree(L, lang, img){
                  : [{A:[12,14,396,150],B:[12,168,196,72],C:[212,168,196,72]}, {A:[12,14,264,226],B:[280,14,128,110],C:[280,130,128,110]}];
   const oRF=Math.max(opOutReach(vis.filter(e=>OPD[e.t]&&eqPlace(e,L).w==='F')), vis.some(e=>labOut(e)&&eqPlace(e,L).w==='F')?620:0);
   const scales=c=>[fit(PW,PD+oRF,c.A), Math.max(fit(PW,EH,c.B),fit(PD,EH,c.C))], score=c=>{ const [p,e]=scales(c); return p+e/2; };
-  const cells=score(lays[0])<=score(lays[1])?lays[0]:lays[1], [sP,sE]=scales(cells);
+  const cells=PO?{A:[12,14,396,226]}:score(lays[0])<=score(lays[1])?lays[0]:lays[1], [sP,sE]=PO?[fit(PW,PD+oRF,[12,14,396,226]),0]:scales(cells);
   const frame=(c,lab,s)=>{ parts.push(`<rect x="${c[0]}" y="${c[1]}" width="${c[2]}" height="${c[3]}" fill="none" stroke="#bbb" stroke-width=".2"/>`); text(c[0]+3,c[1]+c[3]-3,`${lab}  1:${SCL(s)}`,3.2,'start','font-weight="700"'); };
   const planAt=(A,list,s,title,det,vis)=>{ // plan of one floor
     const [cx,cy,cw,ch]=A; frame(A,title,s);
     if(det){ const fr=(cw-PW/s)/2, pb=cy+(ch-(PD+oRF)/s)/2-4+(PD+oRF)/s+20, w2=Math.min(118,cw-6);   // details table beside the plan, or under it (right side, clear of the title)
       if(fr>=92){ const w=Math.min(118,fr-8); drwDetails(parts,text,line,cx+cw-3-w,cy+9,w,cy+ch-8,L,lang); }
       else if(cy+ch-8-pb>=16) drwDetails(parts,text,line,cx+cw-3-w2,pb,w2,cy+ch-8,L,lang); }
-    const ox=cx+(cw-PW/s)/2, oy=cy+(ch-(PD+oRF)/s)/2-4, X=x=>ox+(x-bx)/s, Y=y=>oy+(y-by)/s;
+    const ox=cx+(cw-PW/s)/2, oy=cy+(ch-(PD+oRF)/s)/2+(PO?2:-4), X=x=>ox+(x-bx)/s, Y=y=>oy+(y-by)/s;
     list.forEach(u=>{ rect(X(u.x0),Y(u.y0),u.ux/s,u.uy/s,.45,'#fff');
       const rr=Math.min(4.2,Math.min(u.ux,u.uy)/s/3.4), mx=X(u.x0+u.ux/2), my=Y(u.y0+u.uy/2);
       parts.push(`<circle cx="${mx.toFixed(2)}" cy="${my.toFixed(2)}" r="${rr.toFixed(2)}" fill="#fff" stroke="#111" stroke-width=".3"/>`);
@@ -545,9 +552,10 @@ function drawingSVGFree(L, lang, img){
       if(ys.length>2&&ys.length<=17) for(let i=0;i<ys.length-1;i++) dimV(xl,Y(ys[i]),Y(ys[i+1]),mm(ys[i+1]-ys[i]));
       dimV(xl-6,Y(by),Y(by+PD),mm(PD)); }
   };
-  let sPl=sP; if(up){ const [ax,ay,aw,ah]=cells.A, wide=aw>=ah*1.4, A1=wide?[ax,ay,aw/2-2,ah]:[ax,ay,aw,ah/2-2], A2=wide?[ax+aw/2+2,ay,aw/2-2,ah]:[ax,ay+ah/2+2,aw,ah/2-2], s2=fit(PW,PD+oRF,A1); sPl=s2;
+  let sPl=sP; if(up){ const [ax,ay,aw,ah]=cells.A, wide=PO?fit(PW,PD+oRF,[ax,ay,aw/2-2,ah])<=fit(PW,PD+oRF,[ax,ay,aw,ah/2-2]):aw>=ah*1.4, A1=wide?[ax,ay,aw/2-2,ah]:[ax,ay,aw,ah/2-2], A2=wide?[ax+aw/2+2,ay,aw/2-2,ah]:[ax,ay+ah/2+2,aw,ah/2-2], s2=fit(PW,PD+oRF,A1); sPl=s2;
     planAt(A1,list.filter(u=>u.fl!==2),s2,t.p1,true,vis.filter(e=>(U_(e.k)||{}).fl!==2)); planAt(A2,list.filter(u=>u.fl===2),s2,t.p2,false,vis.filter(e=>(U_(e.k)||{}).fl===2)); }
   else planAt(cells.A,list,sP,t.p1,true,vis);
+  DRW_SP=SCL(sPl); if(PO) return drwFrame(parts,line,text,L,lang,sPl,false);
   { // front elevation: units further back are drawn first, so the ones in front cover them
     const [cx,cy,cw,ch]=cells.B, s=sE; frame(cells.B,t.fe,s);
     const ox=cx+(cw-PW/s)/2, gy=cy+(ch+EH/s)/2-4, X=x=>ox+(x-bx)/s, Z=z=>gy-z/s, fs=Math.min(2.4,3000/s/4);
@@ -1638,7 +1646,7 @@ function render(){
   else if(S.tab==='elec'){ const w0=box.querySelector('.eqwrap'), sc=w0&&[w0.scrollLeft,w0.scrollTop];
     box.innerHTML=eqEditorHTML(L); eqBind(L);
     const w1=box.querySelector('.eqwrap'); if(sc&&w1){ w1.scrollLeft=sc[0]; w1.scrollTop=sc[1]; } eqPopPaint(); opEditPaint(); }
-  else if(S.tab==='drw') box.innerHTML=drawingSVG(L,lang);
+  else if(S.tab==='drw') { const ps=planSheet(L,lang); box.innerHTML=drawingSVG(L,lang)+(ps?'<div style="height:14px"></div>'+ps:''); }   // sheet 2: the plans enlarged
   else if(S.tab==='spec') box.innerHTML='';   // the sheet is in the panel below (specBox)
   else if(QEF||!qeTyping()){ box.innerHTML=`${qeBarHTML()}<div class="paperfit" id="pf">${quoteHTML(L,S.tab,true)}</div>`; fitPaper(); }   // quotations: editable text
   specPaint(L,lang);
@@ -3131,11 +3139,11 @@ async function buildPdf(kind,img){
     if(!pdf) pdf=new jsPDF({orientation:'landscape',unit:'mm',format:'a4'}); else pdf.addPage('a4','landscape'); pdf.addImage(png,'PNG',0,0,297,210,undefined,'FAST'); /* compressed: uncompressed, the sheet made a 35 MB file */ };
   const addDrawing=async()=>{
     if(QI.items.length>1&&QI.cur>=0){ const svgs=[], cur=QI.cur; QI.items[cur]=itemSnap();   // every item's drawing: switch to each item in turn (no awaits in between), then back
-      QI.items.forEach((it,i)=>{ if(i===cur){ svgs.push(null); return; } itemApply(it.body); svgs.push(drawingSVG(layout(),lang,null)); });
+      QI.items.forEach((it,i)=>{ if(i===cur){ svgs.push(null); return; } itemApply(it.body); const Li=layout(); svgs.push(drawingSVG(Li,lang,null)); const ps=planSheet(Li,lang); if(ps) svgs.push(ps); });
       itemApply(QI.items[cur].body); render(); const Lc=layout();
-      for(let i=0;i<svgs.length;i++){ if(svgs[i]) await addSheet(svgs[i]); else { await addSheet(drawingSVG(Lc,lang,null)); if(img) await addSheet(sheet3DSVG(Lc,lang,img)); } }
+      for(let i=0;i<svgs.length;i++){ if(svgs[i]) await addSheet(svgs[i]); else { await addSheet(drawingSVG(Lc,lang,null)); { const ps=planSheet(Lc,lang); if(ps) await addSheet(ps); } if(img) await addSheet(sheet3DSVG(Lc,lang,img)); } }
       return; }
-    await addSheet(drawingSVG(L,lang,null)); if(img) await addSheet(sheet3DSVG(L,lang,img)); };   // all views on the drawing, the 3D picture on its own sheet
+    await addSheet(drawingSVG(L,lang,null)); { const ps=planSheet(L,lang); if(ps) await addSheet(ps); } if(img) await addSheet(sheet3DSVG(L,lang,img)); };   // all views on the drawing, the 3D picture on its own sheet
   const addQuote=async(type)=>{ const j=await paperToJpeg(quoteHTML(L,type)); let w=210,h=j.h*210/794; if(h>297){ w=210*297/h; h=297; }
     if(!pdf) pdf=new jsPDF({orientation:'portrait',unit:'mm',format:'a4'}); else pdf.addPage('a4','portrait'); pdf.addImage(j.data,'JPEG',(210-w)/2,0,w,h); };
   const addSpec=async()=>{ if(!SP.on) return; const j=await paperToJpeg(specHTML(L,lang)); let w=210,h=j.h*210/794; if(h>297){ w=210*297/h; h=297; }
@@ -4365,6 +4373,7 @@ async function mMake(){
       if(!pdf) pdf=new jsPDF({orientation:'portrait',unit:'mm',format:'a4'}); else pdf.addPage('a4','portrait'); pdf.addImage(j.data,'JPEG',(210-w)/2,0,w,h); }
     if(MOB.drw){ const png=await svgToPng(drawingSVG(L,lang,null).replace('width="297mm" height="210mm"','width="3508" height="2481"'),3508,2481);
       pdf.addPage('a4','landscape'); pdf.addImage(png,'PNG',0,0,297,210,undefined,'FAST');
+      { const ps=planSheet(L,lang); if(ps){ const p2=await svgToPng(ps.replace('width="297mm" height="210mm"','width="3508" height="2481"'),3508,2481); pdf.addPage('a4','landscape'); pdf.addImage(p2,'PNG',0,0,297,210,undefined,'FAST'); } }
       if(SP.on){ const j=await paperToJpeg(specHTML(L,lang)); let w=210,h=j.h*210/794; if(h>297){ w=210*297/h; h=297; } pdf.addPage('a4','portrait'); pdf.addImage(j.data,'JPEG',(210-w)/2,0,w,h); } }
     const F=UI[lang].files, base=($('qno').value||'quote').replace(/[\\/:*?"<>|]/g,'-').trim()+revTag();
     MOB.pdfName=`${({ecos:'ECOS',ctb:'CTB',sh:'SUPERHOUSE'})[S.co]||'ECOS'}_${base}_${types.map(t=>F[t]).join('+')}${MOB.drw?'+'+F.drw:''}.pdf`;
