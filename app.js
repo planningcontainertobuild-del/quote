@@ -1911,7 +1911,7 @@ function drwTag(parts,x,y,txt,shape,col){ const r=2.1, f2=v=>v.toFixed(2); let s
   else sh=`<circle cx="${f2(x)}" cy="${f2(y)}" r="${r}" fill="#fff" stroke="${col}" stroke-width=".25"/>`;
   parts.push(sh+`<text x="${f2(x)}" y="${f2(y+(shape==='tri'?0.9:0.6))}" font-size="${txt.length>2?1.35:1.7}" text-anchor="middle" font-weight="700" fill="${col}" font-family="Sarabun,Tahoma,sans-serif">${esc(txt)}</text>`); }
 /* corner posts (square with a circle) at the 4 corners of a unit, and the inside sizes of a unit in red */
-function drwPosts(parts,X,Y,x0,y0,ux,uy,s){ const cp=Math.max(0.9,150/s);
+function drwPosts(parts,X,Y,x0,y0,ux,uy,s){ const cp=Math.max(0.5,70/s);   // smaller corner posts (user 2026-12-09)
   [[x0,y0],[x0+ux,y0],[x0,y0+uy],[x0+ux,y0+uy]].forEach(([px,py])=>{ const cx=X(px)+(px===x0?cp/2:-cp/2), cy=Y(py)+(py===y0?cp/2:-cp/2);
     parts.push(`<rect x="${(cx-cp/2).toFixed(2)}" y="${(cy-cp/2).toFixed(2)}" width="${cp.toFixed(2)}" height="${cp.toFixed(2)}" fill="#fff" stroke="#111" stroke-width=".25"/><circle cx="${cx.toFixed(2)}" cy="${cy.toFixed(2)}" r="${(cp*0.36).toFixed(2)}" fill="none" stroke="#111" stroke-width=".18"/>`); }); }
 function drwInside(parts,text,X,Y,x0,y0,ux,uy,lang){ const t=85, col='#c0262d', lb={th:'ภายใน',ja:'内法',en:'Inside'}[lang]||'Inside';
