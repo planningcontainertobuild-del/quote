@@ -3996,6 +3996,8 @@ function qhUse(id){ const x=qhRead().find(e=>e.id===id); if(!x) return;
     libApplyData(x.d, null, true, x.sk||null); LIB.cur=null; libMsg(U().qhOpened(x.qno||x.cust||'')); libPaint(); $('qhDlg').close();
     if(MOB.on){ mBuild(); render(); } }catch(_){ libMsg(U().locBad,true); libPaint(); } }
 $('qhBtn').onclick=qhOpen;
+/* the browser's own address autofill put a company name into "เลขที่" and shifted the customer lines (user 2026-12-09): turn it off on every field */
+document.querySelectorAll('input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=hidden]),textarea').forEach(i=>{ if(!i.hasAttribute('list')||i.getAttribute('autocomplete')!=='off') i.setAttribute('autocomplete','x-ecos-'+(i.id||'f')); i.setAttribute('data-lpignore','true'); i.setAttribute('data-form-type','other'); });
 $('qhClose').onclick=()=>$('qhDlg').close();
 $('qhQ').addEventListener('input',qhPaint);
 $('qhList').addEventListener('click',e=>{ const o=e.target.closest('[data-qo]'), d=e.target.closest('[data-qd]');
@@ -4152,7 +4154,7 @@ function mSetOn(on,remember){
   else render();
   window.scrollTo(0,0);
 }
-const mFld=(id,lab,type='text',extra='')=>`<label class="mf"><span>${esc(lab)}</span><input id="m_${id}" data-d="${id}" type="${type}" ${extra} value="${esc($(id).value)}"></label>`;
+const mFld=(id,lab,type='text',extra='')=>`<label class="mf"><span>${esc(lab)}</span><input id="m_${id}" data-d="${id}" type="${type}" ${extra} autocomplete="x-ecos-m-${id}" data-lpignore="true" value="${esc($(id).value)}"></label>`;
 const mStep=(id,lab,min,max)=>`<label class="mf"><span>${esc(lab)}</span><div class="mstep"><button type="button" data-inc="${id}" data-v="-1" aria-label="-">−</button><input id="m_${id}" data-d="${id}" type="number" inputmode="numeric" min="${min}" max="${max}" value="${esc($(id).value)}"><button type="button" data-inc="${id}" data-v="1" aria-label="+">+</button></div></label>`;
 function mModelSel(){
   modelPickBuild(); const v=$('modelPick').value, opts=[...$('modelPick').options], base=x=>x.replace(PICK2,'').replace(PICKU,'').replace(PICKB,''), g=k=>opts.filter(o=>k==='T'?TM[base(o.value)]:k==='G'?GM[base(o.value)]:!TM[base(o.value)]&&!GM[base(o.value)]).map(o=>`<option value="${o.value}"${o.value===v?' selected':''}>${esc(o.textContent)}</option>`).join('');
