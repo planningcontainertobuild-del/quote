@@ -1653,6 +1653,9 @@ $('cond').addEventListener('change',()=>{ const m=$('model').value; if(m==='W-Ho
 let rKindWas=''; ['change','input'].forEach(ev=>$('rKind').addEventListener(ev,()=>{ if($('rKind').value===rKindWas) return; rKindWas=$('rKind').value; eqPush(); unconfirm(); render(); }));
 ['change','input'].forEach(ev=>$('acBrand').addEventListener(ev,()=>{ $('acBrandOW').hidden=$('acBrand').value!=='*'; render(); })); $('acBrandO').addEventListener('input',()=>render());
 $('qiAdd').onclick=()=>{ qiArm=-1; qiAdd(); };
+$('qiList').addEventListener('change',ev=>{ const e=ev.target.closest('[data-qq]'); if(!e) return; const i=+e.dataset.qq, n=Math.max(1,Math.min(999,Math.round(+e.value||0)));   // number of units per item, typed in the list (user 2026-12-09)
+  if(!QI.items[i]) return; if(i===QI.cur){ $('uQty').value=String(n); render(); return; }
+  const cur=QI.cur; QI.items[cur]=itemSnap(); itemApply(QI.items[i].body); $('uQty').value=String(n); QI.items[i]=itemSnap(); itemApply(QI.items[cur].body); render(); });
 $('qiList').addEventListener('click',ev=>{ const o=ev.target.closest('[data-qo]'), d=ev.target.closest('[data-qd]');
   if(o){ qiArm=-1; qiMsg(''); qiOpen(+o.dataset.qo); return; }
   if(d){ const i=+d.dataset.qd; if(qiArm!==i){ qiArm=i; render(); setTimeout(()=>{ if(qiArm===i){ qiArm=-1; render(); } },4000); return; } qiArm=-1; qiMsg(''); qiDel(i); } });   // 2-room house: the drawing changes
@@ -3723,9 +3726,10 @@ QI={items:[],cur:-1};
 const QI_SHARED=new Set(['tQty','tUnit','cust','cContact','cTel','cMail','cTax','cAddr','project','site','tOutP','tBackP','tDiscP','gDiscP','depWP','depWQ','depSP','tWSP','tWSBP','gDiscP']);
 const clone=o=>JSON.parse(JSON.stringify(o));
 function itemTitle(L){ const v=pickVal(), o=$('modelPick')&&[...$('modelPick').options].find(x=>x.value===v), nm=o?o.textContent:$('model').value, u=U();
-  return `${nm} × ${L.total}${L.sep?' ('+u.jtSep+')':''}`; }
+  return `${nm}${L.sep?' ('+u.jtSep+')':''}`; }
+const uQ=L=>{ const v=+(($('uQty')||{}).value||0); return v>0?Math.round(v):L.total; };   // units on the quotation: typed, or the drawing's (user 2026-12-09)
 function itemSnap(){ const L=layout(), rows={}; ['rent','sale'].forEach(t=>{ rows[t]={}; ['th','ja'].forEach(lg=>{ rows[t][lg]=clone(calc(L,t,lg).rows); }); });
-  return {body:designBody(true), title:itemTitle(L), units:L.total, rows}; }
+  return {body:designBody(true), title:itemTitle(L), units:uQ(L), rows}; }
 function itemApply(body){ const d=cleanDesign(body), l=d.lay;
   S.frame=l.frame; S.wall=l.wall; S.base=l.base||'frame'; S.blk=!!l.blk; setSeg('blkOn','blkOff',S.blk); $('model').value=l.model; $('h').value=l.h; S.dir=l.dir; setSeg('dirLong','dirShort',S.dir==='long');
   S.joint=l.joint; JN={...l.jn}; S.mode=l.mode; FREE=l.free; $('n1').value=l.n1; $('n2').value=l.n2; $('ac').value=l.ac;
@@ -3746,16 +3750,16 @@ function qiDel(i){ if(!QI.items[i]) return; if(i===QI.cur){ const j=i>0?i-1:1; i
 let qiArm=-1, qiNote='';
 function qiMsg(t){ qiNote=t; }
 function qiPaint(L){ const box=$('qiList'); if(!box) return; const u=U(), n=QI.items.length;
-  if(n&&QI.cur>=0&&QI.items[QI.cur]){ QI.items[QI.cur].title=itemTitle(L); QI.items[QI.cur].units=L.total; }
+  if(n&&QI.cur>=0&&QI.items[QI.cur]){ QI.items[QI.cur].title=itemTitle(L); QI.items[QI.cur].units=uQ(L); }
   $('qiCnt').textContent=n?`(${n})`:''; $('qiAdd').textContent=n?u.qiAddMore:u.qiAddFirst; $('qiHint').textContent=n?u.qiHint2:u.qiHint1;
-  box.innerHTML=n?QI.items.map((it,i)=>!it?'':`<div class="qirow${i===QI.cur?' on':''}"><b>${i+1}.</b> <span>${esc(it.title)}</span>${i===QI.cur?`<em>${esc(u.qiEditing)}</em>`:`<button class="btn" data-qo="${i}">${esc(u.qiOpen)}</button>`}<button class="btn" data-qd="${i}">${esc(qiArm===i?u.qiDelSure:u.qiDel)}</button></div>`).join(''):'';
+  box.innerHTML=n?QI.items.map((it,i)=>!it?'':`<div class="qirow${i===QI.cur?' on':''}"><b>${i+1}.</b> <span>${esc(String(it.title).replace(/\s*×\s*\d+/,''))}</span><label class="qiqx">×<input type="number" class="qiq" data-qq="${i}" min="1" max="999" inputmode="numeric" value="${it.units}" autocomplete="off"></label>${i===QI.cur?`<em>${esc(u.qiEditing)}</em>`:`<button class="btn" data-qo="${i}">${esc(u.qiOpen)}</button>`}<button class="btn" data-qd="${i}">${esc(qiArm===i?u.qiDelSure:u.qiDel)}</button></div>`).join(''):'';
   $('qiMsg').textContent=qiNote; }
 /* the quotation rows of all items: a heading per item, delivery once at the end, the overall discount */
 function calcQ(L,type,lang){ const r0=calc(L,type,lang);
   let rows;
   if(!QI.items.length||QI.cur<0) rows=r0.rows.slice();
   else { rows=[]; let units=0; const tail=[];   // several items: one numbered list (no item headings), every delivery row at the end (company sheet, user 2026-12-04)
-    QI.items.forEach((it,i)=>{ const cur=i===QI.cur, rs=cur?r0.rows:clone((it.rows[type]||{})[lang]||(it.rows[type]||{}).th||[]); units+=cur?L.total:it.units;
+    QI.items.forEach((it,i)=>{ const cur=i===QI.cur, rs=cur?r0.rows:clone((it.rows[type]||{})[lang]||(it.rows[type]||{}).th||[]); units+=cur?uQ(L):it.units;
       rs.forEach(x=>{ const k=x.k||x.k0; if(x.neg||k==='trip'||k==='tripB') return; if(!cur){ x.k0=k; x.k=null; x.fixed=1; } (TRIP_K.has(k)?tail:rows).push(x); }); });
     const per=Math.max(1,Math.round(P.tPer)), loads=Math.ceil(units/per);
     if(type==='rent'){ const sl=rows.filter(x=>(x.k||x.k0)==='sleep'); if(sl.length>1){ const t=sl.reduce((a,x)=>a+x.q,0), f={...sl[0],q:t,k:null,k0:'sleep',fixed:1,d:[lang==='ja'?sl[0].d[0]:'หมอนรองตู้ ขนาด 10 cm.( จำนวน 6 ก้อน ต่อตู้ )']}; rows=rows.filter(x=>!sl.includes(x)); rows.push(f); } }
