@@ -305,10 +305,10 @@ function drawingSVG(L, lang, img, opt){
       if(ysR) chainV(ysR,X(maxX)+9);
       const xl=X(minX)-5-(eqVisible(L).some(e=>e.f===fl&&e.k===0&&labOut(e)&&eqPlace(e,L).w==='L')?8:0); if(ysL) chainV(ysL,xl); const xd=ysL?xl-6:xl; dimV(xd,Y(0),Y(L.uy),mm(L.uy)); if(two) dimV(xd,Y(L.uy),Y(PD),mm(WALK));
       // electrical & AC positions placed by sales (tab "electrical / AC"), with a one-line legend at the top of the cell
-      const mine=eqVisible(L).filter(e=>e.f===fl&&!OPD[e.t]&&!ROOMT[e.t]&&(!v.san||e.t==='av')), bathF=eqVisible(L).filter(e=>e.f===fl&&e.t==='bath');
+      const mine=eqVisible(L).filter(e=>e.f===fl&&!OPD[e.t]&&!ROOMT[e.t]&&(!v.san||e.t==='av'||SAN[e.t])&&!(v.pe&&SAN[e.t])), bathF=eqVisible(L).filter(e=>e.f===fl&&e.t==='bath');
       if(mine.length||bathF.length){
         const kq=L.wt||L.gb?Math.min(1/s,1/90):Math.max(1/s,1/250), ts=Math.max(1.1,250*kq);
-        mine.forEach(e=>{ const p=eqPlace(e,L), x0=(fl===1?e.k:first2+e.k)*L.ux; parts.push(`<g transform="translate(${X(x0+p.x).toFixed(2)} ${Y(p.y).toFixed(2)})">${eqSym(e.t,p.w,eqHoriz(e,L),kq,ts,e.lf,e.cl,1/s)}</g>`); });
+        mine.forEach(e=>{ const p=eqPlace(e,L), x0=(fl===1?e.k:first2+e.k)*L.ux; parts.push(`<g transform="translate(${X(x0+p.x).toFixed(2)} ${Y(p.y).toFixed(2)})">${eqSym(e.t,p.w,eqHoriz(e,L),SAN[e.t]?1/s:kq,ts,e.lf,e.cl,1/s)}</g>`); });
         let lx=cx+3; const ly=cy+5;
         (L.wt?[]:LEG_ORDER).forEach(tp=>{ const n=mine.filter(e=>e.t===tp).length; if(!n) return; const str=`${EQ_CODE[tp]} ${(EQ_L[lang]||EQ_L.en)[tp]} ×${n}`;
           parts.push(`<g transform="translate(${(lx+2.2).toFixed(2)} ${(ly-(tp==='light'?0.75:1.3)).toFixed(2)})">${eqSym(tp,'B',true,0.0036,0)}</g>`);
@@ -540,7 +540,7 @@ function drawingSVGFree(L, lang, img, opt){ const PO=!!(opt&&opt.plans);
       parts.push(`<g transform="translate(${X(u.x0+p.x).toFixed(2)} ${Y(u.y0+p.y).toFixed(2)})">${opSym(e,p.w,1/s,OP_DRW)}</g>`); opCodeTxt(parts,SCm.get(e.id),p.w,X,Y,u.x0+p.x,u.y0+p.y,opOut(e),e); });
     const mine=vis.filter(e=>!OPD[e.t]&&!ROOMT[e.t]), bathF=vis.filter(e=>e.t==='bath');
     if(mine.length||bathF.length){ const kq=Math.max(1/s,1/250), ts=Math.max(1.1,250*kq);
-      mine.forEach(e=>{ const u=U_(e.k); if(!u) return; const p=eqPlace(e,L); parts.push(`<g transform="translate(${X(u.x0+p.x).toFixed(2)} ${Y(u.y0+p.y).toFixed(2)})">${eqSym(e.t,p.w,eqHoriz(e,L),kq,ts,e.lf,e.cl,1/s)}</g>`); });
+      mine.forEach(e=>{ const u=U_(e.k); if(!u) return; const p=eqPlace(e,L); parts.push(`<g transform="translate(${X(u.x0+p.x).toFixed(2)} ${Y(u.y0+p.y).toFixed(2)})">${eqSym(e.t,p.w,eqHoriz(e,L),SAN[e.t]?1/s:kq,ts,e.lf,e.cl,1/s)}</g>`); });
       let lx=cx+3; const ly=cy+5;
       LEG_ORDER.forEach(tp=>{ const n=mine.filter(e=>e.t===tp).length; if(!n) return; const str=`${EQ_CODE[tp]} ${(EQ_L[lang]||EQ_L.en)[tp]} ×${n}`;
         parts.push(`<g transform="translate(${(lx+2.2).toFixed(2)} ${(ly-(tp==='light'?0.75:1.3)).toFixed(2)})">${eqSym(tp,'B',true,0.0036,0)}</g>`);
@@ -1789,6 +1789,8 @@ $('hUndo').onclick=histUndo; $('hRedo').onclick=histRedo;
    An item is {id, t:type, f:floor 1|2, k:unit index on that floor, fx, fy: position as a fraction of the unit (x along the row, y from back wall to front/door wall)},
    so it stays with its unit when counts, direction or stair side change. Kept in memory like the other layout inputs. */
 const EQT=['ac','cdu','vent','light','bulb','fan','sw','outlet','db','pp','av','counter'];
+/* sanitary fittings placed one by one (dropdown "สุขภัณฑ์", user 2026-12-09): real size, on the nearest wall (the floor drain anywhere) */
+const SANT=['xwc','xsq','xbs','xur','xsp','xtp','xsh','xtw','xdr'], SAN=Object.fromEntries(SANT.map(t=>[t,1])), SAN_M={xwc:240,xsq:220,xbs:250,xur:200,xsp:60,xtp:90,xsh:80,xtw:310};
 /* doors and windows live in the same list: every unit starts with the standard ones (d = which standard one; it follows the standard place until someone moves it),
    h = door hinge at the other end. Sizes in mm: opening width, height, sill height. */
 const OPT=['door','win'], OPD={door:{w:900,h:1900,sill:0}, win:{w:1200,h:1000,sill:1000}};
@@ -1862,6 +1864,7 @@ function ktPipes(L,lang){ const ja=lang==='ja', bi=baseInfo(L), w=L.sq==='W';
 function detRows(L,lang){ const T_=spT(lang,L), vis=eqVisible(L), rows=[];
   SP_EL.forEach(t=>{ if(t==='ac'){ AC_SZ.forEach(b=>{ const n=vis.filter(e=>e.t==='ac'&&acBtu(e)===b).length; if(n) rows.push([EQ_CODE.ac, T_.el.ac+(acBrandTx()?` ${acBrandTx()}`:'')+` ${btuTx(b)}`, DET_H.ac?((+P[DET_H.ac]||0)/100).toFixed(2):'—', String(n)]); }); return; }
     const n=vis.filter(e=>e.t===t).length; if(n) rows.push([EQ_CODE[t], T_.el[t], DET_H[t]?((+P[DET_H[t]]||0)/100).toFixed(2):'—', String(n)]); });
+  SANT.forEach(t=>{ const n=vis.filter(e=>e.t===t).length; if(n) rows.push([EQ_CODE[t]||(t==='xdr'?'⊗':'—'), (EQ_L[lang]||EQ_L.th)[t], '—', String(n)]); });   // sanitary fittings placed one by one
   const nb=vis.filter(e=>e.t==='bath').length;
   if(nb){ rows.push(['N1',T_.l1,'—',String(nb)]); T_.wcL.slice(0,4).forEach((x,i)=>rows.push(['ส'+(i+1),x.replace(/^ส\d\s*/,''),'—',String(nb)])); rows.push(['F1',T_.F1,'—',String(nb)]); }
   const wcs=vis.filter(e=>e.t==='wcu');
@@ -2045,11 +2048,14 @@ function opEditPaint(){
   ch('opW',v=>{ e.cw=Math.round(Math.min(6000,Math.max(300,+v||900))); }); ch('opH',v=>{ e.ch=Math.round(Math.min(3000,Math.max(300,+v||2000))); });
   ch('opSill',v=>{ e.cs=Math.round(Math.min(2500,Math.max(0,+v||0))); }); ch('opPp',v=>{ e.pp=Math.max(0,Math.round(+v||0)); });
 }
-const EQ_WALL={counter:1,ac:1,cdu:1,vent:1,bulb:1,sw:1,outlet:1,db:1,pp:1,av:1,door:1,win:1};
+const EQ_WALL={counter:1,ac:1,cdu:1,vent:1,bulb:1,sw:1,outlet:1,db:1,pp:1,av:1,door:1,win:1,xwc:1,xsq:1,xbs:1,xur:1,xsp:1,xtp:1,xsh:1,xtw:1};
 const EQ_L={ th:{fan:'พัดลมโคจร',counter:'เคาน์เตอร์',bulb:'หลอดไฟติดผนัง',ac:'แอร์',cdu:'คอยล์ร้อนแอร์ (CDU)',av:'ช่องระบายอากาศ',vent:'พัดลมระบายอากาศ',light:'ไฟ',sw:'สวิตช์',outlet:'ปลั๊ก',db:'ตู้เบรกเกอร์',pp:'ปลั๊กพาวเวอร์ (ภายนอก)',door:'ประตู',win:'หน้าต่าง',bath:'ห้องน้ำ',wall:'ผนังกั้นห้อง'},
              ja:{fan:'天井扇',counter:'カウンター',bulb:'壁付け電球',ac:'エアコン',cdu:'エアコン室外機 (CDU)',av:'換気口',vent:'換気扇',light:'照明',sw:'スイッチ',outlet:'コンセント',db:'分電盤',pp:'外部電源プラグ',door:'ドア',win:'窓',bath:'トイレ',wall:'間仕切り'},
              en:{fan:'Ceiling fan',counter:'Counter',bulb:'Wall bulb',ac:'A/C',cdu:'A/C condenser',av:'Air vent',vent:'Exhaust fan',light:'Light',sw:'Switch',outlet:'Outlet',db:'Breaker panel',pp:'Power plug',door:'Door',win:'Window',bath:'Bathroom',wall:'Partition'} };
 EQ_L.th.wcu='ห้องส้วม (WT)'; EQ_L.ja.wcu='トイレブース'; EQ_L.en.wcu='Toilet stalls';
+Object.assign(EQ_L.th,{xwc:'ชักโครก',xsq:'โถนั่งยอง',xbs:'อ่างล้างมือ',xur:'โถปัสสาวะชาย',xsp:'สายฉีดชำระ',xtp:'ที่ใส่กระดาษทิชชู่',xsh:'ฝักบัวอาบน้ำ',xtw:'ราวแขวนผ้า',xdr:'ตะแกรงกันกลิ่น (ท่อระบายน้ำพื้น)',san:'สุขภัณฑ์'});
+Object.assign(EQ_L.ja,{xwc:'洋式便器',xsq:'和式便器',xbs:'洗面台',xur:'小便器',xsp:'洗浄用ハンドシャワー',xtp:'トイレットペーパーホルダー',xsh:'シャワー',xtw:'タオル掛け',xdr:'防臭目皿（床排水）',san:'衛生器具'});
+Object.assign(EQ_L.en,{xwc:'WC',xsq:'Squat toilet',xbs:'Wash basin',xur:'Urinal',xsp:'Bidet spray',xtp:'Toilet paper holder',xsh:'Shower',xtw:'Towel rail',xdr:'Floor drain',san:'Sanitary ware'});
 /* joints between neighbouring units: 'dbl' = each unit keeps its wall (double wall), 'open' = joined, the walls between are taken out (dashed line).
    S.joint is the setting for all joints; JN holds the ones set differently, key 'f:k' = the joint on floor f between unit k and k+1. */
 let JN={};
@@ -2203,22 +2209,23 @@ function eqPlace(e,L){
   const {ux,uy}=eqDims(e,L), cl=(v,a,b)=>Math.min(b,Math.max(a,v)); let x=e.fx*ux, y=e.fy*uy, w=null;
   if(EQ_WALL[e.t]){
     const d={L:x,R:ux-x,B:y,F:uy-y}; w=['B','F','L','R'].reduce((a,b)=>d[b]<d[a]?b:a);
-    const m=e.t==='counter'?Math.min((e.cl||1000)/2+60,(w==='L'||w==='R'?uy:ux)/2):OPD[e.t]?opSpec(e).w/2+150:Math.min(ux,uy)<1500?70:L.gb?120:({ac:550,cdu:450,db:140,pp:120}[e.t]||300);   // keeps the item (or the whole opening) clear of the corner posts
+    const m=SAN[e.t]?SAN_M[e.t]:e.t==='counter'?Math.min((e.cl||1000)/2+60,(w==='L'||w==='R'?uy:ux)/2):OPD[e.t]?opSpec(e).w/2+150:Math.min(ux,uy)<1500?70:L.gb?120:({ac:550,cdu:450,db:140,pp:120}[e.t]||300);   // keeps the item (or the whole opening) clear of the corner posts
     if(w==='L'||w==='R'){ x=w==='L'?0:ux; y=cl(y,m,uy-m); } else { y=w==='B'?0:uy; x=cl(x,m,ux-m); }
-  } else { const h=e.t==='light'?eqHoriz(e,L):ux>=uy, sm=Math.min(ux,uy)<1500, mx=sm?(h?200:70):Math.min(h?700:300,ux/2), my=sm?(h?70:200):Math.min(h?300:700,uy/2); x=cl(x,mx,ux-mx); y=cl(y,my,uy-my); }
+  } else if(SAN[e.t]){ x=cl(x,90,ux-90); y=cl(y,90,uy-90); }   // the floor drain: anywhere on the floor
+  else { const h=e.t==='light'?eqHoriz(e,L):ux>=uy, sm=Math.min(ux,uy)<1500, mx=sm?(h?200:70):Math.min(h?700:300,ux/2), my=sm?(h?70:200):Math.min(h?300:700,uy/2); x=cl(x,mx,ux-mx); y=cl(y,my,uy-my); }
   return {x,y,w};
 }
 /* one symbol at the origin, drawn for the back wall (room side = +y) and turned to its wall; k = drawing units per real mm, ts = text size (0 = no text) */
 const LEG_ORDER=['light','bulb','fan','sw','outlet','db','pp','vent','av','ac','cdu','counter'];
-const labOut=e=>!!EQ_WALL[e.t]&&!OPD[e.t]&&((e.t==='pp'||e.t==='cdu'||e.t==='av')!==!!e.lf);   // is the letter tag of this wall item outside the unit?
-const EQ_CODE={fan:'FN',counter:'A',ac:'AC',cdu:'CDU',vent:'EF',light:'N',bulb:'N',sw:'S',outlet:'P',db:'BK',pp:'PP',av:'AV'};
+const labOut=e=>!!EQ_WALL[e.t]&&!OPD[e.t]&&!SAN[e.t]&&((e.t==='pp'||e.t==='cdu'||e.t==='av')!==!!e.lf);   // is the letter tag of this wall item outside the unit?
+const EQ_CODE={fan:'FN',counter:'A',ac:'AC',cdu:'CDU',vent:'EF',light:'N',bulb:'N',sw:'S',outlet:'P',db:'BK',pp:'PP',av:'AV',xwc:'ส1',xsq:'ส1',xsp:'ส2',xtp:'ส3',xbs:'ส4',xur:'ส5'};
 const EL_C='#7a3fc0';
 const EQ_COL={fan:'#0f6b62',counter:'#8a5a2b',ac:'#1d5fbf',cdu:'#3a5f8a',vent:'#0f6b62',light:'#a87400',bulb:'#a87400',sw:'#6a3fb5',outlet:'#c0262d',db:'#2b2f33',pp:'#2a63c9',av:'#2e9e4f'};
 function eqSym(t,w,horiz,k,ts,lf,cl,rk){
-  const C=EQ_COL[t]||EL_C;   // each kind keeps its own colour (user 2026-11-19), shapes as on the company drawing
+  const C=SAN[t]?'#333':EQ_COL[t]||EL_C;   // each kind keeps its own colour (user 2026-11-19), shapes as on the company drawing
   const n=v=>(v*k).toFixed(3), sw=v=>`stroke-width="${n(v)}"`;
   // the letter in a small box, upright, at (x, y) in output units
-  const lab=(x,y)=>{ if(!ts) return ''; const c=EQ_CODE[t]||'', tz=ts*0.75, bw=tz*(0.66*c.length+0.75), bh=tz*1.32, col=C;
+  const lab=(x,y)=>{ const c=EQ_CODE[t]||''; if(!ts||(SAN[t]&&!c)) return ''; tz=ts*0.75, bw=tz*(0.66*c.length+0.75), bh=tz*1.32, col=C;
     return `<rect x="${(x-bw/2).toFixed(3)}" y="${(y-bh/2).toFixed(3)}" width="${bw.toFixed(3)}" height="${bh.toFixed(3)}" fill="#fff" stroke="${col}" stroke-width="${(tz*0.08).toFixed(3)}"/><text x="${x.toFixed(3)}" y="${(y+tz*0.36).toFixed(3)}" font-size="${tz.toFixed(3)}" text-anchor="middle" font-weight="700" fill="${col}" font-family="Sarabun,Tahoma,sans-serif">${c}</text>`; };
   if(t==='light'){   // fluorescent fixture: double line with the lamp holder in the middle
     const body=`<rect x="${n(-80)}" y="${n(-600)}" width="${n(160)}" height="${n(1200)}" fill="#fff2b8" stroke="${C}" ${sw(22)}/><path d="M0 ${n(-600)}V${n(600)}" stroke="${C}" ${sw(14)}/><circle cx="0" cy="0" r="${n(110)}" fill="#fff" stroke="${C}" ${sw(18)}/>`;
@@ -2230,6 +2237,19 @@ function eqSym(t,w,horiz,k,ts,lf,cl,rk){
       +`<path d="M${(-L_/2).toFixed(3)} ${(D_*.8).toFixed(3)}H${(L_/2).toFixed(3)}" stroke="${C}" stroke-width="${(8*r).toFixed(3)}" stroke-dasharray="${(40*r).toFixed(3)} ${(30*r).toFixed(3)}"/></g>`
       +lab(-Math.sin(rot*Math.PI/180)*D_/2, Math.cos(rot*Math.PI/180)*D_/2); }
   let body='', ly=470;
+  if(SAN[t]){ const K='#222', S1=sw(12), Wf=`fill="#fff" stroke="${K}" ${S1}`;   // sanitary fittings, real size; wall at y = 0, the room at +y
+    if(t==='xwc'){ body=`<rect x="${n(-230)}" y="0" width="${n(460)}" height="${n(150)}" ${Wf}/><ellipse cx="0" cy="${n(400)}" rx="${n(165)}" ry="${n(250)}" ${Wf}/><circle cx="0" cy="${n(245)}" r="${n(45)}" ${Wf}/>`; ly=820; }
+    else if(t==='xsq'){ let tr=''; [-1,1].forEach(sd=>{ for(let j=0;j<4;j++) tr+=`<rect x="${n(sd>0?155:-190)}" y="${n(560-j*70)}" width="${n(35)}" height="${n(25)}" ${Wf}/>`; });
+      body=`<rect x="${n(-210)}" y="${n(110)}" width="${n(420)}" height="${n(620)}" ${Wf}/><ellipse cx="${0}" cy="${n(460)}" rx="${n(120)}" ry="${n(215)}" ${Wf}/><circle cx="0" cy="${n(290)}" r="${n(55)}" ${Wf}/>`+tr; ly=900; }
+    else if(t==='xbs'){ body=`<ellipse cx="0" cy="${n(185)}" rx="${n(240)}" ry="${n(185)}" ${Wf}/><ellipse cx="0" cy="${n(200)}" rx="${n(195)}" ry="${n(140)}" fill="none" stroke="${K}" ${S1}/><circle cx="0" cy="${n(245)}" r="${n(28)}" fill="none" stroke="${K}" ${S1}/><rect x="${n(-22)}" y="0" width="${n(44)}" height="${n(55)}" ${Wf}/>`; ly=560; }
+    else if(t==='xur'){ body=`<polygon points="${[[-190,0],[190,0],[190,210],[0,380],[-190,210]].map(([a,b])=>n(a)+','+n(b)).join(' ')}" ${Wf}/><circle cx="0" cy="${n(190)}" r="${n(55)}" fill="none" stroke="${K}" ${S1}/>`; ly=600; }
+    else if(t==='xsp'){ body=`<rect x="${n(-45)}" y="0" width="${n(90)}" height="${n(65)}" fill="#e6e6e6" stroke="${K}" ${S1}/><circle cx="0" cy="${n(105)}" r="${n(28)}" ${Wf}/>`; ly=300; }
+    else if(t==='xtp'){ body=`<rect x="${n(-80)}" y="0" width="${n(160)}" height="${n(95)}" ${Wf}/><circle cx="0" cy="${n(48)}" r="${n(30)}" fill="none" stroke="${K}" ${S1}/>`; ly=300; }
+    else if(t==='xsh'){ body=`<path d="M0 0V${n(120)}" stroke="${K}" ${S1}/><circle cx="0" cy="${n(185)}" r="${n(65)}" ${Wf}/><circle cx="0" cy="${n(185)}" r="${n(32)}" fill="none" stroke="${K}" ${S1}/>`; }
+    else if(t==='xtw'){ body=`<path d="M${n(-300)} 0V${n(50)}H${n(300)}V0" fill="none" stroke="${K}" ${sw(24)}/>`; }
+    else if(t==='xdr'){ const r=75, d=r*.62; return `<circle cx="0" cy="0" r="${n(r)}" ${Wf}/><circle cx="0" cy="0" r="${n(r*.55)}" fill="#444"/><path d="M${n(-d)} 0H${n(d)}M0 ${n(-d)}V${n(d)}" stroke="#fff" ${sw(14)}/>`; }
+    const rot={B:0,R:90,F:180,L:270}[w]||0, a=rot*Math.PI/180;
+    return `<g transform="rotate(${rot})">${body}</g>`+lab(-Math.sin(a)*ly*k, Math.cos(a)*ly*k); }
   if(t==='ac') body=`<rect x="${n(-425)}" y="${n(40)}" width="${n(850)}" height="${n(260)}" fill="#dceafe" stroke="#1d5fbf" ${sw(28)}/>`;
   else if(t==='outlet') body=`<circle cx="0" cy="${n(170)}" r="${n(125)}" fill="#fff" stroke="${C}" ${sw(26)}/><path d="M${n(-125)} ${n(170)}A${n(125)} ${n(125)} 0 0 1 ${n(125)} ${n(170)}Z" fill="${C}"/>`;
   else if(t==='sw') body=`<circle cx="0" cy="${n(170)}" r="${n(130)}" fill="${C}"/>`;
@@ -2283,11 +2303,11 @@ function eqItemInner(e,L,p){
   if(e.t==='wcu') return wcuItemInner(e,L);
   if(OPD[e.t]){ const D=opSpec(e), ax=opAxes(p.w), al=ax.al, inn=opOut(e)?[-ax.inn[0],-ax.inn[1]]:ax.inn, hw=D.w/2+120, i1=e.t==='door'&&D.k==='swing'?D.w+60:e.t==='door'&&D.k==='dswing'?D.w/2+60:300, P=(a,i)=>`${(al[0]*a+inn[0]*i).toFixed(0)} ${(al[1]*a+inn[1]*i).toFixed(0)}`;
     return `<path class="hl" d="M${P(-hw,-260)}L${P(hw,-260)}L${P(hw,i1)}L${P(-hw,i1)}Z" fill="#000" fill-opacity="0"/>${opSym(e,p.w,1,OP_ED)}<text x="${(e.t==='door'&&(D.k==='swing'||D.k==='dswing')?inn[0]*D.w*0.45:-inn[0]*560).toFixed(0)}" y="${((e.t==='door'&&(D.k==='swing'||D.k==='dswing')?inn[1]*D.w*0.45:-inn[1]*560)+(L.wt?50:70)).toFixed(0)}" font-size="${L.wt?140:200}" text-anchor="middle" font-weight="700" fill="#b3261e" font-family="Sarabun,sans-serif">${D.ty}</text>`; }
-  const sk=L.sq?0.3:L.cab?0.38:L.wt?0.55:L.gb?(L.ux<1500?0.34:0.55):1;   // toilet units and guard boxes: smaller symbols (user 2026-11-26)
+  const sk=SAN[e.t]?1:L.sq?0.3:L.cab?0.38:L.wt?0.55:L.gb?(L.ux<1500?0.34:0.55):1;   // sanitary fittings: real size; toilet units and guard boxes: smaller symbols (user 2026-11-26)
   if(e.t==='counter'){ const rot={B:0,R:90,F:180,L:270}[p.w]||0, Lc=e.cl||1000;
     return `<g transform="rotate(${rot})"><rect class="hl" x="${-Lc/2}" y="-60" width="${Lc}" height="570" fill="#000" fill-opacity="0"/></g>${eqSym('counter',p.w,true,sk,250*sk,0,Lc,1)}`; }
-  let cx=0, cy=0; if(p.w){ const a={B:0,R:90,F:180,L:270}[p.w]*Math.PI/180, d0=(e.t==='pp'?-260:e.t==='cdu'?-180:e.t==='vent'||e.t==='av'?0:170)*sk; cx=-Math.sin(a)*d0; cy=Math.cos(a)*d0; }
-  return `<circle class="hl" cx="${cx.toFixed(0)}" cy="${cy.toFixed(0)}" r="${((e.t==='light'?520:e.t==='cdu'?440:360)*sk).toFixed(0)}" fill="#000" fill-opacity="0"/>${eqSym(e.t,p.w,eqHoriz(e,L),sk,250*sk,e.lf)}`;
+  let cx=0, cy=0; if(p.w){ const a={B:0,R:90,F:180,L:270}[p.w]*Math.PI/180, d0=(SAN[e.t]?(e.t==='xdr'?0:250):e.t==='pp'?-260:e.t==='cdu'?-180:e.t==='vent'||e.t==='av'?0:170)*sk; cx=-Math.sin(a)*d0; cy=Math.cos(a)*d0; }
+  return `<circle class="hl" cx="${cx.toFixed(0)}" cy="${cy.toFixed(0)}" r="${((e.t==='light'?520:e.t==='cdu'?440:SAN[e.t]?(e.t==='xdr'?150:e.t==='xwc'||e.t==='xsq'?420:300):360)*sk).toFixed(0)}" fill="#000" fill-opacity="0"/>${eqSym(e.t,p.w,eqHoriz(e,L),sk,250*sk,e.lf)}`;
 }
 function eqItemSVG(e,L){ const {x0,y0}=eqUnitXY(e.f,e.k,L), p=eqPlace(e,L);
   return `<g class="eqi${E.sel===e.id?' on':''}" data-id="${e.id}" transform="translate(${(x0+p.x).toFixed(0)} ${(y0+p.y).toFixed(0)})">${eqItemInner(e,L,p)}</g>`; }
@@ -2380,8 +2400,9 @@ function eqEditorHTML(L){
   const minPx=Math.round(vbW/1000*(L.free?16:34));
   // zoom 100% = the whole plan fits the screen (both width and height); many units still keep a readable minimum width and scroll sideways
   const zBase=`max(${minPx}px, min(100%, ${((L.cab?78:62)*vbW/vbH).toFixed(2)}vh))`;   // a small cabin may use more of the screen height
-  const KINDS=[...OPT,'bath','wall',...(L.wt?['wcu']:[]),...EQT];
-  const tools=[['sel',`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3l12 8-5.5 1.3L11 18z" fill="currentColor"/></svg>`,u.eqSel], ...(L.free?[['uv',FU_IC.uv,u.fuV],['uh',FU_IC.uh,u.fuH],['num',FU_IC.num,u.fuNum]]:[]), ...OPT.map(k=>[k,eqIcon(k),lab[k]]), ['bath',eqIcon('bath'),lab.bath], ['wall',eqIcon('wall'),lab.wall], ...(L.wt?[['wcu',eqIcon('wcu'),lab.wcu]]:[])], tools2=EQT.map(k=>[k,eqIcon(k),lab[k]]);
+  const KINDS=[...OPT,'bath','wall',...(L.wt?['wcu']:[]),...EQT,...SANT.filter(t=>vis.some(e=>e.t===t))];
+  const sanOn=E.tool==='wcu'||SAN[E.tool], sanSel=`<label class="sanpick${sanOn?' on':''}">${eqIcon('wcu')}<select id="sanPick" aria-label="${esc(lab.san)}"><option value=""${sanOn?'':' selected'}>${esc(lab.san)} ▾</option>${[...(L.wt?['wcu']:[]),...SANT].map(t=>`<option value="${t}"${E.tool===t?' selected':''}>${esc(lab[t])}</option>`).join('')}</select></label>`;
+  const tools=[['sel',`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3l12 8-5.5 1.3L11 18z" fill="currentColor"/></svg>`,u.eqSel], ...(L.free?[['uv',FU_IC.uv,u.fuV],['uh',FU_IC.uh,u.fuH],['num',FU_IC.num,u.fuNum]]:[]), ...OPT.map(k=>[k,eqIcon(k),lab[k]]), ['bath',eqIcon('bath'),lab.bath], ['wall',eqIcon('wall'),lab.wall]], tools2=EQT.map(k=>[k,eqIcon(k),lab[k]]);
   const tb=list=>list.map(([k,ic,l])=>`<button data-tool="${k}" aria-pressed="${E.tool===k}">${ic}<span>${esc(l)}</span></button>`).join('');
   const c=(tp,f)=>vis.filter(e=>e.t===tp&&(!f||e.f===f)).length, AI=eqAcInfo(L.n1,L.n2);
   const table=`<table class="eqtab"><thead><tr><th>${esc(u.eqItem)}</th><th>${esc(u.f1)}</th>${two?`<th>${esc(u.f2)}</th>`:''}<th>${esc(u.eqTotal)}</th></tr></thead><tbody>${
@@ -2409,7 +2430,7 @@ function eqEditorHTML(L){
   else vis.forEach(e=>{ if(!EQ_WALL[e.t]) return; const w=eqPlace(e,L).w, n=e.f===1?L.n1:L.n2;
     if((w==='R'&&e.k<n-1&&jt(e.f,e.k)==='open')||(w==='L'&&e.k>0&&jt(e.f,e.k-1)==='open')) onJ.add(noOff()+(e.f===1?e.k+1:L.n1+e.k+1)); });
   const selE=EQ.find(x=>x.id===E.sel);
-  return `<div class="seg eqtools${L.free?' free':''}" role="group" aria-label="${esc(u.tabEq)}">${tb(tools)}</div>
+  return `<div class="seg eqtools${L.free?' free':''}" role="group" aria-label="${esc(u.tabEq)}">${tb(tools)}${sanSel}</div>
     <div class="seg eqtools eqtools2" role="group" aria-label="${esc(u.eqElec)}">${tb(tools2)}</div>
     ${L.free?`<div class="seg flseg" role="group" style="max-width:420px;margin:0 0 8px"><button id="fuFl1" aria-pressed="${(E.fl||1)===1}">${esc(T[UL]?T[UL].p1:T.en.p1)}</button><button id="fuFl2" aria-pressed="${E.fl===2}">${esc((T[UL]?T[UL].p2:T.en.p2)+' ▲')}</button></div>`:''}<div class="actions eqacts">${L.free?`<button class="btn" id="fuOrdRow">${esc(u.fuOrdRow)}</button><button class="btn" id="fuOrdCol">${esc(u.fuOrdCol)}</button>`:''}<button class="btn" id="eqDel"${E.sel==null&&E.selU==null?' disabled':''}>${esc(u.eqDel)}</button><button class="btn" id="eqFlip"${selE&&(selE.t==='bath'||selE.t==='wcu'||selE.t==='wall'&&selE.dty||selE.t==='door'&&opSpec(selE).k==='swing')?'':' disabled'}>${esc(u.eqFlip)}</button><button class="btn" id="eqRot" title="${esc(u.eqRotTip)}"${selE&&selE.t==='light'?'':' disabled'}>${esc(u.eqRot)}</button><button class="btn" id="eqUndo"${H.past.length?'':' disabled'}>${esc(u.eqUndo)}</button><button class="btn" id="eqRedo"${H.future.length?'':' disabled'}>${esc(u.eqRedo)}</button><button class="btn" id="eqBasic">${esc(u.eqBasic)}</button><button class="btn" id="eqClear">${esc(u.eqClear)}</button>${L.free?`<button class="btn" id="fuRotAll">${esc(u.fuRotAll)}</button>`:''}<label class="nlsel">${esc(u.nLight)} <select id="nLightSel">${[1,2,3,4,5,6].map(n=>`<option value="${n}"${n===nLights()?' selected':''}>${n}</option>`).join('')}</select></label></div>
     ${L.free?'':`<div class="eqacn"><b>${esc(u.eqAcN)}</b>${AC_SZ.map(b=>`<label>${btuTx(b)} <input type="number" id="eqAc${b}" min="0" max="60" inputmode="numeric" value="${AI?AI.by[b]:+$('ac'+b).value||0}"></label>`).join('')}<span class="hint">${esc(u.eqAcHint)}</span></div>`}
@@ -2435,6 +2456,7 @@ function eqEditorHTML(L){
 }
 function eqBind(L){
   const svg=$('eqsvg'); if(!svg) return;
+  { const sp=$('sanPick'); if(sp) sp.onchange=()=>{ const v=sp.value; E.tool=v||'sel'; E.sel=null; E.selU=null; E.numPos=0; E.fmsg=v==='wcu'?U().wcuTip:''; render(); }; }   // sanitary fittings dropdown (user 2026-12-09)
   document.querySelectorAll('.eqtools button').forEach(b=>b.onclick=()=>{ E.tool=b.dataset.tool; if(E.tool!=='sel'){ E.sel=null; E.selU=null; } E.numPos=0; E.fmsg=E.tool==='num'?U().fuNumNext(FREE.start):E.tool==='bath'?U().bathTip:E.tool==='wcu'?U().wcuTip:E.tool==='wall'?U().wallTip:''; render(); });
   if(L.free){ const ord=by=>{ if(!FREE.units.length) return; eqPush(); FREE.units.sort(by); E.numPos=0; E.fmsg=U().fuOrdDone; eqChanged(); };
     $('fuOrdRow').onclick=()=>ord((a,b)=>a.gy-b.gy||a.gx-b.gx); $('fuOrdCol').onclick=()=>ord((a,b)=>a.gx-b.gx||a.gy-b.gy); }
@@ -3778,7 +3800,7 @@ function cleanDesign(d){
   if(TM[lay.model]||GM[lay.model]||BM[lay.model]){ lay.n2=0; lay.mode='row'; lay.free=cleanFree(null); }
   lay.sk=skClean(l.sk);   // a toilet unit: one storey, in a row
   if(l.jn&&typeof l.jn==='object') Object.entries(l.jn).forEach(([k,v])=>{ if(KEY_RE.test(k)&&(v==='open'||v==='dbl'||v==='sgl')) lay.jn[k]=v; });
-  const TY=new Set([...OPT,'bath','wall','wcu',...EQT]), DS=new Set(['door','doorA2','winF','winB','gwL','gwR','chE','r2wall','r2door','r2win','r2sw','rbath',...[...Array(12)].map((_,i)=>'e'+i)]); let id=1;
+  const TY=new Set([...OPT,'bath','wall','wcu',...EQT,...SANT]), DS=new Set(['door','doorA2','winF','winB','gwL','gwR','chE','r2wall','r2door','r2win','r2sw','rbath',...[...Array(12)].map((_,i)=>'e'+i)]); let id=1;
   const eq=(Array.isArray(d.eq)?d.eq:[]).slice(0,3000).filter(e=>e&&TY.has(e.t)).map(e=>({id:id++, t:e.t, f:e.f===2?2:1, k:Math.round(clampN(e.k,0,9999,0)), fx:clampN(e.fx,0,1,.5), fy:clampN(e.fy,0,1,.5), h:e.h?1:0, d:DS.has(e.d)?e.d:null, std:e.std?1:0, r:e.r?1:0,
     ty:typeof e.ty==='string'&&OP_TY[e.ty]?e.ty:null, cw:e.cw?Math.round(clampN(e.cw,300,6000,900)):null, ch:e.ch?Math.round(clampN(e.ch,300,3000,2000)):null,
     cs:e.cs!=null?Math.round(clampN(e.cs,0,2500,1000)):null, ck:['swing','dswing','slide','fix'].includes(e.ck)?e.ck:null, pm:e.pm==='pc'||e.pm==='m2'?e.pm:null, pp:e.pp?Math.round(clampN(e.pp,0,1e7,0)):null, out:e.out?1:0, lf:e.lf?1:0, bw:e.bw?Math.round(clampN(e.bw,900,5400,1200)):null, bd:e.bd?Math.round(clampN(e.bd,900,5700,1400)):null,
