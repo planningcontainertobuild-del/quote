@@ -2110,6 +2110,7 @@ const CAB_EL=(ux,uy)=>ux>1500?[['light',.25,.5,1],['light',.75,.5,1],['sw',0,.8]
   :[['light',.5,.5],['sw',0,.8],['vent',1,.35],['pp',.5,0]];
 const WTA_EL=(ux,uy,shL,shR)=>[['vent',.14,0],['vent',.66,0],['db',.88,0],['pp',.88,0],['light',.26,.38,1],['light',.65,.71],shL?['sw',.31,1]:['sw',0,.9],shR?['sw',.93,1]:['sw',1,.9],['av',.1,1],['av',.9,1]];   // AV beside the doors so their tags clear the door codes
 const WTB_EL=(ux,uy,shL,shR)=>[['vent',.5,0],['db',.88,0],['pp',.88,0],['light',.42,.7],shL?['sw',.5,1]:['sw',0,.9]];   // no front grille on WT-B (user 2026-12-03)
+const KTS_EL=(ux,uy)=>[['db',.25,0],['pp',.25,0],['bulb',0,.3],['sw',.08,1],['av',0,.5],['av',1,.5]];   // KT squat, company standard (user 2026-12-09): BK + PP top left, N below them on the left wall, S by the door
 const KT_EL=(ux,uy)=>[['bulb',.2,0],['sw',.45,0],['pp',.62,0],['av',0,.5],['av',1,.5]];
 const TW_EL=(ux,uy)=>[['db',.074,0],['pp',.074,0],['vent',.27,0],['vent',.74,0],['av',0,.7],['av',1,.7],['sw',.045,1],['sw',.955,1],['light',.255,.465,1,1],['light',.766,.47,1,0],['xtp',.39,0],['xtp',.907,0]];   // TW standard as set by the user (2026-12-09): a tube light in each stall, S in the front corners, ส3 on the back wall
 /* guard box (company sheet): counter A along the back wall, the orbit fan in the middle, one light N, switch S, outlet P and breaker BK on one side wall
@@ -2118,7 +2119,7 @@ const GB_EL=md=>{ const g=GM[md]||GM.GB3, x=g.el?1:0; return (ux,uy)=>[['counter
 /* BH (company drawing): two lights N across the room, breaker BK and switch S on the left wall by the front, power plug PP outside it, outlet P beside the door */
 const BH_EL=(ux,uy)=>[['light',.29,.5,1],['light',.76,.5,1],['db',0,.78],['pp',0,.78],['sw',0,.87],['outlet',.08,1]];
 const STD_EL_AC=(ux,uy,shL,shR)=>{ const a=ux>uy?(shL?[.25,0]:[0,.4]):[.6,0]; return [...STD_EL(ux,uy,shL,shR),['ac',...a],['cdu',...a]]; };   // WH / WL / PH: one A/C as standard (user 2026-12-02)
-const elSet=L=>L.ct?()=>[]:AC_STD.has(L.model)&&!L.wt&&!L.gb&&!L.bh?STD_EL_AC:L.bh?BH_EL:L.gb?GB_EL(L.model):L.sq?KT_EL:L.model==='TW2'?TW_EL:L.cab?CAB_EL:L.wtt==='A'?WTA_EL:L.wtt==='B'?WTB_EL:L.wt?WT_EL:STD_EL;
+const elSet=L=>L.ct?()=>[]:AC_STD.has(L.model)&&!L.wt&&!L.gb&&!L.bh?STD_EL_AC:L.bh?BH_EL:L.gb?GB_EL(L.model):L.sq==='S'&&L.base!=='tank'?KTS_EL:L.sq?KT_EL:L.model==='TW2'?TW_EL:L.cab?CAB_EL:L.wtt==='A'?WTA_EL:L.wtt==='B'?WTB_EL:L.wt?WT_EL:STD_EL;
 const wcuNew=(f,k,md)=>{ const tm=TM[md]||TM.WT, A=tm.wt==='A', B=tm.wt==='B';
   return {id:eqSeq++,t:'wcu',f,k,fx:.5,fy:.2,h:0,r:0,n:tm.n,bd:1500,m:tm.cab?0:B?1:2,y:A?1:B?2:0,sp:A?1:0,g:tm.cab||A?'':B?'MAN':'WOMAN',d:null,...(md==='TW2'?{bp:{r0:[845,95],r1:[1055,95],k0:[190,0],k1:[1165,0]}}:{})}; };   // TW: drains in the back corners by the partition, ส2 by the outer walls (user 2026-12-09)
 const WT_EL=(ux,uy,shL,shR)=>[['vent',.5,0],['db',.88,0],['pp',.88,0],['light',.5,Math.min(.85,1500/uy),0,1],shL?['sw',Math.min(.6,1250/ux),1]:['sw',0,Math.max(.5,1-400/uy)]];   // no front grille on WT-C (user 2026-12-03)
@@ -2827,18 +2828,18 @@ function wcuSVG(e,L,ox,oy,k,o,mode){
   const BP=e.bp&&typeof e.bp==='object'?e.bp:{}, bpS=(k,d,a,b)=>Array.isArray(BP[k])?bathCl(+BP[k][0]||0,a,b):d;   // stall fittings moved by hand (user 2026-12-09)
   if(san) sts.forEach((st,i)=>{ const c=bpS('w'+i,st.c,st.a+(g.sq==='S'?220:240),st.b-(g.sq==='S'?220:240)), hf=Math.max(150,Math.min(330,st.room/2-110)), F=(u,v)=>[c+u,v-PT];   // WC, tank and fittings flush with the outer wall (user 2026-12-09)
     const uL=Math.max(-hf,(i===0?250:st.a+100)-c), uR=Math.min(hf,(i===g.n-1?g.len-250:st.b-100)-c);
-    if(g.sq==='S'){ const t0=g.D*0.47, pw=210, pl=310;   // squat pan: the tray with foot treads, the bowl and the outlet at the back
+    if(g.sq==='S'){ const pw=210, pl=310, t0=g.tank?g.D*0.47:PT+pl;   // KT squat (no tank): the pan against the back wall (company standard, user 2026-12-09)   // squat pan: the tray with foot treads, the bowl and the outlet at the back
       let tr=''; [-1,1].forEach(sd=>{ for(let j=0;j<4;j++) tr+=R2(F(sd*(pw-55),t0-40-j*70),F(sd*(pw-20),t0-15-j*70),`fill="#fff" ${LW1}`); });
       part('w'+i, R2(F(-pw,t0-pl),F(pw,t0+pl),`fill="#fff" ${LW1}`)+El(F(0,t0+40),120,215,`fill="#fff" ${LW1}`)+Ci(F(0,t0-130),Math.max(o.min*.45,55*k),`fill="#fff" ${LW1}`)+tr+pill(F(0,t0+pl+150),F(0,t0+pl),'ส1'), F(0,t0), 300*k); }
     else part('w'+i, R2(F(-230,PT),F(230,PT+150),`fill="#fff" ${LW1}`)+El(F(0,PT+400),165,250,`fill="#fff" ${LW1}`)+Ci(F(0,PT+245),Math.max(o.min*.4,45*k),`fill="#fff" ${LW1}`)+(g.cab&&g.n>1?pill(F(Math.min(hf+40,300),PT+330),F(165,PT+400),'ส1'):pill(F(0,Math.min(PT+820,g.bd-PT-140)),F(0,PT+650),'ส1')), F(0,PT+330), 300*k);   // TW2: beside the WC, clear of the basin
     // KT: ส2 = a wall tap (squat, no tank) or the bidet spray; ส3 tissue holder (WC: back wall; squat with tank: right wall); ส4 tap on the left wall (squat with tank)
     const kL=bpS('k'+i,g.sq?110:c+uL,st.a+60,st.b-60)-c, kR=bpS('m'+i,g.sq?g.len-110:c+uR,st.a+60,st.b-60)-c, xl=st.a-c, xr=st.b-c;
     const tap=(t,lb)=>Ci(F(xl+70,t),Math.max(o.min*.3,32*k),`fill="#fff" ${LW1}`)+R2(F(xl,t-25),F(xl+45,t+25),`fill="#e6e6e6" ${LW1}`)+pill(F(xl+150,t+210),F(xl+70,t+40),lb);   // the tag in front of the tap, clear of the pan
-    if(g.sq==='S'&&!g.tank) out.push(tap(g.D*0.5,'ส2'));
+    if(g.sq==='S'&&!g.tank){ const kx=bpS('k'+i,st.b-130,st.a+60,st.b-60)-c; part('k'+i, R2(F(kx-45,PT),F(kx+45,PT+65),`fill="#e6e6e6" ${LW1}`)+Ci(F(kx,PT+105),Math.max(o.min*.3,28*k),`fill="#fff" ${LW1}`)+pill(F(kx,PT+300),F(kx,PT+133),'ส2'), F(kx,PT+105), 140*k); }   // the tap ส2 in the back right corner
     else part('k'+i, R2(F(kL-45,PT),F(kL+45,PT+65),`fill="#e6e6e6" ${LW1}`)+Ci(F(kL,PT+105),Math.max(o.min*.3,28*k),`fill="#fff" ${LW1}`)+pill(F(kL,PT+300),F(kL,PT+133),'ส2'), F(kL,PT+105), 140*k);
     if(g.sq==='S'&&g.tank){ out.push(tap(g.D*0.62,'ส4')); const t=140; out.push(R2(F(xr-95,t-70),F(xr,t+70),`fill="#fff" ${LW1}`)+pill(F(xr-260,t),F(xr-95,t),'ส3')); }   // tissue high on the right wall near the back, its tag above the pan
     else if(!g.cab||g.sq==='W') part('m'+i, R2(F(kR-80,PT),F(kR+80,PT+95),`fill="#fff" ${LW1}`)+Ci(F(kR,PT+48),Math.max(o.min*.3,30*k),`fill="none" ${LW1}`)+pill(F(kR,PT+300),F(kR,PT+95),'ส3'), F(kR,PT+48), 140*k);
-    const dc=Array.isArray(BP['r'+i])?[bathCl(+BP['r'+i][0]||0,st.a+80,st.b-80),bathCl(+BP['r'+i][1]||0,80,(g.cab?g.D:g.bd)-80)]:g.sq?[st.b-120,g.D*0.56]:!g.cab?[st.b-75,170]:g.cab&&g.n>1?[i<g.n/2?st.b-150:st.a+150,PT+480]:[e.h?st.a+190:st.b-190,g.bd-PT-210], p=Q(dc[0],dc[1]), r=Math.max(o.min*.75,62*k), d=r*.62;   // floor drain, front corner away from the door
+    const dc=Array.isArray(BP['r'+i])?[bathCl(+BP['r'+i][0]||0,st.a+80,st.b-80),bathCl(+BP['r'+i][1]||0,80,(g.cab?g.D:g.bd)-80)]:g.sq==='S'&&!g.tank?[st.a+90,95]:g.sq?[st.b-120,g.D*0.56]:!g.cab?[st.b-75,170]:g.cab&&g.n>1?[i<g.n/2?st.b-150:st.a+150,PT+480]:[e.h?st.a+190:st.b-190,g.bd-PT-210], p=Q(dc[0],dc[1]), r=Math.max(o.min*.75,62*k), d=r*.62;   // floor drain, front corner away from the door
     part('r'+i, Ci(dc,r,`fill="#fff" ${LW1}`)+Ci(dc,r*.55,'fill="#444" stroke="none"')+`<path d="M${f(p[0]-d)} ${f(p[1])}H${f(p[0]+d)}M${f(p[0])} ${f(p[1]-d)}V${f(p[1]+d)}" stroke="#fff" stroke-width="${f(Math.max(o.ln*.9,14*k))}"/>`, dc, 130*k); });
   // WT type B (company standard drawing, user 2026-12-09): more floor drains — in the front corners of the stalls and in the aisle by the partitions
   if(san&&!g.cab&&g.n>=2){   // types A, B and C   // and type A (user 2026-12-09)
