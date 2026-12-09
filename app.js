@@ -3762,7 +3762,7 @@ function calcQ(L,type,lang){ const r0=calc(L,type,lang);
     QI.items.forEach((it,i)=>{ const cur=i===QI.cur, rs=cur?r0.rows:clone((it.rows[type]||{})[lang]||(it.rows[type]||{}).th||[]); units+=cur?uQ(L):it.units;
       rs.forEach(x=>{ const k=x.k||x.k0; if(x.neg||k==='trip'||k==='tripB') return; if(!cur){ x.k0=k; x.k=null; x.fixed=1; } (TRIP_K.has(k)?tail:rows).push(x); }); });
     const per=Math.max(1,Math.round(P.tPer)), loads=Math.ceil(units/per);
-    if(type==='rent'){ const sl=rows.filter(x=>(x.k||x.k0)==='sleep'); if(sl.length>1){ const t=sl.reduce((a,x)=>a+x.q,0), f={...sl[0],q:t,k:null,k0:'sleep',fixed:1,d:[lang==='ja'?sl[0].d[0]:'หมอนรองตู้ ขนาด 10 cm.( จำนวน 6 ก้อน ต่อตู้ )']}; rows=rows.filter(x=>!sl.includes(x)); rows.push(f); } }
+    { const sl=rows.filter(x=>(x.k||x.k0)==='sleep'); if(sl.length>1){ const t=sl.reduce((a,x)=>a+x.q,0), same=sl.every(x=>x.d[0]===sl[0].d[0]), f={...sl[0],q:t,k:null,k0:'sleep',fixed:1,a:undefined,d:[lang==='ja'||(same&&type!=='rent')?sl[0].d[0]:'หมอนรองตู้ ขนาด 10 cm.( จำนวน 6 ก้อน ต่อตู้ )']}; rows=rows.filter(x=>!sl.includes(x)); rows.push(f); } }   // sleepers of all items on one line after the units, rent and sale (user 2026-12-09)
     const nt=rows.length; { const tq=+($('tQty').value||0); r0.rows.filter(x=>x.k==='trip'||x.k==='tripB').forEach(x=>rows.push({...x,q:tq>0?tq:loads*(x.rt?2:1)})); }
     rows.push(...tail); qDiscRows(rows,lang); }
   if(QE[type]&&QE[type].xr&&!qeTyping()) QE[type].xr=QE[type].xr.filter(e=>e.d||e.c||e.q!==''||e.p!==''||e.a!=='');   // a row emptied out is gone
