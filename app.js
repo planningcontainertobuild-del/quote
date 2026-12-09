@@ -3006,11 +3006,11 @@ async function paperToJpeg(html){
   finally{ host.remove(); }
 }
 const revTag=()=>{ const r=parseInt($('rev').value,10); return r>0?' R'+r:''; };   // revision in the file name: S2026-0001 R1, R2 … (user 2026-12-03)
-/* short file names (sales 2026-12-09): QT_B2026_0508_<customer> for a quotation, DWG_… for the production drawing, QT+DWG_… for both in one file */
-const FN_TAG={rent:'QT', sale:'QT', both:'QT', drw:'DWG', spec:'SPEC', '3d':'3D', 'all:rent':'QT+DWG', 'all:sale':'QT+DWG', 'all:both':'QT+DWG'};
+/* file names (sales 2026-12-09): QT_B2026_0508_RENT_<customer> (rent) · QT_B2026_0508_<customer> (sale) · QT_B2026_0508_DWG_<customer> (drawing) · QT_B2026_0508_RENT+SALE_<customer> */
+const FN_TAG={rent:'RENT', sale:'', both:'RENT+SALE', drw:'DWG', spec:'SPEC', '3d':'3D', 'all:rent':'RENT+DWG', 'all:sale':'SALE+DWG', 'all:both':'RENT+SALE+DWG'};
 function fileBase(kind){ const cl=t=>String(t||'').replace(/[\\/:*?"<>|\r\n\t]/g,'_').replace(/\s+/g,' ').trim();
-  const no=(cl($('qno').value).replace(/\s*_\s*/g,'_')||'-')+revTag(), cu=cl($('cust').value).slice(0,80);
-  return [FN_TAG[kind]||'QT', no, cu].filter(Boolean).join('_'); }
+  const no=(cl($('qno').value).replace(/\s*_\s*/g,'_')||'-')+revTag(), cu=cl($('cust').value).slice(0,80), tag=FN_TAG[kind]!=null?FN_TAG[kind]:'';
+  return ['QT', no, tag, cu].filter(Boolean).join('_'); }
 async function buildPdf(kind,img){
   if(window.LIBQ) await LIBQ.all();   // web version: the PDF / 3D libraries load after the page (faster start, 2026-12-04)
   if(!window.jspdf||!window.html2canvas) throw {code:'libs'};
