@@ -3006,8 +3006,10 @@ async function paperToJpeg(html){
   finally{ host.remove(); }
 }
 const revTag=()=>{ const r=parseInt($('rev').value,10); return r>0?' R'+r:''; };   // revision in the file name: S2026-0001 R1, R2 … (user 2026-12-03)
-function fileBase(kind){ const base=($('qno').value||'quote').replace(/[\\/:*?"<>|]/g,'-').trim()+revTag(); const who=({ecos:'ECOS',ctb:'CTB',sh:'SUPERHOUSE'})[S.co]||'ECOS';
-  return `${who}_${base}_${UI[dLang()].files[kind]}`; }
+/* file name: customer, then quotation number, then what the file is (user 2026-12-09) */
+function fileBase(kind){ const cl=t=>String(t||'').replace(/[\\/:*?"<>|\r\n\t]/g,'-').replace(/\s+/g,' ').trim();
+  const no=(cl($('qno').value)||'quote')+revTag(), cu=cl($('cust').value).slice(0,80) || (({ecos:'ECOS',ctb:'CTB',sh:'SUPERHOUSE'})[S.co]||'ECOS');
+  return `${cu}_${no}_${UI[dLang()].files[kind]}`; }
 async function buildPdf(kind,img){
   if(window.LIBQ) await LIBQ.all();   // web version: the PDF / 3D libraries load after the page (faster start, 2026-12-04)
   if(!window.jspdf||!window.html2canvas) throw {code:'libs'};
