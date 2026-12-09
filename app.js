@@ -812,7 +812,8 @@ function bankLines(lang){ return lang==='ja' ? BANK_JA[S.co] : CO[S.co].bank; }
 /* the unit price on the sheet: sales can type another price for this quote (discounts); ↺ goes back to the standard price */
 function pxCell(x,type,ed){ if(!ed||x.fixed||!x.k) return fmt2(x.p); const f=PX_FIELD(type)[x.k], px=(QE[type]&&QE[type].px)||{}, mod=f?($(f)&&$(f).value.trim()!==''):px[x.k]!=null;
   return `<span class="sx pxv${mod?' mod':''}" data-pk="${esc(x.k)}"${x.rt?' data-rt="1"':''} data-n="1" inputmode="decimal" contenteditable="true" spellcheck="false">${fmt2(x.p)}</span>${mod?`<button type="button" class="sxb" data-pr="${esc(x.k)}"${x.rt?' data-rt="1"':''} contenteditable="false" title="${esc(U().spReset1)}">↺</button>`:''}`; }
-function qxCell(x,type){ const mod=((QE[type]&&QE[type].qx)||{})[x.k]!=null;
+const QX_FLD={unit:'uQty',trip:'tQty',tripB:'tQty'};   // the number of units / trips typed on the sheet = the fields on the left (user 2026-12-09)
+function qxCell(x,type){ const f=QX_FLD[x.k], mod=f?$(f).value.trim()!=='':((QE[type]&&QE[type].qx)||{})[x.k]!=null;
   return `<span class="sx qxv${mod?' mod':''}" data-qk="${esc(x.k)}" data-n="1" inputmode="numeric" contenteditable="true" spellcheck="false">${fmt(x.q)}</span>${mod?`<button type="button" class="sxb" data-qr="${esc(x.k)}" contenteditable="false" title="${esc(U().spReset1)}">↺</button>`:''}`; }
 function dxCell(x,type,ed){ const v=x.dc>0?fmt2(x.dc):''; if(!ed||x.note||!x.k) return v?`<span class="dcv">${v}</span>`:''; const mod=x.dc>0;
   return `<span class="sx dcv${mod?' mod':''}" data-dk="${esc(x.k)}" data-n="1" data-ph="0" inputmode="decimal" contenteditable="true" spellcheck="false">${v}</span>${mod?`<button type="button" class="sxb" data-dr="${esc(x.k)}" contenteditable="false" title="${esc(U().spReset1)}">×</button>`:''}`; }
@@ -824,7 +825,7 @@ function quoteHTML(L,type,ed){
   const xrow=(x,i,num)=>`<tr class="xrow"><td class="c">${xc(i,'n',x?x.n||num:'',false,x?'':'+')}</td><td class="c"><b>${xc(i,'c',x?x.code||'':'')}</b></td><td>${xc(i,'d',x?x.d[0]:'',false,x?'':(lang==='ja'?'ここに入力して項目を追加':'พิมพ์รายการเพิ่มตรงนี้'))}</td>
     <td class="r">${xc(i,'q',x?x.qs:'',true)}&nbsp;${xc(i,'u',x?x.ut||'':'')}</td><td class="r">${xc(i,'p',x?xn(x.ps):'',true)}</td>${DC?'<td></td>':''}${rent?`<td class="c">${xc(i,'m',x&&x.m?x.m:'',true)}${x&&x.m?'&nbsp;'+q.u.mo:''}</td>`:''}<td class="r">${x?(ed?xc(i,'a',fmt2(x.a),true)+`<button type="button" class="sxb" data-xd="${i}" contenteditable="false" title="ลบแถวนี้">×</button>`:fmt2(x.a)):''}</td></tr>`;
   let no=0; const lines=r.rows.map((x,i)=>x.xr!=null?xrow(x,x.xr,++no):x.neg?`<tr class="qneg"><td></td><td></td><td>${x.d.map(esc).join('<br>')}</td><td></td><td></td>${DC?'<td></td>':''}${rent?'<td></td>':''}<td class="r">${fmt2(x.a)}</td></tr>`:x.hdr?`<tr class="qhd"><td></td><td></td><td><b>${esc(x.d[0])}</b></td><td></td><td></td>${DC?'<td></td>':''}${rent?'<td></td>':''}<td></td></tr>`:`<tr><td class="c">${++no}</td><td class="c"><b>${esc(x.code||'')}</b></td><td>${x.d.map((t,j)=>V.line(`r:${x.k||'i'+i}:${j}`,t,dv)).join('')}</td>
-    <td class="r">${ed&&x.k&&QX_OK.has(x.k)&&!x.rt?qxCell(x,type):fmt(x.q)}&nbsp;&nbsp;${esc(x.ut||q.u[x.u])}</td><td class="r">${x.note?'':pxCell(x,type,ed)}</td>${DC?`<td class="r">${dxCell(x,type,ed)}</td>`:''}${rent?`<td class="c">${x.note?esc(x.note):x.m?x.m+'&nbsp;&nbsp;'+q.u.mo:''}</td>`:''}<td class="r">${x.note&&!rent?esc(x.note):x.note&&!x.a?'':fmt2(x.a)}</td></tr>`).join('');
+    <td class="r">${ed&&x.k&&(QX_OK.has(x.k)||QX_FLD[x.k])?qxCell(x,type):fmt(x.q)}&nbsp;&nbsp;${esc(x.ut||q.u[x.u])}</td><td class="r">${x.note?'':pxCell(x,type,ed)}</td>${DC?`<td class="r">${dxCell(x,type,ed)}</td>`:''}${rent?`<td class="c">${x.note?esc(x.note):x.m?x.m+'&nbsp;&nbsp;'+q.u.mo:''}</td>`:''}<td class="r">${x.note&&!rent?esc(x.note):x.note&&!x.a?'':fmt2(x.a)}</td></tr>`).join('');
   const xnew=ed?xrow(null,XR.length,''):'';
   const QN=qNotes(type,lang,r), OI=QN.length?1:0, NL=[...QN.slice(0,OI),null,...QN.slice(OI)], empties=Array.from({length:Math.max(NL.length,9-r.rows.length)},(_,i)=>`<tr><td></td><td></td><td>${i<NL.length?(NL[i]===null?V.line('other',q.other,dv):V.line('qn'+i,NL[i],dv)):''}</td><td></td><td></td>${DC?'<td></td>':''}${rent?'<td></td>':''}<td></td></tr>`).join('');
   const remark=[...I.remark.split('\n').filter(s=>s.trim()), q.ref('D-'+docNo(),allRng(L))];
@@ -1076,6 +1077,7 @@ function qeBind(){ const box=$('sheetbox'), sx=ev=>{ const el=ev.target&&ev.targ
     if(el.dataset.dk){ const t=S.tab==='sale'?'sale':'rent', k=el.dataset.dk, n=v.replace(/[^\d.]/g,''), ok=n!==''&&isFinite(+n)&&+n>0;
       if(k==='unit') $(t==='rent'?'discP':'discSP').value=ok?String(+n):''; else if(k==='trip'||k==='tripB') $('tDiscP').value=ok?String(+n):''; else { const dx=QE[t].dx||(QE[t].dx={}); if(ok) dx[k]=+n; else delete dx[k]; }
       el.classList.toggle('mod',ok); const rb=$('qeReset'); if(rb) rb.disabled=!qeEdited(); return; }
+    if(el.dataset.qk&&QX_FLD[el.dataset.qk]){ const n=v.replace(/[^\d]/g,''), ok=n!==''&&+n>0; $(QX_FLD[el.dataset.qk]).value=ok?String(+n):''; el.classList.toggle('mod',ok); return; }
     if(el.dataset.qk){ const t=S.tab==='sale'?'sale':'rent', k=el.dataset.qk, n=v.replace(/[^\d]/g,''), ok=n!==''&&isFinite(+n); const qx=QE[t].qx||(QE[t].qx={}); if(ok) qx[k]=+n; else delete qx[k];
       el.classList.add('mod'); const rb=$('qeReset'); if(rb) rb.disabled=!qeEdited(); return; }
     if(el.dataset.pk){ const t=S.tab==='sale'?'sale':'rent', k=el.dataset.pk, f=PX_FIELD(t)[k], n=v.replace(/[^\d.]/g,''), ok=n!==''&&isFinite(+n);
@@ -1106,6 +1108,7 @@ function qeBind(){ const box=$('sheetbox'), sx=ev=>{ const el=ev.target&&ev.targ
     if(ev.target.closest&&ev.target.closest('#qeReset')){ const st=qeStore(); st.ed={}; st.ex={}; QE[S.tab==='sale'?'sale':'rent'].xr=[]; QE[S.tab==='sale'?'sale':'rent'].px={}; QE[S.tab==='sale'?'sale':'rent'].dx={}; QE[S.tab==='sale'?'sale':'rent'].qx={}; H.src=''; render(); return; }
     const b=ev.target.closest&&ev.target.closest('#pf .sxb'); if(!b) return; ev.preventDefault(); const st=qeStore();
     if(b.dataset.dr){ const t=S.tab==='sale'?'sale':'rent'; if(b.dataset.dr==='unit') $(t==='rent'?'discP':'discSP').value=''; else if(b.dataset.dr==='trip'||b.dataset.dr==='tripB') $('tDiscP').value=''; else if(QE[t].dx) delete QE[t].dx[b.dataset.dr]; }
+    else if(b.dataset.qr&&QX_FLD[b.dataset.qr]) $(QX_FLD[b.dataset.qr]).value='';
     else if(b.dataset.qr){ const t=S.tab==='sale'?'sale':'rent'; if(QE[t].qx) delete QE[t].qx[b.dataset.qr]; }
     else if(b.dataset.pr){ const t=S.tab==='sale'?'sale':'rent', f=PX_FIELD(t)[b.dataset.pr]; if(f){ $(f).value=''; const pf=b.dataset.rt&&({tOutP:'tBackP',tWSP:'tWSBP'})[f]; if(pf) $(pf).value=''; } else if(QE[t].px) delete QE[t].px[b.dataset.pr]; }
     else if(b.dataset.r) delete st.ed[b.dataset.r]; else { const x=b.dataset.x, a=st.ex[x]||[]; a.splice(+b.dataset.i,1); if(!a.length) delete st.ex[x]; }
