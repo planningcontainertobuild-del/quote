@@ -715,6 +715,9 @@ QL.en={title:'QUOTATION', to:'To', contact:'Attn.', tax:'Tax ID', addr:'Address 
         'The site must be ready for unloading: an open area with no obstacles to lifting.',
         'If the order is cancelled after production has started, the deposit is not refunded.',
         'The buyer accepts all the above conditions and signs below.']} } };
+QL.th.terms.svc={ left:[['เงื่อนไขการชำระเงิน',['ชำระเงินตามที่ตกลงกับทางบริษัท']],['ข้อมูลการชำระเงิน','BANK']], title:'เงื่อนไขการให้บริการ', items:['หน้างานต้องพร้อมยกวาง พื้นที่โล่งแจ้ง ไม่มีสิ่งกีดขวาง หรือ อุปสรรคในการยก','ราคานี้ไม่รวมงานที่ไม่ได้ระบุไว้ในรายการข้างต้น','ผู้ว่าจ้างยอมรับเงื่อนไขข้างต้นทุกประการแล้ว จึงลงชื่อไว้เป็นสำคัญ'] }; Object.assign(QL.th,{priceSvc:'ราคา/หน่วย', client:'ผู้ว่าจ้าง'});
+QL.ja.terms.svc={ left:[['お支払い条件',['弊社とのお取り決めどおりにお支払いください。']],['お振込先','BANK']], title:'サービス条件', items:['設置場所は、クレーンで吊り下ろせる、障害物のない広い場所としてください。','上記に記載のない作業は含みません。','ご依頼主は上記の条件をすべて承諾し、ここに署名します。'] }; Object.assign(QL.ja,{priceSvc:'単価', client:'ご依頼主'});
+QL.en.terms.svc={ left:[['Payment terms',['Payment as agreed with the company']],['Payment details','BANK']], title:'Service conditions', items:['The site must be ready for lifting: an open area with no obstacles.','This price does not include work not listed above.','The client accepts all the above conditions and signs below.'] }; Object.assign(QL.en,{priceSvc:'Unit price', client:'Client'});
 const BANK_EN = { sh:[], ecos:['Account name: ECOS (THAILAND) CO.,LTD.','Current account No. 731-102-5125, Kasikorn Bank, Srinakarin branch'],
                   ctb:['Account name: SBT WORLDWIDE PRODUCTS CO., LTD.','Current account No. 739-101-1294, Kasikorn Bank, Srinakarin branch'] };
 const dLang = () => { const v=$('lang').value; return v==='ja'||v==='en'?v:'th'; };   // English added (user 2026-12-09)
@@ -818,6 +821,7 @@ function qDiscRows(rows,lang){ const ja=lang==='ja', en=lang==='en', v=id=>{ con
     else rows.push({k:null, fixed:1, neg:1, tdisc:td, d:[ja?'送料値引き':en?'Delivery discount':'ส่วนลดค่าขนส่ง'], q:n, u:'trip', p:-td}); }
   const g=0; if(g>0) rows.push({k:null, fixed:1, neg:1, d:[ja?'特別値引き':en?'Special discount':'ส่วนลดพิเศษ'], q:1, u:'set', p:-g}); }
 function calc(L,type,lang){
+  if(type==='svc') return {rows:[],sub:0,vat:0,total:0,monthly:0};   // other services: a blank quotation, the rows typed by sales (user 2026-12-09)
   const q=qlFor(lang||'th',L), R=q.r, rent=type==='rent';
   const per=Math.max(1,Math.round(P.tPer)), loads=Math.ceil(L.total/per), trip=P.tTrip+L.km*P.tKm, hm=(oaH(L)/1000).toFixed(2);   // toilet units: the overall height
   const nOr=(id,d)=>{ const e=$(id), v=e?e.value.trim():''; return v!==''&&isFinite(+v)?Math.max(0,+v):d; };   // per-quote prices typed by sales; blank = standard
@@ -895,7 +899,7 @@ function quoteHTML(L,type,ed){
     <td class="r">${ed&&x.k&&(QX_OK.has(x.k)||QX_FLD[x.k])?qxCell(x,type):fmt(x.q)}&nbsp;&nbsp;${esc(x.ut||q.u[x.u])}</td><td class="r">${x.note?'':pxCell(x,type,ed)}</td>${DC?`<td class="r">${dxCell(x,type,ed)}</td>`:''}${rent?`<td class="c">${x.note?esc(x.note):x.m?x.m+'&nbsp;&nbsp;'+q.u.mo:''}</td>`:''}<td class="r">${x.note&&!rent?esc(x.note):x.note&&!x.a?'':fmt2(x.a)}</td></tr>`).join('');
   const xnew=ed?xrow(null,XR.length,''):'';
   const QN=qNotes(type,lang,r), OI=QN.length?1:0, NL=[...QN.slice(0,OI),null,...QN.slice(OI)], empties=Array.from({length:Math.max(NL.length,9-r.rows.length)},(_,i)=>`<tr><td></td><td></td><td>${i<NL.length?(NL[i]===null?V.line('other',q.other,dv):V.line('qn'+i,NL[i],dv)):''}</td><td></td><td></td>${DC?'<td></td>':''}${rent?'<td></td>':''}<td></td></tr>`).join('');
-  const remark=[...I.remark.split('\n').filter(s=>s.trim()), q.ref('D-'+docNo(),allRng(L))];
+  const remark=[...I.remark.split('\n').filter(s=>s.trim()), ...(type==='svc'?[]:[q.ref('D-'+docNo(),allRng(L))])];
   const left=T2.left.map(([h,b],i)=>b==='BANK'&&!bankLines(lang).length?'':`<h4>${V.sp('th:'+i,h,1)}</h4>${b==='BANK'&&!bankLines(lang).length?'':b==='BANK'?`<p>${bankLines(lang).map(esc).join('<br>')}<br>${esc(q.bankAfter)}</p>`:b.map((s0,j)=>V.line(`tp:${i}:${j}`,s0.replace('LEAD',P.lead),x=>`<p>${x}</p>`)).join('')}`).join('');
   const c=q.cols;
   return `<div class="paper" lang="${lang}">
@@ -916,14 +920,14 @@ function quoteHTML(L,type,ed){
     </div>
     ${V.line('intro',q.intro,x=>`<p class="intro">${x}</p>`)}
     <table class="it"><colgroup><col style="width:42px"><col style="width:40px"><col><col style="width:${DC?58:62}px"><col style="width:${DC?(rent?80:90):(rent?84:96)}px">${DC?`<col style="width:${rent?66:74}px">`:''}${rent?'<col style="width:64px">':''}<col style="width:86px"></colgroup>
-      <thead><tr><th>${c[0]}</th><th>${c[1]}</th><th>${c[2]}</th><th>${c[3]}</th><th>${rent?q.priceRent:q.priceSale}</th>${DC?`<th>${DCOL[lang]||DCOL.th}</th>`:''}${rent?`<th>${c[4]}</th>`:''}<th>${c[5]}</th></tr></thead>
+      <thead><tr><th>${c[0]}</th><th>${c[1]}</th><th>${c[2]}</th><th>${c[3]}</th><th>${rent?q.priceRent:type==='svc'?q.priceSvc:q.priceSale}</th>${DC?`<th>${DCOL[lang]||DCOL.th}</th>`:''}${rent?`<th>${c[4]}</th>`:''}<th>${c[5]}</th></tr></thead>
       <tbody>${lines}${xnew}${empties}</tbody></table>
     <table class="ft"><tr><td rowspan="3" style="width:62%"><b>${q.note}</b>&nbsp; ${rent&&S.co==='ecos'?V.line('rmkDmg',RMK_DMG[lang]||RMK_DMG.th,x=>`<div class="rmk-red">${x}</div>`):''}${remark.map((t,j)=>V.line('rmk'+j,t,dv)).join('')}</td><td>${q.sub}</td><td class="r">${fmt2(r.sub)}</td></tr>
       <tr><td>${q.vat}</td><td class="r">${fmt2(r.vat)}</td></tr><tr class="g"><td>${q.total}</td><td class="r">${fmt2(r.total)}</td></tr></table>
     <div class="terms"><div>${left}</div><div><h4>${V.sp('tt',T2.title,1)}</h4><ol>${T2.items.map((s0,i)=>V.line('ti:'+i,s0,x=>`<li>${x}</li>`)).join('')}</ol></div></div>
     <div class="sg">
       <div><span>${q.sign}</span><i></i><span>&nbsp;${q.quoter}</span><span></span><i>${esc(I.signer)}</i><span></span><span>${q.date}</span><i>${dQ(today(),lang)}</i><span></span></div>
-      <div><span>${q.sign}</span><i></i><span>&nbsp;${rent?q.renter:q.buyer}</span><span></span><i></i><span>&nbsp;${q.print}</span><span>${q.date}</span><i></i><span></span></div>
+      <div><span>${q.sign}</span><i></i><span>&nbsp;${rent?q.renter:type==='svc'?q.client:q.buyer}</span><span></span><i></i><span>&nbsp;${q.print}</span><span>${q.date}</span><i></i><span></span></div>
     </div>
   </div>`;
 }
@@ -1129,7 +1133,7 @@ function spBind(){ const pf=$('spf'), sx=ev=>ev.target&&ev.target.closest?ev.tar
 }
 /* ---------- editable quotations (user 2026-11-23) ---------- */
 function qeClean(o){ o=o&&typeof o==='object'?o:{}; const out={}, str=v=>typeof v==='string'?v.replace(/[\u0000-\u001f]+/g,' ').slice(0,1500):'';
-  ['rent','sale'].forEach(t=>{ out[t]={}; ['th','ja','en'].forEach(lg=>{ const src=o[t]&&o[t][lg]&&typeof o[t][lg]==='object'?o[t][lg]:{}, ed={}, ex={};
+  ['rent','sale','svc'].forEach(t=>{ out[t]={}; ['th','ja','en'].forEach(lg=>{ const src=o[t]&&o[t][lg]&&typeof o[t][lg]==='object'?o[t][lg]:{}, ed={}, ex={};
     const e0=src.ed&&typeof src.ed==='object'?src.ed:{}, x0=src.ex&&typeof src.ex==='object'?src.ex:{};
     Object.keys(e0).slice(0,400).forEach(k=>{ if(SP_KRE.test(k)&&typeof e0[k]==='string') ed[k]=str(e0[k]); });
     Object.keys(x0).slice(0,200).forEach(k=>{ if(SP_KRE.test(k)&&Array.isArray(x0[k])&&x0[k].length) ex[k]=x0[k].slice(0,60).map(str); });
@@ -1143,8 +1147,9 @@ function qeClean(o){ o=o&&typeof o==='object'?o:{}; const out={}, str=v=>typeof 
       out[t].xr=x0.slice(0,40).filter(r=>r&&typeof r==='object').map(r=>({n:str(r.n).slice(0,10), c:str(r.c).slice(0,40), d:str(r.d), q:nm(r.q), u:str(r.u).slice(0,20), p:nm(r.p), m:nm(r.m), a:nm(r.a)})); } });
   return out; }
 let QE=qeClean({}), QEF=false;
-const qeStore=()=>{ const t=S.tab==='sale'?'sale':'rent', lg=dLang(); return QE[t][lg]; };
-const qeEdited=()=>{ const st=qeStore(), t=S.tab==='sale'?'sale':'rent'; return ((QE[t]&&QE[t].xr)||[]).length>0||Object.keys(st.ed).length>0||Object.keys(st.ex).length>0||Object.keys((QE[t]&&QE[t].px)||{}).length>0||Object.keys((QE[t]&&QE[t].dx)||{}).length>0; };
+const qTab=()=>S.tab==='sale'?'sale':S.tab==='svc'?'svc':'rent';
+const qeStore=()=>{ const t=qTab(), lg=dLang(); return QE[t][lg]; };
+const qeEdited=()=>{ const st=qeStore(), t=qTab(); return ((QE[t]&&QE[t].xr)||[]).length>0||Object.keys(st.ed).length>0||Object.keys(st.ex).length>0||Object.keys((QE[t]&&QE[t].px)||{}).length>0||Object.keys((QE[t]&&QE[t].dx)||{}).length>0; };
 const qeTyping=()=>{ const a=document.activeElement; return !!(a&&a.classList&&a.classList.contains('sx')&&$('sheetbox').contains(a)); };
 const qeBarHTML=()=>{ const u=U(); return `<div class="qebar"><p class="hint">${esc(u.qeHint)}</p><button type="button" class="btn" id="qeDcol" aria-pressed="${DC_ON}">${esc(DC_ON?u.dcolOff:u.dcolOn)}</button><button type="button" class="btn" id="qeReset"${qeEdited()?'':' disabled'}>${esc(u.spReset)}</button></div>`; };
 let DC_ON=false;   // the discount column while editing; on the document it shows only when a row has a discount (user 2026-12-01)
@@ -1164,18 +1169,18 @@ function qeBind(){ const box=$('sheetbox'), sx=ev=>{ const el=ev.target&&ev.targ
   const repaint=(sel,pos)=>{ QEF=true; render(); QEF=false; const el=$('pf')&&$('pf').querySelector(sel); if(!el) return;
     el.focus(); const r=document.createRange(); r.selectNodeContents(el); r.collapse(pos!=='end'); const g=getSelection(); g.removeAllRanges(); g.addRange(r); };
   const save=el=>{ const v=(el.textContent||'').replace(/\s*\n\s*/g,' ').slice(0,1500), st=qeStore();
-    if(el.dataset.xr!=null){ const t=S.tab==='sale'?'sale':'rent', a=QE[t].xr||(QE[t].xr=[]), i=+el.dataset.xr, f=el.dataset.xf;
+    if(el.dataset.xr!=null){ const t=qTab(), a=QE[t].xr||(QE[t].xr=[]), i=+el.dataset.xr, f=el.dataset.xf;
       while(a.length<=i) a.push({n:'',c:'',d:'',q:'',u:'',p:'',m:'',a:''});
       const num=/^[qpma]$/.test(f), n=v.replace(/[^\d.\-]/g,''); a[i][f]=num?(n!==''&&isFinite(+n)?+n:''):v.trim();
       if(f==='q'||f==='p'||f==='m') a[i].a='';   // amount follows quantity x price again
       const rb=$('qeReset'); if(rb) rb.disabled=!qeEdited(); return; }
-    if(el.dataset.dk){ const t=S.tab==='sale'?'sale':'rent', k=el.dataset.dk, n=v.replace(/[^\d.]/g,''), ok=n!==''&&isFinite(+n)&&+n>0;
+    if(el.dataset.dk){ const t=qTab(), k=el.dataset.dk, n=v.replace(/[^\d.]/g,''), ok=n!==''&&isFinite(+n)&&+n>0;
       if(k==='unit') $(t==='rent'?'discP':'discSP').value=ok?String(+n):''; else if(k==='trip'||k==='tripB') $('tDiscP').value=ok?String(+n):''; else { const dx=QE[t].dx||(QE[t].dx={}); if(ok) dx[k]=+n; else delete dx[k]; }
       el.classList.toggle('mod',ok); const rb=$('qeReset'); if(rb) rb.disabled=!qeEdited(); return; }
     if(el.dataset.qk&&QX_FLD[el.dataset.qk]){ const n=v.replace(/[^\d]/g,''), ok=n!==''&&+n>0; $(QX_FLD[el.dataset.qk]).value=ok?String(+n):''; el.classList.toggle('mod',ok); return; }
-    if(el.dataset.qk){ const t=S.tab==='sale'?'sale':'rent', k=el.dataset.qk, n=v.replace(/[^\d]/g,''), ok=n!==''&&isFinite(+n); const qx=QE[t].qx||(QE[t].qx={}); if(ok) qx[k]=+n; else delete qx[k];
+    if(el.dataset.qk){ const t=qTab(), k=el.dataset.qk, n=v.replace(/[^\d]/g,''), ok=n!==''&&isFinite(+n); const qx=QE[t].qx||(QE[t].qx={}); if(ok) qx[k]=+n; else delete qx[k];
       el.classList.add('mod'); const rb=$('qeReset'); if(rb) rb.disabled=!qeEdited(); return; }
-    if(el.dataset.pk){ const t=S.tab==='sale'?'sale':'rent', k=el.dataset.pk, f=PX_FIELD(t)[k], n=v.replace(/[^\d.]/g,''), ok=n!==''&&isFinite(+n);
+    if(el.dataset.pk){ const t=qTab(), k=el.dataset.pk, f=PX_FIELD(t)[k], n=v.replace(/[^\d.]/g,''), ok=n!==''&&isFinite(+n);
       if(f){ $(f).value=ok?String(+n):''; const pf=el.dataset.rt&&({tOutP:'tBackP',tWSP:'tWSBP'})[f]; if(pf) $(pf).value=ok?String(+n):''; } else { const px=QE[t].px||(QE[t].px={}); if(ok) px[k]=+n; else delete px[k]; }
       el.classList.add('mod'); const rb=$('qeReset'); if(rb) rb.disabled=!qeEdited(); return; }
     if(el.dataset.k){ const k=el.dataset.k; if(v===el.dataset.d) delete st.ed[k]; else st.ed[k]=v; el.classList.toggle('mod',v!==el.dataset.d); }
@@ -1199,16 +1204,16 @@ function qeBind(){ const box=$('sheetbox'), sx=ev=>{ const el=ev.target&&ev.targ
   box.addEventListener('mousedown',ev=>{ const b=ev.target.closest&&ev.target.closest('#pf .sxb'); if(b) ev.preventDefault(); });
   box.addEventListener('click',ev=>{
     if(ev.target.closest&&ev.target.closest('#qeDcol')){ DC_ON=!DC_ON; render(); return; }
-    { const xd=ev.target.closest&&ev.target.closest('[data-xd]'); if(xd){ const t=S.tab==='sale'?'sale':'rent', a=QE[t].xr||[]; a.splice(+xd.dataset.xd,1); H.src=''; histCommit(); render(); return; } }
-    if(ev.target.closest&&ev.target.closest('#qeReset')){ const st=qeStore(); st.ed={}; st.ex={}; QE[S.tab==='sale'?'sale':'rent'].xr=[]; QE[S.tab==='sale'?'sale':'rent'].px={}; QE[S.tab==='sale'?'sale':'rent'].dx={}; QE[S.tab==='sale'?'sale':'rent'].qx={}; H.src=''; render(); return; }
+    { const xd=ev.target.closest&&ev.target.closest('[data-xd]'); if(xd){ const t=qTab(), a=QE[t].xr||[]; a.splice(+xd.dataset.xd,1); H.src=''; histCommit(); render(); return; } }
+    if(ev.target.closest&&ev.target.closest('#qeReset')){ const st=qeStore(); st.ed={}; st.ex={}; QE[qTab()].xr=[]; QE[qTab()].px={}; QE[qTab()].dx={}; QE[qTab()].qx={}; H.src=''; render(); return; }
     const b=ev.target.closest&&ev.target.closest('#pf .sxb'); if(!b) return; ev.preventDefault(); const st=qeStore();
-    if(b.dataset.dr){ const t=S.tab==='sale'?'sale':'rent'; if(b.dataset.dr==='unit') $(t==='rent'?'discP':'discSP').value=''; else if(b.dataset.dr==='trip'||b.dataset.dr==='tripB') $('tDiscP').value=''; else if(QE[t].dx) delete QE[t].dx[b.dataset.dr]; }
+    if(b.dataset.dr){ const t=qTab(); if(b.dataset.dr==='unit') $(t==='rent'?'discP':'discSP').value=''; else if(b.dataset.dr==='trip'||b.dataset.dr==='tripB') $('tDiscP').value=''; else if(QE[t].dx) delete QE[t].dx[b.dataset.dr]; }
     else if(b.dataset.qr&&QX_FLD[b.dataset.qr]) $(QX_FLD[b.dataset.qr]).value='';
-    else if(b.dataset.qr){ const t=S.tab==='sale'?'sale':'rent'; if(QE[t].qx) delete QE[t].qx[b.dataset.qr]; }
-    else if(b.dataset.pr){ const t=S.tab==='sale'?'sale':'rent', f=PX_FIELD(t)[b.dataset.pr]; if(f){ $(f).value=''; const pf=b.dataset.rt&&({tOutP:'tBackP',tWSP:'tWSBP'})[f]; if(pf) $(pf).value=''; } else if(QE[t].px) delete QE[t].px[b.dataset.pr]; }
+    else if(b.dataset.qr){ const t=qTab(); if(QE[t].qx) delete QE[t].qx[b.dataset.qr]; }
+    else if(b.dataset.pr){ const t=qTab(), f=PX_FIELD(t)[b.dataset.pr]; if(f){ $(f).value=''; const pf=b.dataset.rt&&({tOutP:'tBackP',tWSP:'tWSBP'})[f]; if(pf) $(pf).value=''; } else if(QE[t].px) delete QE[t].px[b.dataset.pr]; }
     else if(b.dataset.r) delete st.ed[b.dataset.r]; else { const x=b.dataset.x, a=st.ex[x]||[]; a.splice(+b.dataset.i,1); if(!a.length) delete st.ex[x]; }
     H.src=''; const a=document.activeElement; if(a&&a.blur) a.blur(); render(); });
-  box.addEventListener('focusout',()=>setTimeout(()=>{ if(!qeTyping()&&(S.tab==='rent'||S.tab==='sale')){ QEF=true; render(); QEF=false; } },0));
+  box.addEventListener('focusout',()=>setTimeout(()=>{ if(!qeTyping()&&(S.tab==='rent'||S.tab==='sale'||S.tab==='svc')){ QEF=true; render(); QEF=false; } },0));
 }
 /* Google Docs import keeps inline styles and tables, not stylesheet classes: a plain, inline-styled copy of the same quotation.
    Docs ignores % widths and the body font, so every column gets a width in pt (A4, 1.5 cm margins = 510 pt) and every cell its own font. */
@@ -1230,8 +1235,8 @@ function docHTML(L,type){
   let no=0; const rows=r.rows.map((x,i)=>{ if(x.neg){ const n=5+(DC?1:0)+(rent?1:0)+1; return '<tr>'+Array.from({length:n},(_,k)=>`<td style="${td(k,k===n-1?'text-align:right;color:#c00;':'color:#c00;')}">${k===2?esc(x.d[0]):k===n-1?fmt2(x.a):''}</td>`).join('')+'</tr>'; } if(x.hdr){ const n=5+(DC?1:0)+(rent?1:0)+1; return '<tr>'+Array.from({length:n},(_,k)=>`<td style="${td(k,'')}">${k===2?'<b>'+esc(x.d[0])+'</b>':''}</td>`).join('')+'</tr>'; } const c=[`${++no}`,`<b>${esc(x.code||'')}</b>`,x.d.flatMap((t,j)=>V.plain(`r:${x.k||'i'+i}:${j}`,t)).map(esc).join('<br>'),`${fmt(x.q)} ${esc(x.ut||q.u[x.u])}`,x.note?'':fmt2(x.p)];
       if(DC) c.push(x.dc>0?`<span style="color:#c00">${fmt2(x.dc)}</span>`:''); if(rent) c.push(x.note?esc(x.note):x.m?x.m+' '+q.u.mo:''); c.push(x.note&&!rent?esc(x.note):x.note&&!x.a?'':fmt2(x.a));
       return '<tr>'+c.map((v,k)=>`<td style="${td(k,k===0||k===1||k===iM?'text-align:center;':k===2?'':'text-align:right;')}">${v}</td>`).join('')+'</tr>'; }).join('');
-  const hd=[q.cols[0],q.cols[1],q.cols[2],q.cols[3],rent?q.priceRent:q.priceSale].concat(DC?[DCOL[lang]||DCOL.th]:[]).concat(rent?[q.cols[4]]:[]).concat([q.cols[5]]);
-  const remark=[...I.remark.split('\n').filter(s=>s.trim()), q.ref('D-'+docNo(),allRng(L))];
+  const hd=[q.cols[0],q.cols[1],q.cols[2],q.cols[3],rent?q.priceRent:type==='svc'?q.priceSvc:q.priceSale].concat(DC?[DCOL[lang]||DCOL.th]:[]).concat(rent?[q.cols[4]]:[]).concat([q.cols[5]]);
+  const remark=[...I.remark.split('\n').filter(s=>s.trim()), ...(type==='svc'?[]:[q.ref('D-'+docNo(),allRng(L))])];
   const left=T2.left.map(([h,b],i)=>b==='BANK'&&!bankLines(lang).length?'':`<p style="${P0(8.5,'margin-top:4pt')}"><b><u>${esc(V.tx('th:'+i,h))}</u></b></p><p style="${P0(8.5)}">${b==='BANK'?bankLines(lang).map(esc).join('<br>'):b.flatMap((s0,j)=>V.plain(`tp:${i}:${j}`,s0.replace('LEAD',P.lead))).map(esc).join('<br>')}</p>`).join('');
   const sumW=cw.slice(0,last-1).reduce((a,b)=>a+b,0), sum=(lab,val,bold)=>`<td style="${td(last-1)}">${bold?'<b>':''}${lab}${bold?'</b>':''}</td><td style="${td(last,'text-align:right;')}">${bold?'<b>':''}${val}${bold?'</b>':''}</td>`;
   return `<html><head><meta charset="utf-8"><style>@page{size:A4;margin:1.5cm}</style></head><body style="${F}">${head}
@@ -1245,7 +1250,7 @@ function docHTML(L,type){
     <table style="width:${W}pt;border-collapse:collapse;margin-top:6pt"><tr><td style="${cell(255)}">${left}</td>
       <td style="${cell(255)}"><p style="${P0(8.5,'margin-top:4pt')}"><b><u>${esc(V.tx('tt',T2.title))}</u></b></p><p style="${P0(8.5)}">${T2.items.flatMap((s0,i)=>V.plain('ti:'+i,s0)).map((t,i)=>`${i+1}. ${esc(t)}`).join('<br>')}</p></td></tr></table>
     <table style="width:${W}pt;border-collapse:collapse;margin-top:10pt"><tr><td style="${cell(255)}">${q.sign} ................................ ${q.quoter}<br>( ${esc(I.signer)} )<br>${q.date} ${dQ(today(),lang)}</td>
-      <td style="${cell(255)}">${q.sign} ................................ ${rent?q.renter:q.buyer}<br>( ................................ ) ${q.print}<br>${q.date} ................................</td></tr></table>
+      <td style="${cell(255)}">${q.sign} ................................ ${rent?q.renter:type==='svc'?q.client:q.buyer}<br>( ................................ ) ${q.print}<br>${q.date} ................................</td></tr></table>
   </body></html>`;
 }
 
@@ -1519,6 +1524,7 @@ Object.assign(UI.en,{ libDlgFile:'Open a file (.json / PDF)', qhBtn:'Find a quot
   wcuHow:'Drag the basins (ส4), urinals (ส5), the men / women partition, the F tag and the sign to move them. Drag the square on the stall front to change the depth.', wcuReset:'Reset positions',
   wcuNote:'WCs, basins and piping are in the toilet unit price ("Toilet unit WT-A / B / C" in the price list).', wcuTip:'Click inside the unit near the wall for the stalls',
   gbOn:'Switched to a guard box: standard door, windows, counter and electrical placed again (Undo brings the old ones back)', wtOn:'Switched to a toilet unit: standard door, stalls and electrical placed again (Undo brings the old ones back)', wtOff:'Switched to an office unit: standard door, window and electrical placed again (Undo brings the old ones back)' });
+Object.assign(UI.th,{qtSvc:'บริการอื่นๆ', tabSvc:'ใบเสนอราคา'}); Object.assign(UI.ja,{qtSvc:'その他サービス', tabSvc:'見積書'}); Object.assign(UI.en,{qtSvc:'Other services', tabSvc:'Quotation'});
 Object.assign(UI.th,{acColSz:'ขนาด BTU (พิมพ์เอง)', acColN:'จำนวน (เครื่อง)', acColR:'ค่าเช่า/เครื่อง/เดือน', acColS:'ราคาขาย/เครื่อง', acRowAdd:'+ เพิ่มแอร์อีกขนาด', pickU:'WH มือสอง (พร้อมไฟและแอร์)', tWSP:'ค่าขนส่งไป ระเบียง+บันได (บาท/เที่ยว)', tWSBP:'ค่าขนส่งกลับ ระเบียง+บันได (บาท/เที่ยว)', depWP:'ค่ามัดจำระเบียงบันได (บาท/ชุด)', depWQ:'จำนวน (ชุด)', depSP:'ค่ามัดจำบันได (บาท/ชุด)', pdfQBtn:'💰 PDF ใบเสนอราคาอย่างเดียว (ส่งลูกค้า)', pdfDBtn:'📐 PDF แบบผลิตอย่างเดียว (ส่งโรงงาน)', pdfNeedOk:'กด "อนุมัติแบบผลิตนี้" ในข้อ 1 ก่อน', qiH:'รายการในใบเสนอราคานี้', qiAddFirst:'+ ลูกค้าเอาหลายอย่าง: เพิ่มรายการที่ 2 ในใบนี้', qiAddMore:'+ เพิ่มรายการใหม่ในใบนี้', qiHint1:'เช่น ตู้สำนักงานแยก 2 ตู้ + บ้านพัก + ห้องน้ำ ในใบเสนอราคาเดียว: ทำแบบแรกให้เสร็จ แล้วกดปุ่มนี้เพื่อทำแบบถัดไป', qiHint2:'แต่ละรายการมีแบบผลิตของตัวเอง ใบเสนอราคารวมทุกรายการ ค่าขนส่งคิดรวมครั้งเดียว ลูกค้าและข้อมูลใบเสนอราคาใช้ร่วมกัน', qiEditing:'กำลังแก้', qiOpen:'แก้ไข', qiDel:'ลบ', qiDelSure:'กดอีกครั้งเพื่อลบ', qiAdded:n=>`เพิ่มรายการที่ ${n} แล้ว ตั้งค่าตู้ของรายการนี้ได้เลย`, gDiscP:'ส่วนลดรวมท้ายใบ (บาท)', jtSgl:'ผนังเดี่ยว', eqJSgl:'ผนังเดี่ยว', pick2:'บ้านพักกั้น 2 ห้อง', pickB:'ห้องน้ำในตัว', acBrand:'ยี่ห้อแอร์', acBrand0:'— ไม่ระบุ —', acBrandX:'อื่นๆ (พิมพ์เอง)', acBrandO:'ชื่อยี่ห้อ', acEdT:'แอร์', acEdSub:'แอร์ที่เลือกในผัง', acEdSz:'ขนาด', acEdStd:'เครื่องนี้คือแอร์มาตรฐานที่รวมในราคาตู้แล้ว เปลี่ยนขนาดได้ แต่ไม่คิดเงินเพิ่ม', acPR:'ค่าเช่าแอร์เพิ่ม (บาท/เครื่อง/เดือน)', acPS:'ราคาขายแอร์เพิ่ม (บาท/เครื่อง)', acPHint:'เว้นว่าง = ใช้ราคามาตรฐาน (ตัวเลขสีจาง) · กรอกเองได้ตามที่เสนอลูกค้า', acPNone:'กรอกราคา', acSzH:'แอร์เพิ่ม', acSzHint:'พิมพ์จำนวนแล้วโปรแกรมวางแอร์ในแบบให้เอง ไม่ต้องวางซ้ำ · WH / WL / PH มีแอร์มาตรฐาน 18,000 BTU ตู้ละ 1 เครื่องอยู่แล้ว', tDiscP:'ส่วนลดค่าขนส่ง (บาท/เที่ยว)', eqAcN:'แอร์เพิ่ม (จำนวนเครื่อง)', eqAcHint:'พิมพ์จำนวนแต่ละขนาด แล้วโปรแกรมจะวางแอร์ (พร้อมคอยล์ร้อน) ในแบบให้เอง ไม่ต้องวางซ้ำ ลากย้ายตำแหน่งได้ · WH / WL / PH มีแอร์มาตรฐาน 18,000 BTU ตู้ละ 1 เครื่องอยู่แล้ว ช่องนี้คือที่เพิ่ม', qType:'เสนอราคา', qtRent:'เช่า', qtSale:'ขาย', qtBoth:'เทียบราคาเช่า/ซื้อ', addHint:'ของที่วาดในแบบแล้ว (ประตู หน้าต่าง ห้องน้ำ ฉากกั้น แอร์) ระบบคิดราคาให้เอง ไม่ต้องใส่ซ้ำตรงนี้', acBtu:'ขนาดแอร์ (ราคาขาย)', dcolOn:'+ ช่องส่วนลด', dcolOff:'ซ่อนช่องส่วนลดที่ว่าง', discP:'ส่วนลดค่าเช่าต่อตู้ (บาท/เดือน)', discSP:'ส่วนลดราคาขายต่อตู้ (บาท)', rKind:'แบบตู้', rKind0:'ตู้สำนักงาน มีไฟ+แอร์', rKind1:'บ้านพัก กั้น 2 ห้อง (มีไฟ ไม่มีแอร์)', addH:'รายการเพิ่มที่ไม่ได้วาดในแบบ (ขาย) กดเพื่อใส่จำนวน', phEl:'แบบตู้ขาย', phEl0:'พร้อมไฟฟ้า', phElA:'พร้อมไฟฟ้า + แอร์', phEl1:'ไม่มีไฟฟ้า', q_aPart:'ฉากกั้น (ชุด)', q_aDW:'ชุดประตูหน้าต่างแยก', q_aDoor:'ประตูอย่างเดียว (บาน)', q_aEl:'ชุดไฟเพิ่ม (ชุด)', q_aWin:'หน้าต่างเล็ก 0.8×0.8', q_aBath:'ห้องน้ำ (ห้อง)', q_aAc12:'แอร์ 12,000 BTU', q_aAc18:'แอร์ 18,000 BTU'});
 Object.assign(UI.ja,{acColSz:'サイズ (BTU)', acColN:'台数', acColR:'レンタル 1台・月', acColS:'販売 1台', acRowAdd:'+ 別のサイズを追加', pickU:'中古 WH（電気・エアコン付き）', tWSP:'通路・階段 運送 往路（1便）', tWSBP:'通路・階段 運送 復路（1便）', depWP:'通路・階段 保証金（/式）', depWQ:'数量（式）', depSP:'階段 保証金（1式）', pdfQBtn:'💰 見積書だけ PDF（顧客用）', pdfDBtn:'📐 製作図だけ PDF（工場用）', pdfNeedOk:'先に「この製作図を承認」を押してください', qiH:'この見積の品目', qiAddFirst:'+ 複数品目: この見積に2つ目を追加', qiAddMore:'+ この見積に品目を追加', qiHint1:'例：事務所2台＋宿舎＋トイレを1枚の見積に。1つ目を作ってからこのボタンで次へ。', qiHint2:'品目ごとに図面があり、見積は全品目の合計。運送は全体で1回計算。顧客と見積情報は共通。', qiEditing:'編集中', qiOpen:'編集', qiDel:'削除', qiDelSure:'もう一度押すと削除', qiAdded:n=>`品目 ${n} を追加しました。`, gDiscP:'全体値引き（円）', jtSgl:'単壁', eqJSgl:'単壁', pick2:'2室仕切りの宿舎', pickB:'トイレ・シャワー室付き', acBrand:'エアコンのメーカー', acBrand0:'— 指定なし —', acBrandX:'その他（入力）', acBrandO:'メーカー名', acEdT:'エアコン', acEdSub:'平面図で選んだエアコン', acEdSz:'サイズ', acEdStd:'これはユニット価格に含まれる標準のエアコンです。サイズは変えられますが追加料金はかかりません。', acPR:'追加エアコン レンタル（1台・月額）', acPS:'追加エアコン 販売価格（1台）', acPHint:'空欄 = 標準価格（薄い数字）。見積ごとに入力できます。', acPNone:'価格を入力', acSzH:'追加エアコン（サイズ別の台数）', acSzHint:'台数を入れると図面に自動で配置されます（重ねて置かないでください）。WH / WL / PH は標準で 18,000 BTU が1台/ユニット付き。', tDiscP:'送料値引き（円/便）', eqAcN:'追加エアコン（台数）', eqAcHint:'台数を入れると図面にエアコン（室外機付き）を配置します。ドラッグで移動できます。WH / WL / PH は標準で1台/ユニット付き、ここはその追加分です。', qType:'見積の種類', qtRent:'レンタル', qtSale:'販売', qtBoth:'レンタル/購入の比較', addHint:'図面に描いたもの（ドア・窓・トイレ・間仕切り・エアコン）は自動で計上されます。ここに重ねて入れないでください。', acBtu:'エアコン能力（販売価格）', dcolOn:'+ 値引き欄', dcolOff:'空の値引き欄を隠す', discP:'レンタル値引き 1台・月額（バーツ）', discSP:'販売値引き 1台（バーツ）', rKind:'ユニットの種類', rKind0:'事務所 電気・エアコン付き', rKind1:'半分仕切り 2 室（電気付き・エアコンなし）', addH:'追加オプション（販売）数量', phEl:'販売タイプ', phEl0:'電気付き', phElA:'電気・エアコン付き', phEl1:'電気なし', q_aPart:'間仕切り（式）', q_aDW:'ドア・窓セット', q_aDoor:'ドアのみ（枚）', q_aEl:'電気セット追加', q_aWin:'小窓 0.8×0.8', q_aBath:'トイレ・シャワー室', q_aAc12:'エアコン 12,000 BTU', q_aAc18:'エアコン 18,000 BTU'});
 Object.assign(UI.en,{acColSz:'Size (BTU)', acColN:'Units', acColR:'Rent/unit/month', acColS:'Sale/unit', acRowAdd:'+ Add another size', pickU:'Used WH (electrical + A/C)', tWSP:'Walkway + stairs delivery (THB/trip)', tWSBP:'Walkway + stairs return (THB/trip)', depWP:'Walkway + stairs deposit (THB/set)', depWQ:'Quantity (sets)', depSP:'Stairs deposit (THB/set)', pdfQBtn:'💰 Quotation only (PDF, customer)', pdfDBtn:'📐 Drawing only (PDF, factory)', pdfNeedOk:'Press "Approve this drawing" in step 1 first', qiH:'Items in this quotation', qiAddFirst:'+ Several items: add a 2nd item to this quote', qiAddMore:'+ Add another item to this quote', qiHint1:'E.g. 2 separate offices + a 2-room house + a toilet in one quotation: finish the first, then press this to make the next.', qiHint2:'Each item has its own drawing; the quotation totals all items; delivery is counted once; customer and quotation details are shared.', qiEditing:'editing', qiOpen:'Edit', qiDel:'Delete', qiDelSure:'Press again to delete', qiAdded:n=>`Item ${n} added.`, gDiscP:'Overall discount (THB)', jtSgl:'Single wall', eqJSgl:'Single', pick2:'2-room house', pickB:'with bathroom', acBrand:'A/C brand', acBrand0:'— not specified —', acBrandX:'Other (type it)', acBrandO:'Brand name', acEdT:'A/C', acEdSub:'the A/C selected in the plan', acEdSz:'Size', acEdStd:'This is the standard A/C included in the unit price; its size can change but it is not charged.', acPR:'Extra A/C rent (THB/unit/month)', acPS:'Extra A/C sale price (THB/unit)', acPHint:'Blank = standard price (the faint number); type your own for this quote.', acPNone:'Enter price', acSzH:'Extra A/C (units per size)', acSzHint:'Type the numbers and the A/C units are placed in the drawing; do not place them again. WH / WL / PH come with one 18,000 BTU A/C per unit.', tDiscP:'Delivery discount (THB/trip)', eqAcN:'Extra A/C (units)', eqAcHint:'Type a number and the A/C units (with condensers) are placed in the drawing; drag to move them. WH / WL / PH come with one A/C per unit; this is on top of that.', qType:'Quote', qtRent:'Rent', qtSale:'Sale', qtBoth:'Compare rent / buy', addHint:'Items drawn in the plan (doors, windows, bathrooms, partitions, A/C) are priced automatically; do not enter them again here.', acBtu:'A/C size (sale price)', dcolOn:'+ Discount column', dcolOff:'Hide empty discount column', discP:'Rent discount per unit (THB/month)', discSP:'Sale discount per unit (THB)', rKind:'Unit type', rKind0:'Office, electrical + A/C', rKind1:'Split in half, 2 rooms (electrical, no A/C)', addH:'Add-ons not drawn (sale), quantity', phEl:'Sale type', phEl0:'With electrical', phElA:'Electrical + A/C', phEl1:'No electrical', q_aPart:'Partition (sets)', q_aDW:'Door + window set', q_aDoor:'Door only', q_aEl:'Extra electrical set', q_aWin:'Small window 0.8×0.8', q_aBath:'Bathroom', q_aAc12:'A/C 12,000 BTU', q_aAc18:'A/C 18,000 BTU'});
@@ -1624,7 +1630,7 @@ function render(){
     const ko=$('rKind').options, rp=QTYPE.v==='rent'; ko[0].textContent=u.rKind0+(rp?' '+fmt(+P.rUnit||0):''); ko[1].textContent=u.rKind1+(rp?' '+fmt(+P.rPart||0):''); $('rKindW').hidden=true; { const sg=[...$('model').options].map(o=>o.textContent).join('|')+UL; if($('modelPick').dataset.sg!==sg){ modelPickBuild(); $('modelPick').dataset.sg=sg; } }   // the model names can change (language, labels) { const pv=pickVal(); if(document.activeElement!==$('modelPick')&&$('modelPick').value!==pv) $('modelPick').value=pv; }
     const mk=$('m_rKind'); if(mk){ mk.options[0].textContent=ko[0].textContent; mk.options[1].textContent=ko[1].textContent; mk.value=$('rKind').value; $('mRkW').hidden=true; }
     const m=$('m_phEl'); if(m){ [...m.options].forEach((op,i)=>{ op.textContent=o[i].textContent; op.hidden=o[i].hidden; op.disabled=o[i].disabled; }); m.value=$('phEl').value; $('mPhW').hidden=!PKG[L.model]||isUsed(); m.previousElementSibling.textContent=$('phElW').querySelector('span').textContent; } }
-  { const qt=QTYPE.v, rentOn=qt!=='sale', saleOn=qt!=='rent', lab=id=>{ const el=$(id); return el&&el.closest('label'); };
+  { const qt=QTYPE.v, SV=qt==='svc', rentOn=qt==='rent'||qt==='both', saleOn=qt==='sale'||qt==='both', lab=id=>{ const el=$(id); return el&&el.closest('label'); };
     document.querySelectorAll('#qtSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===qt));
     ['months','uRentP','discP','depP'].forEach(id=>{ const l=lab(id); if(l) l.hidden=!rentOn; }); 
     ['uSaleP','discSP'].forEach(id=>{ const l=lab(id); if(l) l.hidden=!saleOn; }); $('addDet').hidden=!saleOn; $('phElW').hidden=$('phElW').hidden||!saleOn; $('acBtuW').hidden=$('acBtuW').hidden||!saleOn;
@@ -1634,7 +1640,10 @@ function render(){
         r.closest('label').hidden=false; sp.closest('label').hidden=false;
         ['m_rAcP'+b,'m_sAcP'+b].forEach((id,i)=>{ const e=$(id); if(e){ e.placeholder=(i?sp:r).placeholder; e.closest('label').hidden=(i?sp:r).closest('label').hidden; } }); });
       const mr=$('mAcPR'), ms=$('mAcPS'); if(mr) mr.hidden=MOB.type==='sale'; if(ms) ms.hidden=MOB.type==='rent'; }
-    $('tabRent').hidden=!rentOn; $('tabSale').hidden=!saleOn; }
+    $('tabRent').hidden=!rentOn; $('tabSale').hidden=!saleOn;
+    ['tabDrw','tabEq','tabSpec','tab3d','pdfDBtn','pdfAllBtn'].forEach(id=>{ const e=$(id); if(e&&SV) e.hidden=true; });   // other services: only the quotation (user 2026-12-09)
+    if(!SV){ ['tabDrw','tabEq','tabSpec','tab3d','pdfDBtn','pdfAllBtn'].forEach(id=>{ const e=$(id); if(e) e.hidden=false; }); }
+    $('tabSvc').hidden=!SV; $('tabSvc').disabled=false; $('tabSvc').setAttribute('aria-selected',S.tab==='svc'); }
   { const tr=P.tTrip+L.km*P.tKm; $('tOutP').placeholder=fmt(tr); $('tBackP').placeholder=fmt(tr); $('depP').placeholder=fmt(P.depU); { const Lx=layout(), st=Lx.sep?Lx.n2:1; $('depWP').placeholder=fmt((+P.depWalk||0)*(Lx.n2?Lx.n2/st:1)+(+P.depStair||0)); $('depWQ').placeholder=fmt(Lx.n2?st:1); } $('depSP').placeholder=fmt(+P.depStair||0); $('depWSBox').hidden=QTYPE.v==='sale'; $('tWSBox').hidden=true; $('tWSBW').hidden=QTYPE.v==='sale'; $('tWSP').placeholder=fmt(+P.tWS||0); $('tWSBP').placeholder=$('tWSP').value||fmt(+P.tWS||0); }
   setSeg('jtDbl','jtOpen',S.joint==='dbl'); $('jtSgl').setAttribute('aria-pressed',S.joint==='sgl'); $('jtOpen').setAttribute('aria-pressed',S.joint==='open'); $('jtSep').setAttribute('aria-pressed',S.joint==='sep'); if(L.sep&&L.n2&&document.activeElement!==$('n2')) $('n2').value=L.n2; $('jtNote').textContent=u.jtNote(jointKeys(L).filter(k=>JN[k]).length);
   const box=$('sheetbox');
@@ -1770,8 +1779,8 @@ $('coEcos').onclick=()=>{S.co='ecos';applyCompany();render();};
 $('coCtb').onclick=()=>{S.co='ctb';applyCompany();render();};
 $('coSh').onclick=()=>{S.co='sh';applyCompany();render();};
 $('confirmBtn').onclick=()=>{ S.confirmed=true; S.confirmedAt=new Date(); S.tab='rent'; render(); };
-document.querySelectorAll('#qtSeg button').forEach(b=>b.onclick=()=>{ MOB.type=b.dataset.v; save('ecosMobType',MOB.type); if((S.tab==='rent'&&MOB.type==='sale')||(S.tab==='sale'&&MOB.type==='rent')) S.tab=MOB.type; render(); });   // rent / sale / compare (user 2026-12-02)
-$('tabDrw').onclick=()=>{S.tab='drw';render();}; $('tabRent').onclick=()=>{S.tab='rent';render();}; $('tabSale').onclick=()=>{S.tab='sale';render();}; $('tab3d').onclick=()=>{S.tab='3d';render();};
+document.querySelectorAll('#qtSeg button').forEach(b=>b.onclick=()=>{ MOB.type=b.dataset.v; save('ecosMobType',MOB.type); if(MOB.type==='svc') S.tab='svc'; else if(S.tab==='svc') S.tab=MOB.type==='both'?'rent':MOB.type; if((S.tab==='rent'&&MOB.type==='sale')||(S.tab==='sale'&&MOB.type==='rent')) S.tab=MOB.type; render(); });   // rent / sale / compare (user 2026-12-02)
+$('tabDrw').onclick=()=>{S.tab='drw';render();}; $('tabRent').onclick=()=>{S.tab='rent';render();}; $('tabSale').onclick=()=>{S.tab='sale';render();}; $('tab3d').onclick=()=>{S.tab='3d';render();}; $('tabSvc').onclick=()=>{S.tab='svc';render();};
 $('tabEq').onclick=()=>{S.tab='elec';render();};
 $('tabSpec').onclick=()=>{S.tab='spec';render();};
 $('hUndo').onclick=histUndo; $('hRedo').onclick=histRedo;
@@ -3127,7 +3136,7 @@ async function paperToJpeg(html){
 }
 const revTag=()=>{ const r=parseInt($('rev').value,10); return r>0?' R'+r:''; };   // revision in the file name: S2026-0001 R1, R2 … (user 2026-12-03)
 /* file names (sales 2026-12-09): QT_B2026_0508_RENT_<customer> (rent) · QT_B2026_0508_<customer> (sale) · QT_B2026_0508_DWG_<customer> (drawing) · QT_B2026_0508_RENT+SALE_<customer> */
-const FN_TAG={rent:'RENT', sale:'', both:'RENT+SALE', drw:'DWG', spec:'SPEC', '3d':'3D', 'all:rent':'RENT+DWG', 'all:sale':'SALE+DWG', 'all:both':'RENT+SALE+DWG'};
+const FN_TAG={rent:'RENT', sale:'', svc:'', both:'RENT+SALE', drw:'DWG', spec:'SPEC', '3d':'3D', 'all:rent':'RENT+DWG', 'all:sale':'SALE+DWG', 'all:both':'RENT+SALE+DWG'};
 function fileBase(kind){ const cl=t=>String(t||'').replace(/[\\/:*?"<>|\r\n\t]/g,'_').replace(/\s+/g,' ').trim();
   const no=(cl($('qno').value).replace(/\s*_\s*/g,'_')||'-')+revTag(), cu=cl($('cust').value).slice(0,80), tag=FN_TAG[kind]!=null?FN_TAG[kind]:'';
   return ['QT', no, tag, cu].filter(Boolean).join('_'); }
@@ -3151,7 +3160,7 @@ async function buildPdf(kind,img){
   if(kind==='spec'){ const j=await paperToJpeg(specHTML(L,lang)); let w=210,h=j.h*210/794; if(h>297){ w=210*297/h; h=297; }
     pdf=new jsPDF({orientation:'portrait',unit:'mm',format:'a4'}); pdf.addImage(j.data,'JPEG',(210-w)/2,0,w,h); await pdfStamp(pdf); return pdf.output('arraybuffer'); }
   const qk=t=>t==='both'?['rent','sale']:[t];   // rent and sale quotations together in one file
-  if(kind==='drw'){ await addDrawing(); await addSpec(); } else if(kind==='rent'||kind==='sale'||kind==='both'){ for(const t of qk(kind)) await addQuote(t); } else { for(const t of qk(kind.split(':')[1])) await addQuote(t); await addDrawing(); await addSpec(); }
+  if(kind==='drw'){ await addDrawing(); await addSpec(); } else if(kind==='rent'||kind==='sale'||kind==='both'||kind==='svc'){ for(const t of qk(kind)) await addQuote(t); } else { for(const t of qk(kind.split(':')[1])) await addQuote(t); await addDrawing(); await addSpec(); }
   await pdfStamp(pdf);
   return pdf.output('arraybuffer');
 }
@@ -3175,7 +3184,7 @@ async function makePdf(kind){
   }
 }
 $('pdfBtn').onclick=()=>makePdf(S.tab);
-const qType1=()=>QTYPE.v==='both'?'both':QTYPE.v==='sale'?'sale':'rent';   // the quote type: rent, sale, or both in one file
+const qType1=()=>QTYPE.v==='svc'?'svc':QTYPE.v==='both'?'both':QTYPE.v==='sale'?'sale':'rent';   // the quote type: rent, sale, or both in one file
 $('pdfQBtn').onclick=()=>makePdf(qType1());
 $('pdfDBtn').onclick=()=>makePdf('drw');
 $('pdfAllBtn').onclick=()=>makePdf('all:'+qType1());
@@ -3856,7 +3865,8 @@ function qiPaint(L){ const box=$('qiList'); if(!box) return; const u=U(), n=QI.i
 /* the quotation rows of all items: a heading per item, delivery once at the end, the overall discount */
 function calcQ(L,type,lang){ const r0=calc(L,type,lang);
   let rows;
-  if(!QI.items.length||QI.cur<0) rows=r0.rows.slice();
+  if(type==='svc') rows=[];
+  else if(!QI.items.length||QI.cur<0) rows=r0.rows.slice();
   else { rows=[]; let units=0; const tail=[];   // several items: one numbered list (no item headings), every delivery row at the end (company sheet, user 2026-12-04)
     QI.items.forEach((it,i)=>{ const cur=i===QI.cur, rs=cur?r0.rows:clone((it.rows[type]||{})[lang]||(it.rows[type]||{}).th||[]); units+=cur?uQ(L):it.units;
       rs.forEach(x=>{ const k=x.k||x.k0; if(x.neg||k==='trip'||k==='tripB') return; if(!cur){ x.k0=k; x.k=null; x.fixed=1; } (TRIP_K.has(k)?tail:rows).push(x); }); });
@@ -3884,7 +3894,7 @@ function libApplyData(data,id,withCust,skImg){
       if(q.lang==='th'||q.lang==='ja'||q.lang==='en'){ $('lang').value=q.lang; save('ecosQuoteDocLang',q.lang); }
       if(str(q.qno)!=null) $('qno').value=str(q.qno); if(str(q.valid)!=null) $('valid').value=str(q.valid);
       if(str(q.remark)!=null){ $('remark').value=str(q.remark); REMARK[dLang()]=$('remark').value; save('ecosQuoteRemark',REMARK); }
-      if(['rent','sale','both'].includes(q.qtype)){ QTYPE.v=q.qtype; save('ecosMobType',q.qtype); }
+      if(['rent','sale','both','svc'].includes(q.qtype)){ QTYPE.v=q.qtype; save('ecosMobType',q.qtype); }
       if(q.rep&&typeof q.rep==='object') REP_IDS.forEach(id=>{ const v=str(q.rep[id]); if(v&&!$(id).value.trim()){ $(id).value=v; REPS[S.co]=REPS[S.co]||{}; REPS[S.co][id]=v; save('ecosQuoteReps',REPS); } });   // only where this computer has no salesperson details yet
     } }
   qiLoad(data&&data.multi);
