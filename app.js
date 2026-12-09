@@ -747,7 +747,7 @@ const TRIP_K=new Set(['trip','tripB','tripWS','tripWSB']);
 /* the delivery discount (per trip) and the overall discount: red rows of their own under the delivery (company sheet) */
 function qDiscRows(rows,lang){ const ja=lang==='ja', v=id=>{ const e=$(id), t=e?e.value.trim():''; return t!==''&&isFinite(+t)?Math.max(0,+t):0; };
   const td=v('tDiscP'), n=rows.filter(r=>r.k==='trip'||r.k==='tripB'||r.k0==='trip'||r.k0==='tripB').reduce((t,r)=>t+r.q,0);
-  if(td>0&&n>0) rows.push({k:null, fixed:1, neg:1, d:[ja?'送料値引き':'ส่วนลดค่าขนส่ง'], q:n, u:'trip', p:-td});
+  if(td>0&&n>0) rows.push({k:null, fixed:1, neg:1, tdisc:td, d:[ja?'送料値引き':'ส่วนลดค่าขนส่ง'], q:n, u:'trip', p:-td});
   const g=0; if(g>0) rows.push({k:null, fixed:1, neg:1, d:[ja?'特別値引き':'ส่วนลดพิเศษ'], q:1, u:'set', p:-g}); }
 function calc(L,type,lang){
   const q=qlFor(lang||'th',L), R=q.r, rent=type==='rent';
@@ -3757,6 +3757,8 @@ function calcQ(L,type,lang){ const r0=calc(L,type,lang);
     if(type==='rent'){ const sl=rows.filter(x=>(x.k||x.k0)==='sleep'); if(sl.length>1){ const t=sl.reduce((a,x)=>a+x.q,0), f={...sl[0],q:t,k:null,k0:'sleep',fixed:1,d:[lang==='ja'?sl[0].d[0]:'หมอนรองตู้ ขนาด 10 cm.( จำนวน 6 ก้อน ต่อตู้ )']}; rows=rows.filter(x=>!sl.includes(x)); rows.push(f); } }
     const nt=rows.length; { const tq=+($('tQty').value||0); r0.rows.filter(x=>x.k==='trip'||x.k==='tripB').forEach(x=>rows.push({...x,q:tq>0?tq:loads*(x.rt?2:1)})); }
     rows.push(...tail); qDiscRows(rows,lang); }
+  { const tdr=rows.find(x=>x.tdisc);   // with the discount column on the sheet, the delivery discount sits in that column on the delivery row (user 2026-12-09)
+    if(tdr&&(DC_ON||rows.some(x=>!x.neg&&x.dc>0))){ rows.forEach(x=>{ const k=x.k||x.k0; if(k==='trip'||k==='tripB') x.dc=Math.min(x.p,tdr.tdisc); }); rows.splice(rows.indexOf(tdr),1); } }
   if(QE[type]&&QE[type].xr&&!qeTyping()) QE[type].xr=QE[type].xr.filter(e=>e.d||e.c||e.q!==''||e.p!==''||e.a!=='');   // a row emptied out is gone
   { const xr=(QE[type]&&QE[type].xr)||[], at=rows.findIndex(x=>x.neg), add=xr.map((e,i)=>({k:null, xr:i, fixed:1, n:e.n, code:e.c, d:[e.d], q:e.q===''?0:+e.q, u:'unit', ut:e.u, p:e.p===''?0:+e.p, m:type==='rent'&&e.m!==''?+e.m:0, aOv:e.a===''?null:+e.a, qs:e.q, ps:e.p}));
     rows.splice(at<0?rows.length:at,0,...add); }
