@@ -2244,12 +2244,17 @@ function eqSym(t,w,horiz,k,ts,lf,cl,rk){
     else if(t==='xbs'){ body=`<ellipse cx="0" cy="${n(185)}" rx="${n(240)}" ry="${n(185)}" ${Wf}/><ellipse cx="0" cy="${n(200)}" rx="${n(195)}" ry="${n(140)}" fill="none" stroke="${K}" ${S1}/><circle cx="0" cy="${n(245)}" r="${n(28)}" fill="none" stroke="${K}" ${S1}/><rect x="${n(-22)}" y="0" width="${n(44)}" height="${n(55)}" ${Wf}/>`; ly=560; }
     else if(t==='xur'){ body=`<polygon points="${[[-190,0],[190,0],[190,210],[0,380],[-190,210]].map(([a,b])=>n(a)+','+n(b)).join(' ')}" ${Wf}/><circle cx="0" cy="${n(190)}" r="${n(55)}" fill="none" stroke="${K}" ${S1}/>`; ly=600; }
     else if(t==='xsp'){ body=`<rect x="${n(-45)}" y="0" width="${n(90)}" height="${n(65)}" fill="#e6e6e6" stroke="${K}" ${S1}/><circle cx="0" cy="${n(105)}" r="${n(28)}" ${Wf}/>`; ly=300; }
-    else if(t==='xtp'){ body=`<rect x="${n(-80)}" y="0" width="${n(160)}" height="${n(95)}" ${Wf}/><circle cx="0" cy="${n(48)}" r="${n(30)}" fill="none" stroke="${K}" ${S1}/>`; ly=300; }
+    else if(t==='xtp'){ body=`<rect x="${n(-55)}" y="0" width="${n(110)}" height="${n(110)}" ${Wf}/><circle cx="0" cy="${n(55)}" r="${n(34)}" fill="none" stroke="${K}" ${S1}/>`; ly=300; }   // a circle in a square (user 2026-12-09)
     else if(t==='xsh'){ body=`<path d="M0 0V${n(120)}" stroke="${K}" ${S1}/><circle cx="0" cy="${n(185)}" r="${n(65)}" ${Wf}/><circle cx="0" cy="${n(185)}" r="${n(32)}" fill="none" stroke="${K}" ${S1}/>`; }
     else if(t==='xtw'){ body=`<path d="M${n(-300)} 0V${n(50)}H${n(300)}V0" fill="none" stroke="${K}" ${sw(24)}/>`; }
     else if(t==='xdr'){ const r=75, d=r*.62; return `<circle cx="0" cy="0" r="${n(r)}" ${Wf}/><circle cx="0" cy="0" r="${n(r*.55)}" fill="#444"/><path d="M${n(-d)} 0H${n(d)}M0 ${n(-d)}V${n(d)}" stroke="#fff" ${sw(14)}/>`; }
-    const rot={B:0,R:90,F:180,L:270}[w]||0, a=rot*Math.PI/180;
-    return `<g transform="rotate(${rot})">${body}</g>`+lab(-Math.sin(a)*ly*k, Math.cos(a)*ly*k); }
+    const rot={B:0,R:90,F:180,L:270}[w]||0, a=rot*Math.PI/180, c=EQ_CODE[t]||'';
+    if(!ts||!c) return `<g transform="rotate(${rot})">${body}</g>`;
+    // the code tag just in front of the fitting, with an arrow to it (user 2026-12-09)
+    const dep={xwc:650,xsq:730,xbs:370,xur:380,xsp:133,xtp:110,xsh:250,xtw:50}[t]*k, tz=ts*0.75, bw=tz*(0.66*c.length+0.75), bh=tz*1.32, half=(rot===90||rot===270)?bw/2:bh/2;
+    const gap=Math.max(bh*0.9,tz*1.1), ty=dep+gap+half, aw=tz*0.32, ah=tz*0.5, f3=v=>v.toFixed(3);
+    const arrow=`<path d="M0 ${f3(dep+gap)}V${f3(dep+ah)}" stroke="#333" stroke-width="${f3(tz*0.09)}"/><polygon points="0,${f3(dep)} ${f3(-aw)},${f3(dep+ah)} ${f3(aw)},${f3(dep+ah)}" fill="#333"/>`;
+    return `<g transform="rotate(${rot})">${body}${arrow}</g>`+lab(-Math.sin(a)*ty, Math.cos(a)*ty); }
   if(t==='ac') body=`<rect x="${n(-425)}" y="${n(40)}" width="${n(850)}" height="${n(260)}" fill="#dceafe" stroke="#1d5fbf" ${sw(28)}/>`;
   else if(t==='outlet') body=`<circle cx="0" cy="${n(170)}" r="${n(125)}" fill="#fff" stroke="${C}" ${sw(26)}/><path d="M${n(-125)} ${n(170)}A${n(125)} ${n(125)} 0 0 1 ${n(125)} ${n(170)}Z" fill="${C}"/>`;
   else if(t==='sw') body=`<circle cx="0" cy="${n(170)}" r="${n(130)}" fill="${C}"/>`;
