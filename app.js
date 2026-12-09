@@ -2303,11 +2303,11 @@ function eqItemInner(e,L,p){
   if(e.t==='wcu') return wcuItemInner(e,L);
   if(OPD[e.t]){ const D=opSpec(e), ax=opAxes(p.w), al=ax.al, inn=opOut(e)?[-ax.inn[0],-ax.inn[1]]:ax.inn, hw=D.w/2+120, i1=e.t==='door'&&D.k==='swing'?D.w+60:e.t==='door'&&D.k==='dswing'?D.w/2+60:300, P=(a,i)=>`${(al[0]*a+inn[0]*i).toFixed(0)} ${(al[1]*a+inn[1]*i).toFixed(0)}`;
     return `<path class="hl" d="M${P(-hw,-260)}L${P(hw,-260)}L${P(hw,i1)}L${P(-hw,i1)}Z" fill="#000" fill-opacity="0"/>${opSym(e,p.w,1,OP_ED)}<text x="${(e.t==='door'&&(D.k==='swing'||D.k==='dswing')?inn[0]*D.w*0.45:-inn[0]*560).toFixed(0)}" y="${((e.t==='door'&&(D.k==='swing'||D.k==='dswing')?inn[1]*D.w*0.45:-inn[1]*560)+(L.wt?50:70)).toFixed(0)}" font-size="${L.wt?140:200}" text-anchor="middle" font-weight="700" fill="#b3261e" font-family="Sarabun,sans-serif">${D.ty}</text>`; }
-  const sk=SAN[e.t]?1:L.sq?0.3:L.cab?0.38:L.wt?0.55:L.gb?(L.ux<1500?0.34:0.55):1;   // sanitary fittings: real size; toilet units and guard boxes: smaller symbols (user 2026-11-26)
+  const sk0=L.sq?0.3:L.cab?0.38:L.wt?0.55:L.gb?(L.ux<1500?0.34:0.55):1, sk=SAN[e.t]?1:sk0, tsz=SAN[e.t]?170*sk0:250*sk;   // sanitary fittings: real size with a small code tag (user 2026-12-09)   // sanitary fittings: real size; toilet units and guard boxes: smaller symbols (user 2026-11-26)
   if(e.t==='counter'){ const rot={B:0,R:90,F:180,L:270}[p.w]||0, Lc=e.cl||1000;
     return `<g transform="rotate(${rot})"><rect class="hl" x="${-Lc/2}" y="-60" width="${Lc}" height="570" fill="#000" fill-opacity="0"/></g>${eqSym('counter',p.w,true,sk,250*sk,0,Lc,1)}`; }
   let cx=0, cy=0; if(p.w){ const a={B:0,R:90,F:180,L:270}[p.w]*Math.PI/180, d0=(SAN[e.t]?(e.t==='xdr'?0:250):e.t==='pp'?-260:e.t==='cdu'?-180:e.t==='vent'||e.t==='av'?0:170)*sk; cx=-Math.sin(a)*d0; cy=Math.cos(a)*d0; }
-  return `<circle class="hl" cx="${cx.toFixed(0)}" cy="${cy.toFixed(0)}" r="${((e.t==='light'?520:e.t==='cdu'?440:SAN[e.t]?(e.t==='xdr'?150:e.t==='xwc'||e.t==='xsq'?420:300):360)*sk).toFixed(0)}" fill="#000" fill-opacity="0"/>${eqSym(e.t,p.w,eqHoriz(e,L),sk,250*sk,e.lf)}`;
+  return `<circle class="hl" cx="${cx.toFixed(0)}" cy="${cy.toFixed(0)}" r="${((e.t==='light'?520:e.t==='cdu'?440:SAN[e.t]?(e.t==='xdr'?150:e.t==='xwc'||e.t==='xsq'?420:300):360)*sk).toFixed(0)}" fill="#000" fill-opacity="0"/>${eqSym(e.t,p.w,eqHoriz(e,L),sk,tsz,e.lf)}`;
 }
 function eqItemSVG(e,L){ const {x0,y0}=eqUnitXY(e.f,e.k,L), p=eqPlace(e,L);
   return `<g class="eqi${E.sel===e.id?' on':''}" data-id="${e.id}" transform="translate(${(x0+p.x).toFixed(0)} ${(y0+p.y).toFixed(0)})">${eqItemInner(e,L,p)}</g>`; }
