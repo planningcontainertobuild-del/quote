@@ -211,7 +211,7 @@ function drawingSVG(L, lang, img, opt){
   const minX = two && L.stair==='L' ? -STW : 0, maxX = two && L.stair==='R' ? RL+STW : RL;
   const BI=baseInfo(L), PW=maxX-minX, PD=L.uy+(two?WALK:0), EH=BI.h+(two?2:1)*(BASE+L.H+ROOF);   // the upper unit stands on the lower one: same frame, same height
   // toilet unit: sanitary plan, electrical plan and the tables on top (as on the company drawing), front + rear and the sides below
-  let cells = L.wt ? {A:[12,14,128,120],B:[144,14,128,120],T:[276,14,132,120],C:[12,140,196,100],D:[212,140,196,100]} : img ? {A:[12,14,128,110],B:[144,14,128,110],T:[276,14,132,110],C:[12,130,260,110],D:[276,130,132,110]}
+  let cells = L.wt ? {A:[12,14,128,136],B:[144,14,128,136],T:[276,14,132,136],C:[12,154,196,86],D:[212,154,196,86]} : img ? {A:[12,14,128,110],B:[144,14,128,110],T:[276,14,132,110],C:[12,130,260,110],D:[276,130,132,110]}
                     : {A:[12,14,196,110],B:[212,14,196,110],C:[12,130,196,110],D:[212,130,196,110]};
   const WIDE={A:[12,14,396,100],B:[12,118,250,59],D:[12,181,250,59],C:[266,118,142,122]};   // a long one-floor row: the plan across the sheet (user 2026-12-09)
   const IC=L.wt?'D':'T';   // where the 3D picture goes
@@ -220,7 +220,7 @@ function drawingSVG(L, lang, img, opt){
   const dualSE=!two&&!img, SEW=dualSE?2*L.uy+1500:PD;
   const ext={p1:[PW,PD+oR[1]],p2:[PW,PD+oR[2]],fe:[PW,EH],se:[SEW,EH],be:[PW,EH],pe:[PW,PD+oR[1]],fb:[2*PW+1500,EH],tb:[0,0]};
   const isPl=v=>v==='p1'||v==='p2'||v==='pe', SLIST=SCA([...(L.cab?[20,25,30,40]:[]),50,60,75,80,100,125,150,175,200,250,300,400,500,600,800]);
-  const fitG=(cl,pl)=>SLIST.find(k=>views.filter(([v])=>v!=='tb'&&isPl(v)===pl).every(([v,c])=>{ const [mw,mh]=pl?[26,32]:v==='se'?[30,36]:[38,26];   // plans and elevations each at their own scale: the plans as big as their cells allow (user 2026-12-09)
+  const fitG=(cl,pl)=>SLIST.find(k=>views.filter(([v])=>v!=='tb'&&isPl(v)===pl).every(([v,c])=>{ const [mw,mh]=L.wt?(pl?[22,22]:[30,20]):pl?[26,32]:v==='se'?[30,36]:[38,26];   // toilet units: plans at 1:50 (user 2026-12-09)   // plans and elevations each at their own scale: the plans as big as their cells allow (user 2026-12-09)
     return ext[v][0]/k<=cl[c][2]-mw && ext[v][1]/k+(((v==='p1'||v==='pe')&&L.n1>1)||(v==='p2'&&L.n2>1)?6:0)<=cl[c][3]-mh; }))||1000*KA4;
   if(PO){ views=views.filter(([v])=>isPl(v)); if(views.length===1){ views=[[views[0][0],'A']]; cells={A:[12,14,396,226]}; }
     else { views=[[views[0][0],'A'],[views[1][0],'B']]; const st={A:[12,14,396,111],B:[12,129,396,111]}, sd={A:[12,14,196,226],B:[212,14,196,226]}; cells=fitG(st,true)<=fitG(sd,true)?st:sd; } }
@@ -241,7 +241,7 @@ function drawingSVG(L, lang, img, opt){
     parts.push(`<rect x="${cx}" y="${cy}" width="${cw}" height="${ch}" fill="none" stroke="#bbb" stroke-width=".2"/>`);
     if(vk!=='tb') text(cx+3,cy+ch-3,`${v.pe?t.pe:v.san?t.ps:t[v.k]}  1:${SCL(s)}`,3.2,'start','font-weight="700"');
     if(v.k==='p1'||v.k==='p2'){
-      const flv=v.k==='p1'?1:2, D=(PD+oR[flv])/s, ox=cx+(cw-PW/s)/2 - minX/s, oy=cy+(ch-D)/2-2;
+      const flv=v.k==='p1'?1:2, D=(PD+oR[flv])/s, ox=cx+(cw-PW/s)/2 - minX/s, oy=cy+(ch-D)/2-(L.wt?5:2);
       const X=x=>ox+x/s, Y=y=>oy+y/s;
       const first = v.k==='p1' ? 0 : first2, count = v.k==='p1' ? L.n1 : L.n2, fl=v.k==='p1'?1:2;
       for(let k=0;k<count;k++){
