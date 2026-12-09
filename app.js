@@ -198,7 +198,7 @@ const WALK=850, STW=850, BASE=150, ROOF=150, RAIL=1100;
 
 let DRW_SP=0;
 /* the enlarged plan sheet, only when it draws the plans larger than the drawing sheet does */
-function planSheet(L,lang){ drawingSVG(L,lang,null); const a=DRW_SP, b=drawingSVG(L,lang,null,{plans:true}); return DRW_SP<a?b:''; }
+function planSheet(L,lang){ return ''; }   // no separate plan sheet (user 2026-12-09: removed)
 function drawingSVG(L, lang, img, opt){
   if(L.free) return drawingSVGFree(L,lang,img,opt);
   const PO=!!(opt&&opt.plans);   // the plan sheet: only the floor plans, as large as the A4 sheet allows (user 2026-12-09)
