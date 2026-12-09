@@ -2203,7 +2203,7 @@ function eqPlace(e,L){
   const {ux,uy}=eqDims(e,L), cl=(v,a,b)=>Math.min(b,Math.max(a,v)); let x=e.fx*ux, y=e.fy*uy, w=null;
   if(EQ_WALL[e.t]){
     const d={L:x,R:ux-x,B:y,F:uy-y}; w=['B','F','L','R'].reduce((a,b)=>d[b]<d[a]?b:a);
-    const m=e.t==='counter'?Math.min((e.cl||1000)/2+60,(w==='L'||w==='R'?uy:ux)/2):OPD[e.t]?opSpec(e).w/2+150:Math.min(ux,uy)<1500?70:L.gb?120:({ac:550,cdu:450,db:290,pp:130}[e.t]||300);   // keeps the item (or the whole opening) clear of the corner posts
+    const m=e.t==='counter'?Math.min((e.cl||1000)/2+60,(w==='L'||w==='R'?uy:ux)/2):OPD[e.t]?opSpec(e).w/2+150:Math.min(ux,uy)<1500?70:L.gb?120:({ac:550,cdu:450,db:140,pp:120}[e.t]||300);   // keeps the item (or the whole opening) clear of the corner posts
     if(w==='L'||w==='R'){ x=w==='L'?0:ux; y=cl(y,m,uy-m); } else { y=w==='B'?0:uy; x=cl(x,m,ux-m); }
   } else { const h=e.t==='light'?eqHoriz(e,L):ux>=uy, sm=Math.min(ux,uy)<1500, mx=sm?(h?200:70):Math.min(h?700:300,ux/2), my=sm?(h?70:200):Math.min(h?300:700,uy/2); x=cl(x,mx,ux-mx); y=cl(y,my,uy-my); }
   return {x,y,w};
