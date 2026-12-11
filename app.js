@@ -3814,8 +3814,8 @@ function build3D(L){
       for(let j=1;j<n;j++) ladder(far+(top-far)*j/n,0,f2-.2); }
     else if(L.wk===2){ const far=L.stair==='L'?wx1-.12:wx0+.12, cor=L.stair==='L'?wx0+.12:wx1-.12, n=Math.max(1,Math.round(Math.abs(cor-far)/2.8));   // offset walkway: ladder posts with struts against the wall (site photos)
       for(let j=0;j<=n;j++) ladder(far+(cor-far)*j/n,j===n?f2-1.35:0,f2-.2); }   /* the corner by the stairs: on the wall only (site photo) */
-    else { const cols=Math.max(1,Math.round((wx1-wx0)/1.6)), zw=uy+.04;   // type 1: no posts, triangle brackets on the wall (site photos)
-      for(let j=0;j<=cols;j++){ const x=wx0+.1+(wx1-wx0-.2)*j/cols; bar(V(x,f2-1.15,zw),V(x,f2-.2,zw),.08); bar(V(x,f2-.25,zw),V(x,f2-.25,PD-.04),.07); bar(V(x,f2-1.1,zw),V(x,f2-.28,PD-.1),.07); boxAt(x-.06,x+.06,f2-1.2,f2-.15,uy,uy+.02,Ms); } }
+    else { const zw=uy+.04, xs=[]; for(let k=0;k<=L.n2;k++){ const xc=(first2+k)*ux; if(xc>=wx0-.01&&xc<=wx1+.01) xs.push(Math.min(wx1-.1,Math.max(wx0+.1,xc))); }   // type 1: triangle brackets fixed to the units' corner posts only (user 2026-12-11)
+      for(const x of xs){ bar(V(x,f2-1.15,zw),V(x,f2-.2,zw),.08); bar(V(x,f2-.25,zw),V(x,f2-.25,PD-.04),.07); bar(V(x,f2-1.1,zw),V(x,f2-.28,PD-.1),.07); boxAt(x-.06,x+.06,f2-1.2,f2-.15,uy,uy+.02,Ms); } }
     const tread=(x0,x1,y,z0,z1)=>{ boxAt(x0,x1,y-.035,y,z0,z1,M.deck); };
     if(wp3){ const top=wp3.top/1000, bot=wp3.bot/1000, run=wp3.run/1000, sw=wp3.sw/1000, d=bot>top?1:-1, n=Math.ceil(f2/0.18), z0=uy+.03, z1=uy+sw;   // stairs along the front wall
       const Pt=(t,y,z)=>V(top+d*run*t,y,z);   // t: 0 at the top, 1 at the ground
