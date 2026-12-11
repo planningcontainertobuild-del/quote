@@ -1944,7 +1944,7 @@ function elvFace(c,f){
   if(f.inLab){ const xi=a0+w-PO-60, col='#c62828', zA=FL, zB=top-TB;   // the inside clear height, in red
     Ln(xi,zA,xi,zB,.25,col); [[zA,1],[zB,-1]].forEach(([z,d])=>P.push(`<path d="M${q(X(xi)-.8)} ${q(Z(z)-d*1.6)} L${q(X(xi))} ${q(Z(z))} L${q(X(xi)+.8)} ${q(Z(z)-d*1.6)}" fill="${col}" stroke="none"/>`));
     const ty=Z((zA+zB)/2); P.push(`<text x="${q(X(xi)-1)}" y="${q(ty)}" font-size="2" fill="${col}" text-anchor="middle" font-family="Sarabun,Tahoma,sans-serif" transform="rotate(-90 ${q(X(xi)-1)} ${q(ty)})">${f.inLab} ${fmt(zB-zA)}</text>`); }
-  const hatch=(x0,x1,zA,zB)=>{ const gw=x1-x0, gh=zB-zA; [[.25,.32,.51,.68],[.30,.22,.70,.78],[.49,.32,.75,.68]].forEach(([a,b,c2,d])=>Ln(x0+gw*a,zA+gh*b,x0+gw*c2,zA+gh*d,.12,'#555')); };   // three strokes centred in the glass, as the door (user 2026-12-11)
+  const hatch=(x0,x1,zA,zB)=>{ const gw=x1-x0, gh=zB-zA; [[.36,.50,.56,.78],[.46,.50,.66,.78]].forEach(([a,b,c2,d])=>Ln(x0+gw*a,zA+gh*b,x0+gw*c2,zA+gh*d,.12,'#555')); };   // three strokes centred in the glass, as the door (user 2026-12-11)
   const arrow=(x1,x2,z)=>{ const d=x2>x1?1:-1, ah=55; Ln(x1,z,x2,z,.22,'#1d4ed8'); P.push(`<path d="M${q(X(x2-d*ah*2))} ${q(Z(z)-ah/s)} L${q(X(x2))} ${q(Z(z))} L${q(X(x2-d*ah*2))} ${q(Z(z)+ah/s)}" fill="none" stroke="#1d4ed8" stroke-width=".22"/>`); };
   const slide=(xc,ww,zm)=>{ arrow(xc-ww*.24,xc+ww*.2,zm+80); arrow(xc+ww*.24,xc-ww*.2,zm-80); };
   (f.items||[]).forEach(({e,c:xc,hs})=>{
@@ -1974,7 +1974,7 @@ function elvFace(c,f){
         [-1,1].forEach(sg=>Ln(xc+sg*70,z0+D.h*.42,xc+sg*70,z0+D.h*.58,.3)); }
       else if(e.t==='door'){ Ln(xc,z0,xc,z1,.15); [[xL,xc],[xc,xR]].forEach(([a,b])=>{ R(a+70,z1-90,b-a-140,(z1-90)-(z0+90),.15); hatch(a+70,b-70,z0+90,z1-90); }); slide(xc,D.w,z0+D.h*.5); }
       else if(D.k==='fix') hatch(xL+60,xR-60,z0+60,z1-60);
-      else { Ln(xc,z0,xc,z1,.15); [[xL,xc],[xc,xR]].forEach(([a,b])=>hatch(a+60,b-60,z0+60,z1-60)); slide(xc,D.w,z0+D.h*.5); }
+      else { Ln(xc-15,z0,xc-15,z1,.15); Ln(xc+15,z0,xc+15,z1,.15); [[xL,xc],[xc,xR]].forEach(([a,b])=>{ R(a+45,z1-45,b-a-90,D.h-90,.12); hatch(a+60,b-60,z0+60,z1-60); }); slide(xc,D.w,z0+D.h*.3); }
       drwTag(P,X(xc),Z(e.t==='door'?z0+D.h*.25:z0+D.h*.2),(f.code&&f.code.get(e.id))||D.ty,e.t==='door'?'circle':'hex','#b3261e');
       if(f.dims){ c.dimH(X(xL),X(xR),Z(z1)-2.6,fmt(D.w)); if(e.t==='win') c.dimV(X(xL)-2.6,Z(z1),Z(z0),fmt(D.h)); }
       return; }
