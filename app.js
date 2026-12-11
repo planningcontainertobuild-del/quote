@@ -271,13 +271,14 @@ function drawingSVG(L, lang, img, opt){
       const jl=(x1,y1,x2,y2,w,col,extra='')=>parts.push(`<line x1="${x1.toFixed(2)}" y1="${y1.toFixed(2)}" x2="${x2.toFixed(2)}" y2="${y2.toFixed(2)}" stroke="${col}" stroke-width="${w}" ${extra}/>`);
       const myJ=jList(L).filter(j=>j.f===fl);
       myJ.forEach(j=>{ const x=X(j.x), y0=Y(0), y1=Y(L.uy);
-        if(jt(j.f,j.k)==='open'){ jl(x,y0+.25,x,y1-.25,.7,'#fff'); jl(x,y0,x,y1,.25,'#111','stroke-dasharray="1.6 .8"'); }
+        if(jHalf(jt(j.f,j.k))){ const ym=Y(jHalfLen(jt(j.f,j.k),L.uy)); jl(x,y0+.25,x,y1-.25,1.4,'#fff'); jl(x,y0,x,ym,.5,'#111'); jl(x,ym,x,y1,.25,'#111','stroke-dasharray="1.6 .8"'); }   // wall at the back part, open at the front
+        else if(jt(j.f,j.k)==='open'){ jl(x,y0+.25,x,y1-.25,.7,'#fff'); jl(x,y0,x,y1,.25,'#111','stroke-dasharray="1.6 .8"'); }
         else if(jt(j.f,j.k)==='sgl'){ jl(x,y0+.25,x,y1-.25,1.4,'#fff'); jl(x,y0,x,y1,.5,'#111'); }   // single wall: one panel line
         else { jl(x,y0+.25,x,y1-.25,.55,'#fff'); jl(x-.55,y0,x-.55,y1,.3,'#111'); jl(x+.55,y0,x+.55,y1,.3,'#111'); } });
-      const jUsed=['dbl','sgl','open'].filter(tp=>myJ.some(j=>jt(j.f,j.k)===tp));
+      const jUsed=['dbl','sgl','open','half'].filter(tp=>myJ.some(j=>tp==='half'?jHalf(jt(j.f,j.k)):jt(j.f,j.k)===tp));
       if(jUsed.length){ const JL=JT_L[lang]||JT_L.en, tw=str=>[...str].reduce((a,c)=>a+(c.charCodeAt(0)>0x2e80?2.1:0.92),0), by=cy+ch-3;
         let lx=cx+cw-3-jUsed.reduce((a,tp)=>a+4+tw(JL[tp])+3,0)+3;
-        jUsed.forEach(tp=>{ if(tp==='dbl'){ jl(lx+.9,by-2.4,lx+.9,by+.4,.3,'#111'); jl(lx+2.1,by-2.4,lx+2.1,by+.4,.3,'#111'); } else if(tp==='sgl') jl(lx+1.5,by-2.4,lx+1.5,by+.4,.5,'#111'); else jl(lx+1.5,by-2.4,lx+1.5,by+.4,.25,'#111','stroke-dasharray=".8 .5"');
+        jUsed.forEach(tp=>{ if(tp==='dbl'){ jl(lx+.9,by-2.4,lx+.9,by+.4,.3,'#111'); jl(lx+2.1,by-2.4,lx+2.1,by+.4,.3,'#111'); } else if(tp==='sgl') jl(lx+1.5,by-2.4,lx+1.5,by+.4,.5,'#111'); else if(tp==='half'){ jl(lx+1.5,by-2.4,lx+1.5,by-1,.5,'#111'); jl(lx+1.5,by-1,lx+1.5,by+.4,.25,'#111','stroke-dasharray=".5 .4"'); } else jl(lx+1.5,by-2.4,lx+1.5,by+.4,.25,'#111','stroke-dasharray=".8 .5"');
           text(lx+4,by,JL[tp],2.1,'start'); lx+=4+tw(JL[tp])+3; }); }
       eqVisible(L).filter(e=>e.t==='bath'&&e.f===fl).forEach(e=>parts.push(bathSVG(e,L,X((first+e.k)*L.ux),Y(0),1/s,BATH_DRW)));
       eqVisible(L).filter(e=>e.t==='wall'&&e.f===fl).forEach(e=>parts.push(partSVG(e,L,X((first+e.k)*L.ux),Y(0),1/s,PART_DRW)));   // under the posts and doors
@@ -557,14 +558,17 @@ function drawingSVGFree(L, lang, img, opt){ const PO=!!(opt&&opt.plans);
       parts.push(`<circle cx="${mx.toFixed(2)}" cy="${my.toFixed(2)}" r="${rr.toFixed(2)}" fill="#fff" stroke="#111" stroke-width=".3"/>`);
       text(mx,my+rr*0.34,String(u.no),rr*(u.no>99?0.7:u.no>9?0.85:1),'middle','font-weight="700"'); });
     const J=freeJoints(list);
-    J.forEach(j=>{ const open=jtK(j.key)==='open', sgl=jtK(j.key)==='sgl';
+    J.forEach(j=>{ const open=jtK(j.key)==='open', sgl=jtK(j.key)==='sgl', hv=jtK(j.key);
+      if(jHalf(hv)){ const h=jHalfLen(hv,j.v?j.y1-j.y0:j.x1-j.x0);
+        if(j.v){ const x=X(j.x), a=Y(j.y0), m=Y(j.y0+h), b=Y(j.y1); jl(x,a+.25,x,b-.25,1.4,'#fff'); jl(x,a,x,m,.5,'#111'); jl(x,m,x,b,.25,'#111','stroke-dasharray="1.6 .8"'); }
+        else { const y=Y(j.y), a=X(j.x0), m=X(j.x0+h), b=X(j.x1); jl(a+.25,y,b-.25,y,1.4,'#fff'); jl(a,y,m,y,.5,'#111'); jl(m,y,b,y,.25,'#111','stroke-dasharray="1.6 .8"'); } return; }
       if(j.v){ const x=X(j.x), a=Y(j.y0), b=Y(j.y1);
         if(sgl){ jl(x,a+.25,x,b-.25,1.4,'#fff'); jl(x,a,x,b,.5,'#111'); } else if(open){ jl(x,a+.25,x,b-.25,.7,'#fff'); jl(x,a,x,b,.25,'#111','stroke-dasharray="1.6 .8"'); } else { jl(x,a+.25,x,b-.25,.55,'#fff'); jl(x-.55,a,x-.55,b,.3,'#111'); jl(x+.55,a,x+.55,b,.3,'#111'); } }
       else { const y=Y(j.y), a=X(j.x0), b=X(j.x1);
         if(sgl){ jl(a+.25,y,b-.25,y,1.4,'#fff'); jl(a,y,b,y,.5,'#111'); } else if(open){ jl(a+.25,y,b-.25,y,.7,'#fff'); jl(a,y,b,y,.25,'#111','stroke-dasharray="1.6 .8"'); } else { jl(a+.25,y,b-.25,y,.55,'#fff'); jl(a,y-.55,b,y-.55,.3,'#111'); jl(a,y+.55,b,y+.55,.3,'#111'); } } });
-    const jUsed=['dbl','sgl','open'].filter(tp=>J.some(j=>jtK(j.key)===tp));
+    const jUsed=['dbl','sgl','open','half'].filter(tp=>J.some(j=>tp==='half'?jHalf(jtK(j.key)):jtK(j.key)===tp));
     if(jUsed.length){ const JL=JT_L[lang]||JT_L.en, lyb=cy+ch-3; let lx=cx+cw-3-jUsed.reduce((a,tp)=>a+4+tw(JL[tp])+3,0)+3;
-      jUsed.forEach(tp=>{ if(tp==='dbl'){ jl(lx+.9,lyb-2.4,lx+.9,lyb+.4,.3,'#111'); jl(lx+2.1,lyb-2.4,lx+2.1,lyb+.4,.3,'#111'); } else if(tp==='sgl') jl(lx+1.5,lyb-2.4,lx+1.5,lyb+.4,.5,'#111'); else jl(lx+1.5,lyb-2.4,lx+1.5,lyb+.4,.25,'#111','stroke-dasharray=".8 .5"');
+      jUsed.forEach(tp=>{ if(tp==='dbl'){ jl(lx+.9,lyb-2.4,lx+.9,lyb+.4,.3,'#111'); jl(lx+2.1,lyb-2.4,lx+2.1,lyb+.4,.3,'#111'); } else if(tp==='sgl') jl(lx+1.5,lyb-2.4,lx+1.5,lyb+.4,.5,'#111'); else if(tp==='half'){ jl(lx+1.5,lyb-2.4,lx+1.5,lyb-1,.5,'#111'); jl(lx+1.5,lyb-1,lx+1.5,lyb+.4,.25,'#111','stroke-dasharray=".5 .4"'); } else jl(lx+1.5,lyb-2.4,lx+1.5,lyb+.4,.25,'#111','stroke-dasharray=".8 .5"');
         text(lx+4,lyb,JL[tp],2.1,'start'); lx+=4+tw(JL[tp])+3; }); }
     vis.filter(e=>e.t==='bath').forEach(e=>{ const u=U_(e.k); if(u) parts.push(bathSVG(e,L,X(u.x0),Y(u.y0),1/s,BATH_DRW)); });
     vis.filter(e=>e.t==='wall').forEach(e=>{ const u=U_(e.k); if(u) parts.push(partSVG(e,L,X(u.x0),Y(u.y0),1/s,PART_DRW)); });
@@ -1362,7 +1366,7 @@ const UI = {
     libDeleted:n=>`「${n}」を削除しました。`, libDelErr:'削除できませんでした。', libClose:'閉じる',
     tabEq:'建具・電気・エアコン', eqSel:'選択・移動', eqElec:'電気・エアコンの記号',
     eqHint:'各ユニットは標準ユニット（外開きドア D1・窓 W1・照明 N 2・スイッチ S・コンセント P 2・分電盤 BK・外部電源プラグ PP・換気扇 EF）から始まります。上でドア・窓・機器を選んでユニットの中をクリックすると追加でき、ドア・窓・エアコン・換気扇・スイッチ・コンセント・分電盤は一番近い壁に付きます。「選択・移動」でドラッグして移動、Delete キーで削除、Ctrl+Z で元に戻し、Ctrl+Y でやり直せます。照明をクリックすると、すぐ横に「照明を 90° 回す」ボタンが出ます（ダブルクリックか R キーでも回せます）。置いた位置は製作図（平面図・正面図・側面図）と 3D に入ります（エアコンの室外機 CDU はエアコンと別の記号です。エアコンを置くと同じ壁の外側に CDU が付き、ドラッグで背面など別の壁へ移せます。3D の室外機は CDU の位置に出ます）。左右の壁は隣のユニットと接するので、そこへのドア・窓は端のユニットにだけ置いてください。継ぎ目の札（二重壁／連結）を押すと、その継ぎ目だけ切り替わります。',
-    eqJDbl:'二重壁', eqJOpen:'連結', eqJTip:'押すと二重壁と壁なし連結が切り替わります',
+    eqJDbl:'二重壁', eqJOpen:'連結', eqJHalf:'一部壁', eqJHalfTip:'ドラッグで壁の長さを変更', eqJTip:'押すと 二重壁 / 単壁 / 連結 / 一部壁 が切り替わります',
     eqOnJoint:list=>`No.${list}：壁なし連結の継ぎ目（壁がない所）に壁付けのものがあります。移動してください。`,
     eqZoom:'図の大きさ', eqZoomIn:'拡大', eqZoomOut:'縮小', eqZoomFit:'全体を表示', eqZoomTip:'Ctrl + マウスホイール（トラックパッドはピンチ）でも拡大・縮小できます。',
     eqDel:'選んだものを削除', eqFlip:'ドアの吊元を反対にする', eqRot:'照明を 90° 回す', labOut:'文字を外側へ', labIn:'文字を内側へ', labSide:'文字を反対側へ', eqDelShort:'削除', eqRotTip:'照明を選んで押す（照明をダブルクリック、または R キーでも回せます）', eqUndo:'元に戻す', eqRedo:'やり直す', hUndo:'元に戻す', hRedo:'やり直す', hUndoTip:'元に戻す（Ctrl+Z）', hRedoTip:'やり直す（Ctrl+Y）', eqBasic:'空いているユニットに基本セットを置く', fuRotAll:'全ユニットを 90° 回す', nLight:'1 ユニットの照明数:', eqClear:'最初に戻す', eqClearSure:'もう一度押すと最初に戻ります',
@@ -1440,7 +1444,7 @@ const UI = {
     libDeleted:n=>`ลบ "${n}" แล้ว`, libDelErr:'ลบไม่สำเร็จ', libClose:'ปิด',
     tabEq:'ประตู・หน้าต่าง・ไฟ・แอร์', eqSel:'เลือก/ย้าย', eqElec:'สัญลักษณ์ไฟฟ้า・แอร์',
     eqHint:'ทุกตู้เริ่มเป็นตู้มาตรฐาน (ประตู D1 เปิดออก หน้าต่าง W1 ไฟ N 2 สวิตช์ S ปลั๊ก P 2 เบรกเกอร์ BK ปลั๊กพาวเวอร์ PP และพัดลมระบายอากาศ EF) เลือกประตู หน้าต่าง หรืออุปกรณ์ด้านบน แล้วคลิกในตู้เพื่อเพิ่ม ประตู หน้าต่าง แอร์ พัดลมระบายอากาศ สวิตช์ ปลั๊ก และตู้เบรกเกอร์ จะติดผนังที่ใกล้ที่สุดให้เอง กด "เลือก/ย้าย" แล้วลากเพื่อย้าย กด Delete เพื่อลบ กด Ctrl+Z เพื่อย้อนกลับ และ Ctrl+Y เพื่อไปขั้นถัดไป คลิกไฟแล้วจะมีปุ่ม "หมุนไฟ 90°" ขึ้นข้างๆ ไฟ (หรือดับเบิลคลิกที่ไฟ หรือกด R) ตำแหน่งที่วางจะขึ้นในแบบผลิต (ผัง รูปด้านหน้า รูปด้านข้าง) และภาพ 3D (คอยล์ร้อนแอร์ CDU เป็นสัญลักษณ์แยกจากแอร์ วางแอร์แล้วจะมี CDU ด้านนอกผนังเดียวกันให้เอง ลากย้ายไปผนังหลังหรือผนังอื่นได้ ภาพ 3D จะแสดงคอยล์ร้อนตามตำแหน่ง CDU) ผนังซ้ายขวาติดกับตู้ข้างๆ จึงควรวางประตูหน้าต่างที่ผนังด้านข้างเฉพาะตู้ริมสุด กดป้าย เบิ้ล/จ๊อย ที่รอยต่อเพื่อเปลี่ยนชนิดรอยต่อทีละจุด',
-    eqJDbl:'เบิ้ล', eqJOpen:'จ๊อย', eqJTip:'กดเพื่อสลับระหว่างผนังเบิ้ลกับจ๊อยตู้',
+    eqJDbl:'เบิ้ล', eqJOpen:'จ๊อย', eqJHalf:'ครึ่งผนัง', eqJHalfTip:'ลากจุดนี้เพื่อปรับความยาวผนัง', eqJTip:'กดเพื่อสลับ เบิ้ล / เดี่ยว / จ๊อย / ครึ่งผนัง',
     eqOnJoint:list=>`ตู้ No.${list} มีของติดผนังอยู่ตรงรอยต่อแบบจ๊อย ซึ่งไม่มีผนัง กรุณาย้าย`,
     eqZoom:'ขนาดผัง', eqZoomIn:'ขยาย', eqZoomOut:'ย่อ', eqZoomFit:'ดูทั้งหมด', eqZoomTip:'กด Ctrl ค้างแล้วหมุนล้อเมาส์ (หรือถ่างนิ้วบนทัชแพด) เพื่อย่อขยายก็ได้',
     eqDel:'ลบที่เลือก', eqFlip:'สลับด้านบานพับประตู', eqRot:'หมุนไฟ 90°', labOut:'ย้ายป้ายไปด้านนอก', labIn:'ย้ายป้ายไปด้านใน', labSide:'สลับด้านป้าย', eqDelShort:'ลบ', eqRotTip:'เลือกไฟแล้วกด (ดับเบิลคลิกที่ไฟ หรือกดปุ่ม R ก็ได้)', eqUndo:'ย้อนกลับ', eqRedo:'ถัดไป', hUndo:'ย้อนกลับ', hRedo:'ถัดไป', hUndoTip:'ย้อนกลับ (Ctrl+Z)', hRedoTip:'ถัดไป (Ctrl+Y)', eqBasic:'วางชุดพื้นฐานในตู้ที่ยังว่าง', fuRotAll:'หันตู้ทั้งหมด 90°', nLight:'ไฟต่อตู้ (ดวง):', eqClear:'เริ่มใหม่ทั้งหมด', eqClearSure:'กดอีกครั้งเพื่อเริ่มใหม่',
@@ -1518,7 +1522,7 @@ const UI = {
     libDeleted:n=>`Deleted "${n}".`, libDelErr:'Could not delete.', libClose:'Close',
     tabEq:'Doors, windows, electrical & A/C', eqSel:'Select / move', eqElec:'Electrical & A/C symbols',
     eqHint:'Every unit starts as the standard unit (outward door D1, window W1, 2 lights N, switch S, 2 outlets P, breaker BK, power plug PP, exhaust fan EF). Choose a door, window or item above and click inside a unit to add it; doors, windows, A/C, fans, switches, outlets and breakers go on the nearest wall. With "Select / move", drag to move, Delete to remove, Ctrl+Z to undo and Ctrl+Y to redo. Click a light to get a "Turn light 90°" button beside it (double-click or the R key also turn it). Placed items go into the shop drawing (plan, front and side elevations) and the 3D view (the A/C condenser CDU is a separate symbol: placing an A/C adds a CDU outside the same wall, which you can drag to another wall such as the back; the 3D condenser follows the CDU). Side walls touch the next unit, so put doors and windows there only on the end units. Press a joint tag (double wall / open) to switch just that joint.',
-    eqJDbl:'Double', eqJOpen:'Open', eqJTip:'Press to switch between double wall and open joint',
+    eqJDbl:'Double', eqJOpen:'Open', eqJHalf:'Part wall', eqJHalfTip:'Drag to set the wall length', eqJTip:'Press to switch: double / single / open / part wall',
     eqOnJoint:list=>`No.${list}: a wall item is on an open joint (where there is no wall). Please move it.`,
     eqZoom:'Drawing size', eqZoomIn:'Zoom in', eqZoomOut:'Zoom out', eqZoomFit:'Show all', eqZoomTip:'Ctrl + mouse wheel (pinch on a trackpad) also zooms.',
     eqDel:'Delete selected', eqFlip:'Flip the door hinge', eqRot:'Turn light 90°', labOut:'Tag outside', labIn:'Tag inside', labSide:'Tag to the other side', eqDelShort:'Delete', eqRotTip:'Select a light and press (double-click a light or press R also works)', eqUndo:'Undo', eqRedo:'Redo', hUndo:'Undo', hRedo:'Redo', hUndoTip:'Undo (Ctrl+Z)', hRedoTip:'Redo (Ctrl+Y)', eqBasic:'Put the basic set in empty units', fuRotAll:'Turn all units 90°', nLight:'Lights per unit:', eqClear:'Start over', eqClearSure:'Press again to start over',
@@ -2199,8 +2203,17 @@ const jtK=key=>JN[key]||S.joint;
 const jt=(f,k)=>jtK(f+':'+k);
 const first2Of=L=>L.stair==='L'?0:L.n1-L.n2;
 function jList(L){ const r=[]; if(L.sep) return r; [[1,L.n1,0],[2,L.n2,first2Of(L)]].forEach(([f,n,fst])=>{ for(let k=0;k<n-1;k++) r.push({f,k,x:(fst+k+1)*L.ux}); }); return r; }
-const JT_L={th:{dbl:'ผนังเบิ้ล',sgl:'ผนังเดี่ยว',open:'จ๊อยตู้ (เปิดโล่ง)'}, ja:{dbl:'二重壁',sgl:'単壁',open:'壁なし連結'}, en:{dbl:'Double wall',sgl:'Single wall',open:'Joined (open)'}};
-function jtToggle(key){ eqPush(); const c=jtK(key), v=c==='dbl'?'sgl':c==='sgl'?'open':'dbl'; if(v===S.joint) delete JN[key]; else JN[key]=v; eqChanged(); }
+const JT_L={th:{dbl:'ผนังเบิ้ล',sgl:'ผนังเดี่ยว',open:'จ๊อยตู้ (เปิดโล่ง)',half:'จ๊อย + ผนังบางส่วน'}, ja:{dbl:'二重壁',sgl:'単壁',open:'壁なし連結',half:'連結＋一部壁'}, en:{dbl:'Double wall',sgl:'Single wall',half:'Open with part wall',open:'Joined (open)'}};
+/* part wall on a joined joint (user 2026-12-11): 'half' = a single wall from the back over half the joint, 'half:<mm>' = its length dragged on the plan */
+const jHalf=v=>typeof v==='string'&&v.startsWith('half');
+const jHalfLen=(v,len)=>{ const m=/^half:(\d+)$/.exec(v||''); return Math.max(300,Math.min(len-300,m?+m[1]:Math.round(len/2/10)*10)); };
+/* the editor plan: a part wall on the joint line from (x0,y0) to (x1,y1), solid for its length then dashed, with a handle at its end to drag the length */
+function jHalfEd(P,PJ,key,v,x0,y0,x1,y1){ const len=v?y1-y0:x1-x0, h=jHalfLen(jtK(key),len), mx=v?x0:x0+h, my=v?y0+h:y0;
+  P.push(`<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="#fff" stroke-width="200"/>`);
+  P.push(`<line class="jhw" data-jw="${key}" x1="${x0}" y1="${y0}" x2="${mx}" y2="${my}" stroke="#17201a" stroke-width="55"/>`);
+  P.push(`<line class="jhx" data-jx="${key}" x1="${mx}" y1="${my}" x2="${x1}" y2="${y1}" stroke="#17201a" stroke-width="26" stroke-dasharray="150 100"/>`);
+  PJ.push(`<g class="jhd" data-jh="${key}" data-v="${v?1:0}" data-a0="${v?y0:x0}" data-len="${len}" data-x0="${x0}" data-y0="${y0}" data-x1="${x1}" data-y1="${y1}" style="cursor:${v?'ns':'ew'}-resize"><title>${esc(U().eqJHalfTip)}</title><circle cx="${mx}" cy="${my}" r="230" fill="#fff" stroke="#185FA5" stroke-width="40"/><text class="jhl" x="${v?mx+300:mx}" y="${v?my+90:my-300}" font-size="240" font-weight="700" fill="#185FA5" text-anchor="${v?'start':'middle'}">${(h/1000).toFixed(2)} m</text></g>`); }
+function jtToggle(key){ eqPush(); const c=jtK(key), v=c==='dbl'?'sgl':c==='sgl'?'open':c==='open'?'half':'dbl'; if(v===S.joint) delete JN[key]; else JN[key]=v; eqChanged(); }
 let EQ=[], eqSeq=1, EQB=[], EQG={oy1:0,oy2:0,first2:0}, OPN=new Set(), EQU=[];
 const E={fl:1, tool:'sel', sel:null, drag:null, clearArm:0, src:'1:0', dst:'all', what:'all', msg:'', zoom:1, selU:null, udrag:null, urun:null, numPos:0, fmsg:''};
 const eqVisible0=L=>S.mode==='free' ? EQ.filter(e=>e.f===1&&!!fuById(e.k)) : EQ.filter(e=>e.f===1 ? e.k<L.n1 : e.f===2 && e.k<L.n2);
@@ -2479,17 +2492,18 @@ function freePlanEd(L,P,PJ,txt,u,t){
     const done=E.tool==='num'&&idx.get(a.id)<E.numPos, cx=a.x0+a.ux/2, cy=a.y0+a.uy/2, fz=a.no>999?200:a.no>99?240:320;
     P.push(`<g class="fu${E.selU===a.id?' on':''}${done?' done':''}" data-u="${a.id}"><rect class="b" x="${a.x0}" y="${a.y0}" width="${a.ux}" height="${a.uy}" fill="#fff" stroke="#17201a" stroke-width="40"/>`
       +`<circle cx="${cx}" cy="${cy}" r="330" fill="#f1f4f1" stroke="#c4ccc5" stroke-width="16"/><text x="${cx}" y="${cy+fz*0.36}" font-size="${fz}" text-anchor="middle" font-weight="700" fill="#7b867e" font-family="${FN}">${a.no}</text></g>`); });
-  freeJoints(list).forEach(j=>{ const open=jtK(j.key)==='open', sgl=jtK(j.key)==='sgl';
-    if(j.v){ P.push(`<line x1="${j.x}" y1="${j.y0+30}" x2="${j.x}" y2="${j.y1-30}" stroke="#fff" stroke-width="${open?90:sgl?200:110}"/>`);
+  freeJoints(list).forEach(j=>{ const open=jtK(j.key)==='open'||jHalf(jtK(j.key)), sgl=jtK(j.key)==='sgl', half=jHalf(jtK(j.key));
+    if(half){ if(j.v) jHalfEd(P,PJ,j.key,true,j.x,j.y0,j.x,j.y1); else jHalfEd(P,PJ,j.key,false,j.x0,j.y,j.x1,j.y); }
+    else if(j.v){ P.push(`<line x1="${j.x}" y1="${j.y0+30}" x2="${j.x}" y2="${j.y1-30}" stroke="#fff" stroke-width="${open?90:sgl?200:110}"/>`);
       if(sgl) P.push(`<line x1="${j.x}" y1="${j.y0}" x2="${j.x}" y2="${j.y1}" stroke="#17201a" stroke-width="55"/>`); else if(open) P.push(`<line x1="${j.x}" y1="${j.y0}" x2="${j.x}" y2="${j.y1}" stroke="#17201a" stroke-width="26" stroke-dasharray="150 100"/>`);
       else [-75,75].forEach(d=>P.push(`<line x1="${j.x+d}" y1="${j.y0}" x2="${j.x+d}" y2="${j.y1}" stroke="#17201a" stroke-width="30"/>`)); }
     else { P.push(`<line x1="${j.x0+30}" y1="${j.y}" x2="${j.x1-30}" y2="${j.y}" stroke="#fff" stroke-width="${open?90:sgl?200:110}"/>`);
       if(sgl) P.push(`<line x1="${j.x0}" y1="${j.y}" x2="${j.x1}" y2="${j.y}" stroke="#17201a" stroke-width="55"/>`); else if(open) P.push(`<line x1="${j.x0}" y1="${j.y}" x2="${j.x1}" y2="${j.y}" stroke="#17201a" stroke-width="26" stroke-dasharray="150 100"/>`);
       else [-75,75].forEach(d=>P.push(`<line x1="${j.x0}" y1="${j.y+d}" x2="${j.x1}" y2="${j.y+d}" stroke="#17201a" stroke-width="30"/>`)); }
-    const mx=j.v?j.x:(j.x0+j.x1)/2, my=j.v?(j.y0+j.y1)/2:j.y;
-    PJ.push(`<g class="jt" data-j="${j.key}" role="button" tabindex="0" aria-label="${esc((open?u.eqJOpen:sgl?u.eqJSgl:u.eqJDbl)+' — '+u.eqJTip)}" transform="translate(${mx} ${my})"><title>${esc(u.eqJTip)}</title>`
+    const hh=half?jHalfLen(jtK(j.key),j.v?j.y1-j.y0:j.x1-j.x0):0, jl_=j.v?j.y1-j.y0:j.x1-j.x0, am=half?(hh>jl_-hh?hh/2:(hh+jl_)/2):jl_/2, mx=j.v?j.x:j.x0+am, my=j.v?j.y0+am:j.y;
+    PJ.push(`<g class="jt" data-j="${j.key}" role="button" tabindex="0" aria-label="${esc((half?u.eqJHalf:open?u.eqJOpen:sgl?u.eqJSgl:u.eqJDbl)+' — '+u.eqJTip)}" transform="translate(${mx} ${my})"><title>${esc(u.eqJTip)}</title>`
       +`<rect x="-640" y="-260" width="1280" height="520" rx="260" fill="${open?'#e6f2ea':'#fff'}" stroke="${open?'#13612e':'#6b766e'}" stroke-width="26"/>`
-      +`<text y="98" font-size="280" text-anchor="middle" font-weight="700" fill="${open?'#13612e':'#17201a'}" font-family="${FN}">${esc(open?u.eqJOpen:sgl?u.eqJSgl:u.eqJDbl)}</text></g>`); });
+      +`<text y="98" font-size="280" text-anchor="middle" font-weight="700" fill="${open?'#13612e':'#17201a'}" font-family="${FN}">${esc(half?u.eqJHalf:open?u.eqJOpen:sgl?u.eqJSgl:u.eqJDbl)}</text></g>`); });
   return {x:x0, y:y0, w:x1-x0, h:y1-y0};
 }
 /* the placement editor: the same plan as the shop drawing (2F above 1F), drawn in millimetres */
@@ -2518,13 +2532,15 @@ function eqEditorHTML(L){
       else { P.push(`<circle cx="${x0+ux/2}" cy="${oy+uy/2}" r="330" fill="#f1f4f1" stroke="#c4ccc5" stroke-width="16"/>`);
       txt(x0+ux/2,oy+uy/2+115,String(no),320,'middle','font-weight="700" fill="#7b867e"'); }
     }
-    for(let k=0;k<count-1;k++){ const x=(k0+k+1)*ux, key=f+':'+k, open=jt(f,k)==='open', sgl=jt(f,k)==='sgl', cy=oy+uy/2;
+    for(let k=0;k<count-1;k++){ const x=(k0+k+1)*ux, key=f+':'+k, half=jHalf(jt(f,k)), open=jt(f,k)==='open'||half, sgl=jt(f,k)==='sgl';
+      const hh=half?jHalfLen(jt(f,k),uy):0, cy=half?oy+(hh>uy-hh?hh/2:(hh+uy)/2):oy+uy/2;   // part wall: the label on the longer part, clear of the handle
+      if(half) jHalfEd(P,PJ,key,true,x,oy,x,oy+uy); else {
       P.push(`<line x1="${x}" y1="${oy+30}" x2="${x}" y2="${oy+uy-30}" stroke="#fff" stroke-width="${open?90:sgl?200:110}"/>`);
       if(sgl) P.push(`<line x1="${x}" y1="${oy}" x2="${x}" y2="${oy+uy}" stroke="#17201a" stroke-width="55"/>`); else if(open) P.push(`<line x1="${x}" y1="${oy}" x2="${x}" y2="${oy+uy}" stroke="#17201a" stroke-width="26" stroke-dasharray="150 100"/>`);
-      else [-75,75].forEach(d=>P.push(`<line x1="${x+d}" y1="${oy}" x2="${x+d}" y2="${oy+uy}" stroke="#17201a" stroke-width="30"/>`));
-      PJ.push(`<g class="jt" data-j="${key}" role="button" tabindex="0" aria-label="${esc((open?u.eqJOpen:sgl?u.eqJSgl:u.eqJDbl)+' — '+u.eqJTip)}" transform="translate(${x} ${cy})"><title>${esc(u.eqJTip)}</title>
+      else [-75,75].forEach(d=>P.push(`<line x1="${x+d}" y1="${oy}" x2="${x+d}" y2="${oy+uy}" stroke="#17201a" stroke-width="30"/>`)); }
+      PJ.push(`<g class="jt" data-j="${key}" role="button" tabindex="0" aria-label="${esc((half?u.eqJHalf:open?u.eqJOpen:sgl?u.eqJSgl:u.eqJDbl)+' — '+u.eqJTip)}" transform="translate(${x} ${cy})"><title>${esc(u.eqJTip)}</title>
         <rect x="-640" y="-260" width="1280" height="520" rx="260" fill="${open?'#e6f2ea':'#fff'}" stroke="${open?'#13612e':'#6b766e'}" stroke-width="26"/>
-        <text y="98" font-size="280" text-anchor="middle" font-weight="700" fill="${open?'#13612e':'#17201a'}" font-family="Sarabun,'IBM Plex Sans JP','Noto Sans JP',Tahoma,sans-serif">${esc(open?u.eqJOpen:sgl?u.eqJSgl:u.eqJDbl)}</text></g>`);
+        <text y="98" font-size="280" text-anchor="middle" font-weight="700" fill="${open?'#13612e':'#17201a'}" font-family="Sarabun,'IBM Plex Sans JP','Noto Sans JP',Tahoma,sans-serif">${esc(half?u.eqJHalf:open?u.eqJOpen:sgl?u.eqJSgl:u.eqJDbl)}</text></g>`);
     }
     txt(maxX,oy+depth+(L.cab?880:1250),'▼ '+u.eqFront,240*TS,'end','fill="#6b766e"');
   };
@@ -2657,6 +2673,7 @@ function eqBind(L){
       else { const b=skBox(L), ok=skAlign(E.skP1.q,q,[b.x,b.y],[b.x+b.w,b.y+b.h]); E.skPick=ok?0:1; E.skP1=null; E.fmsg=ok?U().skAligned:U().skPickBad+' '+U().skPick1; }
       render(); return; }
     if(E.skAdj||E.skDrag) return;   // moving the sketch: no placing, no selecting
+    if(ev.target.closest('.jhd')) return;
     const j=ev.target.closest('.jt'); if(j){ jtToggle(j.dataset.j); return; }
     if(E.tool==='sel'){ const onItem=!!ev.target.closest('.eqi')||E.downHit; E.downHit=false; if(!onItem){ E.selU=null; const b=!L.free&&RKIND_OK(L)&&L.ux>L.uy&&!ev.target.closest('.jt')?hit(pt(ev)):null; E.sel=b?`U:${b.f}:${b.k}`:null; eqPaintSel(); } return; }   // a click inside a unit: its kind (1 room / 2 rooms)
     if(E.tool==='uh'||E.tool==='uv') return;   // units are placed on pointer up (one click = one unit, a drag = a run)
@@ -2669,6 +2686,7 @@ function eqBind(L){
     if(E.skAdj){ const t=ev.target.closest('[data-sk]'); if(t){ const p=pt(ev); E.skDrag={mode:t.dataset.sk, p0:[p.x,p.y], s0:{...SKP}, c:skC()}; try{ svg.setPointerCapture(ev.pointerId); }catch(_){} ev.preventDefault(); } return; }
     if(E.tool==='uh'||E.tool==='uv'){ if(ev.target.closest('.jt')) return; const o=E.tool==='uh'?'h':'v', g0=fuSnap(pt(ev),o); E.urun={o,g0,g1:g0};
       fuGhost(fuRun(g0,g0,o)); try{ svg.setPointerCapture(ev.pointerId); }catch(_){} ev.preventDefault(); return; }
+    { const h=ev.target.closest('.jhd'); if(h){ const d=h.dataset; E.jhd={key:d.jh, v:d.v==='1', a0:+d.a0, len:+d.len, h:null, g:h}; try{ svg.setPointerCapture(ev.pointerId); }catch(_){} ev.preventDefault(); ev.stopPropagation(); return; } }
     if(E.tool!=='sel') return;
     { const w=ev.target.closest('.wkg'); if(w&&!ev.target.closest('.eqi')){ const p=pt(ev); E.sel='WK'; E.selU=null; E.downHit=true; E.wkdrag={part:w.dataset.wk,x0:p.x,px:p.x,dx:0,moved:false}; try{ svg.setPointerCapture(ev.pointerId); }catch(_){} eqPaintSel(); ev.preventDefault(); return; } }   // walkway / stairs: select, drag to move (user 2026-12-11)
     const g=ev.target.closest('.eqi'); E.downHit=!!g; E.lastHit=g?+g.dataset.id:null;
@@ -2678,6 +2696,11 @@ function eqBind(L){
     E.selU=null; E.sel=+g.dataset.id; E.drag={id:E.sel,moved:false,snap:eqSnap()}; try{ svg.setPointerCapture(ev.pointerId); }catch(_){} eqPaintSel(); ev.preventDefault();
   });
   svg.addEventListener('pointermove',ev=>{
+    if(E.jhd){ const d=E.jhd, p=pt(ev), h=Math.round(Math.max(300,Math.min(d.len-300,(d.v?p.y:p.x)-d.a0))/50)*50; d.h=h;
+      const g=d.g, gd=g.dataset, mx=d.v?+gd.x0:+gd.x0+h, my=d.v?+gd.y0+h:+gd.y0, c=g.querySelector('circle'), t=g.querySelector('text');
+      c.setAttribute('cx',mx); c.setAttribute('cy',my); t.setAttribute('x',d.v?mx+300:mx); t.setAttribute('y',d.v?my+90:my-300); t.textContent=(h/1000).toFixed(2)+' m';
+      svg.querySelectorAll(`[data-jw="${d.key}"]`).forEach(n=>{ n.setAttribute('x2',mx); n.setAttribute('y2',my); });
+      svg.querySelectorAll(`[data-jx="${d.key}"]`).forEach(n=>{ n.setAttribute('x1',mx); n.setAttribute('y1',my); }); return; }
     if(E.wkdrag){ const d=E.wkdrag, p=pt(ev); d.dx=p.x-d.x0; d.px=p.x; if(Math.abs(d.dx)>40) d.moved=true;
       const par=!!wkDims(L).par, sel=d.part==='walk'?(par?'.wkg':'.wkg[data-wk="walk"]'):'.wkg[data-wk="stair"]';
       if(d.moved) svg.querySelectorAll(sel).forEach(n=>n.setAttribute('transform',`translate(${Math.round(d.dx)} 0)`)); return; }
@@ -2714,6 +2737,7 @@ function eqBind(L){
     if(g){ const pl=eqPlace(e,L); g.setAttribute('transform',`translate(${(b.x0+pl.x).toFixed(0)} ${(b.y0+pl.y).toFixed(0)})`); g.innerHTML=eqItemInner(e,L,pl); }
   });
   const end=()=>{
+    if(E.jhd){ const d=E.jhd; E.jhd=null; if(d.h!=null){ eqPush(); JN[d.key]='half:'+d.h; eqChanged(); } return; }
     if(E.wkdrag){ const d=E.wkdrag; E.wkdrag=null; if(d.moved) wkDrop(d,L); else eqPaintSel(); return; }
     if(E.skDrag){ E.skDrag=null; render(); return; }
     if(E.urun){ const r=E.urun; E.urun=null; fuGhost(null); const run=fuRun(r.g0,r.g1,r.o), ok=run.filter(q=>q.ok);
@@ -3998,7 +4022,7 @@ function cleanDesign(d){
   lay.n2=Math.round(clampN(l.n2,0,lay.n1,0));
   if(TM[lay.model]||GM[lay.model]||BM[lay.model]){ lay.n2=0; lay.mode='row'; lay.free=cleanFree(null); }
   lay.sk=skClean(l.sk);   // a toilet unit: one storey, in a row
-  if(l.jn&&typeof l.jn==='object') Object.entries(l.jn).forEach(([k,v])=>{ if(KEY_RE.test(k)&&(v==='open'||v==='dbl'||v==='sgl')) lay.jn[k]=v; });
+  if(l.jn&&typeof l.jn==='object') Object.entries(l.jn).forEach(([k,v])=>{ if(KEY_RE.test(k)&&(v==='open'||v==='dbl'||v==='sgl'||/^half(:\d{3,5})?$/.test(v))) lay.jn[k]=v; });
   const TY=new Set([...OPT,'bath','wall','wcu',...EQT,...SANT]), DS=new Set(['door','doorA2','winF','winB','gwL','gwR','chE','r2wall','r2door','r2win','r2sw','rbath',...[...Array(12)].map((_,i)=>'e'+i)]); let id=1;
   const eq=(Array.isArray(d.eq)?d.eq:[]).slice(0,3000).filter(e=>e&&TY.has(e.t)).map(e=>({id:id++, t:e.t, f:e.f===2?2:1, k:Math.round(clampN(e.k,0,9999,0)), fx:clampN(e.fx,0,1,.5), fy:clampN(e.fy,0,1,.5), h:e.h?1:0, d:DS.has(e.d)?e.d:null, std:e.std?1:0, r:e.r?1:0,
     ty:typeof e.ty==='string'&&OP_TY[e.ty]?e.ty:null, cw:e.cw?Math.round(clampN(e.cw,300,6000,900)):null, ch:e.ch?Math.round(clampN(e.ch,300,3000,2000)):null,
