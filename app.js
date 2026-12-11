@@ -1917,7 +1917,12 @@ function ktPipes(L,lang){ const ja=lang==='ja', bi=baseInfo(L), w=L.sq==='W';
   if(lang==='en') return ['Waste pipe from the '+(w?'toilet':'squat toilet')+': PVC 3 in','Water supply '+(w?'to the toilet and bidet spray':'to the tap')+': PVC 0.5 in (shut-off valve outside)','Floor drain: PVC 1 in',...(bi.lit?[`Waste tank ${fmt(bi.lit)} L`]:[])];
   return ja?['汚水管：PVC 3 インチ','給水管：PVC 0.5 インチ（'+(w?'便器・ハンドシャワーへ、':'')+'外部に止水バルブ）','床排水管：PVC 1 インチ',...(bi.lit?[`汚物タンク ${fmt(bi.lit)} L`]:[])]
     :['ท่อของเสียจาก'+(w?'ชักโครก':'สุขภัณฑ์นั่งยอง')+' ใช้ท่อ PVC ขนาด 3 นิ้ว','ท่อน้ำดี'+(w?'ต่อกับชักโครกและสายฉีดชำระ':'ต่อกับก๊อกน้ำ')+' ใช้ท่อ PVC ขนาด 0.5 นิ้ว (ด้านนอกมีวาล์วสำหรับกักน้ำ)','ท่อน้ำทิ้งสำหรับระบายน้ำจากพื้น ใช้ท่อ PVC ขนาด 1 นิ้ว',...(bi.lit?[`ถังเก็บของเสีย ขนาด ${fmt(bi.lit)} ลิตร`]:[])]; }
-function detRows(L,lang){ const T_=spT(lang,L), vis=eqVisible(L), rows=[];
+/* joint kits for units joined without a wall (จ๊อยตู้), long (6 m) side: 1 set per joint = floor 2 + ceiling 3 + roof 2 + post 2 pieces (company sheet, user 2026-12-11) */
+const JK_L={th:{f:'ชุดจ๊อยพื้น',c:'ชุดจ๊อยเพดาน',r:'ชุดจ๊อยหลังคา',p:'ชุดจ๊อยเสา',pc:n=>`(ชุดละ ${n} ชิ้น)`},ja:{f:'床ジョイント',c:'天井ジョイント',r:'屋根ジョイント',p:'柱ジョイント',pc:n=>`（1式 ${n} 個）`},en:{f:'Floor joint kit',c:'Ceiling joint kit',r:'Roof joint kit',p:'Post joint kit',pc:n=>`(${n} pcs/set)`}};
+function jointKits(L){ let n=0; try{ if(L.free) freeJoints(L.units).forEach(j=>{ if(jtK(j.key)==='open'&&(j.v?j.y1-j.y0:j.x1-j.x0)>=5000) n++; });
+  else if(L.uy>=5000) jList(L).forEach(j=>{ if(jtK(j.f+':'+j.k)==='open') n++; }); }catch(_){} return n; }
+function detRows(L,lang){ const r=detRows0(L,lang), n=jointKits(L); if(n){ const J=JK_L[lang]||JK_L.th; [['JF',J.f,2],['JC',J.c,3],['JR',J.r,2],['JP',J.p,2]].forEach(([c,t,k])=>r.push([c,t+' '+J.pc(k),'—',String(n)])); } return r; }
+function detRows0(L,lang){ const T_=spT(lang,L), vis=eqVisible(L), rows=[];
   SP_EL.forEach(t=>{ if(t==='ac'){ AC_SZ.forEach(b=>{ const n=vis.filter(e=>e.t==='ac'&&acBtu(e)===b).length; if(n) rows.push([EQ_CODE.ac, T_.el.ac+(acBrandTx()?` ${acBrandTx()}`:'')+` ${btuTx(b)}`, DET_H.ac?((+P[DET_H.ac]||0)/100).toFixed(2):'—', String(n)]); }); return; }
     const n=vis.filter(e=>e.t===t).length; if(n) rows.push([EQ_CODE[t], T_.el[t], DET_H[t]?((+P[DET_H[t]]||0)/100).toFixed(2):'—', String(n)]); });
   SANT.forEach(t=>{ const n=vis.filter(e=>e.t===t).length; if(n) rows.push([EQ_CODE[t]||(t==='xdr'?'⊗':'—'), (EQ_L[lang]||EQ_L.th)[t], '—', String(n)]); });   // sanitary fittings placed one by one
