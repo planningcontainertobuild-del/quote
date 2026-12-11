@@ -1975,8 +1975,8 @@ function elvFace(c,f){
         [-1,1].forEach(sg=>Ln(xc+sg*70,z0+D.h*.42,xc+sg*70,z0+D.h*.58,.3)); }
       else if(e.t==='door'){ Ln(xc,z0,xc,z1,.15); [[xL,xc],[xc,xR]].forEach(([a,b])=>{ R(a+70,z1-90,b-a-140,(z1-90)-(z0+90),.15); hatch(a+70,b-70,z0+90,z1-90); }); slide(xc,D.w,z0+D.h*.5); }
       else if(D.k==='fix') hatch(xL+60,xR-60,z0+60,z1-60);
-      else { R(xL+40,z1-40,D.w-80,D.h-80,.12); Ln(xc-15,z0+40,xc-15,z1-40,.15); Ln(xc+15,z0+40,xc+15,z1-40,.15); [[xL,xc-15],[xc+15,xR]].forEach(([a,b])=>winHatch(a+40,b-40,z0+40,z1-40)); const zm=z0+D.h*.14; arrow(xc+D.w*.06,xc-D.w*.09,zm+55,'#dc2626'); arrow(xc-D.w*.02,xc+D.w*.13,zm-30,'#dc2626'); }   // as the company W1: double frame, double mullion, red arrows low in the middle
-      drwTag(P,X(xc),Z(e.t==='door'?z0+D.h*.25:z0-150),(f.code&&f.code.get(e.id))||D.ty,e.t==='door'?'circle':'hex','#b3261e');
+      else { Ln(xc,z0,xc,z1,.15); const gw=xc-xL, gh=D.h; [[.14,.42,.30,.70],[.22,.40,.36,.62]].forEach(([p,r,p2,r2])=>Ln(xL+gw*p,z0+gh*r,xL+gw*p2,z0+gh*r2,.12,'#555')); const zm=z0+D.h*.56; arrow(xc+D.w*.2,xc-D.w*.2,zm+D.h*.08); arrow(xc-D.w*.2,xc+D.w*.2,zm-D.h*.08); }   // sliding window as the user's sample (2026-12-11): single frame and mullion, two strokes in the left pane, blue arrows in the middle, tag inside low
+      drwTag(P,X(xc),Z(e.t==='door'?z0+D.h*.25:z0+D.h*.2),(f.code&&f.code.get(e.id))||D.ty,e.t==='door'?'circle':'hex','#b3261e');
       if(f.dims){ c.dimH(X(xL),X(xR),Z(z1)-2.6,fmt(D.w)); if(e.t==='win') c.dimV(X(xL)-2.6,Z(z1),Z(z0),fmt(D.h)); }
       return; }
     // outside items: power plug PP (high), exhaust fan EF (high), A/C condenser CDU (low, pipe cover up)
