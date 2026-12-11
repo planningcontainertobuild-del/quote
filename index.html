@@ -225,6 +225,7 @@ details .row{margin-top:10px}
 #eqsvg [data-sk="scale"]{cursor:nwse-resize}
 #opEdit{margin-top:8px;min-height:80px;align-items:center}
 #eqsvg .wkg{cursor:move}
+.jkm{border-collapse:collapse;font-size:13px;width:100%;max-width:640px}.jkm th,.jkm td{border:1px solid #d9dfdb;padding:3px 6px;text-align:left}.jkm th{background:#f3f5f4}
 #eqsvg .wkg.wksel rect{stroke:#1a7f37;stroke-width:60}
 #opEdit input.wkn{width:80px}
 #opEdit .ttl{flex-basis:auto;margin-right:4px}
@@ -359,7 +360,7 @@ body.mob{background:var(--bg)}
         <button id="coSh" aria-pressed="false">SUPERHOUSE</button>
       </div></div>
     <div class="cobar-r">
-      <span id="appVer" title="เวอร์ชันโปรแกรม" style="font-size:12px;color:#6b7280;white-space:nowrap">v 11/12 15:59</span>
+      <span id="appVer" title="เวอร์ชันโปรแกรม" style="font-size:12px;color:#6b7280;white-space:nowrap">v 11/12 16:04</span>
       <button class="btn" id="toMob"></button>
       <div class="seg" role="group" aria-label="Language" style="min-width:160px">
         <button id="uiTh" aria-pressed="true">ไทย</button>
@@ -454,8 +455,6 @@ body.mob{background:var(--bg)}
             <button id="jtSep" aria-pressed="false" data-t="jtSep"></button>
           </div>
           <p class="hint" id="jtNote" style="margin:4px 0 0"></p>
-          <div id="jkBox" hidden style="margin-top:8px"><div id="jkEd"></div><span data-t="jkT" style="display:block;margin-top:6px"></span>
-            <div style="display:flex;gap:6px;margin-top:6px"><input id="jkSp" type="text" style="flex:1" data-ph="jkSpPh"><input id="jkSpN" type="number" min="0" step="1" style="width:70px" data-ph="jkSpN"></div></div>
         </div>
         <div class="row three">
           <label class="f" id="n1Box"><span data-t="n1"></span><input type="number" id="n1" value="1" min="1" max="30"></label>
@@ -600,6 +599,7 @@ body.mob{background:var(--bg)}
       </div>
       <div class="status" id="status" role="status"></div>
       <div class="sheetbox" id="sheetbox"></div>
+      <div id="jkPanel" class="card" hidden style="margin-top:12px;padding:12px"></div>
       <section class="spbox" id="specBox" hidden>
         <div class="sphd">
           <h2 data-t="spTitle"></h2>
@@ -665,6 +665,6 @@ body.mob{background:var(--bg)}
 
 
 
-<script src="https://cdn.jsdelivr.net/gh/planningcontainertobuild-del/quote@c59345f523bc4aff4819a452a95525f5e6afa0c2/app.js"></script><script>typeof render==="function"||document.write('<script src="app.js?c59345f5"><\/script>')</script>
+<script src="https://cdn.jsdelivr.net/gh/planningcontainertobuild-del/quote@228c201ec70db9cc7da72d8fbfa6ecb2fb8ba1c0/app.js"></script><script>typeof render==="function"||document.write('<script src="app.js?228c201e"><\/script>')</script>
 
 </body></html>
