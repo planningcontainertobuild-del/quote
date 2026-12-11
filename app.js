@@ -164,7 +164,7 @@ const BM={BH:{w:3700,d:2300,door:900,win:2450,h:2440},
   C20:{w:6000,d:2400,h:2400,ct:1}};   /* 2.40 × 6.00 × 2.40 m (sales 2026-12-08) */   /* 20 ft storage container (rental price list 2026-12-01): 2.40 × 6.00 × 2.50 m, no electrical, cargo doors at one end */   /* KO 3×3 (CTB drawing 2.84 × 3.07 m, 2026-11-30): door D1 at the left of the 3.07 m front, window W1 beside it; overall height 2.50 m taken from the drawing's proportions */
 /* walkway + stairs types (user 2026-12-11): 1 = the standard (walkway 0.85 m deep along the whole upper floor, stairs 0.85 m); 2 = walkway 0.82 m deep and 3.85 m long from the stair end, stairs 0.87 m */
 const WK_T={1:{d:850,sw:850,len:0},2:{d:820,sw:870,len:3850},3:{d:850,sw:800,len:3000,par:3000},4:{d:850,sw:800,len:-1,par:3000}};   /* 4: walkway along the whole floor but the stair run, stairs along the wall at the end, on wall brackets (company render 3x12 m, user 2026-12-11) */   /* 3: short balcony at one end, stairs along the front wall (company photo, user 2026-12-11) */
-const wkN=t=>[2,3,4].includes(+t)?+t:1;
+const wkN=t=>[1,2,3,4].includes(+t)?+t:3;   // no type yet: 3, the standard (user 2026-12-11)
 const wkDims=L=>({...WK_T[wkN(L.wk)],...((L&&L.wkd)||{})});   // the type's sizes, with the sizes sales typed on the plan (user 2026-12-11)
 function wkSet(L){ const T=wkDims(L); WALK=T.d; STW=T.par?0:T.sw; return wkN(L.wk); }
 const wkDir=L=>L.wkp?(L.wkp>0?1:-1):wkN(L.wk)===4?(L.stair==='L'?-1:1):(L.stair==='L'?1:-1);   // type 4: the stairs at the end the stair button names   // type 3: 1 = the stairs go down to the right of the walkway
@@ -2249,7 +2249,7 @@ function eqEnsure(L){
    After every render the design is compared with the last recorded state; a difference becomes one step. Typing in one field
    (e.g. "12" in the unit count) within a second counts as one step. Customer and quote fields are left to the browser's own undo. */
 const H={past:[], future:[], last:null, lastJ:'', src:'', prevSrc:'', srcT:0, lock:false};
-const histSnap=()=>({ lay:{frame:S.frame, wall:S.wall, base:S.base, blk:S.blk, model:$('model').value, h:$('h').value, dir:S.dir, n1:$('n1').value, n2:$('n2').value, ac:$('ac').value, stair:S.stair, wk:S.wk||1, can:S.can||null, wkd:S.wkd||null, wkx:S.wkx??null, wkp:S.wkp||0, uk:{...UK}, months:$('months').value, km:$('km').value},
+const histSnap=()=>({ lay:{frame:S.frame, wall:S.wall, base:S.base, blk:S.blk, model:$('model').value, h:$('h').value, dir:S.dir, n1:$('n1').value, n2:$('n2').value, ac:$('ac').value, stair:S.stair, wk:S.wk||3, wkv:2, can:S.can||null, wkd:S.wkd||null, wkx:S.wkx??null, wkp:S.wkp||0, uk:{...UK}, months:$('months').value, km:$('km').value},
   jd:S.joint, mode:S.mode, free:JSON.parse(JSON.stringify(FREE)), jn:{...JN}, eq:EQ.map(e=>({...e})), op:[...OPN].sort(), sp:JSON.parse(JSON.stringify(SP)), qe:JSON.parse(JSON.stringify(QE)) });
 function histCommit(){
   const st=histSnap(), j=JSON.stringify(st);
@@ -2263,7 +2263,7 @@ function histCommit(){
 function histApply(st){
   const lay0=o=>JSON.stringify({...o,sp:0,qe:0}), textOnly=!!H.last&&lay0(H.last)===lay0(st);   // undoing a text edit on a sheet keeps the approval
   const l=st.lay; S.frame=l.frame||'grey'; S.wall=l.wall||'grey'; S.base=l.base==='tank'?'tank':'frame'; S.blk=!!l.blk; $('model').value=l.model; $('h').value=l.h; S.dir=l.dir; setSeg('dirLong','dirShort',S.dir==='long');
-  $('n1').value=l.n1; $('n2').value=l.n2; $('ac').value=l.ac; S.stair=l.stair; setSeg('stL','stR',S.stair==='L'); S.wk=wkN(l.wk); S.can=l.can||null; S.wkd=l.wkd||null; S.wkx=l.wkx??null; S.wkp=l.wkp||0; UK={...(l.uk||{})}; $('months').value=l.months; $('km').value=l.km;
+  $('n1').value=l.n1; $('n2').value=l.n2; $('ac').value=l.ac; S.stair=l.stair; setSeg('stL','stR',S.stair==='L'); S.wk=l.wkv?wkN(l.wk):(+l.wk>1?wkN(l.wk):3); S.can=l.can||null; S.wkd=l.wkd||null; S.wkx=l.wkx??null; S.wkp=l.wkp||0; UK={...(l.uk||{})}; $('months').value=l.months; $('km').value=l.km;
   S.joint=st.jd; S.mode=st.mode||'row'; FREE=JSON.parse(JSON.stringify(st.free||{start:1,seq:1,units:[]})); JN={...st.jn}; EQ=st.eq.map(e=>({...e})); OPN=new Set(st.op); SP=spClean(st.sp); QE=qeClean(st.qe); eqSeq=Math.max(eqSeq,1+Math.max(0,...EQ.map(e=>e.id)));
   if(!EQ.some(e=>e.id===E.sel)) E.sel=null; if(E.selU!=null&&!fuById(E.selU)) E.selU=null; E.msg=''; H.prevSrc=''; H.lock=true;
   if(!textOnly) unconfirm(); render();
@@ -3923,7 +3923,7 @@ function designBody(noMulti){
   if(!noMulti&&QI.items.length&&QI.cur>=0) QI.items[QI.cur]=itemSnap();
   const L=layout(), keys=new Set(); [[1,L.n1],[2,L.n2]].forEach(([f,n])=>{ for(let k=0;k<n;k++) keys.add(f+':'+k); });
   const jn={}; jointKeys(L).forEach(key=>{ const v=JN[key]; if(v) jn[key]=v; });
-  return { lay:{frame:S.frame, wall:S.wall, base:S.base, blk:S.blk, model:$('model').value, h:num('h',0), dir:S.dir, joint:S.joint, jn, n1:L.n1, n2:L.n2, ac:Math.round(num('ac',0)), stair:S.stair, wk:S.wk||1, can:S.can||null, wkd:S.wkd||null, wkx:S.wkx??null, wkp:S.wkp||0, uk:{...UK}, months:L.months, km:L.km, rev:Math.round(num('rev',0)), co:S.co, mode:S.mode, free:S.mode==='free'?JSON.parse(JSON.stringify(FREE)):null, sk:SK.tok?{tok:SK.tok, x:SKP.x, y:SKP.y, w:SKP.w, rot:SKP.rot, op:SKP.op, on:SKP.on}:null},
+  return { lay:{frame:S.frame, wall:S.wall, base:S.base, blk:S.blk, model:$('model').value, h:num('h',0), dir:S.dir, joint:S.joint, jn, n1:L.n1, n2:L.n2, ac:Math.round(num('ac',0)), stair:S.stair, wk:S.wk||3, wkv:2, can:S.can||null, wkd:S.wkd||null, wkx:S.wkx??null, wkp:S.wkp||0, uk:{...UK}, months:L.months, km:L.km, rev:Math.round(num('rev',0)), co:S.co, mode:S.mode, free:S.mode==='free'?JSON.parse(JSON.stringify(FREE)):null, sk:SK.tok?{tok:SK.tok, x:SKP.x, y:SKP.y, w:SKP.w, rot:SKP.rot, op:SKP.op, on:SKP.on}:null},
     cust:Object.fromEntries(CUST_IDS.map(id=>[id,$(id).value])),
     eq:eqVisible(L).map(e=>({t:e.t, f:e.f, k:e.k, fx:+e.fx.toFixed(4), fy:+e.fy.toFixed(4), h:e.h?1:0, d:e.d||null, std:e.std||e.d?1:0, r:e.r?1:0, ty:e.ty||null, cw:e.cw||null, ch:e.ch||null, cs:e.cs??null, ck:e.ck||null, pm:e.pm||null, pp:e.pp||null, out:e.out?1:0, lf:e.lf?1:0, bw:e.bw||null, bd:e.bd||null, bp:(e.t==='bath'||e.t==='wcu')&&e.bp?e.bp:null, sh:e.sh?1:0, tw:e.tw?1:0, dty:e.dty||null, dc:e.dc??null, sd:e.sd?1:0, n:e.n??null, m:e.m??null, y:e.y??null, sp:e.sp?1:0, g:e.g||'', cl:e.cl||null, btu:e.btu||null, tg:e.tg||null})),
     opn:[...OPN].filter(k=>keys.has(k)), sp:spClean(SP), qe:qeClean(QE),
@@ -4014,7 +4014,7 @@ function itemSnap(){ const L=layout(), rows={}; ['rent','sale'].forEach(t=>{ row
 function itemApply(body){ const d=cleanDesign(body), l=d.lay;
   S.frame=l.frame; S.wall=l.wall; S.base=l.base||'frame'; S.blk=!!l.blk; setSeg('blkOn','blkOff',S.blk); $('model').value=l.model; $('h').value=l.h; S.dir=l.dir; setSeg('dirLong','dirShort',S.dir==='long');
   S.joint=l.joint; JN={...l.jn}; S.mode=l.mode; FREE=l.free; $('n1').value=l.n1; $('n2').value=l.n2; $('ac').value=l.ac;
-  S.stair=l.stair; setSeg('stL','stR',S.stair==='L'); S.wk=wkN(l.wk); S.can=l.can||null; S.wkd=l.wkd||null; S.wkx=l.wkx??null; S.wkp=l.wkp||0; UK={...(l.uk||{})}; $('months').value=l.months;
+  S.stair=l.stair; setSeg('stL','stR',S.stair==='L'); S.wk=l.wkv?wkN(l.wk):(+l.wk>1?wkN(l.wk):3); S.can=l.can||null; S.wkd=l.wkd||null; S.wkx=l.wkx??null; S.wkp=l.wkp||0; UK={...(l.uk||{})}; $('months').value=l.months;
   EQ=d.eq; OPN=new Set(d.opn); QE=qeClean(d.qe); eqSeq=d.seq; H.past=[]; H.future=[]; E.sel=null; E.selU=null; E.msg=''; E.fmsg='';
   CUST_IDS.forEach(k=>{ if(!QI_SHARED.has(k)&&d.cust[k]!=null) $(k).value=d.cust[k]; });   // this item's own prices, A/C, unit type
   rKindWas=$('rKind').value; }
@@ -4057,7 +4057,7 @@ function libApplyData(data,id,withCust,skImg){
   const d=cleanDesign(data), l=d.lay, u=U();
   S.frame=l.frame; S.wall=l.wall; S.base=l.base||'frame'; S.blk=!!l.blk; setSeg('blkOn','blkOff',S.blk); $('model').value=l.model; $('h').value=l.h; S.dir=l.dir; setSeg('dirLong','dirShort',S.dir==='long');
   S.joint=l.joint; JN={...l.jn}; S.mode=l.mode; FREE=l.free; $('n1').value=l.n1; $('n2').value=l.n2; $('ac').value=l.ac;
-  S.stair=l.stair; setSeg('stL','stR',S.stair==='L'); S.wk=wkN(l.wk); S.can=l.can||null; S.wkd=l.wkd||null; S.wkx=l.wkx??null; S.wkp=l.wkp||0; UK={...(l.uk||{})}; $('months').value=l.months; $('km').value=l.km;
+  S.stair=l.stair; setSeg('stL','stR',S.stair==='L'); S.wk=l.wkv?wkN(l.wk):(+l.wk>1?wkN(l.wk):3); S.can=l.can||null; S.wkd=l.wkd||null; S.wkx=l.wkx??null; S.wkp=l.wkp||0; UK={...(l.uk||{})}; $('months').value=l.months; $('km').value=l.km;
   if(l.co&&l.co!==S.co){ S.co=l.co; applyCompany(); } $('rev').value=l.rev||0;
   EQ=d.eq; OPN=new Set(d.opn); SP=spClean(d.sp); QE=qeClean(d.qe); eqSeq=d.seq; skFromLib(id,l.sk,skImg); H.past=[]; H.future=[]; H.lock=true; E.sel=null; E.selU=null; E.numPos=0; E.fmsg=''; E.msg=''; E.src='1:0'; E.dst='all';
   if(withCust) CUST_IDS.forEach(k=>$(k).value=d.cust[k]);
