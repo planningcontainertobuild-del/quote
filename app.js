@@ -157,7 +157,7 @@ const TM={'WT-A':{w:3000,d:3000,n:3,wt:'A',code:'WT-A'}, 'WT-B':{w:3000,d:3000,n
   TW2:{w:1900,d:1450,n:2,cab:1,bs:1,code:'TW2'}};   // double toilet (company drawing, 2026-11-26): a basin in each stall
 /* guard boxes (company Guard Box sheet, 2026-11-27): one storey, 2.55 m overall. dx = door centre from the left (mm), wb / ws = window on the back / side walls,
    el = the wall with the switch, outlet and breaker (PP outside it) */
-const GM={GB1:{w:1200,d:1200,dx:600,wb:'W3',ws:'W3',el:0,wy:.5,ey:[.82,.885,.95]}, GB15:{w:1500,d:1500,dx:750,wb:'W3',ws:'W3',el:0,wy:.46,ey:[.82,.885,.95]}, GB2:{w:2300,d:2300,dx:650,wb:'W3',ws:'W1',el:1,wy:.46,ey:[.83,.89,.95]}, GB3:{w:2950,d:3000,dx:2350,wb:'W1',ws:'W1',el:0,wy:.38,ey:[.75,.84,.93]}};   // wy = side windows, ey = breaker, outlet, switch (front to back of the side wall, clear of the window)
+const GM={GB1:{w:1200,d:1200,dx:600,wb:'W3',ws:'W3',el:0,wy:.5,ey:[.82,.885,.95]}, GB15:{w:1500,d:1500,dx:750,wb:'W3',ws:'W3',el:0,wy:.46,ey:[.82,.885,.95]}, GB2:{w:2300,d:2300,dx:750,wb:'W1',ws:'W1',wr:'W2',wyR:.33,el:1,wy:.5,ly:.39,fy:.57,ey:[.83,.89,.95]}, GB3:{w:2950,d:3000,dx:2350,wb:'W1',ws:'W1',el:0,wy:.38,ey:[.75,.84,.93]}};   // wy = side windows, ey = breaker, outlet, switch (front to back of the side wall, clear of the window)
 /* BH office unit (company drawing B-H, 2026-11-30): 3.70 × 2.30 m, 2.44 m overall, one storey; door D1 and window W1 in the 3.70 m front */
 const BM={BH:{w:3700,d:2300,door:900,win:2450,h:2440},
   KO:{w:3070,d:2840,door:550,win:2020,h:2500,dw:800,ww:1600},
@@ -2117,7 +2117,7 @@ const KT_EL=(ux,uy)=>[['bulb',.2,0],['sw',.45,0],['pp',.62,0],['av',0,.5],['av',
 const TW_EL=(ux,uy)=>[['db',.074,0],['pp',.074,0],['vent',.27,0],['vent',.74,0],['av',0,.7],['av',1,.7],['sw',.045,1],['sw',.955,1],['light',.255,.465,1,1],['light',.766,.47,1,0],['xtp',.39,0],['xtp',.907,0]];   // TW standard as set by the user (2026-12-09): a tube light in each stall, S in the front corners, ส3 on the back wall
 /* guard box (company sheet): counter A along the back wall, the orbit fan in the middle, one light N, switch S, outlet P and breaker BK on one side wall
    near the front (PP outside it). [type, fx, fy, turned, tag other side, counter length] */
-const GB_EL=md=>{ const g=GM[md]||GM.GB3, x=g.el?1:0; return (ux,uy)=>[['counter',.5,0,0,0,ux-160],['fan',.5,.52],['light',.5,.8],['sw',x,g.ey[2]],['outlet',x,g.ey[1]],['db',x,g.ey[0]],['pp',x,g.ey[0]]]; };
+const GB_EL=md=>{ const g=GM[md]||GM.GB3, x=g.el?1:0; return (ux,uy)=>[['counter',.5,0,0,0,ux-160],['fan',.5,g.fy??.52],['light',.5,g.ly??.8],['sw',x,g.ey[2]],['outlet',x,g.ey[1]],['db',x,g.ey[0]],['pp',x,g.ey[0]]]; };
 /* BH (company drawing): two lights N across the room, breaker BK and switch S on the left wall by the front, power plug PP outside it, outlet P beside the door */
 const BH_EL=(ux,uy)=>[['light',.29,.5,1],['light',.76,.5,1],['db',0,.78],['pp',0,.78],['sw',0,.87],['outlet',.08,1]];
 const STD_EL_AC=(ux,uy,shL,shR)=>{ const a=ux>uy?(shL?[.25,0]:[0,.4]):[.6,0]; return [...STD_EL(ux,uy,shL,shR),['ac',...a],['cdu',...a]]; };   // WH / WL / PH: one A/C as standard (user 2026-12-02)
@@ -2148,7 +2148,7 @@ function eqEnsure(L){
   EQ.forEach(e=>{ if(!e.d) return;
     if(String(e.d).startsWith('r2')){ const q={r2wall:[.5,.5],r2door:[.625,1],r2win:[.86,1],r2sw:[.54,0]}[e.d]; if(q){ e.fx=q[0]; e.fy=q[1]; } if(e.d==='r2door') e.ty='D1'; if(e.d==='r2win') e.ty='W2'; return; }   // a W1 does not fit beside the door in a 3 m room
     if(e.d[0]==='e'){ const q=elSet(L)(L.ux,uy,...sh(e.f,e.k))[+e.d.slice(1)]; if(q&&q[0]===e.t){ e.fx=q[1]; e.fy=q[2]; e.r=q[3]?1:0; if(q[5]) e.cl=q[5]; e.tg=q[6]||0; if(L.two&&e.t==='light') e.fx=e.fx<.5?.25:.75; } return; }   // 2 rooms: one light in each
-    if(L.gb){ const g=GM[L.model]; if(e.d==='door'){ e.fx=g.dx/L.ux; e.fy=1; e.ty='D1'; if(g.dw){ e.zw=g.dw; e.zt='D1'; } else delete e.zw; } else if(e.d==='winF'){ e.fx=.5; e.fy=0; e.ty=g.wb; } else if(e.d==='gwL'||e.d==='gwR'){ e.fx=e.d==='gwL'?0:1; e.fy=g.wy; e.ty=g.ws; } return; }
+    if(L.gb){ const g=GM[L.model]; if(e.d==='door'){ e.fx=g.dx/L.ux; e.fy=1; e.ty='D1'; if(g.dw){ e.zw=g.dw; e.zt='D1'; } else delete e.zw; } else if(e.d==='winF'){ e.fx=.5; e.fy=0; e.ty=g.wb; } else if(e.d==='gwL'||e.d==='gwR'){ const r=e.d==='gwR'; e.fx=r?1:0; e.fy=r&&g.wyR!=null?g.wyR:g.wy; e.ty=r&&g.wr?g.wr:g.ws; /* right side may differ (G3: W2 toward the back) */ } return; }
     if(L.bh){ const b=BM[L.model]||BM.BH; if(e.d==='door'){ e.fx=b.door/L.ux; e.fy=1; e.ty='D1'; if(b.dw){ e.zw=b.dw; e.zt='D1'; } else delete e.zw; } else if(e.d==='winF'){ e.fx=b.win/L.ux; e.fy=1; e.ty='W1'; if(b.ww){ e.zw=b.ww; e.zt='W1'; } else delete e.zw; } return; }   // KO: its D1 and W1 are narrower (0.80 and 1.60 m, CTB drawing)
     if(L.model==='C-House'){ if(e.d==='door'){ e.fx=3250/L.ux; e.fy=1; e.ty='CHD'; e.h=1; } else if(e.d==='winF'){ e.fx=1250/L.ux; e.fy=1; e.ty='CHW'; } else if(e.d==='chE'){ e.fx=1; e.fy=.5; e.ty='CHW'; } return; }   // CH photos 2026-12-01
     if(e.d==='doorA2'){ e.fx=2390/L.ux; e.fy=1; e.ty='D4'; return; }
