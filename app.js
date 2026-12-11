@@ -1741,7 +1741,7 @@ function hVis(L){ return BM[L.model]?L.H+BASE+ROOF:oaH(L); }
 $('hAll').addEventListener('input',()=>{ const v=parseFloat($('hAll').value); if(!isFinite(v)) return; const L=layout(), d=hVis(L)-num('h',0);
   $('h').value=Math.max(500,Math.round(v-d)); $('h').dispatchEvent(new Event('input')); });
 AC_SZ.forEach(b=>$('ac'+b).addEventListener('input',()=>{ H.src='ac'+b; acSetSize(b,Math.max(0,Math.min(60,Math.round(+$('ac'+b).value||0)))); unconfirm(); render(); }));
-['h','n1','n2','ac'].forEach(id=>$(id).addEventListener('input',()=>{ H.src=id; if(id==='ac') acSetExtra(Math.max(0,Math.round(+$('ac').value||0))); unconfirm(); render(); }));
+['h','n1','n2','ac'].forEach(id=>$(id).addEventListener('input',()=>{ H.src=id; if(id==='n2'&&!UN.n2&&+$('n2').value>0){ S.wk=3; S.wkd=null; S.wkx=null; S.wkp=0; S.stair='L'; }   /* a 2nd floor added: the standard walkway + stairs (type 3, user 2026-12-11) */ if(id==='ac') acSetExtra(Math.max(0,Math.round(+$('ac').value||0))); unconfirm(); render(); }));
 /* "แอร์เพิ่ม" when A/C units are drawn (the standard one in WH / WL / PH): add or take away extra A/C (+ condenser) in the drawing (user 2026-12-02) */
 /* extra A/C as rows: [size ▾] [number] [price] (user 2026-12-04); the numbers and prices live in ac18 / rAcP18 / sAcP18 … */
 let ACROWS=['18'], acRowsSig='';
