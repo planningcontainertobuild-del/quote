@@ -3806,18 +3806,13 @@ function build3D(L){
     if(stairAt!=='L') rail(wx0+.03,uy+.03,wx0+.03,PD-.03,f2);
     if(stairAt!=='R') rail(wx1-.03,uy+.03,wx1-.03,PD-.03,f2);
     // supports: posts to the ground (types 1 / 2) or wall brackets (types 3 / 4)
-    const lng=par&&wx1-wx0>4.2, cols=Math.max(1,Math.round((wx1-wx0)/(lng?2:3)));
-    for(let j=0;j<=cols;j++){ const x=Math.min(wx1-.05,Math.max(wx0+.05,wx0+(wx1-wx0)*j/cols));
-      if(par){ if(wp3&&Math.abs(x-wp3.top/1000)<.6) continue;   // the stair end has the ladder post instead
-        if(lng){ const yb=f2-1.25, zw=uy+.05; bar(V(x,yb,zw),V(x,f2-.2,zw),.09); bar(V(x,f2-.25,zw),V(x,f2-.25,PD-.05),.08); bar(V(x,yb+.05,zw),V(x,f2-.25,PD-.12),.08); boxAt(x-.07,x+.07,yb-.04,f2-.15,uy,uy+.02,Ms); }   // long walkway: triangle brackets every ~2 m (site photos)
-        else { bar(V(x,f2-1.05,uy+.03),V(x,f2-.2,PD-.05),.08); boxAt(x-.05,x+.05,f2-1.12,f2-.15,uy,uy+.03,Ms); } }   // wall bracket (photos)
-      else { boxAt(x-.05,x+.05,0,f2-0.2,PD-.1,PD,Ms); boxAt(x-.12,x+.12,0,.02,PD-.17,PD+.07,Ms); } }
-    if(canOn(L)){ const D=canD(L)/1000, y0=f2+H+RF+.03, [c0,c1]=canSpan(L,first2*ux*1000,(first2+L.n2)*ux*1000).map(v=>v/1000), drop=.2, ang=Math.atan2(drop,D), ln=Math.hypot(D,drop), wp=L.can.m==='wp';
-      const shM=wp?M.wall:mat('#d4d9dd'), sh=add(new THREE.BoxGeometry(c1-c0,wp?.075:.012,ln),shM,(c0+c1)/2,y0-drop/2,uy+D/2); sh.rotation.x=ang;
-      if(!wp) for(let x=c0+.1;x<c1;x+=.19){ const r=add(new THREE.BoxGeometry(.03,.025,ln),shM,x,y0-drop/2+.015,uy+D/2); r.rotation.x=ang; }   // metal sheet ribs
-      else { const e=add(new THREE.BoxGeometry(c1-c0,.09,.04),Ms,(c0+c1)/2,y0-drop,uy+D); }
-      const nb=Math.max(2,Math.round((c1-c0)/1.5)); for(let j=0;j<=nb;j++){ const x=c0+.15+(c1-c0-.3)*j/nb; bar(V(x,y0-.06,uy),V(x,y0-drop-.06,uy+D-.05),.06); bar(V(x,y0-.75,uy),V(x,y0-drop*.7-.07,uy+D*.7),.05); boxAt(x-.05,x+.05,y0-.8,y0-.02,uy,uy+.02,Ms); }
-      boxAt(c0,c1,y0-drop-.12,y0-drop-.04,uy+D-.06,uy+D,Ms); }
+    /* supports. Types 3 / 4 (site photos): ladder posts against the wall (two channels with ties) from the ground to the walkway, each with a strut
+       from the post up to the walkway's front edge; at the open far end a short post on the wall with its strut. Types 1 / 2: posts to the ground at the front. */
+    const ladder=(x,y0,y1)=>{ const zp=uy+.07, xa=x-.1, xb=x+.1; [xa,xb].forEach(q=>bar(V(q,y0,zp),V(q,y1,zp),.07)); for(let y=y0+.45;y<y1-.3;y+=.45) bar(V(xa,y,zp),V(xb,y,zp),.045); if(y0<.01) boxAt(xa-.07,xb+.07,0,.02,zp-.08,zp+.08,Ms); bar(V(x,f2-1.2,zp),V(x,f2-.2,PD-.06),.08); boxAt(xa,xb,f2-.24,f2-.18,zp,PD-.03,Ms); };
+    if(par){ const top=wp3.top/1000, d=wp3.bot>wp3.top?1:-1, far=d>0?wx0+.12:wx1-.12, L0=Math.abs(top-far), n=Math.max(1,Math.round(L0/2.8));
+      ladder(far,f2-1.35,f2-.2);   // far end: on the wall only
+      for(let j=1;j<n;j++) ladder(far+(top-far)*j/n,0,f2-.2); }
+    else { const cols=Math.max(1,Math.round((wx1-wx0)/3)); for(let j=0;j<=cols;j++){ const x=Math.min(wx1-.05,Math.max(wx0+.05,wx0+(wx1-wx0)*j/cols)); boxAt(x-.05,x+.05,0,f2-0.2,PD-.1,PD,Ms); boxAt(x-.12,x+.12,0,.02,PD-.17,PD+.07,Ms); } }
     const tread=(x0,x1,y,z0,z1)=>{ boxAt(x0,x1,y-.035,y,z0,z1,M.deck); };
     if(wp3){ const top=wp3.top/1000, bot=wp3.bot/1000, run=wp3.run/1000, sw=wp3.sw/1000, d=bot>top?1:-1, n=Math.ceil(f2/0.18), z0=uy+.03, z1=uy+sw;   // stairs along the front wall
       const Pt=(t,y,z)=>V(top+d*run*t,y,z);   // t: 0 at the top, 1 at the ground
@@ -3826,10 +3821,7 @@ function build3D(L){
       bar(Pt(1,HR-.1,z1-.03),Pt(0,f2+HR,z1-.03),.05);   // hand rail on the open side
       bar(Pt(1,.5,z1-.03),Pt(0,f2+.55,z1-.03),.03);
       [1,.66,.33,0].forEach(t=>{ const y=f2*(1-t); bar(Pt(t,y,z1-.03),Pt(t,y+HR-(t===1?.1:0),z1-.03),.05); });
-      { const zp=uy+.07, xa=top-d*.03, xb=top-d*.24, xm=(xa+xb)/2;   // ladder post at the stair end, against the wall, with a strut to the walkway's front edge (company photos)
-        [xa,xb].forEach(x=>{ bar(V(x,0,zp),V(x,f2-.2,zp),.07); boxAt(x-.07,x+.07,0,.02,zp-.08,zp+.08,Ms); });
-        for(let y=.45;y<f2-.4;y+=.45) bar(V(xa,y,zp),V(xb,y,zp),.045);
-        bar(V(xm,f2-1.15,zp),V(xm,f2-.2,PD-.05),.07); } }
+      ladder(top-d*.13,0,f2-.2); }   // ladder post at the stair end (company photos)
     else {   // stairs at the end, along the end wall: ground at the back up to the walkway at the front
       const n=Math.ceil(f2/0.18), run=PD-0.9, x0=stX0, x1=stX0+STW_;
       [x0+.03,x1-.03].forEach(x=>{ bar(V(x,0,0),V(x,f2-.05,run),.05,Ms,.2); bar(V(x,HR-.1,0),V(x,f2+HR,run),.05); bar(V(x,.5,0),V(x,f2+.55,run),.03); [0,.5,1].forEach(t=>{ const y=f2*t, z=run*t; bar(V(x,y,z),V(x,y+HR-(t===0?.1:0),z),.05); }); });
