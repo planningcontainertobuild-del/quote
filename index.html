@@ -359,7 +359,7 @@ body.mob{background:var(--bg)}
         <button id="coSh" aria-pressed="false">SUPERHOUSE</button>
       </div></div>
     <div class="cobar-r">
-      <span id="appVer" title="เวอร์ชันโปรแกรม" style="font-size:12px;color:#6b7280;white-space:nowrap">v 11/12 10:33</span>
+      <span id="appVer" title="เวอร์ชันโปรแกรม" style="font-size:12px;color:#6b7280;white-space:nowrap">v 11/12 10:43</span>
       <button class="btn" id="toMob"></button>
       <div class="seg" role="group" aria-label="Language" style="min-width:160px">
         <button id="uiTh" aria-pressed="true">ไทย</button>
@@ -569,6 +569,18 @@ body.mob{background:var(--bg)}
 
     <div class="main">
       <div class="bar">
+        <div class="actions">
+          <button class="btn primary" id="pdfQBtn" data-t="pdfQBtn"></button>
+          <button class="btn primary" id="pdfDBtn" data-t="pdfDBtn" style="background:#1d4ed8;border-color:#1d4ed8"></button>
+          <button class="btn" id="pdfAllBtn" data-t="pdfAllBtn"></button>
+          <button class="btn" id="pdfBtn" data-t="pdfBtn"></button>
+          <button class="btn" id="gdocBtn" data-t="gdocBtn"></button>
+        </div>
+        <label class="f" style="flex-direction:row;align-items:center;gap:6px"><span data-t="docLang"></span>
+          <select id="lang" style="width:auto"><option value="th">ไทย</option><option value="ja">日本語</option><option value="en">English</option></select></label>
+      </div>
+      <dl class="summary" id="summary"></dl>
+      <div class="bar">
         <div class="tabs" role="tablist">
           <button role="tab" id="tabDrw" aria-selected="true" data-t="tabDrw"></button>
           <button role="tab" id="tabEq" aria-selected="false" data-t="tabEq"></button>
@@ -577,18 +589,6 @@ body.mob{background:var(--bg)}
           <button role="tab" id="tabSale" aria-selected="false" data-t="tabSale"></button>
           <button role="tab" id="tab3d" aria-selected="false" data-t="tab3d"></button>
           <button role="tab" id="tabSvc" aria-selected="false" data-t="tabSvc" hidden></button>
-        </div>
-        <label class="f" style="flex-direction:row;align-items:center;gap:6px"><span data-t="docLang"></span>
-          <select id="lang" style="width:auto"><option value="th">ไทย</option><option value="ja">日本語</option><option value="en">English</option></select></label>
-      </div>
-      <dl class="summary" id="summary"></dl>
-      <div class="bar">
-        <div class="actions">
-          <button class="btn primary" id="pdfQBtn" data-t="pdfQBtn"></button>
-          <button class="btn primary" id="pdfDBtn" data-t="pdfDBtn" style="background:#1d4ed8;border-color:#1d4ed8"></button>
-          <button class="btn" id="pdfAllBtn" data-t="pdfAllBtn"></button>
-          <button class="btn" id="pdfBtn" data-t="pdfBtn"></button>
-          <button class="btn" id="gdocBtn" data-t="gdocBtn"></button>
         </div>
         <div class="actions" role="group" aria-label="history">
           <button class="btn" id="hUndo" disabled><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5M4 9h10.5a5.5 5.5 0 010 11H11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-t="hUndo"></span></button>
