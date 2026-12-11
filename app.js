@@ -401,7 +401,7 @@ function drawingSVG(L, lang, img, opt){
     }
     if(v.k==='tb'){   // toilet unit: details table, then the door schedule under it
       const n=detRows(L,lang).length, yS=cy+2.5+3.3*(n+2.6)+4;
-      drwDetails(parts,text,line,cx+3,cy+2.5,cw-6,yS,L,lang); drwSchedule(parts,text,line,cx,yS,cy+ch-3,L,lang);
+      drwDetails(parts,text,line,cx+3,cy+2.5,cw-6,yS,L,lang,true); drwSchedule(parts,text,line,cx,yS,cy+ch-3,L,lang);
     }
     if(v.k==='se'){
       const Hh=EH/s, ox=cx+(cw-SEW/s)/2, gy=tblGy(L,lang,cy,ch,Hh,cw);
@@ -1921,7 +1921,7 @@ function ktPipes(L,lang){ const ja=lang==='ja', bi=baseInfo(L), w=L.sq==='W';
 const JK_L={th:{f:'ชุดจ๊อยพื้น',c:'ชุดจ๊อยเพดาน',r:'ชุดจ๊อยหลังคา',p:'ชุดจ๊อยเสา',pc:n=>`(ชุดละ ${n} ชิ้น)`},ja:{f:'床ジョイント',c:'天井ジョイント',r:'屋根ジョイント',p:'柱ジョイント',pc:n=>`（1式 ${n} 個）`},en:{f:'Floor joint kit',c:'Ceiling joint kit',r:'Roof joint kit',p:'Post joint kit',pc:n=>`(${n} pcs/set)`}};
 function jointKits(L){ let n=0; try{ if(L.free) freeJoints(L.units).forEach(j=>{ if(jtK(j.key)==='open'&&(j.v?j.y1-j.y0:j.x1-j.x0)>=5000) n++; });
   else if(L.uy>=5000) jList(L).forEach(j=>{ if(jtK(j.f+':'+j.k)==='open') n++; }); }catch(_){} return n; }
-function detRows(L,lang){ const r=detRows0(L,lang), n=jointKits(L); if(n){ const J=JK_L[lang]||JK_L.th; [['JF',J.f,2],['JC',J.c,3],['JR',J.r,2],['JP',J.p,2]].forEach(([c,t,k])=>r.push([c,t+' '+J.pc(k),'—',String(n)])); } return r; }
+function detRows(L,lang,jk){ const r=detRows0(L,lang), n=jk?jointKits(L):0; if(n){ const J=JK_L[lang]||JK_L.th; [['JF',J.f,2],['JC',J.c,3],['JR',J.r,2],['JP',J.p,2]].forEach(([c,t,k])=>r.push([c,t+' '+J.pc(k),'—',String(n)])); } return r; }
 function detRows0(L,lang){ const T_=spT(lang,L), vis=eqVisible(L), rows=[];
   SP_EL.forEach(t=>{ if(t==='ac'){ AC_SZ.forEach(b=>{ const n=vis.filter(e=>e.t==='ac'&&acBtu(e)===b).length; if(n) rows.push([EQ_CODE.ac, T_.el.ac+(acBrandTx()?` ${acBrandTx()}`:'')+` ${btuTx(b)}`, DET_H.ac?((+P[DET_H.ac]||0)/100).toFixed(2):'—', String(n)]); }); return; }
     const n=vis.filter(e=>e.t===t).length; if(n) rows.push([EQ_CODE[t], T_.el[t], DET_H[t]?((+P[DET_H[t]]||0)/100).toFixed(2):'—', String(n)]); });
@@ -1938,8 +1938,8 @@ function detRows0(L,lang){ const T_=spT(lang,L), vis=eqVisible(L), rows=[];
 /* the side elevation sits lower in its cell when the tables above it need the room */
 const tblGy=(L,lang,cy,ch,Hh,cw)=>{ const a=opSchedule(L,lang).rows.length, b=detRows(L,lang).length, n=cw&&cw<190&&a&&b?a+b+3.7:Math.max(a,b), def=cy+(ch+Hh)/2-4; if(!n||L.wt) return def;   // narrow cell: the two tables one above the other
   return Math.max(def,Math.min(cy+ch-13,cy+2.5+3.3*(n+3.7)+3+Hh)); };
-function drwDetails(parts,text,line,x0,y0,w,yMax,L,lang){
-  const D_=DET[lang]||DET.th, rows=detRows(L,lang);
+function drwDetails(parts,text,line,x0,y0,w,yMax,L,lang,jk){
+  const D_=DET[lang]||DET.th, rows=detRows(L,lang,jk);
   if(!rows.length) return;
   const rh=3.3, cols=[0,11,w-24,w-11,w], fit=Math.floor((yMax-y0-rh*1.6)/rh)-1; if(fit<1) return;
   const shown=rows.slice(0,fit), more=rows.length-shown.length, yh=y0+rh, nr=shown.length+1, maxc=Math.max(8,Math.floor((cols[2]-cols[1]-2)/1.02));
@@ -1950,8 +1950,21 @@ function drwDetails(parts,text,line,x0,y0,w,yMax,L,lang){
     cells.forEach((v,j)=>{ const s0=String(v), txt=j===1&&[...s0].length>maxc?[...s0].slice(0,maxc-1).join('')+'…':s0;
       text(j===1?x0+cols[j]+1:x0+(cols[j]+cols[j+1])/2,y,txt,1.85,j===1?'start':'middle',i===0?'font-weight="700"':''); }); });
 }
-const drwDetailsBeside=(parts,text,line,cx,cy,cw,yMax,L,lang)=>{ const a=opSchedule(L,lang).rows.length, x0=cx+3+(a?103:0), w=Math.min(118,cx+cw-3-x0); if(w>=78) return drwDetails(parts,text,line,x0,cy+2.5,w,yMax,L,lang);
-  drwDetails(parts,text,line,cx+3,cy+2.5+(a?3.3*(a+3.7):0),Math.min(118,cw-6),yMax,L,lang); };   // narrow cell: under the door & window schedule
+const drwDetailsBeside=(parts,text,line,cx,cy,cw,yMax,L,lang)=>{ const a=opSchedule(L,lang).rows.length, x0=cx+3+(a?103:0), w=Math.min(118,cx+cw-3-x0);
+  if(w>=78){ drwDetails(parts,text,line,x0,cy+2.5,w,yMax,L,lang); return drwJoints(parts,text,line,cx+3,cy+2.5+(a?3.3*(a+1)+5:0),a?99:Math.min(99,cw-6),yMax,L,lang); }   // joint kit table under the door & window schedule (user 2026-12-11)
+  drwDetails(parts,text,line,cx+3,cy+2.5+(a?3.3*(a+3.7):0),Math.min(118,cw-6),yMax,L,lang,true); };
+/* joint kit table, as the company sheet: "ตู้ประกอบ ขนาด W x D m. อุปกรณ์ข้อต่อตู้ ด้าน 6 เมตร จำนวน n ชุด" + floor / ceiling / roof / post */
+const JKT={th:{t:(w,d,n)=>`ตู้ประกอบ ขนาด ${w} x ${d} m. อุปกรณ์ข้อต่อตู้ ด้าน 6 เมตร จำนวน ${n} ชุด`,c:['ชุดจ๊อย','ชิ้น/ชุด','จำนวน (ชุด)','รวม (ชิ้น)'],r:['พื้น','เพดาน','หลังคา','เสา']},
+  ja:{t:(w,d,n)=>`連結ユニット ${w} x ${d} m　6 m 側ジョイント金具 ${n} 式`,c:['ジョイント','個/式','式数','合計 (個)'],r:['床','天井','屋根','柱']},
+  en:{t:(w,d,n)=>`Joined units ${w} x ${d} m: joint kits on the 6 m side, ${n} set(s)`,c:['Joint kit','pcs/set','Sets','Total pcs'],r:['Floor','Ceiling','Roof','Post']}};
+function drwJoints(parts,text,line,x0,y0,w,yMax,L,lang){ const n=jointKits(L); if(!n) return; const J=JKT[lang]||JKT.th, rh=3.3, nr=5; if(y0+rh*(nr+1.6)>yMax) return;
+  let W,D; if(L.free&&L.units&&L.units.length){ const xs=L.units.flatMap(u=>[u.x0,u.x0+u.ux]), ys=L.units.flatMap(u=>[u.y0,u.y0+u.uy]); W=Math.max(...xs)-Math.min(...xs); D=Math.max(...ys)-Math.min(...ys); } else { W=L.n1*L.ux; D=L.uy; }
+  const cols=[0,w*.34,w*.55,w*.78,w], yh=y0+rh;
+  text(x0,y0+2.4,J.t((W/1000).toFixed(2),(D/1000).toFixed(2),n),2.1,'start','font-weight="700"');
+  parts.push(`<rect x="${x0}" y="${yh.toFixed(2)}" width="${w}" height="${(rh*nr).toFixed(2)}" fill="#fff" stroke="#111" stroke-width=".2"/>`);
+  cols.slice(1,-1).forEach(c=>line(x0+c,yh,x0+c,yh+rh*nr,.15));
+  [J.c,...[2,3,2,2].map((k,i)=>[J.r[i],String(k),String(n),String(k*n)])].forEach((cells,i)=>{ const y=yh+rh*i+2.35; if(i) line(x0,yh+rh*i,x0+w,yh+rh*i,.1);
+    cells.forEach((v,j)=>text(j===0?x0+cols[j]+1.2:x0+(cols[j]+cols[j+1])/2,y,v,1.85,j===0?'start':'middle',i===0?'font-weight="700"':'')); }); }   // narrow cell: under the door & window schedule
 function drwSchedule(parts,text,line,cx,cy,yMax,L,lang){
   const S_=SCH[lang]||SCH.th, rows=opSchedule(L,lang).rows; if(!rows.length) return;
   const rh=3.3, x0=cx+3, cols=[0,13,61,87,99], y0=cy+2.5, fit=Math.floor((yMax-y0-rh*1.6)/rh)-1;
