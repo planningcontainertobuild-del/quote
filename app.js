@@ -3802,7 +3802,7 @@ function build3D(L){
     for(let x=wx0;x<=wx1+.001;x+=Math.max(.6,(wx1-wx0)/Math.max(1,Math.round((wx1-wx0)/1.2)))) boxAt(Math.min(wx1-.04,x),Math.min(wx1,x+.04),f2-0.18,f2-.05,uy,PD,Ms);
     rail(wx0,PD-.03,wx1,PD-.03,f2);
     // closed ends: across the walkway (the stair end stays open)
-    const stairAt=par?(wp3.top===wx1?'R':'L'):(L.stair==='L'?'L':'R');
+    const stairAt=par?(Math.abs(wp3.top/1000-wx1)<.01?'R':'L'):(L.stair==='L'?'L':'R');
     if(stairAt!=='L') rail(wx0+.03,uy+.03,wx0+.03,PD-.03,f2);
     if(stairAt!=='R') rail(wx1-.03,uy+.03,wx1-.03,PD-.03,f2);
     // supports: posts to the ground (types 1 / 2) or wall brackets (types 3 / 4)
