@@ -1672,7 +1672,7 @@ function render(){
       $('bFrame').textContent=u.baseNo(bf.k); $('bTank').textContent=u.baseTank(bt.lit); setSeg('bFrame','bTank',S.base!=='tank');
       $('baseNote').textContent=u.baseH(fmt(bi.h+BASE+L.H+ROOF)); } }
   { const tm=TM[L.model], n=$('tmNote'); n.hidden=!(tm&&tm.tmp); if(!n.hidden) n.textContent=u.tmTmp(L.model); }
-  const fm=!!L.free; setSeg('mRow','mFree',!fm); document.querySelectorAll('#flSeg button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.v===(E.fl||1)))); ['dirBox','n1Box','n2Box','stBox'].forEach(id=>$(id).hidden=fm||((!!L.wt||!!L.gb||!!L.bh)&&id!=='n1Box')); $('freeBox').hidden=!fm; $('mFree').disabled=!!L.wt||!!L.gb||(!!L.bh&&!L.ct);   // a toilet unit: one storey, in a row
+  const fm=!!L.free; setSeg('mRow','mFree',!fm); document.querySelectorAll('#flSeg button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.v===(E.fl||1)))); ['dirBox','n1Box','n2Box'].forEach(id=>$(id).hidden=fm||((!!L.wt||!!L.gb||!!L.bh)&&id!=='n1Box')); $('stBox').hidden=true;   /* stair side: on the plan (user 2026-12-11) */ $('freeBox').hidden=!fm; $('mFree').disabled=!!L.wt||!!L.gb||(!!L.bh&&!L.ct);   // a toilet unit: one storey, in a row
   if(document.activeElement!==$('startNo')) $('startNo').value=FREE.start;
   $('tabEq').textContent=fm?u.tabEqFree:u.tabEq;
   { const sp=t=>{ const e=$(t==='rent'?'uRentP':'uSaleP'), v=e.value; e.value=''; const u=calc(L,t,dLang()).rows.find(r=>r.k==='unit'); e.value=v; return u?fmt(u.p):''; }; $('uRentP').placeholder=sp('rent'); $('uSaleP').placeholder=sp('sale'); }
@@ -4515,7 +4515,7 @@ function mSync(){
   segSet('mLang',lang); segSet('mType',MOB.type); segSet('mType3',MOB.type); segSet('mDir',S.dir); segSet('mSt',S.stair); segSet('mBase',S.base); segSet('mSep',S.joint==='sep'?'sep':'join'); $('mSepW').hidden=!(+$('n1').value>1);
   mTitlePaint(); $('mCoE').setAttribute('aria-pressed',S.co==='ecos'); $('mCoC').setAttribute('aria-pressed',S.co==='ctb'); $('mCoS').setAttribute('aria-pressed',S.co==='sh');
   $('mFrW').hidden=$('model').value!=='KO'; if(document.activeElement!==$('m_frame')) $('m_frame').value=S.frame;   // KO: grey or brown frame on the phone too
-  $('mN2w').hidden=$('n2Box').hidden; $('mDirW').hidden=$('dirBox').hidden; $('mStW').hidden=$('stBox').hidden||!(+$('n2').value>0); $('mBaseW').hidden=$('baseBox').hidden;
+  $('mN2w').hidden=$('n2Box').hidden; $('mDirW').hidden=$('dirBox').hidden; $('mStW').hidden=$('n2Box').hidden||!(+$('n2').value>0); $('mBaseW').hidden=$('baseBox').hidden;
   if(!$('baseBox').hidden){ const b=$('mBase').querySelectorAll('button'); b[0].textContent=$('bFrame').textContent; b[1].textContent=$('bTank').textContent; }
   $('mMoW').style.visibility=MOB.type==='sale'?'hidden':''; $('mRentOnly').hidden=MOB.type==='sale'; $('mURw').hidden=MOB.type==='sale'; $('mUSw').hidden=MOB.type==='rent'; $('mAddW').hidden=MOB.type==='rent'; ['uRentP','uSaleP'].forEach(id=>{ const e=$('m_'+id); if(e) e.placeholder=$(id).placeholder; });
   { const tr=P.tTrip+L.km*P.tKm; ['tOutP','tBackP'].forEach(id=>{ const e=$('m_'+id); if(e) e.placeholder=fmt(tr); }); const d=$('m_depP'); if(d) d.placeholder=fmt(P.depU); }
