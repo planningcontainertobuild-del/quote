@@ -1960,21 +1960,23 @@ const drwDetailsBeside=(parts,text,line,cx,cy,cw,yMax,L,lang)=>{ const a=opSched
 /* joint kit table (company sheet "จ๊อยพื้น+เสา+เพดาน+หลังคา ตู้ WH", user 2026-12-11): per joint on the 6 m or 3 m side, half (ครึ่ง) or full (เต็ม) parts as chosen, plus a special joint typed by sales */
 const JKP=[ // [name key, side, half code, full code, length, qty per set]
   ['f',6,'W-71','W-70',2830,2],['f',3,'W-71','W-70',2660,1],['p',0,'JP-4','JP-2',[2205,2202],2],['r',6,'JP-1','JP-1',2900,2],['r',3,'JP-6','JP-6',2800,1],['c',6,'JP-5','JP-3',1893,3],['c',3,'JP-5','JP-3',1340,2]];
-const JKT={th:{t:'จ๊อยพื้น+เสา+เพดาน+หลังคา',sz:(w,d)=>`ตู้ประกอบ ขนาด ${w} x ${d} m.`,c:['ชื่อชิ้นงาน','ใช้ด้าน','ยาว','จ๊อยครึ่ง (มีผนัง)','จ๊อยเต็ม (โล่ง)','รวม (ชิ้น)'],n:{f:'จ๊อยพื้น',p:'จ๊อยเสา',r:'จ๊อยหลังคา',c:'จ๊อยเพดาน'},h:'ครึ่ง',fu:'เต็ม',m:'ม.',sp:'จ๊อยพิเศษ'},
-  ja:{t:'床・柱・天井・屋根ジョイント',sz:(w,d)=>`連結ユニット ${w} x ${d} m`,c:['部材','使用辺','長さ','半（壁あり）','全（壁なし）','合計 (個)'],n:{f:'床ジョイント',p:'柱ジョイント',r:'屋根ジョイント',c:'天井ジョイント'},h:'半',fu:'全',m:'m',sp:'特殊ジョイント'},
-  en:{t:'Floor + post + ceiling + roof joints',sz:(w,d)=>`Joined units ${w} x ${d} m`,c:['Part','Side','Length','Half (wall)','Full (open)','Total pcs'],n:{f:'Floor joint',p:'Post joint',r:'Roof joint',c:'Ceiling joint'},h:' half',fu:' full',m:'m',sp:'Special joint'}};
-function drwJoints(parts,text,line,x0,y0,w,yMax,L,lang){ const K=jointKits(L); if(!K.n) return; const J=JKT[lang]||JKT.th; let rh=3.1;
-  const rows=[]; JKP.forEach(([k,side,ch,cf,len,q])=>{ const g=hf=>side?K[hf+side]:K[hf+6]+K[hf+3], h=g('H'), f=g('F'); if(!h&&!f) return;   // one row per part: half and full side by side
-    rows.push([J.n[k],side?side+' '+J.m:'—',Array.isArray(len)?len.join(' / '):String(len),h?`${ch} × ${q*h}`:'—',f?`${cf} × ${q*f}`:'—',String(q*(h+f))]); });
-  if(L.jksp||L.jkspn) rows.push([J.sp,'—','—',String(L.jksp||'—'),'—',String(L.jkspn||'—')]);
-  const nr=rows.length+1; while(rh>2.2&&y0+rh*(nr+1.6)>yMax) rh-=.1; if(y0+rh*(nr+1.6)>yMax) return; const fs=Math.min(1.7,rh*.56);   // shrink the rows to fit the cell
+const JKT={th:{t:'จ๊อยพื้น+เสา+เพดาน+หลังคา',sz:(w,d)=>`ตู้ประกอบ ขนาด ${w} x ${d} m.`,c:['ชื่อชิ้นงาน','รหัส','ชิ้น/ชุด','ชุด'],n:{f:'จ๊อยพื้น',p:'จ๊อยเสา',r:'จ๊อยหลังคา',c:'จ๊อยเพดาน'},h:'ครึ่ง',fu:'เต็ม',m:'ม.',sp:'จ๊อยพิเศษ',gh:'จ๊อยครึ่ง (มีผนัง)',gf:'จ๊อยเต็ม (โล่ง)'},
+  ja:{t:'床・柱・天井・屋根ジョイント',sz:(w,d)=>`連結ユニット ${w} x ${d} m`,c:['部材','記号','個/式','式'],n:{f:'床ジョイント',p:'柱ジョイント',r:'屋根ジョイント',c:'天井ジョイント'},h:'半',fu:'全',m:'m',sp:'特殊ジョイント',gh:'半ジョイント（壁あり）',gf:'全ジョイント（壁なし）'},
+  en:{t:'Floor + post + ceiling + roof joints',sz:(w,d)=>`Joined units ${w} x ${d} m`,c:['Part','Code','pcs/set','Sets'],n:{f:'Floor joint',p:'Post joint',r:'Roof joint',c:'Ceiling joint'},h:' half',fu:' full',m:'m',sp:'Special joint',gh:'Half joints (wall)',gf:'Full joints (open)'}};
+function drwJoints(parts,text,line,x0,y0,w,yMax,L,lang){ const K=jointKits(L); if(!K.n) return; const J=JKT[lang]||JKT.th;
+  /* two small tables side by side: half joints (a wall between) and full joints (open); columns: part, code, pcs/set, sets (user 2026-12-11) */
+  const groups=['H','F'].map(hf=>{ const rows=[]; JKP.forEach(([k,side,ch,cf,len,q])=>{ const sets=side?K[hf+side]:K[hf+6]+K[hf+3]; if(sets) rows.push([J.n[k],hf==='H'?ch:cf,String(q),String(sets)]); }); return {hf,rows}; }).filter(g=>g.rows.length);
+  const sp=!!(L.jksp||L.jkspn), maxr=Math.max(...groups.map(g=>g.rows.length))+1; let rh=3.1;
+  const need=r=>2.6+r*(maxr+1)+(sp?r+1:0); while(rh>2.3&&y0+need(rh)>yMax) rh-=.05; if(y0+need(rh)>yMax) return; const fs=Math.min(1.75,rh*.57);
   let W,D; if(L.free&&L.units&&L.units.length){ const xs=L.units.flatMap(u=>[u.x0,u.x0+u.ux]), ys=L.units.flatMap(u=>[u.y0,u.y0+u.uy]); W=Math.max(...xs)-Math.min(...xs); D=Math.max(...ys)-Math.min(...ys); } else { W=L.n1*L.ux; D=L.uy; }
-  const cols=[0,.24,.34,.48,.67,.86,1].map(f=>f*w), yh=y0+rh;
   text(x0,y0+2.4,`${J.t} ${(L.code||'').replace(/-/g,'')}   ${J.sz((W/1000).toFixed(2),(D/1000).toFixed(2))}`,2.1,'start','font-weight="700"');
-  parts.push(`<rect x="${x0}" y="${yh.toFixed(2)}" width="${w}" height="${(rh*nr).toFixed(2)}" fill="#fff" stroke="#111" stroke-width=".2"/>`);
-  cols.slice(1,-1).forEach(c=>line(x0+c,yh,x0+c,yh+rh*nr,.15));
-  [J.c,...rows].forEach((cells,i)=>{ const y=yh+rh*i+rh*.7; if(i) line(x0,yh+rh*i,x0+w,yh+rh*i,.1);
-    cells.forEach((v,j)=>{ const s0=String(v), t=j===3&&i===nr-1&&(L.jksp)?([...s0].length>16?[...s0].slice(0,15).join('')+'…':s0):s0; text(j===0?x0+cols[j]+1:x0+(cols[j]+cols[j+1])/2,y,t,fs,j===0?'start':'middle',i===0?'font-weight="700"':''); }); }); }   // narrow cell: under the door & window schedule
+  const gap=3, tw=groups.length>1?(w-gap)/2:w, yh=y0+3.4;
+  groups.forEach((g,gi)=>{ const tx=x0+gi*(tw+gap), cols=[0,.44,.7,.85,1].map(f=>f*tw), nr=g.rows.length+1, cap=g.hf==='H'?J.gh:J.gf;
+    parts.push(`<rect x="${tx.toFixed(2)}" y="${yh.toFixed(2)}" width="${tw.toFixed(2)}" height="${(rh*nr).toFixed(2)}" fill="#fff" stroke="#111" stroke-width=".2"/>`);
+    cols.slice(1,-1).forEach(c=>line(tx+c,yh,tx+c,yh+rh*nr,.15));
+    [[cap,...J.c.slice(1)],...g.rows].forEach((cells,i)=>{ const y=yh+rh*i+rh*.7; if(i) line(tx,yh+rh*i,tx+tw,yh+rh*i,.1);
+      cells.forEach((v,j)=>text(j===0?tx+cols[j]+1:tx+(cols[j]+cols[j+1])/2,y,String(v),fs,j===0?'start':'middle',i===0?'font-weight="700"':'')); }); });
+  if(sp){ const ys=yh+rh*maxr+rh*.75+.6; text(x0,ys,`${J.sp}: ${L.jksp||'—'}${L.jkspn?`   × ${L.jkspn}`:''}`,fs,'start','font-weight="700"'); } }   // narrow cell: under the door & window schedule
 function drwSchedule(parts,text,line,cx,cy,yMax,L,lang){
   const S_=SCH[lang]||SCH.th, rows=opSchedule(L,lang).rows; if(!rows.length) return;
   const rh=3.3, x0=cx+3, cols=[0,13,61,87,99], y0=cy+2.5, fit=Math.floor((yMax-y0-rh*1.6)/rh)-1;
