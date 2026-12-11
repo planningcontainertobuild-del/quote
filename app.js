@@ -3833,6 +3833,8 @@ function snapshot3D(L,w,h){
   finally{ r.dispose(); r.forceContextLoss(); }
 }
 var R3Q={sig:'',t:0};
+var v3Mode='orbit';
+const U3={th:{orb:'หมุนรอบ (Orbit) — ลากเพื่อหมุนมุมมอง',pan:'เลื่อนภาพ (Pan) — ลากเพื่อเลื่อนมุมมอง'},ja:{orb:'オービット：ドラッグで回転',pan:'パン：ドラッグで移動'},en:{orb:'Orbit: drag to turn the view',pan:'Pan: drag to move the view'}};
 function render3D(L){
   const u=U(), box=$('sheetbox');
   stop3D();
@@ -3851,6 +3853,13 @@ function render3D(L){
   const ro=new ResizeObserver(size); ro.observe(el); size();
   V3={renderer,scene:b.scene,camera,controls,ro,raf:0};
   const loop=()=>{ if(!V3) return; controls.update(); renderer.render(b.scene,camera); V3.raf=requestAnimationFrame(loop); }; loop();
+  /* SketchUp-like tools at the top right: Orbit (drag turns the view) and Pan (drag moves the view) (user 2026-12-11) */
+  { const tl=U3[UL]||U3.th, ORB='<svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M4.5 13.5a8.5 4 0 0 1 17 0" fill="none" stroke="#dc2626" stroke-width="2.4" stroke-linecap="round"/><path d="M21.5 12.5a8.5 4 0 0 1-17 0" fill="none" stroke="#1d4ed8" stroke-width="2.4" stroke-linecap="round"/><path d="M18.5 8.6l3.4.9-1 3.3" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M7.5 17.4l-3.4-.9 1-3.3" fill="none" stroke="#1d4ed8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+      PAN='<svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M2.5 6.5h8M2.5 6.5l2.5-2.5M2.5 6.5l2.5 2.5M10.5 6.5L8 4M10.5 6.5L8 9" fill="none" stroke="#dc2626" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M11.5 23.5c-2.2-1.8-4.3-4.6-5-6.3-.4-1 .6-1.8 1.5-1.2l2 1.6V9.8c0-.9.6-1.4 1.3-1.4s1.3.5 1.3 1.4v5.2-6.6c0-.9.6-1.4 1.3-1.4s1.3.5 1.3 1.4V15V9.2c0-.9.6-1.4 1.3-1.4s1.3.5 1.3 1.4V15v-3.9c0-.9.6-1.4 1.3-1.4s1.3.5 1.3 1.4v6.4c0 3-1.3 4.9-2.6 6" fill="#fff" stroke="#111" stroke-width="1.3" stroke-linejoin="round"/></svg>';
+    el.insertAdjacentHTML('beforeend',`<div class="v3tools" role="toolbar" aria-label="3D" style="position:absolute;top:10px;right:10px;display:flex;flex-direction:column;gap:4px;background:rgba(255,255,255,.92);border:1px solid #cfd6d1;border-radius:6px;padding:4px;box-shadow:0 1px 4px rgba(0,0,0,.12)"><button type="button" id="v3orb" title="${esc(tl.orb)}" aria-label="${esc(tl.orb)}" style="width:38px;height:38px;border:1px solid transparent;border-radius:4px;background:none;cursor:pointer;display:grid;place-items:center">${ORB}</button><button type="button" id="v3pan" title="${esc(tl.pan)}" aria-label="${esc(tl.pan)}" style="width:38px;height:38px;border:1px solid transparent;border-radius:4px;background:none;cursor:pointer;display:grid;place-items:center">${PAN}</button></div>`);
+    const setMode=m=>{ v3Mode=m; const pan=m==='pan'; controls.mouseButtons={LEFT:pan?THREE.MOUSE.PAN:THREE.MOUSE.ROTATE, MIDDLE:THREE.MOUSE.DOLLY, RIGHT:pan?THREE.MOUSE.ROTATE:THREE.MOUSE.PAN}; controls.touches={ONE:pan?THREE.TOUCH.PAN:THREE.TOUCH.ROTATE, TWO:THREE.TOUCH.DOLLY_PAN}; controls.screenSpacePanning=true;
+      [['v3orb',!pan],['v3pan',pan]].forEach(([id,on])=>{ const x=$(id); x.setAttribute('aria-pressed',on); x.style.background=on?'#dcfce7':'none'; x.style.borderColor=on?'#16a34a':'transparent'; }); renderer.domElement.style.cursor=pan?'grab':'default'; };
+    $('v3orb').onclick=()=>setMode('orbit'); $('v3pan').onclick=()=>setMode('pan'); setMode(v3Mode); }
   $('v3rot').onclick=()=>{ autoRot=!autoRot; controls.autoRotate=autoRot; $('v3rot').textContent=`${U().v3rot}: ${autoRot?'ON':'OFF'}`; $('v3rot').setAttribute('aria-pressed',autoRot); };
   $('v3png').onclick=async()=>{
     renderer.render(b.scene,camera);
