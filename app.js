@@ -3806,10 +3806,11 @@ function build3D(L){
     if(stairAt!=='L') rail(wx0+.03,uy+.03,wx0+.03,PD-.03,f2);
     if(stairAt!=='R') rail(wx1-.03,uy+.03,wx1-.03,PD-.03,f2);
     // supports: posts to the ground (types 1 / 2) or wall brackets (types 3 / 4)
-    const cols=Math.max(1,Math.round((wx1-wx0)/3));
+    const lng=par&&wx1-wx0>4.2, cols=Math.max(1,Math.round((wx1-wx0)/(lng?2:3)));
     for(let j=0;j<=cols;j++){ const x=Math.min(wx1-.05,Math.max(wx0+.05,wx0+(wx1-wx0)*j/cols));
       if(par){ if(wp3&&Math.abs(x-wp3.top/1000)<.6) continue;   // the stair end has the ladder post instead
-        bar(V(x,f2-1.05,uy+.03),V(x,f2-.2,PD-.05),.08); boxAt(x-.05,x+.05,f2-1.12,f2-.15,uy,uy+.03,Ms); }   // wall bracket (photos)
+        if(lng){ const yb=f2-1.25, zw=uy+.05; bar(V(x,yb,zw),V(x,f2-.2,zw),.09); bar(V(x,f2-.25,zw),V(x,f2-.25,PD-.05),.08); bar(V(x,yb+.05,zw),V(x,f2-.25,PD-.12),.08); boxAt(x-.07,x+.07,yb-.04,f2-.15,uy,uy+.02,Ms); }   // long walkway: triangle brackets every ~2 m (site photos)
+        else { bar(V(x,f2-1.05,uy+.03),V(x,f2-.2,PD-.05),.08); boxAt(x-.05,x+.05,f2-1.12,f2-.15,uy,uy+.03,Ms); } }   // wall bracket (photos)
       else { boxAt(x-.05,x+.05,0,f2-0.2,PD-.1,PD,Ms); boxAt(x-.12,x+.12,0,.02,PD-.17,PD+.07,Ms); } }
     if(canOn(L)){ const D=canD(L)/1000, y0=f2+H+RF+.03, [c0,c1]=canSpan(L,first2*ux*1000,(first2+L.n2)*ux*1000).map(v=>v/1000), drop=.2, ang=Math.atan2(drop,D), ln=Math.hypot(D,drop), wp=L.can.m==='wp';
       const shM=wp?M.wall:mat('#d4d9dd'), sh=add(new THREE.BoxGeometry(c1-c0,wp?.075:.012,ln),shM,(c0+c1)/2,y0-drop/2,uy+D/2); sh.rotation.x=ang;
