@@ -1945,7 +1945,8 @@ function elvFace(c,f){
     Ln(xi,zA,xi,zB,.25,col); [[zA,1],[zB,-1]].forEach(([z,d])=>P.push(`<path d="M${q(X(xi)-.8)} ${q(Z(z)-d*1.6)} L${q(X(xi))} ${q(Z(z))} L${q(X(xi)+.8)} ${q(Z(z)-d*1.6)}" fill="${col}" stroke="none"/>`));
     const ty=Z((zA+zB)/2); P.push(`<text x="${q(X(xi)-1)}" y="${q(ty)}" font-size="2" fill="${col}" text-anchor="middle" font-family="Sarabun,Tahoma,sans-serif" transform="rotate(-90 ${q(X(xi)-1)} ${q(ty)})">${f.inLab} ${fmt(zB-zA)}</text>`); }
   const hatch=(x0,x1,zA,zB)=>{ const gw=x1-x0, gh=zB-zA; [[.36,.50,.56,.78],[.46,.50,.66,.78]].forEach(([a,b,c2,d])=>Ln(x0+gw*a,zA+gh*b,x0+gw*c2,zA+gh*d,.12,'#555')); };   // three strokes centred in the glass, as the door (user 2026-12-11)
-  const arrow=(x1,x2,z)=>{ const d=x2>x1?1:-1, ah=55; Ln(x1,z,x2,z,.22,'#1d4ed8'); P.push(`<path d="M${q(X(x2-d*ah*2))} ${q(Z(z)-ah/s)} L${q(X(x2))} ${q(Z(z))} L${q(X(x2-d*ah*2))} ${q(Z(z)+ah/s)}" fill="none" stroke="#1d4ed8" stroke-width=".22"/>`); };
+  const arrow=(x1,x2,z,col='#1d4ed8')=>{ const d=x2>x1?1:-1, ah=55; Ln(x1,z,x2,z,.22,col); P.push(`<path d="M${q(X(x2-d*ah*2))} ${q(Z(z)-ah/s)} L${q(X(x2))} ${q(Z(z))} L${q(X(x2-d*ah*2))} ${q(Z(z)+ah/s)}" fill="${col}" stroke="${col}" stroke-width=".22"/>`); };
+  const winHatch=(x0,x1,zA,zB)=>{ const gw=x1-x0, gh=zB-zA; [[.26,.22,.62,.78],[.44,.30,.72,.68]].forEach(([a,b,c2,d])=>Ln(x0+gw*a,zA+gh*b,x0+gw*c2,zA+gh*d,.12,'#555')); };   // window glass: two strokes in the middle of each pane (company W1, user 2026-12-11)
   const slide=(xc,ww,zm)=>{ arrow(xc-ww*.24,xc+ww*.2,zm+80); arrow(xc+ww*.24,xc-ww*.2,zm-80); };
   (f.items||[]).forEach(({e,c:xc,hs})=>{
     if(f.wta&&e.t==='av') return;   // WT-A: the air vents are the grilles low on the doors (company drawing)
@@ -1974,8 +1975,8 @@ function elvFace(c,f){
         [-1,1].forEach(sg=>Ln(xc+sg*70,z0+D.h*.42,xc+sg*70,z0+D.h*.58,.3)); }
       else if(e.t==='door'){ Ln(xc,z0,xc,z1,.15); [[xL,xc],[xc,xR]].forEach(([a,b])=>{ R(a+70,z1-90,b-a-140,(z1-90)-(z0+90),.15); hatch(a+70,b-70,z0+90,z1-90); }); slide(xc,D.w,z0+D.h*.5); }
       else if(D.k==='fix') hatch(xL+60,xR-60,z0+60,z1-60);
-      else { Ln(xc-15,z0,xc-15,z1,.15); Ln(xc+15,z0,xc+15,z1,.15); [[xL,xc],[xc,xR]].forEach(([a,b])=>{ R(a+45,z1-45,b-a-90,D.h-90,.12); hatch(a+60,b-60,z0+60,z1-60); }); slide(xc,D.w,z0+D.h*.3); }
-      drwTag(P,X(xc),Z(e.t==='door'?z0+D.h*.25:z0+D.h*.2),(f.code&&f.code.get(e.id))||D.ty,e.t==='door'?'circle':'hex','#b3261e');
+      else { R(xL+40,z1-40,D.w-80,D.h-80,.12); Ln(xc-15,z0+40,xc-15,z1-40,.15); Ln(xc+15,z0+40,xc+15,z1-40,.15); [[xL,xc-15],[xc+15,xR]].forEach(([a,b])=>winHatch(a+40,b-40,z0+40,z1-40)); const zm=z0+D.h*.14; arrow(xc+D.w*.06,xc-D.w*.09,zm+55,'#dc2626'); arrow(xc-D.w*.02,xc+D.w*.13,zm-30,'#dc2626'); }   // as the company W1: double frame, double mullion, red arrows low in the middle
+      drwTag(P,X(xc),Z(e.t==='door'?z0+D.h*.25:z0-150),(f.code&&f.code.get(e.id))||D.ty,e.t==='door'?'circle':'hex','#b3261e');
       if(f.dims){ c.dimH(X(xL),X(xR),Z(z1)-2.6,fmt(D.w)); if(e.t==='win') c.dimV(X(xL)-2.6,Z(z1),Z(z0),fmt(D.h)); }
       return; }
     // outside items: power plug PP (high), exhaust fan EF (high), A/C condenser CDU (low, pipe cover up)
