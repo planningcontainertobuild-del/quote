@@ -157,7 +157,7 @@ const TM={'WT-A':{w:3000,d:3000,n:3,wt:'A',code:'WT-A'}, 'WT-B':{w:3000,d:3000,n
   TW2:{w:1900,d:1450,n:2,cab:1,bs:1,code:'TW2'}};   // double toilet (company drawing, 2026-11-26): a basin in each stall
 /* guard boxes (company Guard Box sheet, 2026-11-27): one storey, 2.55 m overall. dx = door centre from the left (mm), wb / ws = window on the back / side walls,
    el = the wall with the switch, outlet and breaker (PP outside it) */
-const GM={GB1:{w:1200,d:1200,dx:600,dw:780,wb:'W3',ws:'W3',el:0,wy:.46,ey:[.82,.885,.95]}, GB15:{w:1500,d:1500,dx:750,wb:'W3',ws:'W3',el:0,wy:.46,ey:[.82,.885,.95]}, GB2:{w:2300,d:2300,dx:650,wb:'W3',ws:'W1',el:1,wy:.46,ey:[.83,.89,.95]}, GB3:{w:2950,d:3000,dx:2350,wb:'W1',ws:'W1',el:0,wy:.38,ey:[.75,.84,.93]}};   // wy = side windows, ey = breaker, outlet, switch (front to back of the side wall, clear of the window)
+const GM={GB1:{w:1200,d:1200,dx:600,wb:'W3',ws:'W3',el:0,wy:.46,ey:[.82,.885,.95]}, GB15:{w:1500,d:1500,dx:750,wb:'W3',ws:'W3',el:0,wy:.46,ey:[.82,.885,.95]}, GB2:{w:2300,d:2300,dx:650,wb:'W3',ws:'W1',el:1,wy:.46,ey:[.83,.89,.95]}, GB3:{w:2950,d:3000,dx:2350,wb:'W1',ws:'W1',el:0,wy:.38,ey:[.75,.84,.93]}};   // wy = side windows, ey = breaker, outlet, switch (front to back of the side wall, clear of the window)
 /* BH office unit (company drawing B-H, 2026-11-30): 3.70 × 2.30 m, 2.44 m overall, one storey; door D1 and window W1 in the 3.70 m front */
 const BM={BH:{w:3700,d:2300,door:900,win:2450,h:2440},
   KO:{w:3070,d:2840,door:550,win:2020,h:2500,dw:800,ww:1600},
