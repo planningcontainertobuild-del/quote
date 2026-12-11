@@ -41,11 +41,11 @@ const CO = {
 
 const PRICE_DEF = [
   ['grpR','レンタル（月額）'],
-  ['rUnit','ユニット 1台（電気・エアコン付）',4500],['rPart','ユニット 1台（半分仕切り・2室、電気付き・エアコンなし）',5500],['rBH','ユニット BH 3.70×2.30 1台',0],['rKO','ユニット KO 3×3（2.84×3.07）1台',0],['rC20','倉庫コンテナ 20 ft 1台（電気なし）',3500],['rWalk','2階通路 1台分',500],['rStair','階段 1式',2000],['rAc','追加エアコン 1台',800],['rWT-A','トイレユニット WT-A 1台',0],['rWT-A_T','トイレユニット WT-A（汚物タンク付き）1台',0],['rWT-B','トイレユニット WT-B 1台',0],['rWT-B_T','トイレユニット WT-B（汚物タンク付き）1台',0],['rWT','トイレユニット WT-C 1台',0],['rWT_T','トイレユニット WT-C（汚物タンク付き）1台',0],['rKT-S','トイレユニット KT-S（和式）1台',0],['rKT-S_T','トイレユニット KT-S（和式）（汚物タンク付き）1台',0],['rKT-W','トイレユニット KT-W（洋式）1台',0],['rKT-W_T','トイレユニット KT-W（洋式）（汚物タンク付き）1台',0],['rTW2','2 室トイレ TW2 1台',0],['rTW2_T','2 室トイレ TW2（汚物タンク付き）1台',0],
+  ['rUnit','ユニット 1台（電気・エアコン付）',4500],['rPart','ユニット 1台（半分仕切り・2室、電気付き・エアコンなし）',5500],['rBH','ユニット BH 3.70×2.30 1台',0],['rKO','ユニット KO 3×3（2.84×3.07）1台',0],['rC20','倉庫コンテナ 20 ft 1台（電気なし）',3500],['rWalk','2階通路 1台分',500],['rStair','階段 1式',2000],['rWalk2','2階通路 タイプ2（0.82×3.85 m）1台分',500],['rStair2','階段 タイプ2（幅 0.87 m）1式',2000],['rAc','追加エアコン 1台',800],['rWT-A','トイレユニット WT-A 1台',0],['rWT-A_T','トイレユニット WT-A（汚物タンク付き）1台',0],['rWT-B','トイレユニット WT-B 1台',0],['rWT-B_T','トイレユニット WT-B（汚物タンク付き）1台',0],['rWT','トイレユニット WT-C 1台',0],['rWT_T','トイレユニット WT-C（汚物タンク付き）1台',0],['rKT-S','トイレユニット KT-S（和式）1台',0],['rKT-S_T','トイレユニット KT-S（和式）（汚物タンク付き）1台',0],['rKT-W','トイレユニット KT-W（洋式）1台',0],['rKT-W_T','トイレユニット KT-W（洋式）（汚物タンク付き）1台',0],['rTW2','2 室トイレ TW2 1台',0],['rTW2_T','2 室トイレ TW2（汚物タンク付き）1台',0],
   ['rGB1','守衛所 GB1 1台',0],['rGB15','守衛所 G2 1.50×1.50 1台',0],['rGB2','守衛所 GB2 1台',0],['rGB3','守衛所 GB3 1台',0],
   ['depU','保証金 1台',10000],['tWS','2階通路・階段 運送 1便',0],['depWalk','保証金 2階通路 1台分',0],['depStair','保証金 階段 1式',0],
   ['grpS','販売'],
-  ['sUnit','ユニット 1台',119000],['sBH','ユニット BH 3.70×2.30 1台',69900],['sKO','ユニット KO 3×3（2.84×3.07）1台',54900],['sC20','倉庫コンテナ 20 ft 1台',0],['sWH_AC','ユニット WH 1台（電気・エアコン付き）',165000],['sWH_U','中古ユニット WH 1台（電気・エアコン付き）',105000],['sWH','ユニット WH 1台（電気付き）',145000],['sWH0','ユニット WH 1台（電気なし）',0],['sWL','ユニット WL 1台（電気付き）',135000],['sWL0','ユニット WL 1台（電気なし）',0],['sWL_AC','ユニット WL 1台（電気・エアコン付き）',155000],['sPH','ユニット PH 1台（電気付き）',95000],['sPH_AC','ユニット PH 1台（電気・エアコン付き）',119000],['sPH0','ユニット PH 1台（電気なし）',89000],['sCH','ユニット CH（中国製）1台（電気付き）',79000],['sGB1','守衛所 GB1 1.20×1.20 1台',45000],['sGB15','守衛所 G2 1.50×1.50 1台',0],['sGB2','守衛所 GB2 2.30×2.30 1台',75000],['sGB3','守衛所 GB3 3.00×3.00 1台',95000],['sWalk','2階通路 1台分',12000],['sStair','階段 1式',20000],['sAc','追加エアコン 1台',15000],['sWT-A','トイレユニット WT-A 1台',0],['sWT-A_T','トイレユニット WT-A（汚物タンク付き）1台',0],['sWT-B','トイレユニット WT-B 1台',0],['sWT-B_T','トイレユニット WT-B（汚物タンク付き）1台',0],['sWT','トイレユニット WT-C 1台',0],['sWT_T','トイレユニット WT-C（汚物タンク付き）1台',0],['sKT-S','トイレユニット KT-S（和式）1台',0],['sKT-S_T','トイレユニット KT-S（和式）（汚物タンク付き）1台',0],['sKT-W','トイレユニット KT-W（洋式）1台',0],['sKT-W_T','トイレユニット KT-W（洋式）（汚物タンク付き）1台',0],['sTW2','2 室トイレ TW2 1台',0],['sTW2_T','2 室トイレ TW2（汚物タンク付き）1台',0],
+  ['sUnit','ユニット 1台',119000],['sBH','ユニット BH 3.70×2.30 1台',69900],['sKO','ユニット KO 3×3（2.84×3.07）1台',54900],['sC20','倉庫コンテナ 20 ft 1台',0],['sWH_AC','ユニット WH 1台（電気・エアコン付き）',165000],['sWH_U','中古ユニット WH 1台（電気・エアコン付き）',105000],['sWH','ユニット WH 1台（電気付き）',145000],['sWH0','ユニット WH 1台（電気なし）',0],['sWL','ユニット WL 1台（電気付き）',135000],['sWL0','ユニット WL 1台（電気なし）',0],['sWL_AC','ユニット WL 1台（電気・エアコン付き）',155000],['sPH','ユニット PH 1台（電気付き）',95000],['sPH_AC','ユニット PH 1台（電気・エアコン付き）',119000],['sPH0','ユニット PH 1台（電気なし）',89000],['sCH','ユニット CH（中国製）1台（電気付き）',79000],['sGB1','守衛所 GB1 1.20×1.20 1台',45000],['sGB15','守衛所 G2 1.50×1.50 1台',0],['sGB2','守衛所 GB2 2.30×2.30 1台',75000],['sGB3','守衛所 GB3 3.00×3.00 1台',95000],['sWalk','2階通路 1台分',12000],['sStair','階段 1式',20000],['sWalk2','2階通路 タイプ2（0.82×3.85 m）1台分',12000],['sStair2','階段 タイプ2（幅 0.87 m）1式',20000],['sAc','追加エアコン 1台',15000],['sWT-A','トイレユニット WT-A 1台',0],['sWT-A_T','トイレユニット WT-A（汚物タンク付き）1台',0],['sWT-B','トイレユニット WT-B 1台',0],['sWT-B_T','トイレユニット WT-B（汚物タンク付き）1台',0],['sWT','トイレユニット WT-C 1台',0],['sWT_T','トイレユニット WT-C（汚物タンク付き）1台',0],['sKT-S','トイレユニット KT-S（和式）1台',0],['sKT-S_T','トイレユニット KT-S（和式）（汚物タンク付き）1台',0],['sKT-W','トイレユニット KT-W（洋式）1台',0],['sKT-W_T','トイレユニット KT-W（洋式）（汚物タンク付き）1台',0],['sTW2','2 室トイレ TW2 1台',0],['sTW2_T','2 室トイレ TW2（汚物タンク付き）1台',0],
   ['grpA','追加オプション（販売・見積ごとに数量を入力）'],
   ['aPart','間仕切り 1式',10500],['aDW','ドア・窓セット（別付け）1式',13500],['aDoor','ドアのみ 1枚',8000],['aEl','電気セット（照明1・コンセント1・扇風機1）1式',2000],['aWin','小窓 0.80×0.80 1式',6000],['aBath','トイレ・シャワー室 1室',28000],['aAc9','エアコン 9,000 BTU 1台',0],['aAc12','エアコン 12,000 BTU 1台（換気扇別）',10000],['aAc18','エアコン 18,000 BTU 1台',15000],
   ['grpO','ドア・窓（1 枚の金額。0 ならユニット価格に含む）'],
@@ -162,7 +162,12 @@ const GM={GB1:{w:1200,d:1200,dx:600,wb:'W3',ws:'W3',el:0,wy:.5,ey:[.82,.885,.95]
 const BM={BH:{w:3700,d:2300,door:900,win:2450,h:2440},
   KO:{w:3070,d:2840,door:550,win:2020,h:2500,dw:800,ww:1600},
   C20:{w:6000,d:2400,h:2400,ct:1}};   /* 2.40 × 6.00 × 2.40 m (sales 2026-12-08) */   /* 20 ft storage container (rental price list 2026-12-01): 2.40 × 6.00 × 2.50 m, no electrical, cargo doors at one end */   /* KO 3×3 (CTB drawing 2.84 × 3.07 m, 2026-11-30): door D1 at the left of the 3.07 m front, window W1 beside it; overall height 2.50 m taken from the drawing's proportions */
+/* walkway + stairs types (user 2026-12-11): 1 = the standard (walkway 0.85 m deep along the whole upper floor, stairs 0.85 m); 2 = walkway 0.82 m deep and 3.85 m long from the stair end, stairs 0.87 m */
+const WK_T={1:{d:850,sw:850,len:0},2:{d:820,sw:870,len:3850}};
+function wkSet(t){ const k=+t===2?2:1; WALK=WK_T[k].d; STW=WK_T[k].sw; return k; }
+const wkSpan=(L,a,b)=>{ const n=WK_T[L.wk===2?2:1].len; if(!n||b-a<=n) return [a,b]; return L.stair==='L'?[a,a+n]:[b-n,b]; };
 function layout(){
+  wkSet(S.wk);
   const tm=TM[$('model').value], gm=GM[$('model').value], bm=BM[$('model').value];
   fuGridSync();
   if(S.mode==='free'&&!tm&&!gm&&(!bm||bm.ct)) return layoutFree();
@@ -174,7 +179,7 @@ function layout(){
   const acDef=($('acBtu')&&$('acBtu').value)||'18', acBy=AI?AI.by:{[acDef]:acIn}, acAll=AI?AI.all:{[acDef]:acIn};
   return { n1,n2,H,long, ux, uy, acBy, acAll, ac:AI?AI.extra:acIn, acRent:AI?AI.extra:acIn, acSale:AI?AI.placed:acIn, months:Math.max(1,Math.round(num('months',1))), km:0,
     model:$('model').value, code:tm?(tm.code||$('model').value):gm?(GB_NM[$('model').value]||$('model').value):bm?$('model').value:({'W-House':'W-H','WL-House':'W-L','P-House':'P-H','C-House':'C-H'})[$('model').value]||'W-H', cust:$('cust').value, project:$('project').value, site:$('site').value,
-    stair:S.stair, total:n1+n2, area:tm||gm||bm?Math.round(n1*ux*uy/1e5)/10:(n1+n2)*18, gb:!!gm, bh:!!bm, ct:!!(bm&&bm.ct), sep:S.joint==='sep'&&n1>1, free:false, first:1, base:tm?S.base:'frame', wt:!!tm, cab:!!(tm&&tm.cab), wtt:tm&&tm.wt||'', sq:tm&&tm.sq||'' };
+    stair:S.stair, wk:S.wk===2?2:1, total:n1+n2, area:tm||gm||bm?Math.round(n1*ux*uy/1e5)/10:(n1+n2)*18, gb:!!gm, bh:!!bm, ct:!!(bm&&bm.ct), sep:S.joint==='sep'&&n1>1, free:false, first:1, base:tm?S.base:'frame', wt:!!tm, cab:!!(tm&&tm.cab), wtt:tm&&tm.wt||'', sq:tm&&tm.sq||'' };
 }
 function layoutFree(){
   const bm=BM[$('model').value], H=(num('h',1500)||2690)-(bm?BASE+ROOF:0), list=freeList(), n=list.length, AI=eqAcInfo(n,0), acIn=Math.round(num('ac',0));
@@ -194,7 +199,7 @@ const T = {
   ja:{p1:'1階平面図', p2:'2階平面図', fe:'正面図', se:'側面図', be:'背面図', sL:'左側面', sR:'右側面', v3:'3D 外観（参考）', title:'製作図', walk:'通路', stair:'階段', up:'上り'}
 };
 Object.assign(T.th,{ps:'ผังสุขภัณฑ์', pe:'ผังไฟฟ้า', fb:'รูปด้านหน้า・ด้านหลัง'}); Object.assign(T.en,{ps:'SANITARY PLAN', pe:'ELECTRICAL PLAN', fb:'FRONT & REAR ELEVATIONS'}); Object.assign(T.ja,{ps:'衛生設備平面図', pe:'電気設備平面図', fb:'正面図・背面図'});
-const WALK=850, STW=850, BASE=150, ROOF=150, RAIL=1100;
+let WALK=850, STW=850; const BASE=150, ROOF=150, RAIL=1100;
 
 let DRW_SP=0;
 /* the enlarged plan sheet, only when it draws the plans larger than the drawing sheet does */
@@ -274,7 +279,7 @@ function drawingSVG(L, lang, img, opt){
       eqVisible(L).filter(e=>OPD[e.t]&&e.f===fl).forEach(e=>{ const p=eqPlace(e,L), x0=(first+e.k)*L.ux;
         parts.push(`<g transform="translate(${X(x0+p.x).toFixed(2)} ${Y(p.y).toFixed(2)})">${opSym(e,p.w,1/s,OP_DRW)}</g>`); opCodeTxt(parts,SCm.get(e.id),p.w,X,Y,x0+p.x,p.y,opOut(e),e); });
       if(two){
-        const wx0 = first2*L.ux, wx1=(first2+L.n2)*L.ux;
+        const [wx0,wx1]=wkSpan(L,first2*L.ux,(first2+L.n2)*L.ux);
         if(v.k==='p2'){ rect(X(wx0),Y(L.uy),(wx1-wx0)/s,WALK/s,.3,'#f1f1f1'); text(X((wx0+wx1)/2),Y(L.uy+WALK/2)+.9,t.walk,2.2); line(X(wx0),Y(PD),X(wx1),Y(PD),.6); }
         else rect(X(wx0),Y(L.uy),(wx1-wx0)/s,WALK/s,.18,'none','stroke-dasharray="1.6 .8"');
         rect(X(stX0),Y(0),STW/s,PD/s,.3,'#fff');
@@ -329,7 +334,7 @@ function drawingSVG(L, lang, img, opt){
       for(let k=0;k<L.n1;k++){ const x0=k*L.ux; opsFront(1,k,x0,f1,k===L.n1-1&&!two); text(X(x0+250),Z(f1+L.H-450),'No.'+(noOff()+k+1),fs,'start','font-weight="700"'); }
       if(two){
         for(let k=0;k<L.n2;k++){ const x0=(first2+k)*L.ux; opsFront(2,k,x0,f2,false); text(X(x0+250),Z(f2+L.H-450),'No.'+(noOff()+L.n1+k+1),fs,'start','font-weight="700"'); }
-        const r0=X(first2*L.ux), r1=X((first2+L.n2)*L.ux); line(r0,Z(f2+RAIL),r1,Z(f2+RAIL),.35); line(r0,Z(f2),r1,Z(f2),.35);
+        const wsp=wkSpan(L,first2*L.ux,(first2+L.n2)*L.ux), r0=X(wsp[0]), r1=X(wsp[1]); line(r0,Z(f2+RAIL),r1,Z(f2+RAIL),.35); line(r0,Z(f2),r1,Z(f2),.35);
         const posts=Math.max(2,Math.round((r1-r0)/4)); for(let j=0;j<=posts;j++){ const xx=r0+(r1-r0)*j/posts; line(xx,Z(f2),xx,Z(f2+RAIL),.12); }
         rect(X(stX0),Z(f2),STW/s,f2/s,.25,'none'); for(let j=1;j<8;j++) line(X(stX0),Z(f2*j/8),X(stX0+STW),Z(f2*j/8),.1);
         text(X(stX0+STW/2),Z(f2/2),t.stair,1.8,'middle',`transform="rotate(-90 ${X(stX0+STW/2).toFixed(2)} ${Z(f2/2).toFixed(2)})"`);
@@ -772,7 +777,7 @@ const twoRooms=()=>{ const m=$('model')&&$('model').value; return AC_STD.has(m)&
    one "ไป - กลับ" delivery row when both ways cost the same, the delivery discount as its own red row */
 const RMK_DMG={th:'--- ความเสียหายที่เกิดจากการเช่า จะเป็นความรับผิดชอบของทางลูกค้า ---', ja:'--- レンタル期間中の損傷はお客様のご負担となります ---', en:'--- Damage during the rental is the customer\'s responsibility ---'};
 const Q_CODE={'W-H':'WH','W-L':'WL','P-H':'PH','C-H':'CH','WT-A':'WT','WT-B':'WT','WT-C':'WT','KT-S':'KT','KT-W':'KT','TW2':'TW','GB1':'GH','GB15':'GH','GB2':'GH','GB3':'GH','G1':'GH','G2':'GH','G3':'GH','G4':'GH'};
-const WALK_TH=(L,rent)=>[(rent?'ค่าเช่า ':'')+'ระเบียง บันได'];   // short, like the sales' own sheets (user 2026-12-04)
+const WALK_TH=(L,rent)=>[(rent?'ค่าเช่า ':'')+'ระเบียง บันได'+(L.wk===2?' แบบ 2 (ระเบียง 0.82×3.85 ม. บันได กว้าง 0.87 ม.)':'')];   // short, like the sales' own sheets (user 2026-12-04)
 function qTidy(rows,L,type,lang){ const th=lang==='th', en=lang==='en', J=(ja,e)=>en?e:ja, rent=type==='rent', at=k=>rows.findIndex(r=>r.k===k);
   if(S.co==='ecos') rows.forEach(r=>{ if(r.k==='unit'&&r.code) r.code=Q_CODE[r.code]||r.code; });
   const u=rows.find(r=>r.k==='unit');
@@ -832,7 +837,7 @@ function calc(L,type,lang){
   if(rent){
     rows.push({k:'unit',code:L.code,d:colLine(tankLine(L.wt?R.wtRent(hm,noRng(L),wtInfo(L)):L.gb?R.gbRent(hm,noRng(L),gbZ(L)):(L.ct?ctTxt(true,lang,noRng(L),hm):bhTxt(R.unitRent(hm,noRng(L)),L)),L,lang),lang),q:L.total,u:'unit',p:L.wt?(+P['r'+L.model+(baseInfo(L).lit?'_T':'')]||0):L.gb||L.bh?(+P['r'+L.model]||0):P.rUnit,m:L.months});
     if(RKIND_OK(L)&&$('rKind')&&$('rKind').value==='part'){ rows[0].p=+P.rPart||0; rows[0].d=rows[0].d.map(x=>x.replace('พร้อมระบบไฟฟ้าและเครื่องปรับอากาศ','แบบกั้นครึ่ง 1 ตู้ได้ห้องพัก 2 ห้อง พร้อมระบบไฟฟ้า').replace('電気設備・エアコン付き','半分仕切り 2 室・電気設備付き（エアコンなし）').replace('with electrical system and air conditioner','split in half into 2 rooms, with electrical system')); }
-    if(L.n2||L.nUp){ const N2=L.n2||L.nUp, sets=L.sep?N2:1, per=N2/sets; rows.push({k:'walk',d:(th?WALK_TH(L,rent):en?[`${rent?'Rental: ':''}2F walkway with guard rail + steel stairs (1 set)`,...(L.sep?['(per set)']:[])]:['2階通路（手すり付き）＋鉄骨階段 1式',...(L.sep?['（セット別）']:[])]),q:sets,u:'set',p:(+P.rWalk||0)*per+(+P.rStair||0),m:L.months}); }   // walkway + stairs as one set (user 2026-12-04)
+    if(L.n2||L.nUp){ const N2=L.n2||L.nUp, sets=L.sep?N2:1, per=N2/sets; rows.push({k:'walk',d:(th?WALK_TH(L,rent):en?[`${rent?'Rental: ':''}2F walkway with guard rail + steel stairs (1 set)${L.wk===2?', type 2 (walkway 0.82×3.85 m, stairs 0.87 m wide)':''}`,...(L.sep?['(per set)']:[])]:['2階通路（手すり付き）＋鉄骨階段 1式'+(L.wk===2?'（タイプ2：通路 0.82×3.85 m・階段 幅 0.87 m）':''),...(L.sep?['（セット別）']:[])]),q:sets,u:'set',p:(+P[L.wk===2?'rWalk2':'rWalk']||0)*per+(+P[L.wk===2?'rStair2':'rStair']||0),m:L.months}); }   // walkway + stairs as one set (user 2026-12-04)
 
     if(L.acRent) AC_SZ.forEach(b=>{ const q=(L.acBy||{})[b]||0; if(q){ const d=R.ac(true); rows.push({k:b==='18'?'ac':'ac'+b,d:[d[0]+(acBrandTx()?` ${L3(lang,'ยี่ห้อ ','','brand ')}${acBrandTx()}`:'')+` ${btuTx(b)}`,...d.slice(1)],q,u:'ac',p:nOr('rAcP'+b,+P.rAc||0),m:L.months}); } });   // price per A/C typed by sales (2026-12-04), blank = standard   // one row per size
     rows.push(...opQuoteRows(L,lang),...bathQuoteRows(L,lang),...wallQuoteRows(L,lang));
@@ -849,7 +854,7 @@ function calc(L,type,lang){
     if(RKIND_OK(L)&&twoRooms()) rows[0].d=rows[0].d.map(x=>x.replace('พร้อมระบบไฟฟ้าและเครื่องปรับอากาศ','แบบกั้นครึ่ง 1 ตู้ได้ห้องพัก 2 ห้อง พร้อมระบบไฟฟ้า').replace('พร้อมระบบไฟฟ้า','แบบกั้นครึ่ง 1 ตู้ได้ห้องพัก 2 ห้อง พร้อมระบบไฟฟ้า').replace('電気設備付き','半分仕切り 2 室・電気設備付き').replace('with electrical system','split in half into 2 rooms, with electrical system'));
     { const pk=pkgOf(L); if(pk==='0') rows[0].d=rows[0].d.map(x=>x.replace('พร้อมระบบไฟฟ้า','ไม่รวมระบบไฟฟ้า').replace('電気設備付き','電気設備なし').replace('with electrical system','without electrical system'));
       if(AC_STD.has(L.model)&&saleAcIn(L)) rows[0].d=rows[0].d.map(x=>x.replace('พร้อมระบบไฟฟ้า','พร้อมระบบไฟฟ้าและเครื่องปรับอากาศ').replace('電気設備付き','電気設備・エアコン付き').replace(/with electrical system(?! and)/,'with electrical system and air conditioner')); }
-    if(L.n2||L.nUp){ const N2=L.n2||L.nUp, sets=L.sep?N2:1, per=N2/sets; rows.push({k:'walk',d:(th?WALK_TH(L,rent):en?[`${rent?'Rental: ':''}2F walkway with guard rail + steel stairs (1 set)`,...(L.sep?['(per set)']:[])]:['2階通路（手すり付き）＋鉄骨階段 1式',...(L.sep?['（セット別）']:[])]),q:sets,u:'set',p:(+P.sWalk||0)*per+(+P.sStair||0)}); }
+    if(L.n2||L.nUp){ const N2=L.n2||L.nUp, sets=L.sep?N2:1, per=N2/sets; rows.push({k:'walk',d:(th?WALK_TH(L,rent):en?[`${rent?'Rental: ':''}2F walkway with guard rail + steel stairs (1 set)${L.wk===2?', type 2 (walkway 0.82×3.85 m, stairs 0.87 m wide)':''}`,...(L.sep?['(per set)']:[])]:['2階通路（手すり付き）＋鉄骨階段 1式'+(L.wk===2?'（タイプ2：通路 0.82×3.85 m・階段 幅 0.87 m）':''),...(L.sep?['（セット別）']:[])]),q:sets,u:'set',p:(+P[L.wk===2?'sWalk2':'sWalk']||0)*per+(+P[L.wk===2?'sStair2':'sStair']||0)}); }
 
     { const by=saleAcIn(L)?(L.acBy||{}):(L.acAll||{});   // sale: per size; a package with A/C has one per unit in the unit price
       AC_SZ.forEach(b=>{ const q=by[b]||0; if(q) rows.push({k:b==='18'?'ac':'ac'+b,d:[R.ac(false)[0]+(acBrandTx()?` ${L3(lang,'ยี่ห้อ ','','brand ')}${acBrandTx()}`:'')+` ${btuTx(b)}`],q,u:'ac',p:nOr('sAcP'+b,acStdS(b))}); }); }
@@ -1266,7 +1271,7 @@ const UI = {
     jtNote:n=>n?`${n} か所を個別に設定しています。上のボタンを押すと、すべての継ぎ目がそろいます。`:'「建具・電気・エアコン」タブで継ぎ目の札を押すと、1 か所ずつ変えられます。',
     frameC:'フレームの色', wallC:'外壁の色', cond:'状態', asm:'組立', asm0:'— 指定なし —', asm1:'組立（図面どおり）', asmSz:'組立サイズ (m) 例 6x6', uQty:'数量（手入力可）', uUnit:'単位', tQty:'便数（手入力可）', tUnit:'単位', cF:{grey:'グレー（標準）',black:'黒',cream:'クリーム',brown:'ブラウン（KO）'}, cW:{grey:'グレー（標準）',lgrey:'ライトグレー',cream:'クリーム'},
     colMeta:(f,w)=>`フレーム ${{grey:'グレー',black:'黒',cream:'クリーム',brown:'ブラウン'}[f]}・壁 ${{grey:'グレー',lgrey:'ライトグレー',cream:'クリーム'}[w]}`,
-    n1:'1階の台数', n2:'2階の台数', ac:'追加エアコン（台数）', stair:'階段の位置（2階があるとき）', stL:'左端', stR:'右端', months:'レンタル期間（か月）', km:'現場までの距離（km）',
+    n1:'1階の台数', n2:'2階の台数', ac:'追加エアコン（台数）', stair:'階段の位置（2階があるとき）', stL:'左端', stR:'右端', wkT:'通路・階段のタイプ', wk1:'タイプ1（通路 0.85 m・全長）', wk2:'タイプ2（通路 0.82×3.85 m・階段 0.87 m）', months:'レンタル期間（か月）', km:'現場までの距離（km）',
     confirm:'この製作図で確定する', confirmed:d=>`確定済み（${d}）`, confirmHint:'確定すると見積書が出せるようになります。配置を変えると確定は外れます。',
     p3:'見積書の情報', co:'会社（レターヘッド）', qno:'見積番号', valid:'有効日数', custSub:'お客様', cust:'宛名', cContact:'ご担当者', cTax:'納税者番号', cAddr:'住所',
     project:'現場名（図面用）', site:'配送先（現場の場所）', remark:'備考（書類の言語ごとに保存）', repSub:'営業担当（会社ごとに保存）', sm:'担当名（S/M）', signer:'署名者（見積者）',
@@ -1344,7 +1349,7 @@ const UI = {
     jtNote:n=>n?`ตั้งแยกไว้ ${n} จุด กดปุ่มด้านบนเพื่อให้ทุกรอยต่อเหมือนกัน`:'เปลี่ยนทีละจุดได้ โดยกดป้ายที่รอยต่อในแท็บ ประตู・หน้าต่าง・ไฟ・แอร์',
     frameC:'สีโครง', wallC:'สีผนังนอก', cond:'สภาพตู้', asm:'การประกอบ', asm0:'— ไม่ระบุ —', asm1:'ประกอบ (ตามแบบ)', asmSz:'ขนาดประกอบ (ม.)', uQty:'จำนวน', uUnit:'หน่วย', tQty:'จำนวนเที่ยว', tUnit:'หน่วย', cF:{grey:'เทา (มาตรฐาน)',black:'ดำ',cream:'ครีม',brown:'น้ำตาล (KO)'}, cW:{grey:'เทา (มาตรฐาน)',lgrey:'เทาอ่อน',cream:'ครีม'},
     colMeta:(f,w)=>`โครง${{grey:'เทา',black:'ดำ',cream:'ครีม',brown:'น้ำตาล'}[f]} ผนัง${{grey:'เทา',lgrey:'เทาอ่อน',cream:'ครีม'}[w]}`,
-    n1:'จำนวนตู้ชั้น 1', n2:'จำนวนตู้ชั้น 2', ac:'แอร์เพิ่ม (จำนวนเครื่อง)', stair:'ตำแหน่งบันได (กรณีมีชั้น 2)', stL:'ซ้ายสุด', stR:'ขวาสุด', months:'ระยะเวลาเช่า (เดือน)', km:'ระยะทางถึงหน้างาน (กม.)',
+    n1:'จำนวนตู้ชั้น 1', n2:'จำนวนตู้ชั้น 2', ac:'แอร์เพิ่ม (จำนวนเครื่อง)', stair:'ตำแหน่งบันได (กรณีมีชั้น 2)', stL:'ซ้ายสุด', stR:'ขวาสุด', wkT:'แบบระเบียง・บันได', wk1:'แบบ 1 (ระเบียง 0.85 ม. ยาวตลอด)', wk2:'แบบ 2 (ระเบียง 0.82×3.85 ม. บันได 0.87 ม.)', months:'ระยะเวลาเช่า (เดือน)', km:'ระยะทางถึงหน้างาน (กม.)',
     confirm:'อนุมัติแบบผลิตนี้', confirmed:d=>`อนุมัติแล้ว (${d})`, confirmHint:'อนุมัติแบบแล้วจึงออกใบเสนอราคาได้ ถ้าแก้ไขการวางตู้ การอนุมัติจะถูกยกเลิก',
     p3:'ข้อมูลใบเสนอราคา', co:'บริษัท (หัวกระดาษ)', qno:'เลขที่', valid:'ยืนราคา (วัน)', custSub:'ลูกค้า', cust:'เรียน', cContact:'ติดต่อ', cTax:'เลขประจำตัวผู้เสียภาษี', cAddr:'ที่อยู่',
     project:'ชื่อโครงการ (สำหรับแบบ)', site:'ที่ตั้งหน้างาน (ที่จัดส่ง)', remark:'หมายเหตุ (บันทึกแยกตามภาษาเอกสาร)', repSub:'พนักงานขาย (กรอกครั้งแรกครั้งเดียว เครื่องนี้จะจำไว้ แยกตามบริษัท)', sm:'ชื่อเซลส์ (S/M)', signer:'ผู้เสนอราคา (ผู้ลงชื่อ)',
@@ -1422,7 +1427,7 @@ const UI = {
     jtNote:n=>n?`${n} joint(s) are set individually. Press a button above to set all joints the same.`:'In the "Doors, windows, electrical & A/C" tab, press a joint tag to change one joint at a time.',
     frameC:'Frame colour', wallC:'Outer wall colour', cond:'Condition', asm:'Assembly', asm0:'— none —', asm1:'Assembled (as drawn)', asmSz:'Assembled size (m) e.g. 6x6', uQty:'Quantity (optional)', uUnit:'Unit e.g. unit, set', tQty:'Trips (optional)', tUnit:'Unit e.g. trip, lump sum', cF:{grey:'Grey (standard)',black:'Black',cream:'Cream',brown:'Brown (KO)'}, cW:{grey:'Grey (standard)',lgrey:'Light grey',cream:'Cream'},
     colMeta:(f,w)=>`frame ${{grey:'grey',black:'black',cream:'cream',brown:'brown'}[f]} / walls ${{grey:'grey',lgrey:'light grey',cream:'cream'}[w]}`,
-    n1:'Units on 1F', n2:'Units on 2F', ac:'Extra A/C (units)', stair:'Stair position (with a 2nd floor)', stL:'Left end', stR:'Right end', months:'Rental period (months)', km:'Distance to site (km)',
+    n1:'Units on 1F', n2:'Units on 2F', ac:'Extra A/C (units)', stair:'Stair position (with a 2nd floor)', stL:'Left end', stR:'Right end', wkT:'Walkway & stair type', wk1:'Type 1 (0.85 m, full length)', wk2:'Type 2 (0.82×3.85 m, stair 0.87 m)', months:'Rental period (months)', km:'Distance to site (km)',
     confirm:'Approve this shop drawing', confirmed:d=>`Approved (${d})`, confirmHint:'Quotations can be issued once the drawing is approved. Changing the layout removes the approval.',
     p3:'Quotation details', co:'Company (letterhead)', qno:'Quotation No.', valid:'Valid (days)', custSub:'Customer', cust:'To', cContact:'Contact person', cTax:'Tax ID', cAddr:'Address',
     project:'Project name (for the drawing)', site:'Delivery address (site)', remark:'Remarks (saved per document language)', repSub:'Sales person (fill in once; this device remembers it, per company)', sm:'Sales name (S/M)', signer:'Signed by (quoted by)',
@@ -1529,8 +1534,8 @@ Object.assign(UI.th,{qtSvc:'บริการอื่นๆ', tabSvc:'ใบ�
 Object.assign(UI.th,{acColSz:'ขนาด BTU (พิมพ์เอง)', acColN:'จำนวน (เครื่อง)', acColR:'ค่าเช่า/เครื่อง/เดือน', acColS:'ราคาขาย/เครื่อง', acRowAdd:'+ เพิ่มแอร์อีกขนาด', pickU:'WH มือสอง (พร้อมไฟและแอร์)', tWSP:'ค่าขนส่งไป ระเบียง+บันได (บาท/เที่ยว)', tWSBP:'ค่าขนส่งกลับ ระเบียง+บันได (บาท/เที่ยว)', depWP:'ค่ามัดจำระเบียงบันได (บาท/ชุด)', depWQ:'จำนวน (ชุด)', depSP:'ค่ามัดจำบันได (บาท/ชุด)', pdfQBtn:'💰 PDF ใบเสนอราคาอย่างเดียว (ส่งลูกค้า)', pdfDBtn:'📐 PDF แบบผลิตอย่างเดียว (ส่งโรงงาน)', pdfNeedOk:'กด "อนุมัติแบบผลิตนี้" ในข้อ 1 ก่อน', qiH:'รายการในใบเสนอราคานี้', qiAddFirst:'+ ลูกค้าเอาหลายอย่าง: เพิ่มรายการที่ 2 ในใบนี้', qiAddMore:'+ เพิ่มรายการใหม่ในใบนี้', qiHint1:'เช่น ตู้สำนักงานแยก 2 ตู้ + บ้านพัก + ห้องน้ำ ในใบเสนอราคาเดียว: ทำแบบแรกให้เสร็จ แล้วกดปุ่มนี้เพื่อทำแบบถัดไป', qiHint2:'แต่ละรายการมีแบบผลิตของตัวเอง ใบเสนอราคารวมทุกรายการ ค่าขนส่งคิดรวมครั้งเดียว ลูกค้าและข้อมูลใบเสนอราคาใช้ร่วมกัน', qiEditing:'กำลังแก้', qiOpen:'แก้ไข', qiDel:'ลบ', qiDelSure:'กดอีกครั้งเพื่อลบ', qiAdded:n=>`เพิ่มรายการที่ ${n} แล้ว ตั้งค่าตู้ของรายการนี้ได้เลย`, gDiscP:'ส่วนลดรวมท้ายใบ (บาท)', jtSgl:'ผนังเดี่ยว', eqJSgl:'ผนังเดี่ยว', pick2:'บ้านพักกั้น 2 ห้อง', pickB:'ห้องน้ำในตัว', acBrand:'ยี่ห้อแอร์', acBrand0:'— ไม่ระบุ —', acBrandX:'อื่นๆ (พิมพ์เอง)', acBrandO:'ชื่อยี่ห้อ', acEdT:'แอร์', acEdSub:'แอร์ที่เลือกในผัง', acEdSz:'ขนาด', acEdStd:'เครื่องนี้คือแอร์มาตรฐานที่รวมในราคาตู้แล้ว เปลี่ยนขนาดได้ แต่ไม่คิดเงินเพิ่ม', acPR:'ค่าเช่าแอร์เพิ่ม (บาท/เครื่อง/เดือน)', acPS:'ราคาขายแอร์เพิ่ม (บาท/เครื่อง)', acPHint:'เว้นว่าง = ใช้ราคามาตรฐาน (ตัวเลขสีจาง) · กรอกเองได้ตามที่เสนอลูกค้า', acPNone:'กรอกราคา', acSzH:'แอร์เพิ่ม', acSzHint:'พิมพ์จำนวนแล้วโปรแกรมวางแอร์ในแบบให้เอง ไม่ต้องวางซ้ำ · WH / WL / PH มีแอร์มาตรฐาน 18,000 BTU ตู้ละ 1 เครื่องอยู่แล้ว', tDiscP:'ส่วนลดค่าขนส่ง (บาท/เที่ยว)', eqAcN:'แอร์เพิ่ม (จำนวนเครื่อง)', eqAcHint:'พิมพ์จำนวนแต่ละขนาด แล้วโปรแกรมจะวางแอร์ (พร้อมคอยล์ร้อน) ในแบบให้เอง ไม่ต้องวางซ้ำ ลากย้ายตำแหน่งได้ · WH / WL / PH มีแอร์มาตรฐาน 18,000 BTU ตู้ละ 1 เครื่องอยู่แล้ว ช่องนี้คือที่เพิ่ม', qType:'เสนอราคา', qtRent:'เช่า', qtSale:'ขาย', qtBoth:'เทียบราคาเช่า/ซื้อ', addHint:'ของที่วาดในแบบแล้ว (ประตู หน้าต่าง ห้องน้ำ ฉากกั้น แอร์) ระบบคิดราคาให้เอง ไม่ต้องใส่ซ้ำตรงนี้', acBtu:'ขนาดแอร์ (ราคาขาย)', dcolOn:'+ ช่องส่วนลด', dcolOff:'ซ่อนช่องส่วนลดที่ว่าง', discP:'ส่วนลดค่าเช่าต่อตู้ (บาท/เดือน)', discSP:'ส่วนลดราคาขายต่อตู้ (บาท)', rKind:'แบบตู้', rKind0:'ตู้สำนักงาน มีไฟ+แอร์', rKind1:'บ้านพัก กั้น 2 ห้อง (มีไฟ ไม่มีแอร์)', addH:'รายการเพิ่มที่ไม่ได้วาดในแบบ (ขาย) กดเพื่อใส่จำนวน', phEl:'แบบตู้ขาย', phEl0:'พร้อมไฟฟ้า', phElA:'พร้อมไฟฟ้า + แอร์', phEl1:'ไม่มีไฟฟ้า', q_aPart:'ฉากกั้น (ชุด)', q_aDW:'ชุดประตูหน้าต่างแยก', q_aDoor:'ประตูอย่างเดียว (บาน)', q_aEl:'ชุดไฟเพิ่ม (ชุด)', q_aWin:'หน้าต่างเล็ก 0.8×0.8', q_aBath:'ห้องน้ำ (ห้อง)', q_aAc12:'แอร์ 12,000 BTU', q_aAc18:'แอร์ 18,000 BTU'});
 Object.assign(UI.ja,{acColSz:'サイズ (BTU)', acColN:'台数', acColR:'レンタル 1台・月', acColS:'販売 1台', acRowAdd:'+ 別のサイズを追加', pickU:'中古 WH（電気・エアコン付き）', tWSP:'通路・階段 運送 往路（1便）', tWSBP:'通路・階段 運送 復路（1便）', depWP:'通路・階段 保証金（/式）', depWQ:'数量（式）', depSP:'階段 保証金（1式）', pdfQBtn:'💰 見積書だけ PDF（顧客用）', pdfDBtn:'📐 製作図だけ PDF（工場用）', pdfNeedOk:'先に「この製作図を承認」を押してください', qiH:'この見積の品目', qiAddFirst:'+ 複数品目: この見積に2つ目を追加', qiAddMore:'+ この見積に品目を追加', qiHint1:'例：事務所2台＋宿舎＋トイレを1枚の見積に。1つ目を作ってからこのボタンで次へ。', qiHint2:'品目ごとに図面があり、見積は全品目の合計。運送は全体で1回計算。顧客と見積情報は共通。', qiEditing:'編集中', qiOpen:'編集', qiDel:'削除', qiDelSure:'もう一度押すと削除', qiAdded:n=>`品目 ${n} を追加しました。`, gDiscP:'全体値引き（円）', jtSgl:'単壁', eqJSgl:'単壁', pick2:'2室仕切りの宿舎', pickB:'トイレ・シャワー室付き', acBrand:'エアコンのメーカー', acBrand0:'— 指定なし —', acBrandX:'その他（入力）', acBrandO:'メーカー名', acEdT:'エアコン', acEdSub:'平面図で選んだエアコン', acEdSz:'サイズ', acEdStd:'これはユニット価格に含まれる標準のエアコンです。サイズは変えられますが追加料金はかかりません。', acPR:'追加エアコン レンタル（1台・月額）', acPS:'追加エアコン 販売価格（1台）', acPHint:'空欄 = 標準価格（薄い数字）。見積ごとに入力できます。', acPNone:'価格を入力', acSzH:'追加エアコン（サイズ別の台数）', acSzHint:'台数を入れると図面に自動で配置されます（重ねて置かないでください）。WH / WL / PH は標準で 18,000 BTU が1台/ユニット付き。', tDiscP:'送料値引き（円/便）', eqAcN:'追加エアコン（台数）', eqAcHint:'台数を入れると図面にエアコン（室外機付き）を配置します。ドラッグで移動できます。WH / WL / PH は標準で1台/ユニット付き、ここはその追加分です。', qType:'見積の種類', qtRent:'レンタル', qtSale:'販売', qtBoth:'レンタル/購入の比較', addHint:'図面に描いたもの（ドア・窓・トイレ・間仕切り・エアコン）は自動で計上されます。ここに重ねて入れないでください。', acBtu:'エアコン能力（販売価格）', dcolOn:'+ 値引き欄', dcolOff:'空の値引き欄を隠す', discP:'レンタル値引き 1台・月額（バーツ）', discSP:'販売値引き 1台（バーツ）', rKind:'ユニットの種類', rKind0:'事務所 電気・エアコン付き', rKind1:'半分仕切り 2 室（電気付き・エアコンなし）', addH:'追加オプション（販売）数量', phEl:'販売タイプ', phEl0:'電気付き', phElA:'電気・エアコン付き', phEl1:'電気なし', q_aPart:'間仕切り（式）', q_aDW:'ドア・窓セット', q_aDoor:'ドアのみ（枚）', q_aEl:'電気セット追加', q_aWin:'小窓 0.8×0.8', q_aBath:'トイレ・シャワー室', q_aAc12:'エアコン 12,000 BTU', q_aAc18:'エアコン 18,000 BTU'});
 Object.assign(UI.en,{acColSz:'Size (BTU)', acColN:'Units', acColR:'Rent/unit/month', acColS:'Sale/unit', acRowAdd:'+ Add another size', pickU:'Used WH (electrical + A/C)', tWSP:'Walkway + stairs delivery (THB/trip)', tWSBP:'Walkway + stairs return (THB/trip)', depWP:'Walkway + stairs deposit (THB/set)', depWQ:'Quantity (sets)', depSP:'Stairs deposit (THB/set)', pdfQBtn:'💰 Quotation only (PDF, customer)', pdfDBtn:'📐 Drawing only (PDF, factory)', pdfNeedOk:'Press "Approve this drawing" in step 1 first', qiH:'Items in this quotation', qiAddFirst:'+ Several items: add a 2nd item to this quote', qiAddMore:'+ Add another item to this quote', qiHint1:'E.g. 2 separate offices + a 2-room house + a toilet in one quotation: finish the first, then press this to make the next.', qiHint2:'Each item has its own drawing; the quotation totals all items; delivery is counted once; customer and quotation details are shared.', qiEditing:'editing', qiOpen:'Edit', qiDel:'Delete', qiDelSure:'Press again to delete', qiAdded:n=>`Item ${n} added.`, gDiscP:'Overall discount (THB)', jtSgl:'Single wall', eqJSgl:'Single', pick2:'2-room house', pickB:'with bathroom', acBrand:'A/C brand', acBrand0:'— not specified —', acBrandX:'Other (type it)', acBrandO:'Brand name', acEdT:'A/C', acEdSub:'the A/C selected in the plan', acEdSz:'Size', acEdStd:'This is the standard A/C included in the unit price; its size can change but it is not charged.', acPR:'Extra A/C rent (THB/unit/month)', acPS:'Extra A/C sale price (THB/unit)', acPHint:'Blank = standard price (the faint number); type your own for this quote.', acPNone:'Enter price', acSzH:'Extra A/C (units per size)', acSzHint:'Type the numbers and the A/C units are placed in the drawing; do not place them again. WH / WL / PH come with one 18,000 BTU A/C per unit.', tDiscP:'Delivery discount (THB/trip)', eqAcN:'Extra A/C (units)', eqAcHint:'Type a number and the A/C units (with condensers) are placed in the drawing; drag to move them. WH / WL / PH come with one A/C per unit; this is on top of that.', qType:'Quote', qtRent:'Rent', qtSale:'Sale', qtBoth:'Compare rent / buy', addHint:'Items drawn in the plan (doors, windows, bathrooms, partitions, A/C) are priced automatically; do not enter them again here.', acBtu:'A/C size (sale price)', dcolOn:'+ Discount column', dcolOff:'Hide empty discount column', discP:'Rent discount per unit (THB/month)', discSP:'Sale discount per unit (THB)', rKind:'Unit type', rKind0:'Office, electrical + A/C', rKind1:'Split in half, 2 rooms (electrical, no A/C)', addH:'Add-ons not drawn (sale), quantity', phEl:'Sale type', phEl0:'With electrical', phElA:'Electrical + A/C', phEl1:'No electrical', q_aPart:'Partition (sets)', q_aDW:'Door + window set', q_aDoor:'Door only', q_aEl:'Extra electrical set', q_aWin:'Small window 0.8×0.8', q_aBath:'Bathroom', q_aAc12:'A/C 12,000 BTU', q_aAc18:'A/C 18,000 BTU'});
-const PL_EN = {grpR:'Rent (per month)', rUnit:'Unit, 1 (with electrical and A/C)', rWalk:'2F walkway, per unit', rStair:'Stair, 1 set', rAc:'Extra A/C, 1', depU:'Deposit, per unit', tWS:'Delivery of the 2F walkway and stairs, per trip', depWalk:'Deposit, 2F walkway per unit', depStair:'Deposit, stairs per set',
-  grpS:'Sale', sUnit:'Unit, 1', sWalk:'2F walkway, per unit', sStair:'Stair, 1 set', sAc:'Extra A/C, 1',
+const PL_EN = {grpR:'Rent (per month)', rUnit:'Unit, 1 (with electrical and A/C)', rWalk:'2F walkway, per unit', rStair:'Stair, 1 set', rWalk2:'Walkway type 2 (0.82×3.85 m), per unit', rStair2:'Stair type 2 (0.87 m wide), 1 set', rAc:'Extra A/C, 1', depU:'Deposit, per unit', tWS:'Delivery of the 2F walkway and stairs, per trip', depWalk:'Deposit, 2F walkway per unit', depStair:'Deposit, stairs per set',
+  grpS:'Sale', sUnit:'Unit, 1', sWalk:'2F walkway, per unit', sStair:'Stair, 1 set', sWalk2:'Walkway type 2 (0.82×3.85 m), per unit', sStair2:'Stair type 2 (0.87 m wide), 1 set', sAc:'Extra A/C, 1',
   grpO:'Doors & windows (price per piece; 0 = included in the unit price)', oD1:'D1 half-glass swing door 0.90×1.90', oD4:'D4 solid door (toilet) 0.69×1.84', oDD1:'DD1 double swing door 1.60×2.00', oSD1:'SD1 aluminium sliding door 1.80×2.10', oTS1:'TS1 TOSTEM sliding door 1.80×2.00',
   oW1:'W1 sliding window 1.80×1.00', oW2:'W2 sliding window (small) 1.20×1.00', oBath:'Bathroom, 1 room (fittings and piping included)', oWall:'Partition, per metre (same panels as the unit)',
   grpH:'Mounting heights (cm from the floor to the centre; used in the details table and elevations)', hP:'Outlet P', hS:'Switch S', hBK:'Breaker BK', hAC:'A/C (indoor unit)', hEF:'Exhaust fan EF', hPP:'Power plug PP', hAV:'Air vent AV',
@@ -1538,8 +1543,8 @@ const PL_EN = {grpR:'Rent (per month)', rUnit:'Unit, 1 (with electrical and A/C)
   iUnit:'Installation, per unit (0 = not shown)', i2f:'2F installation extra, per unit', grpC:'Sale conditions', lead:'Production time (days)'};
 const PL_TH = {grpO:'ประตู・หน้าต่าง (ราคาต่อบาน 0 = รวมในราคาตู้)', oD1:'D1 ประตูบานเปิดครึ่งกระจก 0.90×1.90', oD4:'D4 ประตูบานทึบ ห้องน้ำ 0.69×1.84', oDD1:'DD1 ประตูสวิงบานคู่ 1.60×2.00', oSD1:'SD1 ประตูบานเลื่อนคู่อลูมิเนียม 1.80×2.10', oTS1:'TS1 ประตูบานเลื่อน TOSTEM 1.80×2.00',
   oW1:'W1 หน้าต่างบานเลื่อน 1.80×1.00', oW2:'W2 หน้าต่างบานเลื่อน (เล็ก) 1.20×1.00', oBath:'ห้องน้ำ 1 ห้อง (พร้อมสุขภัณฑ์และระบบท่อ)', oWall:'ผนังกั้นห้อง ราคาต่อเมตร (แผ่นผนังแบบเดียวกับตู้)',
-  grpH:'ความสูงติดตั้งอุปกรณ์ (ซม. จากพื้นถึงกึ่งกลาง ขึ้นในตารางรายละเอียดและรูปด้านของแบบผลิต)', hP:'ปลั๊ก P', hS:'สวิตช์ S', hBK:'เบรกเกอร์ BK', hAC:'แอร์ AC (ตัวเครื่องภายใน)', hEF:'พัดลมระบายอากาศ EF', hPP:'เพาเวอร์ปลั๊ก PP', hAV:'ช่องระบายอากาศ AV', oM2:'ประตู・หน้าต่างสั่งทำ ราคาต่อ ตร.ม. (ที่เลือก "คิดตามพื้นที่")', grpR:'ค่าเช่า (ต่อเดือน)', rUnit:'ตู้ 1 ตู้ (พร้อมไฟฟ้าและแอร์)', rWalk:'ทางเดินชั้น 2 ต่อตู้', rStair:'บันได 1 ชุด', rAc:'แอร์เพิ่ม 1 เครื่อง', depU:'เงินมัดจำ ต่อตู้', tWS:'ค่าขนส่ง ระเบียงชั้น 2 และบันได ต่อเที่ยว', depWalk:'เงินมัดจำ ทางเดิน/ระเบียงชั้น 2 ต่อตู้', depStair:'เงินมัดจำ บันได ต่อชุด',
-  grpS:'ขาย', sUnit:'ตู้ 1 ตู้', sWalk:'ทางเดินชั้น 2 ต่อตู้', sStair:'บันได 1 ชุด', sAc:'แอร์เพิ่ม 1 เครื่อง', grpT:'ขนส่ง・ติดตั้ง', tTrip:'ค่าขนส่ง 1 เที่ยว (รถหกล้อติดเครน)',
+  grpH:'ความสูงติดตั้งอุปกรณ์ (ซม. จากพื้นถึงกึ่งกลาง ขึ้นในตารางรายละเอียดและรูปด้านของแบบผลิต)', hP:'ปลั๊ก P', hS:'สวิตช์ S', hBK:'เบรกเกอร์ BK', hAC:'แอร์ AC (ตัวเครื่องภายใน)', hEF:'พัดลมระบายอากาศ EF', hPP:'เพาเวอร์ปลั๊ก PP', hAV:'ช่องระบายอากาศ AV', oM2:'ประตู・หน้าต่างสั่งทำ ราคาต่อ ตร.ม. (ที่เลือก "คิดตามพื้นที่")', grpR:'ค่าเช่า (ต่อเดือน)', rUnit:'ตู้ 1 ตู้ (พร้อมไฟฟ้าและแอร์)', rWalk:'ทางเดินชั้น 2 ต่อตู้', rStair:'บันได 1 ชุด', rWalk2:'ระเบียงแบบ 2 (0.82×3.85 ม.) ต่อตู้', rStair2:'บันไดแบบ 2 (กว้าง 0.87 ม.) 1 ชุด', rAc:'แอร์เพิ่ม 1 เครื่อง', depU:'เงินมัดจำ ต่อตู้', tWS:'ค่าขนส่ง ระเบียงชั้น 2 และบันได ต่อเที่ยว', depWalk:'เงินมัดจำ ทางเดิน/ระเบียงชั้น 2 ต่อตู้', depStair:'เงินมัดจำ บันได ต่อชุด',
+  grpS:'ขาย', sUnit:'ตู้ 1 ตู้', sWalk:'ทางเดินชั้น 2 ต่อตู้', sStair:'บันได 1 ชุด', sWalk2:'ระเบียงแบบ 2 (0.82×3.85 ม.) ต่อตู้', sStair2:'บันไดแบบ 2 (กว้าง 0.87 ม.) 1 ชุด', sAc:'แอร์เพิ่ม 1 เครื่อง', grpT:'ขนส่ง・ติดตั้ง', tTrip:'ค่าขนส่ง 1 เที่ยว (รถหกล้อติดเครน)',
   tKm:'ค่าระยะทางเพิ่ม ต่อเที่ยว ต่อ กม.', tPer:'จำนวนตู้ต่อเที่ยว', iUnit:'ค่าติดตั้ง ต่อตู้ (0 = ไม่แสดง)', i2f:'ค่าติดตั้งชั้น 2 เพิ่ม ต่อตู้', grpC:'เงื่อนไขการขาย', lead:'ระยะเวลาผลิต (วัน)'};
 Object.assign(PL_EN,{'rWT-A':'Toilet unit WT-A, 1', 'sWT-A':'Toilet unit WT-A, 1', 'rWT-B':'Toilet unit WT-B, 1', 'sWT-B':'Toilet unit WT-B, 1', rWT:'Toilet unit WT-C, 1', sWT:'Toilet unit WT-C, 1', 'rKT-S':'Toilet unit KT-S (squat), 1', 'sKT-S':'Toilet unit KT-S (squat), 1', 'rKT-W':'Toilet unit KT-W (WC), 1', 'sKT-W':'Toilet unit KT-W (WC), 1', rTW2:'Double toilet TW2, 1', sTW2:'Double toilet TW2, 1'}); Object.assign(PL_TH,{'rKT-S':'ห้องน้ำเดี่ยว KT-S นั่งยอง 1 ตู้', 'sKT-S':'ห้องน้ำเดี่ยว KT-S นั่งยอง 1 ตู้', 'rKT-W':'ห้องน้ำเดี่ยว KT-W ชักโครก 1 ตู้', 'sKT-W':'ห้องน้ำเดี่ยว KT-W ชักโครก 1 ตู้', rTW2:'ห้องน้ำคู่ TW2 1 ตู้', sTW2:'ห้องน้ำคู่ TW2 1 ตู้', 'rWT-A':'ตู้ห้องน้ำ WT-A 1 ตู้', 'sWT-A':'ตู้ห้องน้ำ WT-A 1 ตู้', 'rWT-B':'ตู้ห้องน้ำ WT-B 1 ตู้', 'sWT-B':'ตู้ห้องน้ำ WT-B 1 ตู้', rWT:'ตู้ห้องน้ำ WT-C 1 ตู้', sWT:'ตู้ห้องน้ำ WT-C 1 ตู้'});
 ['1','15','2','3'].forEach(i=>{ const z={1:'1.20×1.20',15:'1.50×1.50',2:'2.30×2.30',3:'2.95×3.00'}[i], c=GB_NM['GB'+i]; PL_TH['rGB'+i]=PL_TH['sGB'+i]=`ป้อมยาม ${c} ${z} 1 หลัง`; PL_EN['rGB'+i]=PL_EN['sGB'+i]=`Guard box ${c} ${z}, 1`; });
@@ -1772,6 +1777,8 @@ const jtSet=v=>{ if(S.joint===v&&!Object.keys(JN).length) return; eqPush(); S.jo
 $('jtDbl').onclick=()=>jtSet('dbl'); $('jtSgl').onclick=()=>jtSet('sgl'); $('jtOpen').onclick=()=>jtSet('open'); $('jtSep').onclick=()=>{ if(S.mode==='free') setMode('row'); jtSet('sep'); };   // separate: units stand apart, not joined (customers who take 2–5 single units, 2026-12-01)
 $('stL').onclick=()=>{S.stair='L';setSeg('stL','stR',true);unconfirm();render();};
 $('stR').onclick=()=>{S.stair='R';setSeg('stL','stR',false);unconfirm();render();};
+$('wk1').onclick=()=>{S.wk=1;setSeg('wk1','wk2',true);unconfirm();render();};
+$('wk2').onclick=()=>{S.wk=2;setSeg('wk1','wk2',false);unconfirm();render();};
 $('mRow').onclick=()=>setMode('row'); $('mFree').onclick=()=>setMode('free');
 document.querySelectorAll('#flSeg button').forEach(b=>b.onclick=()=>{ E.fl=+b.dataset.v; E.selU=null; E.sel=null; S.tab='elec'; E.tool=E.fl===2&&!FREE.units.some(u=>fuFl(u)===2)?((FREE.units[0]||{}).o==='h'?'uh':'uv'):E.tool; if(E.fl===2&&!FREE.units.some(u=>fuFl(u)===2)) E.fmsg=U().fu2Hint; render(); });
 $('startNo').addEventListener('input',()=>{ H.src='startNo'; FREE.start=Math.round(Math.min(9999,Math.max(1,num('startNo',1)))); unconfirm(); render(); });
@@ -2167,7 +2174,7 @@ function eqEnsure(L){
    After every render the design is compared with the last recorded state; a difference becomes one step. Typing in one field
    (e.g. "12" in the unit count) within a second counts as one step. Customer and quote fields are left to the browser's own undo. */
 const H={past:[], future:[], last:null, lastJ:'', src:'', prevSrc:'', srcT:0, lock:false};
-const histSnap=()=>({ lay:{frame:S.frame, wall:S.wall, base:S.base, blk:S.blk, model:$('model').value, h:$('h').value, dir:S.dir, n1:$('n1').value, n2:$('n2').value, ac:$('ac').value, stair:S.stair, months:$('months').value, km:$('km').value},
+const histSnap=()=>({ lay:{frame:S.frame, wall:S.wall, base:S.base, blk:S.blk, model:$('model').value, h:$('h').value, dir:S.dir, n1:$('n1').value, n2:$('n2').value, ac:$('ac').value, stair:S.stair, wk:S.wk||1, months:$('months').value, km:$('km').value},
   jd:S.joint, mode:S.mode, free:JSON.parse(JSON.stringify(FREE)), jn:{...JN}, eq:EQ.map(e=>({...e})), op:[...OPN].sort(), sp:JSON.parse(JSON.stringify(SP)), qe:JSON.parse(JSON.stringify(QE)) });
 function histCommit(){
   const st=histSnap(), j=JSON.stringify(st);
@@ -2181,7 +2188,7 @@ function histCommit(){
 function histApply(st){
   const lay0=o=>JSON.stringify({...o,sp:0,qe:0}), textOnly=!!H.last&&lay0(H.last)===lay0(st);   // undoing a text edit on a sheet keeps the approval
   const l=st.lay; S.frame=l.frame||'grey'; S.wall=l.wall||'grey'; S.base=l.base==='tank'?'tank':'frame'; S.blk=!!l.blk; $('model').value=l.model; $('h').value=l.h; S.dir=l.dir; setSeg('dirLong','dirShort',S.dir==='long');
-  $('n1').value=l.n1; $('n2').value=l.n2; $('ac').value=l.ac; S.stair=l.stair; setSeg('stL','stR',S.stair==='L'); $('months').value=l.months; $('km').value=l.km;
+  $('n1').value=l.n1; $('n2').value=l.n2; $('ac').value=l.ac; S.stair=l.stair; setSeg('stL','stR',S.stair==='L'); S.wk=l.wk===2?2:1; setSeg('wk1','wk2',S.wk!==2); $('months').value=l.months; $('km').value=l.km;
   S.joint=st.jd; S.mode=st.mode||'row'; FREE=JSON.parse(JSON.stringify(st.free||{start:1,seq:1,units:[]})); JN={...st.jn}; EQ=st.eq.map(e=>({...e})); OPN=new Set(st.op); SP=spClean(st.sp); QE=qeClean(st.qe); eqSeq=Math.max(eqSeq,1+Math.max(0,...EQ.map(e=>e.id)));
   if(!EQ.some(e=>e.id===E.sel)) E.sel=null; if(E.selU!=null&&!fuById(E.selU)) E.selU=null; E.msg=''; H.prevSrc=''; H.lock=true;
   if(!textOnly) unconfirm(); render();
@@ -2374,7 +2381,7 @@ function eqEditorHTML(L){
     const depth=f===2?uy+WALK:uy;
     txt(minX,oy-850,title,340*TS,'start','font-weight="700" fill="#17201a"');
     txt(maxX,oy-850,'▲ '+u.eqBack,240*TS,'end','fill="#6b766e"');   // high enough for tags outside the back wall (CDU, PP)
-    if(f===2){ P.push(`<rect x="${k0*ux}" y="${oy+uy}" width="${count*ux}" height="${WALK}" fill="#eef0ee" stroke="#999" stroke-width="20"/>`); txt((k0+count/2)*ux,oy+uy+WALK/2+90,t.walk,240,'middle','fill="#777"'); }
+    if(f===2){ const [wa,wb]=wkSpan(L,k0*ux,(k0+count)*ux); P.push(`<rect x="${wa}" y="${oy+uy}" width="${wb-wa}" height="${WALK}" fill="#eef0ee" stroke="#999" stroke-width="20"/>`); txt((wa+wb)/2,oy+uy+WALK/2+90,t.walk,240,'middle','fill="#777"'); }
     if(two){ P.push(`<rect x="${stX0}" y="${oy}" width="${STW}" height="${depth}" fill="#f6f6f6" stroke="#aaa" stroke-width="20"/>`);
       txt(stX0+STW/2,oy+depth/2,t.stair,220,'middle',`fill="#888" transform="rotate(-90 ${stX0+STW/2} ${oy+depth/2})"`); }
     for(let k=0;k<count;k++){
@@ -3277,7 +3284,7 @@ let V3=null, camKeep=null, autoRot=false;   // the 3D view starts still; auto ro
 function build3D(L){
   if(L.sep&&L.n2) L={...L,n1:1,n2:1,total:2,sep:false};   // separate 2-storey sets: one set in 3D
   const scene=new THREE.Scene(); scene.background=new THREE.Color('#dfe9f0'); scene.fog=new THREE.Fog('#dfe9f0',60,160);
-  const BLK=!!S.blk, two=L.n2>0, H=L.H/1000, B=BLK?0.15:0.12, RF=0.15, W=0.85, STW_=0.85;
+  const BLK=!!S.blk, two=L.n2>0, H=L.H/1000, B=BLK?0.15:0.12, RF=0.15, W=WALK/1000, STW_=STW/1000;
   let ux=L.ux/1000, uy=L.uy/1000, tgt=scene;   // free layout: ux/uy change per unit, and each unit is built in its own group moved to its place
   const GAP=L.sep?1.5:0;   // separate units stand 1.5 m apart
   const RL=L.free?L.bw/1000:L.n1*ux+(L.n1-1)*GAP;
@@ -3698,11 +3705,12 @@ function build3D(L){
     else [0.5,uy/2,uy-0.5].forEach(z=>boxAt(x0+0.3,x0+ux-0.3,0,B,z-.15,z+.15,M.sleeper)); }
   if(two){
     for(let k=0;k<L.n2;k++) (CHm?unitCH((first2+k)*ux,f2,L.n1+k+1,2,k):PH?unitPH((first2+k)*ux,f2,L.n1+k+1,'',2,k):unit((first2+k)*ux,f2,L.n1+k+1,'',2,k));
-    const wx0=first2*ux, wx1=(first2+L.n2)*ux;
+    const [wx0,wx1]=wkSpan(L,first2*ux*1000,(first2+L.n2)*ux*1000).map(v=>v/1000);
     boxAt(wx0,wx1,f2-0.12,f2,uy,PD,M.deck);
     boxAt(wx0,wx1,f2+1.05,f2+1.1,PD-.05,PD,M.steel);
     boxAt(wx0,wx1,f2+0.5,f2+0.53,PD-.04,PD-.01,M.steel);
     const posts=Math.max(2,Math.round((wx1-wx0)/1.5)); for(let j=0;j<=posts;j++){ const x=wx0+(wx1-wx0)*j/posts; boxAt(x-.03,x+.03,f2,f2+1.1,PD-.06,PD,M.steel); }
+    if(L.wk===2){ const xe=L.stair==='L'?wx1-.03:wx0+.03; boxAt(xe-.03,xe+.03,f2+1.05,f2+1.1,uy,PD,M.steel); boxAt(xe-.02,xe+.02,f2+0.5,f2+0.53,uy,PD,M.steel); boxAt(xe-.03,xe+.03,f2,f2+1.1,uy,uy+.06,M.steel); }   /* type 2: guard rail across the open end of the short walkway */
     const cols=Math.max(1,Math.round((wx1-wx0)/3)); for(let j=0;j<=cols;j++){ const x=Math.min(wx1-.05,Math.max(wx0+.05,wx0+(wx1-wx0)*j/cols)); boxAt(x-.05,x+.05,0,f2-0.12,PD-.1,PD,M.steel); }
     // stairs: ground at the back (z = 0) up to walkway level at the front, along the end wall
     const n=Math.ceil(f2/0.18), run=PD-0.2;
@@ -3795,7 +3803,7 @@ function designBody(noMulti){
   if(!noMulti&&QI.items.length&&QI.cur>=0) QI.items[QI.cur]=itemSnap();
   const L=layout(), keys=new Set(); [[1,L.n1],[2,L.n2]].forEach(([f,n])=>{ for(let k=0;k<n;k++) keys.add(f+':'+k); });
   const jn={}; jointKeys(L).forEach(key=>{ const v=JN[key]; if(v) jn[key]=v; });
-  return { lay:{frame:S.frame, wall:S.wall, base:S.base, blk:S.blk, model:$('model').value, h:num('h',0), dir:S.dir, joint:S.joint, jn, n1:L.n1, n2:L.n2, ac:Math.round(num('ac',0)), stair:S.stair, months:L.months, km:L.km, rev:Math.round(num('rev',0)), co:S.co, mode:S.mode, free:S.mode==='free'?JSON.parse(JSON.stringify(FREE)):null, sk:SK.tok?{tok:SK.tok, x:SKP.x, y:SKP.y, w:SKP.w, rot:SKP.rot, op:SKP.op, on:SKP.on}:null},
+  return { lay:{frame:S.frame, wall:S.wall, base:S.base, blk:S.blk, model:$('model').value, h:num('h',0), dir:S.dir, joint:S.joint, jn, n1:L.n1, n2:L.n2, ac:Math.round(num('ac',0)), stair:S.stair, wk:S.wk||1, months:L.months, km:L.km, rev:Math.round(num('rev',0)), co:S.co, mode:S.mode, free:S.mode==='free'?JSON.parse(JSON.stringify(FREE)):null, sk:SK.tok?{tok:SK.tok, x:SKP.x, y:SKP.y, w:SKP.w, rot:SKP.rot, op:SKP.op, on:SKP.on}:null},
     cust:Object.fromEntries(CUST_IDS.map(id=>[id,$(id).value])),
     eq:eqVisible(L).map(e=>({t:e.t, f:e.f, k:e.k, fx:+e.fx.toFixed(4), fy:+e.fy.toFixed(4), h:e.h?1:0, d:e.d||null, std:e.std||e.d?1:0, r:e.r?1:0, ty:e.ty||null, cw:e.cw||null, ch:e.ch||null, cs:e.cs??null, ck:e.ck||null, pm:e.pm||null, pp:e.pp||null, out:e.out?1:0, lf:e.lf?1:0, bw:e.bw||null, bd:e.bd||null, bp:(e.t==='bath'||e.t==='wcu')&&e.bp?e.bp:null, sh:e.sh?1:0, tw:e.tw?1:0, dty:e.dty||null, dc:e.dc??null, sd:e.sd?1:0, n:e.n??null, m:e.m??null, y:e.y??null, sp:e.sp?1:0, g:e.g||'', cl:e.cl||null, btu:e.btu||null, tg:e.tg||null})),
     opn:[...OPN].filter(k=>keys.has(k)), sp:spClean(SP), qe:qeClean(QE),
@@ -3886,7 +3894,7 @@ function itemSnap(){ const L=layout(), rows={}; ['rent','sale'].forEach(t=>{ row
 function itemApply(body){ const d=cleanDesign(body), l=d.lay;
   S.frame=l.frame; S.wall=l.wall; S.base=l.base||'frame'; S.blk=!!l.blk; setSeg('blkOn','blkOff',S.blk); $('model').value=l.model; $('h').value=l.h; S.dir=l.dir; setSeg('dirLong','dirShort',S.dir==='long');
   S.joint=l.joint; JN={...l.jn}; S.mode=l.mode; FREE=l.free; $('n1').value=l.n1; $('n2').value=l.n2; $('ac').value=l.ac;
-  S.stair=l.stair; setSeg('stL','stR',S.stair==='L'); $('months').value=l.months;
+  S.stair=l.stair; setSeg('stL','stR',S.stair==='L'); S.wk=l.wk===2?2:1; setSeg('wk1','wk2',S.wk!==2); $('months').value=l.months;
   EQ=d.eq; OPN=new Set(d.opn); QE=qeClean(d.qe); eqSeq=d.seq; H.past=[]; H.future=[]; E.sel=null; E.selU=null; E.msg=''; E.fmsg='';
   CUST_IDS.forEach(k=>{ if(!QI_SHARED.has(k)&&d.cust[k]!=null) $(k).value=d.cust[k]; });   // this item's own prices, A/C, unit type
   rKindWas=$('rKind').value; }
@@ -3929,7 +3937,7 @@ function libApplyData(data,id,withCust,skImg){
   const d=cleanDesign(data), l=d.lay, u=U();
   S.frame=l.frame; S.wall=l.wall; S.base=l.base||'frame'; S.blk=!!l.blk; setSeg('blkOn','blkOff',S.blk); $('model').value=l.model; $('h').value=l.h; S.dir=l.dir; setSeg('dirLong','dirShort',S.dir==='long');
   S.joint=l.joint; JN={...l.jn}; S.mode=l.mode; FREE=l.free; $('n1').value=l.n1; $('n2').value=l.n2; $('ac').value=l.ac;
-  S.stair=l.stair; setSeg('stL','stR',S.stair==='L'); $('months').value=l.months; $('km').value=l.km;
+  S.stair=l.stair; setSeg('stL','stR',S.stair==='L'); S.wk=l.wk===2?2:1; setSeg('wk1','wk2',S.wk!==2); $('months').value=l.months; $('km').value=l.km;
   if(l.co&&l.co!==S.co){ S.co=l.co; applyCompany(); } $('rev').value=l.rev||0;
   EQ=d.eq; OPN=new Set(d.opn); SP=spClean(d.sp); QE=qeClean(d.qe); eqSeq=d.seq; skFromLib(id,l.sk,skImg); H.past=[]; H.future=[]; H.lock=true; E.sel=null; E.selU=null; E.numPos=0; E.fmsg=''; E.msg=''; E.src='1:0'; E.dst='all';
   if(withCust) CUST_IDS.forEach(k=>$(k).value=d.cust[k]);
