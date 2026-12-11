@@ -76,7 +76,7 @@ const REPS = load('ecosQuoteReps',{});
 /* unit colours, frame and walls chosen separately; "grey" is the standard grey-blue */
 const FRAME_C={ grey:{c:'#a1aac2', cast:'#8892a8'}, black:{c:'#2d3035', cast:'#1f2226'}, cream:{c:'#f5f1e5', cast:'#e8e2d2'}, brown:{c:'#6b4a33', cast:'#573b28'} };   // brown: KO only (user 2026-12-03)
 const WALL_C={ grey:{c:'#a1aac2', joint:'#8e97ae'}, lgrey:{c:'#cdd2dc', joint:'#b2b8c6'}, cream:{c:'#f5f1e5', joint:'#e1dacb'} };
-const S = { blk:false, mode:'row', dir:'short', joint:'dbl', frame:'grey', wall:'grey', base:'frame', stair:'L', tab:'drw', co:'ecos', confirmed:true, confirmedAt:null };   // no approval step any more (user 2026-12-04): quotations can always be made
+const S = { blk:false, mode:'row', dir:'short', joint:'dbl', frame:'grey', wall:'grey', base:'frame', stair:'L', wk:3, tab:'drw', co:'ecos', confirmed:true, confirmedAt:null };   // no approval step any more (user 2026-12-04): quotations can always be made
 /* ---------- free layout (one storey; user 2026-11-18) ----------
    Every unit is 3 × 6 m, placed on a 3 m grid, lying across ('h': 6 m left-right) or upright ('v': 6 m top-bottom on the plan).
    Unit numbers follow the order of FREE.units, starting at FREE.start. Doors, windows and equipment of a unit use f = 1 and k = the unit's id. */
@@ -3808,7 +3808,8 @@ function build3D(L){
     // supports: posts to the ground (types 1 / 2) or wall brackets (types 3 / 4)
     const cols=Math.max(1,Math.round((wx1-wx0)/3));
     for(let j=0;j<=cols;j++){ const x=Math.min(wx1-.05,Math.max(wx0+.05,wx0+(wx1-wx0)*j/cols));
-      if(par){ bar(V(x,f2-1.0,uy+.03),V(x,f2-.2,PD-.05),.07); boxAt(x-.05,x+.05,f2-1.08,f2-.15,uy,uy+.03,Ms); }
+      if(par){ if(wp3&&Math.abs(x-wp3.top/1000)<.6) continue;   // the stair end has the ladder post instead
+        bar(V(x,f2-1.05,uy+.03),V(x,f2-.2,PD-.05),.08); boxAt(x-.05,x+.05,f2-1.12,f2-.15,uy,uy+.03,Ms); }   // wall bracket (photos)
       else { boxAt(x-.05,x+.05,0,f2-0.2,PD-.1,PD,Ms); boxAt(x-.12,x+.12,0,.02,PD-.17,PD+.07,Ms); } }
     if(canOn(L)){ const D=canD(L)/1000, y0=f2+H+RF+.03, [c0,c1]=canSpan(L,first2*ux*1000,(first2+L.n2)*ux*1000).map(v=>v/1000), drop=.2, ang=Math.atan2(drop,D), ln=Math.hypot(D,drop), wp=L.can.m==='wp';
       const shM=wp?M.wall:mat('#d4d9dd'), sh=add(new THREE.BoxGeometry(c1-c0,wp?.075:.012,ln),shM,(c0+c1)/2,y0-drop/2,uy+D/2); sh.rotation.x=ang;
@@ -3824,7 +3825,10 @@ function build3D(L){
       bar(Pt(1,HR-.1,z1-.03),Pt(0,f2+HR,z1-.03),.05);   // hand rail on the open side
       bar(Pt(1,.5,z1-.03),Pt(0,f2+.55,z1-.03),.03);
       [1,.66,.33,0].forEach(t=>{ const y=f2*(1-t); bar(Pt(t,y,z1-.03),Pt(t,y+HR-(t===1?.1:0),z1-.03),.05); });
-      bar(V(top,0,z1-.05),V(top,f2-.2,z1-.05),.08); boxAt(top-.12,top+.12,0,.02,z1-.17,z1+.07,Ms); }
+      { const zp=uy+.07, xa=top-d*.03, xb=top-d*.24, xm=(xa+xb)/2;   // ladder post at the stair end, against the wall, with a strut to the walkway's front edge (company photos)
+        [xa,xb].forEach(x=>{ bar(V(x,0,zp),V(x,f2-.2,zp),.07); boxAt(x-.07,x+.07,0,.02,zp-.08,zp+.08,Ms); });
+        for(let y=.45;y<f2-.4;y+=.45) bar(V(xa,y,zp),V(xb,y,zp),.045);
+        bar(V(xm,f2-1.15,zp),V(xm,f2-.2,PD-.05),.07); } }
     else {   // stairs at the end, along the end wall: ground at the back up to the walkway at the front
       const n=Math.ceil(f2/0.18), run=PD-0.9, x0=stX0, x1=stX0+STW_;
       [x0+.03,x1-.03].forEach(x=>{ bar(V(x,0,0),V(x,f2-.05,run),.05,Ms,.2); bar(V(x,HR-.1,0),V(x,f2+HR,run),.05); bar(V(x,.5,0),V(x,f2+.55,run),.03); [0,.5,1].forEach(t=>{ const y=f2*t, z=run*t; bar(V(x,y,z),V(x,y+HR-(t===0?.1:0),z),.05); }); });
@@ -4024,7 +4028,7 @@ function qiLoad(m){ QI={items:[],cur:-1}; if(!m||!Array.isArray(m.items)||m.item
   QI.cur=QI.items.length?Math.min(Math.max(0,+m.cur||0),QI.items.length-1):-1; }
 function qiAdd(){ if(!QI.items.length){ QI.items=[itemSnap()]; QI.cur=0; } else QI.items[QI.cur]=itemSnap();
   const b=clone(QI.items[QI.cur].body);   // the next item starts as one standard unit, same customer
-  Object.assign(b.lay,{model:'W-House',h:2690,dir:'short',joint:'dbl',jn:{},n1:1,n2:0,ac:0,mode:'row',free:false,stair:'L'}); b.eq=[]; b.opn=[]; b.qe={}; Object.keys(b.cust||{}).forEach(k=>{ if(!QI_SHARED.has(k)) b.cust[k]=''; });
+  Object.assign(b.lay,{model:'W-House',h:2690,dir:'short',joint:'dbl',jn:{},n1:1,n2:0,ac:0,mode:'row',free:false,stair:'L',wk:3,wkd:null,wkx:null,wkp:0,can:null}); b.eq=[]; b.opn=[]; b.qe={}; Object.keys(b.cust||{}).forEach(k=>{ if(!QI_SHARED.has(k)) b.cust[k]=''; });
   itemApply(b); QI.items.push(null); QI.cur=QI.items.length-1; unconfirm(); render(); QI.items[QI.cur]=itemSnap(); qiMsg(U().qiAdded(QI.cur+1)); render(); }
 function qiOpen(i){ if(i===QI.cur||!QI.items[i]) return; QI.items[QI.cur]=itemSnap(); itemApply(QI.items[i].body); QI.cur=i; unconfirm(); render(); }
 function qiDel(i){ if(!QI.items[i]) return; if(i===QI.cur){ const j=i>0?i-1:1; itemApply(QI.items[j].body); QI.cur=j; } else QI.items[QI.cur]=itemSnap();
