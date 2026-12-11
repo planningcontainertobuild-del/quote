@@ -3772,31 +3772,42 @@ function build3D(L){
   if(two){
     for(let k=0;k<L.n2;k++) (CHm?unitCH((first2+k)*ux,f2,L.n1+k+1,2,k):PH?unitPH((first2+k)*ux,f2,L.n1+k+1,'',2,k):unit((first2+k)*ux,f2,L.n1+k+1,'',2,k));
     const [wx0,wx1]=wkSpan(L,first2*ux*1000,(first2+L.n2)*ux*1000).map(v=>v/1000);
-    boxAt(wx0,wx1,f2-0.12,f2,uy,PD,M.deck);
-    boxAt(wx0,wx1,f2+1.05,f2+1.1,PD-.05,PD,M.steel);
-    boxAt(wx0,wx1,f2+0.5,f2+0.53,PD-.04,PD-.01,M.steel);
-    const posts=Math.max(2,Math.round((wx1-wx0)/1.5)); for(let j=0;j<=posts;j++){ const x=wx0+(wx1-wx0)*j/posts; boxAt(x-.03,x+.03,f2,f2+1.1,PD-.06,PD,M.steel); }
-    if(L.wk===2||wkDims(L).par){ const xe=L.wk===2?(L.stair==='L'?wx1-.03:wx0+.03):(wkDir(L)>0?wx0+.03:wx1-.03); boxAt(xe-.03,xe+.03,f2+1.05,f2+1.1,uy,PD,M.steel); boxAt(xe-.02,xe+.02,f2+0.5,f2+0.53,uy,PD,M.steel); boxAt(xe-.03,xe+.03,f2,f2+1.1,uy,uy+.06,M.steel); }   /* type 2: guard rail across the open end of the short walkway */
-    const cols=Math.max(1,Math.round((wx1-wx0)/3)), brk=!!wkDims(L).par; for(let j=0;j<=cols;j++){ const x=Math.min(wx1-.05,Math.max(wx0+.05,wx0+(wx1-wx0)*j/cols));
-      if(brk){ const dz=PD-uy-.06, dy=.85, ln=Math.hypot(dz,dy), br=add(new THREE.BoxGeometry(.06,ln,.06),M.steel,x,f2-0.12-dy/2,uy+dz/2); br.rotation.x=Math.atan2(dz,dy); boxAt(x-.04,x+.04,f2-1.05,f2-0.12,uy,uy+.04,M.steel); }   // types 3 / 4: wall brackets
-      else boxAt(x-.05,x+.05,0,f2-0.12,PD-.1,PD,M.steel); }
-    const wp3=wkPar(L,wx0*1000,wx1*1000);
-    if(wp3){ const top=wp3.top/1000, bot=wp3.bot/1000, run3=wp3.run/1000, sw=wp3.sw/1000, d=bot>top?1:-1, n=Math.ceil(f2/0.18), z0=uy+.02, z1=uy+sw;   // type 3: stairs along the front wall
-      for(let i=0;i<n;i++){ const y=(i+1)/n*f2, xa=bot-d*run3*(i/n), xb=bot-d*run3*((i+1)/n)-d*.03; boxAt(Math.min(xa,xb),Math.max(xa,xb),y-.04,y,z0+.04,z1-.04,M.deck); }
-      const ang=Math.atan2(f2,run3), len=Math.hypot(f2,run3);
-      [z0+.03,z1-.03].forEach(z=>{ const sg=add(new THREE.BoxGeometry(len,.2,.06),M.steel,(top+bot)/2,f2/2-.05,z); sg.rotation.z=-d*ang; });
-      const hr=add(new THREE.BoxGeometry(len,.04,.04),M.steel,(top+bot)/2,f2/2+0.95,z1-.03); hr.rotation.z=-d*ang;
-      [0,.5,1].forEach(t=>{ const x=top+d*run3*t, y=f2*(1-t); boxAt(x-.025,x+.025,y,y+1.0,z1-.05,z1-.01,M.steel); });
-      boxAt(top-.05,top+.05,0,f2-0.12,z1-.1,z1,M.steel); }
-    else {
-    // stairs: ground at the back (z = 0) up to walkway level at the front, along the end wall
-    const n=Math.ceil(f2/0.18), run=PD-0.2;
-    for(let i=0;i<n;i++){ const z0=(i/n)*run, y=(i+1)/n*f2; boxAt(stX0+.04,stX0+STW_-.04,y-.04,y,z0,z0+run/n+.03,M.deck); }
-    const ang=Math.atan2(f2,run), len=Math.hypot(f2,run);
-    [stX0+.03,stX0+STW_-.03].forEach(x=>{ const s=add(new THREE.BoxGeometry(.06,.2,len),M.steel,x,f2/2-.05,run/2); s.rotation.x=-ang;
-      const r=add(new THREE.BoxGeometry(.04,.04,len),M.steel,x,f2/2+0.95,run/2); r.rotation.x=-ang; });
-    boxAt(stX0,stX0+STW_,f2-0.12,f2,run,PD,M.deck);
-    boxAt(stX0+(L.stair==='L'?0:STW_-.06),stX0+(L.stair==='L'?.06:STW_),0,f2-0.12,PD-.1,PD,M.steel); }
+    /* walkway + stairs drawn like the company renders (user 2026-12-11): steel in the frame colour, checker-plate deck, fascia channel,
+       railing with balusters, posts or wall brackets; stringers, open treads and hand rails on the stairs */
+    const Ms=M.frame, V=(x,y,z)=>new THREE.Vector3(x,y,z), UPV=V(0,1,0);
+    const bar=(p,q,t,mt=Ms,t2)=>{ const d=q.clone().sub(p), l=d.length(); if(l<.001) return; const o=add(new THREE.BoxGeometry(t,l,t2||t),mt,(p.x+q.x)/2,(p.y+q.y)/2,(p.z+q.z)/2); o.quaternion.setFromUnitVectors(UPV,d.normalize()); return o; };
+    const HR=1.1, rail=(ax,az,bx,bz,y0)=>{ const l=Math.hypot(bx-ax,bz-az); bar(V(ax,y0+HR,az),V(bx,y0+HR,bz),.05); bar(V(ax,y0+.55,az),V(bx,y0+.55,bz),.03); bar(V(ax,y0+.06,az),V(bx,y0+.06,bz),.03);
+      const n=Math.max(1,Math.round(l/.45)); for(let j=0;j<=n;j++){ const t=j/n, x=ax+(bx-ax)*t, z=az+(bz-az)*t; bar(V(x,y0,z),V(x,y0+HR,z),(j===0||j===n||j%3===0)?.05:.03); } };
+    const T=wkDims(L), par=!!T.par, wp3=wkPar(L,wx0*1000,wx1*1000);
+    // deck: checker plate on a channel frame
+    boxAt(wx0,wx1,f2-0.05,f2,uy,PD,M.deck); boxAt(wx0,wx1,f2-0.2,f2,PD-.06,PD,Ms); boxAt(wx0,wx1,f2-0.2,f2-.05,uy,uy+.06,Ms);
+    for(let x=wx0;x<=wx1+.001;x+=Math.max(.6,(wx1-wx0)/Math.max(1,Math.round((wx1-wx0)/1.2)))) boxAt(Math.min(wx1-.04,x),Math.min(wx1,x+.04),f2-0.18,f2-.05,uy,PD,Ms);
+    rail(wx0,PD-.03,wx1,PD-.03,f2);
+    // closed ends: across the walkway (the stair end stays open)
+    const stairAt=par?(wp3.top===wx1?'R':'L'):(L.stair==='L'?'L':'R');
+    if(stairAt!=='L') rail(wx0+.03,uy+.03,wx0+.03,PD-.03,f2);
+    if(stairAt!=='R') rail(wx1-.03,uy+.03,wx1-.03,PD-.03,f2);
+    // supports: posts to the ground (types 1 / 2) or wall brackets (types 3 / 4)
+    const cols=Math.max(1,Math.round((wx1-wx0)/3));
+    for(let j=0;j<=cols;j++){ const x=Math.min(wx1-.05,Math.max(wx0+.05,wx0+(wx1-wx0)*j/cols));
+      if(par){ bar(V(x,f2-1.0,uy+.03),V(x,f2-.2,PD-.05),.07); boxAt(x-.05,x+.05,f2-1.08,f2-.15,uy,uy+.03,Ms); }
+      else { boxAt(x-.05,x+.05,0,f2-0.2,PD-.1,PD,Ms); boxAt(x-.12,x+.12,0,.02,PD-.17,PD+.07,Ms); } }
+    const tread=(x0,x1,y,z0,z1)=>{ boxAt(x0,x1,y-.035,y,z0,z1,M.deck); };
+    if(wp3){ const top=wp3.top/1000, bot=wp3.bot/1000, run=wp3.run/1000, sw=wp3.sw/1000, d=bot>top?1:-1, n=Math.ceil(f2/0.18), z0=uy+.03, z1=uy+sw;   // stairs along the front wall
+      const Pt=(t,y,z)=>V(top+d*run*t,y,z);   // t: 0 at the top, 1 at the ground
+      [z0+.03,z1-.03].forEach(z=>bar(Pt(1,0,z),Pt(0,f2-.05,z),.2,Ms,.05));   // stringers
+      for(let i=1;i<=n;i++){ const y=f2*(1-i/n), xa=top+d*run*(i/n), xb=xa-d*run/n*1.05; if(y>.05) tread(Math.min(xa,xb),Math.max(xa,xb),y,z0+.06,z1-.06); }
+      bar(Pt(1,HR-.1,z1-.03),Pt(0,f2+HR,z1-.03),.05);   // hand rail on the open side
+      bar(Pt(1,.5,z1-.03),Pt(0,f2+.55,z1-.03),.03);
+      [1,.66,.33,0].forEach(t=>{ const y=f2*(1-t); bar(Pt(t,y,z1-.03),Pt(t,y+HR-(t===1?.1:0),z1-.03),.05); });
+      bar(V(top,0,z1-.05),V(top,f2-.2,z1-.05),.08); boxAt(top-.12,top+.12,0,.02,z1-.17,z1+.07,Ms); }
+    else {   // stairs at the end, along the end wall: ground at the back up to the walkway at the front
+      const n=Math.ceil(f2/0.18), run=PD-0.9, x0=stX0, x1=stX0+STW_;
+      [x0+.03,x1-.03].forEach(x=>{ bar(V(x,0,0),V(x,f2-.05,run),.05,Ms,.2); bar(V(x,HR-.1,0),V(x,f2+HR,run),.05); bar(V(x,.5,0),V(x,f2+.55,run),.03); [0,.5,1].forEach(t=>{ const y=f2*t, z=run*t; bar(V(x,y,z),V(x,y+HR-(t===0?.1:0),z),.05); }); });
+      for(let i=1;i<n;i++){ const y=f2*i/n, z=run*i/n; tread(x0+.06,x1-.06,y,z-run/n*.05,z+run/n*.95); }
+      boxAt(x0,x1,f2-0.05,f2,run,PD,M.deck); boxAt(x0,x1,f2-0.2,f2-.05,PD-.06,PD,Ms);   // landing
+      const xo=L.stair==='L'?x0+.03:x1-.03; rail(xo,run,xo,PD-.03,f2); rail(x0+.03,PD-.03,x1-.03,PD-.03,f2);
+      [[xo,PD-.05]].forEach(([x,z])=>{ boxAt(x-.05,x+.05,0,f2-.2,z-.05,z+.05,Ms); }); }
   }
   // units side by side: a threaded rod through the facing end plates of their lugs, with a nut on each side
   LUGS.forEach((a,i)=>LUGS.slice(i+1).forEach(b=>{ if(Math.abs(a.x-b.x)<0.12&&Math.abs(a.z-b.z)<0.05&&Math.abs(a.y-b.y)<0.05&&a.x!==b.x){ const x0=Math.min(a.x,b.x)-0.09, x1=Math.max(a.x,b.x)+0.09;
