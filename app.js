@@ -2027,14 +2027,14 @@ function opCodeTxt(parts,code,w,X,Y,px,py,inside,e){ if(!code) return; const o0=
   drwTag(parts,x,y-0.55,code,/^C?W/.test(code)?'hex':'circle','#b3261e'); }
 /* the panel under the plan for the selected door or window: type, and for a made-to-order one its size and how the quote charges it */
 function opEditPaint(){
-  const box=$('opEdit'); if(!box) return; const e=EQ.find(x=>x.id===E.sel);
+  const box=$('opEdit'); if(!box) return; const e=EQ.find(x=>x.id===E.sel); box.style.display='';
   if(e&&e.t==='bath'){ bathEditPaint(box,e); return; }
   if(e&&e.t==='wall'){ wallEditPaint(box,e); return; }
   if(e&&e.t==='wcu'){ wcuEditPaint(box,e); return; }
   if(e&&e.t==='ac'){ const u=U(), cur=acBtu(e), std=e.std&&AC_STD.has($('model').value);   // A/C: its size, like a door's type (sales, 2026-12-04)
     box.innerHTML=`<div class="ttl">${esc(u.acEdT)}<small>${esc(u.acEdSub)}</small></div><label>${esc(u.acEdSz)}<select id="acSz">${AC_SZ.map(b=>`<option value="${b}"${b===cur?' selected':''}>${btuTx(b)}</option>`).join('')}</select></label>${std?`<p class="eqmsg" style="color:var(--muted)">${esc(u.acEdStd)}</p>`:''}`;
     box.hidden=false; $('acSz').onchange=()=>{ eqPush(); e.btu=$('acSz').value; eqChanged(); }; return; }
-  if(!e||!OPD[e.t]){ const u0=U(); box.innerHTML=`<div class="ttl">${esc(u0.opT0)}</div><p class="eqmsg" style="color:var(--muted)">${esc(u0.opNone)}</p>`; box.hidden=false; return; }
+  if(!e||!OPD[e.t]){ box.innerHTML=''; box.style.display='none'; return; }   /* nothing selected: no empty panel (user 2026-12-11) */
   const u=U(), N=OP_NAME[UL]||OP_NAME.th, sp=opSpec(e), d=e.t==='door', tys=Object.keys(OP_TY).filter(k=>OP_TY[k].t===e.t);
   const opt=(v,l,cur)=>`<option value="${v}"${v===cur?' selected':''}>${esc(l)}</option>`;
   const tyLab=k=>OP_TY[k].custom?N[k]:`${k}  ${N[k]}  ${opSz(OP_TY[k])}${OP_TMP.has(k)?U().tmpMark:''}`;
@@ -2414,7 +2414,7 @@ function eqEditorHTML(L){
       <button class="btn" id="skAdj" aria-pressed="${!!E.skAdj}">${esc(u.skAdjBtn)}</button>
       <label>${esc(u.skRot)}<input type="number" id="skRot" step="0.5" min="-360" max="360" value="${SKP.rot}"></label>
       <button class="btn" id="skR90">↻ 90°</button><button class="btn" id="skFit">${esc(u.skFitBtn)}</button><button class="btn" id="skDel">${esc(u.skDel)}</button></div>`
-    :`<div class="skbar off"><span class="hint">${esc(u.skNone)}</span><button class="btn" id="skAdd">${esc(u.skAddBtn)}</button></div>`;
+    :'';   /* no empty sketch bar (user 2026-12-11) */
   const minPx=Math.round(vbW/1000*(L.free?16:34));
   // zoom 100% = the whole plan fits the screen (both width and height); many units still keep a readable minimum width and scroll sideways
   const zBase=`max(${minPx}px, min(100%, ${((L.cab?78:62)*vbW/vbH).toFixed(2)}vh))`;   // a small cabin may use more of the screen height
@@ -2449,7 +2449,6 @@ function eqEditorHTML(L){
     if((w==='R'&&e.k<n-1&&jt(e.f,e.k)==='open')||(w==='L'&&e.k>0&&jt(e.f,e.k-1)==='open')) onJ.add(noOff()+(e.f===1?e.k+1:L.n1+e.k+1)); });
   const selE=EQ.find(x=>x.id===E.sel);
   return `    ${L.free?`<div class="seg flseg" role="group" style="max-width:420px;margin:0 0 8px"><button id="fuFl1" aria-pressed="${(E.fl||1)===1}">${esc(T[UL]?T[UL].p1:T.en.p1)}</button><button id="fuFl2" aria-pressed="${E.fl===2}">${esc((T[UL]?T[UL].p2:T.en.p2)+' ▲')}</button></div>`:''}<div class="actions eqacts">${L.free?`<button class="btn" id="fuOrdRow">${esc(u.fuOrdRow)}</button><button class="btn" id="fuOrdCol">${esc(u.fuOrdCol)}</button>`:''}<button class="btn" id="eqDel"${E.sel==null&&E.selU==null?' disabled':''}>${esc(u.eqDel)}</button><button class="btn" id="eqFlip"${selE&&(selE.t==='bath'||selE.t==='wcu'||selE.t==='wall'&&selE.dty||selE.t==='door'&&opSpec(selE).k==='swing')?'':' disabled'}>${esc(u.eqFlip)}</button><button class="btn" id="eqRot" title="${esc(u.eqRotTip)}"${selE&&selE.t==='light'?'':' disabled'}>${esc(u.eqRot)}</button><button class="btn" id="eqUndo"${H.past.length?'':' disabled'}>${esc(u.eqUndo)}</button><button class="btn" id="eqRedo"${H.future.length?'':' disabled'}>${esc(u.eqRedo)}</button><button class="btn" id="eqBasic">${esc(u.eqBasic)}</button><button class="btn" id="eqClear">${esc(u.eqClear)}</button>${L.free?`<button class="btn" id="fuRotAll">${esc(u.fuRotAll)}</button>`:''}<label class="nlsel">${esc(u.nLight)} <select id="nLightSel">${[1,2,3,4,5,6].map(n=>`<option value="${n}"${n===nLights()?' selected':''}>${n}</option>`).join('')}</select></label></div>
-    ${L.free?'':`<div class="eqacn"><b>${esc(u.eqAcN)}</b>${AC_SZ.map(b=>`<label>${btuTx(b)} <input type="number" id="eqAc${b}" min="0" max="60" inputmode="numeric" value="${AI?AI.by[b]:+$('ac'+b).value||0}"></label>`).join('')}<span class="hint">${esc(u.eqAcHint)}</span></div>`}
     <div class="eqcopy" id="opEdit"></div>
     <p class="fumsg" id="fuMsg" role="status">${esc(E.fmsg||'')}</p>
     ${skBar}
