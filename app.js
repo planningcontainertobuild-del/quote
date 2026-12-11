@@ -1944,7 +1944,7 @@ function elvFace(c,f){
   if(f.inLab){ const xi=a0+w-PO-60, col='#c62828', zA=FL, zB=top-TB;   // the inside clear height, in red
     Ln(xi,zA,xi,zB,.25,col); [[zA,1],[zB,-1]].forEach(([z,d])=>P.push(`<path d="M${q(X(xi)-.8)} ${q(Z(z)-d*1.6)} L${q(X(xi))} ${q(Z(z))} L${q(X(xi)+.8)} ${q(Z(z)-d*1.6)}" fill="${col}" stroke="none"/>`));
     const ty=Z((zA+zB)/2); P.push(`<text x="${q(X(xi)-1)}" y="${q(ty)}" font-size="2" fill="${col}" text-anchor="middle" font-family="Sarabun,Tahoma,sans-serif" transform="rotate(-90 ${q(X(xi)-1)} ${q(ty)})">${f.inLab} ${fmt(zB-zA)}</text>`); }
-  const hatch=(x0,x1,zA,zB)=>{ const gw=x1-x0, gh=zB-zA; [.34,.6].forEach(fx=>Ln(x0+gw*fx,zB-gh*.12,x0+gw*(fx-.24),zB-gh*.5,.12,'#666')); };
+  const hatch=(x0,x1,zA,zB)=>{ const gw=x1-x0, gh=zB-zA; [[.25,.32,.51,.68],[.30,.22,.70,.78],[.49,.32,.75,.68]].forEach(([a,b,c2,d])=>Ln(x0+gw*a,zA+gh*b,x0+gw*c2,zA+gh*d,.12,'#555')); };   // three strokes centred in the glass, as the door (user 2026-12-11)
   const arrow=(x1,x2,z)=>{ const d=x2>x1?1:-1, ah=55; Ln(x1,z,x2,z,.22,'#1d4ed8'); P.push(`<path d="M${q(X(x2-d*ah*2))} ${q(Z(z)-ah/s)} L${q(X(x2))} ${q(Z(z))} L${q(X(x2-d*ah*2))} ${q(Z(z)+ah/s)}" fill="none" stroke="#1d4ed8" stroke-width=".22"/>`); };
   const slide=(xc,ww,zm)=>{ arrow(xc-ww*.24,xc+ww*.2,zm+80); arrow(xc+ww*.24,xc-ww*.2,zm-80); };
   (f.items||[]).forEach(({e,c:xc,hs})=>{
@@ -1963,7 +1963,7 @@ function elvFace(c,f){
         R(iL,iT,iw,iT-iB,.15);
         if(D.glass!==false){ const zr=z0+D.h*.47, rt=zr+D.h*.012, rb=zr-D.h*.012, gh=iT-rt;
           Ln(iL,rt,iR,rt,.15); Ln(iL,rb,iR,rb,.15);
-          [[.20,.40,.40,.66],[.30,.36,.64,.82],[.44,.44,.68,.76]].forEach(([a,b,c2,d])=>Ln(iL+iw*a,rt+gh*b,iL+iw*c2,rt+gh*d,.12,'#444'));   // three reflection strokes
+          [[.25,.32,.51,.68],[.30,.22,.70,.78],[.49,.32,.75,.68]].forEach(([a,b,c2,d])=>Ln(iL+iw*a,rt+gh*b,iL+iw*c2,rt+gh*d,.12,'#444'));   // three reflection strokes
           Ln(iR,rb,iL,iB,.12);
           const hx=kL?xL:xR, sg=kL?1:-1, hw=Math.max(60,D.w*.09), hh=D.h*.02; R(kL?hx-hw*.4:hx-hw*.6,zr+hh/2,hw,hh,.12,'#fff');   // handle plate across the frame, knob on it
           const ex=X(hx+sg*hw*.25), ez=Z(zr), rr=Math.abs(X(hx+D.w*.045)-X(hx)); P.push(`<circle cx="${q(ex)}" cy="${q(ez)}" r="${q(rr)}" fill="#fff" stroke="#111" stroke-width=".15"/>`); }
