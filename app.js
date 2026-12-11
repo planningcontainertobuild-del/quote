@@ -1603,7 +1603,7 @@ Object.assign(PL_EN,{sWH0:'Unit WH, 1 (no electrical)', sWL0:'Unit WL, 1 (no ele
 PL_TH.rBH=PL_TH.sBH='ตู้ BH 3.70×2.30 1 ตู้'; PL_EN.rBH=PL_EN.sBH='Unit BH 3.70×2.30, 1';
 PL_TH.rKO=PL_TH.sKO='ตู้ KO 3×3 (2.84×3.07) 1 ตู้'; PL_EN.rKO=PL_EN.sKO='Unit KO 3×3 (2.84×3.07), 1';
 ['r','s'].forEach(pre=>['WT-A','WT-B','WT','KT-S','KT-W','TW2'].forEach(m=>{ const k=pre+m; if(PL_TH[k]) PL_TH[k+'_T']=PL_TH[k]+' + ถังเก็บของเสีย'; if(PL_EN[k]) PL_EN[k+'_T']=PL_EN[k]+' + waste tank'; }));
-let UL = load('ecosQuoteUiLang','th'); if(!UI[UL]||UL==='ja') UL='th';   // no Japanese screen language any more (user 2026-12-02)
+let UL = load('ecosQuoteUiLang','th'); if(!UI[UL]) UL='th';   // Japanese screen language back (user 2026-12-11)
 const U = () => UI[UL];
 
 function applyUi(){
@@ -1612,7 +1612,7 @@ function applyUi(){
   document.querySelectorAll('[data-t]').forEach(el=>{ const v=U()[el.dataset.t]; if(typeof v==='string') el.textContent=v; });
   $('dropTxt').textContent = $('sketchImg').hidden ? U().drop : U().dropChange;
   if(!aiTouched) $('aiNote').textContent = sampleReady===false ? U().aiNA : U().aiNote;
-  [['uiTh','th'],['uiEn','en']].forEach(([id,l])=>$(id).setAttribute('aria-pressed',UL===l));
+  [['uiTh','th'],['uiEn','en'],['uiJa','ja']].forEach(([id,l])=>$(id).setAttribute('aria-pressed',UL===l));
   $('libQ').placeholder=U().libQ;
   [['frameC','cF'],['wallC','cW']].forEach(([id,k])=>[...$(id).options].forEach(o=>o.textContent=U()[k][o.value])); $('hUndo').title=U().hUndoTip; $('hRedo').title=U().hRedoTip;
   buildPriceFields();
@@ -1676,7 +1676,7 @@ function render(){
   if(document.activeElement!==$('startNo')) $('startNo').value=FREE.start;
   $('tabEq').textContent=fm?u.tabEqFree:u.tabEq;
   { const sp=t=>{ const e=$(t==='rent'?'uRentP':'uSaleP'), v=e.value; e.value=''; const u=calc(L,t,dLang()).rows.find(r=>r.k==='unit'); e.value=v; return u?fmt(u.p):''; }; $('uRentP').placeholder=sp('rent'); $('uSaleP').placeholder=sp('sale'); }
-  { const n=['aPart','aDW','aDoor','aEl','aWin','aBath'].filter(k=>+($('q_'+k).value||0)>0).length, tx=n?`(${n} ${UL==='en'?'items':'รายการ'})`:'';
+  { const n=['aPart','aDW','aDoor','aEl','aWin','aBath'].filter(k=>+($('q_'+k).value||0)>0).length, tx=n?`(${n} ${UL==='en'?'items':UL==='ja'?'件':'รายการ'})`:'';
     ['addCnt','mAddCnt'].forEach(id=>{ const el=$(id); if(el) el.textContent=tx; }); }
   { $('acBtuW').hidden=true; const ma=$('m_acBtu'); if(ma){ ma.value=$('acBtu').value; $('mAcBtuW').hidden=true; } }   // the size is set per A/C now
   { const o=$('phEl').options, u=U(), pk=PKG[L.model]||{}, lab={'':u.phElA,el:u.phEl0,'0':u.phEl1};
@@ -1793,6 +1793,7 @@ $('model').addEventListener('change',()=>{ H.src='model'; const m=$('model').val
 $('lang').addEventListener('change',()=>{ save('ecosQuoteDocLang',$('lang').value); showRemark(); render(); });
 $('uiTh').onclick=()=>{ UL='th'; save('ecosQuoteUiLang',UL); applyUi(); render(); };
 $('uiEn').onclick=()=>{ UL='en'; save('ecosQuoteUiLang',UL); applyUi(); render(); };
+$('uiJa').onclick=()=>{ UL='ja'; save('ecosQuoteUiLang',UL); applyUi(); render(); };
 $('dirLong').onclick=()=>{S.dir='long';setSeg('dirLong','dirShort',true);unconfirm();render();};
 $('dirShort').onclick=()=>{S.dir='short';setSeg('dirLong','dirShort',false);unconfirm();render();};
 $('frameC').onchange=()=>{ S.frame=$('frameC').value; unconfirm(); render(); };
@@ -3877,7 +3878,7 @@ function render3D(L){
   stop3D();
   box.innerHTML=`<div id="v3" style="position:relative;width:100%;aspect-ratio:16/10;max-height:72vh;border-radius:6px;overflow:hidden;background:#dfe9f0;touch-action:none"></div>
     <div class="bar" style="margin-top:8px"><div class="actions"><button class="btn" id="v3rot" aria-pressed="${autoRot}">${u.v3rot}: ${autoRot?'ON':'OFF'}</button><button class="btn" id="v3png">${u.v3png}</button></div><span class="hint">${u.v3hint}</span></div>`;
-  if((!window.THREE||!THREE.OrbitControls)&&window.LIBQ){ $('v3').innerHTML=`<p class="hint" style="padding:20px">${UL==='en'?'Loading the 3D view…':'กำลังโหลดภาพ 3D…'}</p>`; LIBQ.all().then(()=>{ if(S.tab==='3d'&&window.THREE&&THREE.OrbitControls){ R3Q.sig=''; render3D(layout()); } }); return; }
+  if((!window.THREE||!THREE.OrbitControls)&&window.LIBQ){ $('v3').innerHTML=`<p class="hint" style="padding:20px">${UL==='en'?'Loading the 3D view…':UL==='ja'?'3D を読み込み中…':'กำลังโหลดภาพ 3D…'}</p>`; LIBQ.all().then(()=>{ if(S.tab==='3d'&&window.THREE&&THREE.OrbitControls){ R3Q.sig=''; render3D(layout()); } }); return; }
   if(!window.THREE||!THREE.OrbitControls){ $('v3').innerHTML=`<p class="hint" style="padding:20px">${u.v3na}</p>`; return; }
   const el=$('v3'); let renderer;
   try{ renderer=newRenderer(); }catch(e){ el.innerHTML=`<p class="hint" style="padding:20px">${u.v3na}</p>`; return; }
@@ -4580,7 +4581,7 @@ function mSetPaint(res){
   $('mSetB').innerHTML=`<div class="mcard"><h3>${esc(m.me)}</h3>${rep}<label class="mf"><span>${esc(m.prefix)}</span><input id="mPrefix" maxlength="6" autocapitalize="characters" value="${esc(MPROF.prefix||'')}"></label><p class="mhint" id="mPrefixH">${esc(m.prefixHint(qnoFor(nextSeq())))}</p></div>
     <div class="mcard"><h3>${esc(U().qhTitle)}</h3><p class="mhint">${esc(U().qhMobHint)}</p><button class="mbtn pri" id="mHist">${esc(U().qhBtn)}</button></div>
     <div class="mcard"><h3>${esc(m.price)}</h3><p class="mhint">${esc(PSYNC.at?m.priceAt(dstr(new Date(PSYNC.at),UL)):m.priceNone)}</p>${pr?`<p class="mmsg">${esc(pr)}</p>`:''}<button class="mbtn" id="mPriceUpd">${esc(m.priceUpd)}</button></div>
-    <div class="mcard"><div class="mf"><span>${esc(m.ui)}</span><div class="mseg" id="mUi"><button data-v="th" aria-pressed="${UL==='th'}">ไทย</button><button data-v="en" aria-pressed="${UL==='en'}">English</button></div></div>
+    <div class="mcard"><div class="mf"><span>${esc(m.ui)}</span><div class="mseg" id="mUi"><button data-v="th" aria-pressed="${UL==='th'}">ไทย</button><button data-v="ja" aria-pressed="${UL==='ja'}">日本語</button><button data-v="en" aria-pressed="${UL==='en'}">English</button></div></div>
       ${MOB.inst?`<button class="mbtn pri" id="mInst">${esc(m.install)}</button>`:''}<button class="mbtn" id="mDesk">${esc(m.desk)}</button></div>`;
 }
 // events
@@ -4620,7 +4621,11 @@ $('toMob').onclick=()=>mSetOn(true,true);
 window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); MOB.inst=e; });
 window.addEventListener('resize',()=>{ if(MOB.on&&MOB.step===4) mPreview(); });
 { const _r=render; render=function(){ _r(); if(MOB.on) mSync(); }; }
-{ const _a=applyUi; applyUi=function(){ _a(); $('toMob').textContent='📱 '+MU_().toMob; if(MOB.on) mBuild(); }; }
+{ const _a=applyUi; applyUi=function(){ _a(); $('toMob').textContent='📱 '+MU_().toMob; if(MOB.on) mBuild();
+  /* placeholders + Drive box in the screen language (Japanese back, user 2026-12-11) */
+  const PH={asmSz:['เช่น 6x6, 6x9','例：6x6, 6x9','e.g. 6x6, 6x9'],cust:['เช่น บริษัท เอบีซี คอนสตรัคชั่น จำกัด','例：ABC建設株式会社','e.g. ABC Construction Co., Ltd.'],project:['เช่น ที่พักคนงาน ระยอง','例：ラヨーン作業員宿舎','e.g. Workers’ camp, Rayong'],site:['เช่น อ.ปลวกแดง จ.ระยอง','例：ラヨーン県プルアクデーン郡','e.g. Pluak Daeng, Rayong'],sm:['เช่น ชื่อเล่น / ชื่อเซลล์','例：営業担当の名前','e.g. sales rep’s name']}, li=UL==='ja'?1:UL==='en'?2:0;
+  Object.entries(PH).forEach(([id,v])=>{ const e=$(id); if(e) e.placeholder=v[li]; }); if($('appVer')) $('appVer').title=['เวอร์ชันโปรแกรม','プログラムのバージョン','App version'][li];
+  try{ gdPaint(); }catch(_){} }; }
 $('toMob').textContent='📱 '+MU_().toMob;
 if(mWant()){ const d=load('ecosMobDraft',null);
   if(d){ MDRAFT_IDS.forEach(id=>{ if(d[id]!=null) $(id).value=d[id]; }); if(d.model&&[...$('model').options].some(o=>o.value===d.model)){ $('model').value=d.model; $('h').value=BM[d.model]?BM[d.model].h:GM[d.model]?2200:d.model==='P-House'?2550:d.model==='WL-House'?2600:TM[d.model]&&TM[d.model].sq?1850:d.model==='TW2'?2400:TM[d.model]?2390:2690; }
