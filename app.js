@@ -3830,7 +3830,7 @@ function build3D(L){
       for(let i=1;i<n;i++){ const y=f2*i/n, z=run*i/n; tread(x0+.06,x1-.06,y,z-run/n*.05,z+run/n*.95); }
       boxAt(x0,x1,f2-0.05,f2,run,PD,M.deck); boxAt(x0,x1,f2-0.2,f2-.05,PD-.06,PD,Ms);   // landing
       const xo=L.stair==='L'?x0+.03:x1-.03; rail(xo,run,xo,PD-.03,f2); rail(x0+.03,PD-.03,x1-.03,PD-.03,f2);
-      [[xo,PD-.05]].forEach(([x,z])=>{ boxAt(x-.05,x+.05,0,f2-.2,z-.05,z+.05,Ms); boxAt(x-.12,x+.12,0,.02,z-.12,z+.12,Ms); }); }
+      if(L.wk!==2) [[xo,PD-.05]].forEach(([x,z])=>{   /* type 2: no post at the outer corner (site photos) */ boxAt(x-.05,x+.05,0,f2-.2,z-.05,z+.05,Ms); boxAt(x-.12,x+.12,0,.02,z-.12,z+.12,Ms); }); }
   }
   // units side by side: a threaded rod through the facing end plates of their lugs, with a nut on each side
   LUGS.forEach((a,i)=>LUGS.slice(i+1).forEach(b=>{ if(Math.abs(a.x-b.x)<0.12&&Math.abs(a.z-b.z)<0.05&&Math.abs(a.y-b.y)<0.05&&a.x!==b.x){ const x0=Math.min(a.x,b.x)-0.09, x1=Math.max(a.x,b.x)+0.09;
