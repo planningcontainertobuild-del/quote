@@ -1959,7 +1959,7 @@ function elvFace(c,f){
       return; }
     if(OPD[e.t]){ const D=opSpec(e), xL=xc-D.w/2, xR=xc+D.w/2, z0=FL+D.sill, z1=z0+D.h;   // from the floor, which is on top of the bottom rail
       R(xL,z1,D.w,D.h,e.t==='door'?.25:.22,'#fff');
-      if(e.t==='door'&&D.k==='swing'){ const fr=Math.max(45,D.w*.055), iL=xL+fr, iR=xR-fr, iT=z1-fr, iB=z0+fr*.4, iw=iR-iL, kL=hs>0;   // swing door exactly as the company D1 (user 2026-12-11): double frame, double mid rail with the handle, 3 glass strokes, diagonal on the lower panel
+      if(e.t==='door'&&D.k==='swing'){ const fr=Math.max(45,D.w*.055), iL=xL+fr, iR=xR-fr, iT=z1-fr, iB=z0+fr*.4, iw=iR-iL, kL=hs>0, kx=xc-hs*(D.w/2-95);   // swing door exactly as the company D1 (user 2026-12-11): double frame, double mid rail with the handle, 3 glass strokes, diagonal on the lower panel
         R(iL,iT,iw,iT-iB,.15);
         if(D.glass!==false){ const zr=z0+D.h*.47, rt=zr+D.h*.012, rb=zr-D.h*.012, gh=iT-rt;
           Ln(iL,rt,iR,rt,.15); Ln(iL,rb,iR,rb,.15);
