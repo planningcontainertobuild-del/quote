@@ -317,7 +317,7 @@ function drawingSVG(L, lang, img, opt){
       const along=(set,list,base)=>list.forEach(e=>{ const sp=opSpan(e,L), b0=base(e); set.add(Math.round(b0+sp.a)); set.add(Math.round(b0+sp.b)); });
       const chainX=(w,extra)=>{ const ops=opsOn(w); if(!ops.length&&!extra.length) return null; const pts=new Set(); for(let k=0;k<=count;k++) pts.add(ux0(k)); along(pts,ops,e=>ux0(e.k)); extra.forEach(x=>pts.add(x)); return [...pts].sort((a,b)=>a-b); };
       let yr=yb;
-      { const xs=v.pe?null:chainX('F',[...onFl.filter(e=>e.t==='wall'&&partGeo(e,L).vert).map(e=>ux0(e.k)+partGeo(e,L).c), ...onFl.filter(e=>e.t==='wcu').flatMap(e=>wcuMarks(e,L).x.map(x=>ux0(e.k)+x))]); if(xs){ chainH(xs,yr); yr+=6; } }
+      { const xs=v.pe?null:chainX('F',[...onFl.filter(e=>e.t==='wall'&&partGeo(e,L).vert).map(e=>ux0(e.k)+partGeo(e,L).c), ...onFl.filter(e=>e.t==='wcu').flatMap(e=>wcuMarks(e,L).x.map(x=>ux0(e.k)+x))]); if(xs&&false){ chainH(xs,yr); yr+=6; } }   /* front position chain removed: too detailed, sizes can flex (user 2026-12-11) */
       { const xs=v.pe?null:chainX('B',[]); if(xs) chainH(xs,Y(0)-4-(onFl.some(e=>labOut(e)&&eqPlace(e,L).w==='B')?Math.max(6,800/s):0)); }
       if(count>1&&count<=12){ for(let k=0;k<count;k++){ const a=rx0+k*L.ux; dimH(X(a),X(a+L.ux),yr,mm(L.ux)); } yr+=6; }
       dimH(X(minX),X(maxX),yr,mm(PW));
