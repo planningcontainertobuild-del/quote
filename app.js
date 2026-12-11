@@ -1975,7 +1975,7 @@ function elvFace(c,f){
         [-1,1].forEach(sg=>Ln(xc+sg*70,z0+D.h*.42,xc+sg*70,z0+D.h*.58,.3)); }
       else if(e.t==='door'){ Ln(xc,z0,xc,z1,.15); [[xL,xc],[xc,xR]].forEach(([a,b])=>{ R(a+70,z1-90,b-a-140,(z1-90)-(z0+90),.15); hatch(a+70,b-70,z0+90,z1-90); }); slide(xc,D.w,z0+D.h*.5); }
       else if(D.k==='fix') hatch(xL+60,xR-60,z0+60,z1-60);
-      else { Ln(xc,z0,xc,z1,.15); const gh=D.h; [[xL,xc],[xc,xR]].forEach(([a,b])=>{ const gw=b-a; [[.34,.36,.58,.68],[.46,.40,.66,.62]].forEach(([p,r,p2,r2])=>Ln(a+gw*p,z0+gh*r,a+gw*p2,z0+gh*r2,.12,'#555')); }); const zm=z0+D.h*.56, aw=Math.min(D.w*.12,260); arrow(xc+aw,xc-aw,zm+D.h*.08); arrow(xc-aw,xc+aw,zm-D.h*.08); }   // sliding window as the user's sample (2026-12-11): single frame and mullion, two strokes in the left pane, blue arrows in the middle, tag inside low
+      else { Ln(xc,z0,xc,z1,.15); const gh=D.h; [[xL,xc],[xc,xR]].forEach(([a,b])=>{ const L=Math.min(b-a,gh)*.36, cx=(a+b)/2, cz=z0+gh*.5, o=L*.2; [[-o,1],[o,.65]].forEach(([dx,k])=>Ln(cx+dx-.3*L*k,cz-.5*L*k,cx+dx+.3*L*k,cz+.5*L*k,.12,'#555')); });   /* two parallel strokes centred in each pane, as on the door */ const zm=z0+D.h*.56, aw=Math.min(D.w*.12,260); arrow(xc+aw,xc-aw,zm+D.h*.08); arrow(xc-aw,xc+aw,zm-D.h*.08); }   // sliding window as the user's sample (2026-12-11): single frame and mullion, two strokes in the left pane, blue arrows in the middle, tag inside low
       drwTag(P,X(xc),Z(e.t==='door'?z0+D.h*.25:z0+D.h*.2),(f.code&&f.code.get(e.id))||D.ty,e.t==='door'?'circle':'hex','#b3261e');
       if(f.dims){ c.dimH(X(xL),X(xR),Z(z1)-2.6,fmt(D.w)); if(e.t==='win') c.dimV(X(xL)-2.6,Z(z1),Z(z0),fmt(D.h)); }
       return; }
