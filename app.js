@@ -3814,7 +3814,8 @@ function build3D(L){
       for(let j=1;j<n;j++) ladder(far+(top-far)*j/n,0,f2-.2); }
     else if(L.wk===2){ const far=L.stair==='L'?wx1-.12:wx0+.12, cor=L.stair==='L'?wx0+.12:wx1-.12, n=Math.max(1,Math.round(Math.abs(cor-far)/2.8));   // offset walkway: ladder posts with struts against the wall (site photos)
       for(let j=0;j<=n;j++) ladder(far+(cor-far)*j/n,j===n?f2-1.35:0,f2-.2); }   /* the corner by the stairs: on the wall only (site photo) */
-    else { const cols=Math.max(1,Math.round((wx1-wx0)/3)); for(let j=0;j<=cols;j++){ const x=Math.min(wx1-.05,Math.max(wx0+.05,wx0+(wx1-wx0)*j/cols)); boxAt(x-.05,x+.05,0,f2-0.2,PD-.1,PD,Ms); boxAt(x-.12,x+.12,0,.02,PD-.17,PD+.07,Ms); } }
+    else { const cols=Math.max(1,Math.round((wx1-wx0)/1.6)), zw=uy+.04;   // type 1: no posts, triangle brackets on the wall (site photos)
+      for(let j=0;j<=cols;j++){ const x=wx0+.1+(wx1-wx0-.2)*j/cols; bar(V(x,f2-1.15,zw),V(x,f2-.2,zw),.08); bar(V(x,f2-.25,zw),V(x,f2-.25,PD-.04),.07); bar(V(x,f2-1.1,zw),V(x,f2-.28,PD-.1),.07); boxAt(x-.06,x+.06,f2-1.2,f2-.15,uy,uy+.02,Ms); } }
     const tread=(x0,x1,y,z0,z1)=>{ boxAt(x0,x1,y-.035,y,z0,z1,M.deck); };
     if(wp3){ const top=wp3.top/1000, bot=wp3.bot/1000, run=wp3.run/1000, sw=wp3.sw/1000, d=bot>top?1:-1, n=Math.ceil(f2/0.18), z0=uy+.03, z1=uy+sw;   // stairs along the front wall
       const Pt=(t,y,z)=>V(top+d*run*t,y,z);   // t: 0 at the top, 1 at the ground
@@ -3830,7 +3831,7 @@ function build3D(L){
       for(let i=1;i<n;i++){ const y=f2*i/n, z=run*i/n; tread(x0+.06,x1-.06,y,z-run/n*.05,z+run/n*.95); }
       boxAt(x0,x1,f2-0.05,f2,run,PD,M.deck); boxAt(x0,x1,f2-0.2,f2-.05,PD-.06,PD,Ms);   // landing
       const xo=L.stair==='L'?x0+.03:x1-.03; rail(xo,run,xo,PD-.03,f2); rail(x0+.03,PD-.03,x1-.03,PD-.03,f2);
-      if(L.wk!==2) [[xo,PD-.05]].forEach(([x,z])=>{   /* type 2: no post at the outer corner (site photos) */ boxAt(x-.05,x+.05,0,f2-.2,z-.05,z+.05,Ms); boxAt(x-.12,x+.12,0,.02,z-.12,z+.12,Ms); }); }
+      if(false) [[xo,PD-.05]].forEach(([x,z])=>{   /* no post under the landing either (site photos) */   /* type 2: no post at the outer corner (site photos) */ boxAt(x-.05,x+.05,0,f2-.2,z-.05,z+.05,Ms); boxAt(x-.12,x+.12,0,.02,z-.12,z+.12,Ms); }); }
   }
   // units side by side: a threaded rod through the facing end plates of their lugs, with a nut on each side
   LUGS.forEach((a,i)=>LUGS.slice(i+1).forEach(b=>{ if(Math.abs(a.x-b.x)<0.12&&Math.abs(a.z-b.z)<0.05&&Math.abs(a.y-b.y)<0.05&&a.x!==b.x){ const x0=Math.min(a.x,b.x)-0.09, x1=Math.max(a.x,b.x)+0.09;
