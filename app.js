@@ -168,7 +168,7 @@ const wkN=t=>[2,3,4].includes(+t)?+t:1;
 const wkDims=L=>({...WK_T[wkN(L.wk)],...((L&&L.wkd)||{})});   // the type's sizes, with the sizes sales typed on the plan (user 2026-12-11)
 function wkSet(L){ const T=wkDims(L); WALK=T.d; STW=T.par?0:T.sw; return wkN(L.wk); }
 const wkDir=L=>L.wkp?(L.wkp>0?1:-1):wkN(L.wk)===4?(L.stair==='L'?-1:1):(L.stair==='L'?1:-1);   // type 4: the stairs at the end the stair button names   // type 3: 1 = the stairs go down to the right of the walkway
-const wkSpan=(L,a,b)=>{ const T=wkDims(L), n=T.len<0?Math.max(1000,b-a-T.par):T.len; if(!n||b-a<=n) return [a,b]; if(L.wkx!=null){ const x=Math.min(b-n,Math.max(a,a+L.wkx)); return [x,x+n]; } return (T.par?wkDir(L)>0:L.stair==='L')?[a,a+n]:[b-n,b]; };
+const wkSpan=(L,a,b)=>{ const T=wkDims(L), n=T.len<0?Math.max(1000,b-a-T.par):wkN(L.wk)===2&&T.len>0?Math.max(500,T.len-T.sw):T.len; /* type 2: the length includes the part over the stairs, beside the unit (site photos) */ if(!n||b-a<=n) return [a,b]; if(L.wkx!=null){ const x=Math.min(b-n,Math.max(a,a+L.wkx)); return [x,x+n]; } return (T.par?wkDir(L)>0:L.stair==='L')?[a,a+n]:[b-n,b]; };
 /* type 3: the stairs run along the front wall from the walkway's end down to the ground: top/bottom x (mm), from the wall out to sw */
 const wkPar=(L,wx0,wx1)=>{ const T=wkDims(L); if(!T.par) return null; return wkDir(L)>0?{top:wx1,bot:wx1+T.par,sw:T.sw,run:T.par}:{top:wx0,bot:wx0-T.par,sw:T.sw,run:T.par}; };
 /* canopy over the 2F walkway (user 2026-12-11): metal sheet or our wall panel, sloping out from the top of the upper units on steel arms */
@@ -3812,6 +3812,8 @@ function build3D(L){
     if(par){ const top=wp3.top/1000, d=wp3.bot>wp3.top?1:-1, far=d>0?wx0+.12:wx1-.12, L0=Math.abs(top-far), n=Math.max(1,Math.round(L0/2.8));
       ladder(far,f2-1.35,f2-.2);   // far end: on the wall only
       for(let j=1;j<n;j++) ladder(far+(top-far)*j/n,0,f2-.2); }
+    else if(L.wk===2){ const far=L.stair==='L'?wx1-.12:wx0+.12, cor=L.stair==='L'?wx0+.12:wx1-.12, n=Math.max(1,Math.round(Math.abs(cor-far)/2.8));   // offset walkway: ladder posts with struts against the wall (site photos)
+      for(let j=0;j<=n;j++) ladder(far+(cor-far)*j/n,0,f2-.2); }
     else { const cols=Math.max(1,Math.round((wx1-wx0)/3)); for(let j=0;j<=cols;j++){ const x=Math.min(wx1-.05,Math.max(wx0+.05,wx0+(wx1-wx0)*j/cols)); boxAt(x-.05,x+.05,0,f2-0.2,PD-.1,PD,Ms); boxAt(x-.12,x+.12,0,.02,PD-.17,PD+.07,Ms); } }
     const tread=(x0,x1,y,z0,z1)=>{ boxAt(x0,x1,y-.035,y,z0,z1,M.deck); };
     if(wp3){ const top=wp3.top/1000, bot=wp3.bot/1000, run=wp3.run/1000, sw=wp3.sw/1000, d=bot>top?1:-1, n=Math.ceil(f2/0.18), z0=uy+.03, z1=uy+sw;   // stairs along the front wall
@@ -3823,12 +3825,12 @@ function build3D(L){
       [1,.66,.33,0].forEach(t=>{ const y=f2*(1-t); bar(Pt(t,y,z1-.03),Pt(t,y+HR-(t===1?.1:0),z1-.03),.05); });
       ladder(top-d*.13,0,f2-.2); }   // ladder post at the stair end (company photos)
     else {   // stairs at the end, along the end wall: ground at the back up to the walkway at the front
-      const n=Math.ceil(f2/0.18), run=PD-0.9, x0=stX0, x1=stX0+STW_;
+      const n=Math.ceil(f2/0.18), run=L.wk===2?uy:PD-0.9, x0=stX0, x1=stX0+STW_;   // type 2: the walkway runs on over the top of the stairs
       [x0+.03,x1-.03].forEach(x=>{ bar(V(x,0,0),V(x,f2-.05,run),.05,Ms,.2); bar(V(x,HR-.1,0),V(x,f2+HR,run),.05); bar(V(x,.5,0),V(x,f2+.55,run),.03); [0,.5,1].forEach(t=>{ const y=f2*t, z=run*t; bar(V(x,y,z),V(x,y+HR-(t===0?.1:0),z),.05); }); });
       for(let i=1;i<n;i++){ const y=f2*i/n, z=run*i/n; tread(x0+.06,x1-.06,y,z-run/n*.05,z+run/n*.95); }
       boxAt(x0,x1,f2-0.05,f2,run,PD,M.deck); boxAt(x0,x1,f2-0.2,f2-.05,PD-.06,PD,Ms);   // landing
       const xo=L.stair==='L'?x0+.03:x1-.03; rail(xo,run,xo,PD-.03,f2); rail(x0+.03,PD-.03,x1-.03,PD-.03,f2);
-      [[xo,PD-.05]].forEach(([x,z])=>{ boxAt(x-.05,x+.05,0,f2-.2,z-.05,z+.05,Ms); }); }
+      [[xo,PD-.05]].forEach(([x,z])=>{ boxAt(x-.05,x+.05,0,f2-.2,z-.05,z+.05,Ms); boxAt(x-.12,x+.12,0,.02,z-.12,z+.12,Ms); }); }
   }
   // units side by side: a threaded rod through the facing end plates of their lugs, with a nut on each side
   LUGS.forEach((a,i)=>LUGS.slice(i+1).forEach(b=>{ if(Math.abs(a.x-b.x)<0.12&&Math.abs(a.z-b.z)<0.05&&Math.abs(a.y-b.y)<0.05&&a.x!==b.x){ const x0=Math.min(a.x,b.x)-0.09, x1=Math.max(a.x,b.x)+0.09;
