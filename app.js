@@ -1959,12 +1959,15 @@ function elvFace(c,f){
       return; }
     if(OPD[e.t]){ const D=opSpec(e), xL=xc-D.w/2, xR=xc+D.w/2, z0=FL+D.sill, z1=z0+D.h;   // from the floor, which is on top of the bottom rail
       R(xL,z1,D.w,D.h,e.t==='door'?.25:.22,'#fff');
-      if(e.t==='door'&&D.k==='swing'){ const fr=55, iL=xL+fr, iR=xR-fr, iT=z1-fr, kx=xc-hs*(D.w/2-95);   // swing door as on the company drawings (user 2026-12-11): frame, mid rail with the handle, glass above, a diagonal on the lower panel
-        R(iL,iT,iR-iL,iT-z0,.15);
-        if(D.glass!==false){ const zr=z0+D.h*.45, rt=zr+30, rb=zr-30;
-          Ln(iL,rt,iR,rt,.15); Ln(iL,rb,iR,rb,.15); hatch(iL+40,iR-40,rt+40,iT-40); Ln(iR,rb,iL,z0+20,.12);
-          const ex=X(kx), ez=Z(zr), rx=Math.abs(X(kx+75)-ex), rz=Math.abs(Z(zr+40)-ez); P.push(`<ellipse cx="${q(ex)}" cy="${q(ez)}" rx="${q(rx)}" ry="${q(rz)}" fill="#fff" stroke="#111" stroke-width=".15"/>`); }
-        else { Ln(iR,iT,iL,z0+20,.12); Cc(kx,z0+D.h*.5,38,.15); }
+      if(e.t==='door'&&D.k==='swing'){ const fr=Math.max(45,D.w*.055), iL=xL+fr, iR=xR-fr, iT=z1-fr, iB=z0+fr*.4, iw=iR-iL, kL=hs>0;   // swing door exactly as the company D1 (user 2026-12-11): double frame, double mid rail with the handle, 3 glass strokes, diagonal on the lower panel
+        R(iL,iT,iw,iT-iB,.15);
+        if(D.glass!==false){ const zr=z0+D.h*.47, rt=zr+D.h*.012, rb=zr-D.h*.012, gh=iT-rt;
+          Ln(iL,rt,iR,rt,.15); Ln(iL,rb,iR,rb,.15);
+          [[.20,.40,.40,.66],[.30,.36,.64,.82],[.44,.44,.68,.76]].forEach(([a,b,c2,d])=>Ln(iL+iw*a,rt+gh*b,iL+iw*c2,rt+gh*d,.12,'#444'));   // three reflection strokes
+          Ln(iR,rb,iL,iB,.12);
+          const hx=kL?xL:xR, sg=kL?1:-1, hw=Math.max(60,D.w*.09), hh=D.h*.02; R(kL?hx-hw*.4:hx-hw*.6,zr+hh/2,hw,hh,.12,'#fff');   // handle plate across the frame, knob on it
+          const ex=X(hx+sg*hw*.25), ez=Z(zr), rr=Math.abs(X(hx+D.w*.045)-X(hx)); P.push(`<circle cx="${q(ex)}" cy="${q(ez)}" r="${q(rr)}" fill="#fff" stroke="#111" stroke-width=".15"/>`); }
+        else { Ln(iR,iT,iL,iB,.12); Cc(kx,z0+D.h*.5,38,.15); }
         if(e.gr){ R(xc-120,z0+480,240,240,.18,'#fff'); for(let j=1;j<6;j++) Ln(xc-95,z0+240+j*40,xc+95,z0+240+j*40,.1); } }   // TW2: the vent grille low on the door        // lower panel, knob away from the hinge
       else if(e.t==='door'&&D.k==='dswing'){ Ln(xc,z0,xc,z1,.15);
         [[xL,xc],[xc,xR]].forEach(([a,b])=>{ R(a+90,z1-140,b-a-180,(z1-140)-(z0+250),.15); hatch(a+90,b-90,z0+250,z1-140); });
