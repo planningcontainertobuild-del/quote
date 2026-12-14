@@ -1584,6 +1584,9 @@ Object.assign(UI.en,{jkmT:'Joint table (typed by sales)', jkmH:'Enter the sets o
   wcuNote:'WCs, basins and piping are in the toilet unit price ("Toilet unit WT-A / B / C" in the price list).', wcuTip:'Click inside the unit near the wall for the stalls',
   gbOn:'Switched to a guard box: standard door, windows, counter and electrical placed again (Undo brings the old ones back)', wtOn:'Switched to a toilet unit: standard door, stalls and electrical placed again (Undo brings the old ones back)', wtOff:'Switched to an office unit: standard door, window and electrical placed again (Undo brings the old ones back)' });
 Object.assign(UI.th,{qtSvc:'บริการอื่นๆ', tabSvc:'ใบเสนอราคา'}); Object.assign(UI.ja,{qtSvc:'その他サービス', tabSvc:'見積書'}); Object.assign(UI.en,{qtSvc:'Other services', tabSvc:'Quotation'});
+Object.assign(UI.th,{navT:'เครื่องมือมุมมอง', navSel:'เลือก', navMove:'ย้าย (ลากของในแบบ)', navPan:'เลื่อนมุมมอง (ลากแบบ)', navZoom:'ซูม (คลิก = ขยาย, Shift+คลิก = ย่อ)', navCopied:'คัดลอกแล้ว: กด Ctrl+V แล้วจะวางตรงเมาส์'});
+Object.assign(UI.ja,{navT:'表示ツール', navSel:'選択', navMove:'移動（図面の物をドラッグ）', navPan:'パン（図面をドラッグ）', navZoom:'ズーム（クリックで拡大、Shift+クリックで縮小）', navCopied:'コピーしました：Ctrl+V でマウスの位置に貼り付け'});
+Object.assign(UI.en,{navT:'View tools', navSel:'Select', navMove:'Move (drag items on the plan)', navPan:'Pan (drag the plan)', navZoom:'Zoom (click = in, Shift+click = out)', navCopied:'Copied: Ctrl+V pastes at the mouse'});
 Object.assign(UI.th,{sidW:'กว้าง', sidFull:'เต็มผนัง', sidWood:'เปลี่ยนเป็นลายไม้', sidBlack:'เปลี่ยนเป็นสีดำ'});
 Object.assign(UI.ja,{sidW:'幅', sidFull:'壁全面', sidWood:'木目に変更', sidBlack:'黒に変更'});
 Object.assign(UI.en,{sidW:'Width', sidFull:'Whole wall', sidWood:'Make wood', sidBlack:'Make black'});
@@ -2222,7 +2225,7 @@ function jHalfEd(P,PJ,key,v,x0,y0,x1,y1){ const len=v?y1-y0:x1-x0, h=jHalfLen(jt
   PJ.push(`<g class="jhd" data-jh="${key}" data-v="${v?1:0}" data-a0="${v?y0:x0}" data-len="${len}" data-x0="${x0}" data-y0="${y0}" data-x1="${x1}" data-y1="${y1}" style="cursor:${v?'ns':'ew'}-resize"><title>${esc(U().eqJHalfTip)}</title><circle cx="${mx}" cy="${my}" r="230" fill="#fff" stroke="#185FA5" stroke-width="40"/><text class="jhl" x="${v?mx+300:mx}" y="${v?my+90:my-300}" font-size="240" font-weight="700" fill="#185FA5" text-anchor="${v?'start':'middle'}">${(h/1000).toFixed(2)} m</text></g>`); }
 function jtToggle(key){ eqPush(); const c=jtK(key), v=c==='dbl'?'sgl':c==='sgl'?'open':c==='open'?'half':'dbl'; if(v===S.joint) delete JN[key]; else JN[key]=v; eqChanged(); }
 let EQ=[], eqSeq=1, EQB=[], EQG={oy1:0,oy2:0,first2:0}, OPN=new Set(), EQU=[];
-const E={fl:1, tool:'sel', sel:null, drag:null, clearArm:0, src:'1:0', dst:'all', what:'all', msg:'', zoom:1, selU:null, udrag:null, urun:null, numPos:0, fmsg:''};
+const E={fl:1, tool:'sel', sel:null, drag:null, clearArm:0, src:'1:0', dst:'all', what:'all', msg:'', zoom:1, nav:null, clip:null, mp:null, selU:null, udrag:null, urun:null, numPos:0, fmsg:''};
 const eqVisible0=L=>S.mode==='free' ? EQ.filter(e=>e.f===1&&!!fuById(e.k)) : EQ.filter(e=>e.f===1 ? e.k<L.n1 : e.f===2 && e.k<L.n2);
 const EL_T=new Set(['ac','cdu','vent','light','bulb','fan','sw','outlet','db','pp','av']);
 const stdElOff=()=>{ const m=$('model')&&$('model').value; return QTYPE.v==='sale'&&!!PKG[m]&&pkgOf({model:m})==='0'; };   // sale without electrical (user 2026-12-02)
@@ -2482,6 +2485,11 @@ function eqItemInner(e,L,p){
 const eqZ=e=>e.t==='sid'?-1:e.t==='light'||e.t==='bulb'?2:e.t==='db'||e.t==='pp'?0:1;   // lights drawn over the breaker, so N stays visible (user 2026-12-09)
 function eqItemSVG(e,L){ const {x0,y0}=eqUnitXY(e.f,e.k,L), p=eqPlace(e,L);
   return `<g class="eqi${E.sel===e.id?' on':''}" data-id="${e.id}" transform="translate(${(x0+p.x).toFixed(0)} ${(y0+p.y).toFixed(0)})">${eqItemInner(e,L,p)}</g>`; }
+/* SketchUp-like view tools over the plan (user 2026-12-14): select, move, pan (drag the view), zoom (click in, Shift/Alt-click out) */
+const NAV_IC={sel:`<svg viewBox="0 0 24 24"><path d="M6 3l12 9.5-5.6 1 3 6-2.4 1.2-3-6.1L6 19z" fill="#1f2937"/></svg>`,
+  move:`<svg viewBox="0 0 24 24" fill="#e02424"><path d="M12 1.5l3.5 4h-2.3v5.3h5.3V8.5l4 3.5-4 3.5v-2.3h-5.3v5.3h2.3l-3.5 4-3.5-4h2.3v-5.3H5.5v2.3l-4-3.5 4-3.5v2.3h5.3V5.5H8.5z"/></svg>`,
+  pan:`<svg viewBox="0 0 24 24"><path d="M8.5 12V5.2a1.4 1.4 0 012.8 0V11V3.8a1.4 1.4 0 012.8 0V11V5a1.4 1.4 0 012.8 0v7.5V8.2a1.3 1.3 0 012.6 0v6.3c0 4.3-2.7 7.5-6.9 7.5-2.8 0-4.4-1.3-5.9-3.7L4 14.3a1.3 1.3 0 012.1-1.5L8.5 15z" fill="#fff" stroke="#1f2937" stroke-width="1.3" stroke-linejoin="round"/><path d="M2 4.5h5M2 4.5l1.6-1.4M2 4.5l1.6 1.4M7 4.5L5.4 3.1M7 4.5L5.4 5.9" stroke="#e02424" stroke-width="1.2" fill="none"/></svg>`,
+  zoom:`<svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2.2"/><path d="M14.5 14.5L21 21" stroke="#1d4ed8" stroke-width="3" stroke-linecap="round"/></svg>`};
 const SID_IC=`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" fill="#c9a77c" stroke="#6b4f2a" stroke-width="1.4"/><path d="M7 3v18M11 3v18M15 3v18M19 3v18" stroke="#6b4f2a" stroke-width="1"/></svg>`;
 const eqIcon=t=>t==='sid'?SID_IC:t==='wcu'?WCU_IC:t==='bath'?BATH_IC:t==='wall'?WALL_IC:OPD[t]
   ? `<svg class="ico" viewBox="${t==='door'?'-900 -50 1800 900':'-760 -380 1520 760'}" aria-hidden="true"><path d="M${t==='door'?-900:-760} 0H${-OPD[t].w/2}M${OPD[t].w/2} 0H${t==='door'?900:760}" stroke="#17201a" stroke-width="110"/>${opSym({t,h:0},'B',1,OP_ICO)}</svg>`
@@ -2620,7 +2628,7 @@ function eqEditorHTML(L){
       <button class="btn" id="eqZFit">${esc(u.eqZoomFit)}</button></div>
     <div class="seg eqtools${L.free?' free':''}" role="group" aria-label="${esc(u.tabEq)}">${tb(tools)}${sanSel}</div>
     <div class="seg eqtools eqtools2" role="group" aria-label="${esc(u.eqElec)}">${tb(tools2)}</div>
-    <div class="eqwrap"><svg id="eqsvg" class="${E.tool==='sel'?'':'place'}${E.skAdj?' skadj':''}${E.skPick?' skpick':''}" xmlns="http://www.w3.org/2000/svg" viewBox="${vbX} ${vbY} ${vbW} ${vbH}" data-base="${zBase}" style="width:${eqZoomW(zBase)}">${P.join('')}${L.free?FU_GHOST:''}</svg><div class="eqpop" id="eqPop" role="toolbar" hidden></div></div>
+    <div class="eqwrap${E.nav?' nav-'+E.nav:''}"><div class="eqnav" role="toolbar" aria-label="${esc(u.navT)}">${[['sel',NAV_IC.sel,u.navSel],['move',NAV_IC.move,u.navMove],['pan',NAV_IC.pan,u.navPan],['zoom',NAV_IC.zoom,u.navZoom]].map(([k,ic,l])=>`<button type="button" data-nav="${k}" title="${esc(l)}" aria-label="${esc(l)}" aria-pressed="${(E.nav||(E.tool==='sel'?'sel':''))===k}">${ic}</button>`).join('')}</div><svg id="eqsvg" class="${E.tool==='sel'?'':'place'}${E.skAdj?' skadj':''}${E.skPick?' skpick':''}" xmlns="http://www.w3.org/2000/svg" viewBox="${vbX} ${vbY} ${vbW} ${vbH}" data-base="${zBase}" style="width:${eqZoomW(zBase)}">${P.join('')}${L.free?FU_GHOST:''}</svg><div class="eqpop" id="eqPop" role="toolbar" hidden></div></div>
     ${bad.size?`<div class="eqnote warn" role="alert">${esc(u.eqOverlap([...bad].sort((a,b)=>a-b).join(', No.')))}</div>`:''}
     ${wHit.size?`<div class="eqnote warn" role="alert">${esc(u.wallHit([...wHit].sort((a,b)=>a-b).join(', No.')))}</div>`:''}
     ${onJ.size?`<div class="eqnote warn" role="alert">${esc(u.eqOnJoint([...onJ].sort((a,b)=>a-b).join(', No.')))}</div>`:''}
@@ -2635,8 +2643,18 @@ function eqEditorHTML(L){
 }
 function eqBind(L){
   const svg=$('eqsvg'); if(!svg) return;
+  document.querySelectorAll('.eqnav [data-nav]').forEach(b=>b.onclick=()=>{ const k=b.dataset.nav; E.nav=k==='sel'?null:k; E.tool='sel'; E.numPos=0; E.fmsg=''; render(); });
+  { const wr=document.querySelector('.eqwrap');
+    wr.addEventListener('pointerdown',ev=>{ if(ev.target.closest('.eqnav,.eqpop')) return; const pan=E.nav==='pan'||ev.button===1;
+      if(E.nav==='zoom'&&ev.button===0){ ev.preventDefault(); ev.stopPropagation(); const r=wr.getBoundingClientRect(); eqSetZoom(E.zoom*(ev.shiftKey||ev.altKey?1/1.5:1.5),ev.clientX-r.left,ev.clientY-r.top); return; }
+      if(!pan) return; ev.preventDefault(); ev.stopPropagation(); E.pan={x:ev.clientX,y:ev.clientY,l:wr.scrollLeft,t:wr.scrollTop}; wr.classList.add('panning'); try{ wr.setPointerCapture(ev.pointerId); }catch(_){} },true);
+    wr.addEventListener('pointermove',ev=>{ if(!E.pan) return; ev.stopPropagation(); wr.scrollLeft=E.pan.l-(ev.clientX-E.pan.x); wr.scrollTop=E.pan.t-(ev.clientY-E.pan.y); },true);
+    const pe=ev=>{ if(!E.pan) return; ev.stopPropagation(); E.pan=null; wr.classList.remove('panning'); };
+    wr.addEventListener('pointerup',pe,true); wr.addEventListener('pointercancel',pe,true);
+    wr.addEventListener('click',ev=>{ if((E.nav==='pan'||E.nav==='zoom')&&!ev.target.closest('.eqnav,.eqpop')){ ev.stopPropagation(); ev.preventDefault(); } },true);
+    wr.addEventListener('auxclick',ev=>{ if(ev.button===1) ev.preventDefault(); }); }
   { const sp=$('sanPick'); if(sp) sp.onchange=()=>{ const v=sp.value; E.tool=v||'sel'; E.sel=null; E.selU=null; E.numPos=0; E.fmsg=v==='wcu'?U().wcuTip:''; render(); }; }   // sanitary fittings dropdown (user 2026-12-09)
-  document.querySelectorAll('.eqtools button').forEach(b=>b.onclick=()=>{ E.tool=b.dataset.tool; if(E.tool!=='sel'){ E.sel=null; E.selU=null; } E.numPos=0; E.fmsg=E.tool==='num'?U().fuNumNext(FREE.start):E.tool==='bath'?U().bathTip:E.tool==='wcu'?U().wcuTip:E.tool==='wall'?U().wallTip:''; render(); });
+  document.querySelectorAll('.eqtools button').forEach(b=>b.onclick=()=>{ E.nav=null; E.tool=b.dataset.tool; if(E.tool!=='sel'){ E.sel=null; E.selU=null; } E.numPos=0; E.fmsg=E.tool==='num'?U().fuNumNext(FREE.start):E.tool==='bath'?U().bathTip:E.tool==='wcu'?U().wcuTip:E.tool==='wall'?U().wallTip:''; render(); });
   if(L.free){ const ord=by=>{ if(!FREE.units.length) return; eqPush(); FREE.units.sort(by); E.numPos=0; E.fmsg=U().fuOrdDone; eqChanged(); };
     $('fuOrdRow').onclick=()=>ord((a,b)=>a.gy-b.gy||a.gx-b.gx); $('fuOrdCol').onclick=()=>ord((a,b)=>a.gx-b.gx||a.gy-b.gy); }
   $('eqZIn').onclick=()=>eqSetZoom(ZS.find(z=>z>E.zoom+.001)||Z_MAX);
@@ -2710,6 +2728,7 @@ function eqBind(L){
     E.selU=null; E.sel=+g.dataset.id; E.drag={id:E.sel,moved:false,snap:eqSnap()}; try{ svg.setPointerCapture(ev.pointerId); }catch(_){} eqPaintSel(); ev.preventDefault();
   });
   svg.addEventListener('pointermove',ev=>{
+    { const p=pt(ev), b=hit(p); E.mp=b?{f:b.f,k:b.k,fx:(p.x-b.x0)/(b.ux||L.ux),fy:(p.y-b.y0)/(b.uy||L.uy)}:null; }
     if(E.jhd){ const d=E.jhd, p=pt(ev), h=Math.round(Math.max(300,Math.min(d.len-300,(d.v?p.y:p.x)-d.a0))/50)*50; d.h=h;
       const g=d.g, gd=g.dataset, mx=d.v?+gd.x0:+gd.x0+h, my=d.v?+gd.y0+h:+gd.y0, c=g.querySelector('circle'), t=g.querySelector('text');
       c.setAttribute('cx',mx); c.setAttribute('cy',my); t.setAttribute('x',d.v?mx+300:mx); t.setAttribute('y',d.v?my+90:my-300); t.textContent=(h/1000).toFixed(2)+' m';
@@ -2815,6 +2834,13 @@ function sidSet(o){ const e=EQ.find(x=>x.id===E.sel), L=layout(); if(!e||e.t!=='
   if(o.full){ e.cl=mx; if(p.w==='L'||p.w==='R') e.fy=.5; else e.fx=.5; }
   if(o.w!=null&&isFinite(o.w)) e.cl=Math.round(Math.max(100,Math.min(mx,o.w))/10)*10;
   eqChanged(); }
+/* Ctrl+V: the copied item at the mouse when it is over a unit (on the same kind of place), otherwise next to the one copied */
+function eqPaste(){ const c=E.clip, L=layout(); if(!c) return; eqPush();
+  const e={...JSON.parse(JSON.stringify(c)), id:eqSeq++, d:null, std:0}, m=E.mp;
+  if(m&&(!L.free||fuById(m.k))){ e.f=m.f; e.k=m.k; e.fx=Math.min(1,Math.max(0,m.fx)); e.fy=Math.min(1,Math.max(0,m.fy)); }
+  else { const p=eqPlace(c,L); if(p.w==='L'||p.w==='R') e.fy=Math.min(1,c.fy+.12); else if(p.w) e.fx=Math.min(1,c.fx+.12); else { e.fx=Math.min(1,c.fx+.08); e.fy=Math.min(1,c.fy+.08); } }
+  EQ.push(e); if(e.t==='ac') EQ.push(cduFor(e,L)); if(e.t==='bath') bathClear(e,L);
+  E.sel=e.id; E.selU=null; E.tool='sel'; E.fmsg=''; eqChanged(); }
 function eqLabFlip(){ const e=EQ.find(x=>x.id===E.sel); if(!e||OPD[e.t]) return; eqPush(); e.lf=e.lf?0:1; eqChanged(); }
 function eqOut(){ const e=EQ.find(x=>x.id===E.sel); if(!e||e.t!=='door') return; eqPush(); e.out=e.out?0:1; eqChanged(); }
 function cduFor(e,L){ const p=eqPlace(e,L), {ux}=eqDims(e,L); let fx=e.fx, fy=e.fy, shared=false;
@@ -3202,6 +3228,8 @@ document.addEventListener('keydown',ev=>{
     if(ev.code==='KeyZ'){ ev.preventDefault(); histUndo(); return; }
   }
   if(S.tab!=='elec'||inField) return;
+  if((ev.ctrlKey||ev.metaKey)&&ev.code==='KeyC'&&E.sel!=null&&!String(getSelection()||'')){ const e=EQ.find(x=>x.id===E.sel); if(e){ ev.preventDefault(); E.clip=JSON.parse(JSON.stringify(e)); E.fmsg=U().navCopied; render(); } return; }
+  if((ev.ctrlKey||ev.metaKey)&&ev.code==='KeyV'&&E.clip){ ev.preventDefault(); eqPaste(); return; }
   if((ev.key==='Delete'||ev.key==='Backspace') && (E.sel!=null||E.selU!=null)){ ev.preventDefault(); eqDelete(); }
   else if(ev.code==='KeyR' && !ev.ctrlKey && !ev.metaKey && !ev.altKey && (E.sel!=null||E.selU!=null)){ ev.preventDefault(); if(E.sel==null) fuRotate(); else eqRotate(); }
   else if(ev.key==='Escape'){ E.tool='sel'; E.sel=null; E.selU=null; E.numPos=0; E.fmsg=''; render(); }
