@@ -4353,6 +4353,13 @@ function cleanDesign(d){
   lay.n2=Math.round(clampN(l.n2,0,lay.n1,0));
   if(TM[lay.model]||GM[lay.model]||BM[lay.model]){ lay.n2=0; lay.mode='row'; lay.free=cleanFree(null); }
   lay.sk=skClean(l.sk);   // a toilet unit: one storey, in a row
+  /* settings added later keep through a save and reopen (found missing 2026-12-14): walkway type and sizes, canopy, joint table, unit kinds, porches, decks, steps */
+  { const ob=v=>v&&typeof v==='object'&&!Array.isArray(v)?JSON.parse(JSON.stringify(v)):null, ar=v=>Array.isArray(v)?JSON.parse(JSON.stringify(v)).slice(0,200):null;
+    lay.wk=[1,2,3,4].includes(+l.wk)?+l.wk:3; lay.wkv=l.wkv?2:0; lay.jkh=l.jkh==='H'?'H':'F'; lay.jksp=typeof l.jksp==='string'?l.jksp.slice(0,60):''; lay.jkspn=+l.jkspn||0;
+    lay.jkm=ob(l.jkm); lay.jkx=ar(l.jkx); lay.can=ob(l.can); lay.wkd=ob(l.wkd); lay.wkx=l.wkx==null?null:(isFinite(+l.wkx)?+l.wkx:null); lay.wkp=isFinite(+l.wkp)?+l.wkp:0;
+    lay.uk={}; if(l.uk&&typeof l.uk==='object') Object.entries(l.uk).forEach(([k,v])=>{ if(/^\d+:\d+$/.test(k)&&(v==='std'||v==='part')) lay.uk[k]=v; });
+    lay.pc={}; if(l.pc&&typeof l.pc==='object') Object.entries(l.pc).forEach(([k,v])=>{ if(/^\d+:\d+$/.test(k)&&v&&typeof v==='object') lay.pc[k]={s:String(v.s||'').slice(0,1), ...(v.d!=null?{d:+v.d||0}:{}), ...(v.rh!=null?{rh:+v.rh||0}:{}), ...(v.gw!=null?{gw:+v.gw||0}:{}), ...(v.ro===0?{ro:0}:{}), ...(v.r1===0?{r1:0}:{}), ...(v.r2===0?{r2:0}:{})}; });
+    lay.dk=ar(l.dk)||[]; lay.st=ar(l.st)||[]; }
   if(l.jn&&typeof l.jn==='object') Object.entries(l.jn).forEach(([k,v])=>{ if(KEY_RE.test(k)&&(v==='open'||v==='dbl'||v==='sgl'||/^half(:\d{3,5})?$/.test(v))) lay.jn[k]=v; });
   const TY=new Set([...OPT,'sid','bath','wall','wcu',...EQT,...SANT]), DS=new Set(['door','doorA2','winF','winB','gwL','gwR','chE','r2wall','r2door','r2win','r2sw','rbath',...[...Array(12)].map((_,i)=>'e'+i)]); let id=1;
   const eq=(Array.isArray(d.eq)?d.eq:[]).slice(0,3000).filter(e=>e&&TY.has(e.t)).map(e=>({id:id++, t:e.t, f:e.f===2?2:1, k:Math.round(clampN(e.k,0,9999,0)), fx:clampN(e.fx,0,1,.5), fy:clampN(e.fy,0,1,.5), h:e.h?1:0, d:DS.has(e.d)?e.d:null, std:e.std?1:0, r:e.r?1:0,
