@@ -2652,7 +2652,6 @@ function eqEditorHTML(L){
     if((w==='R'&&e.k<n-1&&jt(e.f,e.k)==='open')||(w==='L'&&e.k>0&&jt(e.f,e.k-1)==='open')) onJ.add(noOff()+(e.f===1?e.k+1:L.n1+e.k+1)); });
   const selE=EQ.find(x=>x.id===E.sel);
   return `    ${L.free?`<div class="seg flseg" role="group" style="max-width:420px;margin:0 0 8px"><button id="fuFl1" aria-pressed="${(E.fl||1)===1}">${esc(T[UL]?T[UL].p1:T.en.p1)}</button><button id="fuFl2" aria-pressed="${E.fl===2}">${esc((T[UL]?T[UL].p2:T.en.p2)+' ▲')}</button></div>`:''}<div class="actions eqacts">${L.free?`<button class="btn" id="fuOrdRow">${esc(u.fuOrdRow)}</button><button class="btn" id="fuOrdCol">${esc(u.fuOrdCol)}</button>`:''}<button class="btn" id="eqDel"${E.sel==null&&E.selU==null?' disabled':''}>${esc(u.eqDel)}</button><button class="btn" id="eqFlip"${selE&&(selE.t==='bath'||selE.t==='wcu'||selE.t==='wall'&&selE.dty||selE.t==='door'&&opSpec(selE).k==='swing')?'':' disabled'}>${esc(u.eqFlip)}</button><button class="btn" id="eqRot" title="${esc(u.eqRotTip)}"${selE&&selE.t==='light'?'':' disabled'}>${esc(u.eqRot)}</button><button class="btn" id="eqUndo"${H.past.length?'':' disabled'}>${esc(u.eqUndo)}</button><button class="btn" id="eqRedo"${H.future.length?'':' disabled'}>${esc(u.eqRedo)}</button><button class="btn" id="eqBasic">${esc(u.eqBasic)}</button><button class="btn" id="eqClear">${esc(u.eqClear)}</button>${L.free?`<button class="btn" id="fuRotAll">${esc(u.fuRotAll)}</button>`:''}<label class="nlsel">${esc(u.nLight)} <select id="nLightSel">${[1,2,3,4,5,6].map(n=>`<option value="${n}"${n===nLights()?' selected':''}>${n}</option>`).join('')}</select></label></div>
-    <div class="eqcopy" id="opEdit"></div>
     <p class="fumsg" id="fuMsg" role="status">${esc(E.fmsg||'')}</p>
     ${skBar}
     <div class="eqzoom" role="group" aria-label="${esc(u.eqZoom)}"><span class="tip">${esc(u.eqZoomTip)}</span>
@@ -2666,7 +2665,7 @@ function eqEditorHTML(L){
     ${bad.size?`<div class="eqnote warn" role="alert">${esc(u.eqOverlap([...bad].sort((a,b)=>a-b).join(', No.')))}</div>`:''}
     ${wHit.size?`<div class="eqnote warn" role="alert">${esc(u.wallHit([...wHit].sort((a,b)=>a-b).join(', No.')))}</div>`:''}
     ${onJ.size?`<div class="eqnote warn" role="alert">${esc(u.eqOnJoint([...onJ].sort((a,b)=>a-b).join(', No.')))}</div>`:''}
-    <p class="hint" style="margin-top:8px">${esc(L.free?u.eqHintFree:u.eqHint)}</p>
+    <div class="eqcopy" id="opEdit" style="margin-top:8px"></div>
     ${copy}
     <div class="eqfoot">
       ${table}
