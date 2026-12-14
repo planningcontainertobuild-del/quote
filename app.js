@@ -1584,6 +1584,9 @@ Object.assign(UI.en,{jkmT:'Joint table (typed by sales)', jkmH:'Enter the sets o
   wcuNote:'WCs, basins and piping are in the toilet unit price ("Toilet unit WT-A / B / C" in the price list).', wcuTip:'Click inside the unit near the wall for the stalls',
   gbOn:'Switched to a guard box: standard door, windows, counter and electrical placed again (Undo brings the old ones back)', wtOn:'Switched to a toilet unit: standard door, stalls and electrical placed again (Undo brings the old ones back)', wtOff:'Switched to an office unit: standard door, window and electrical placed again (Undo brings the old ones back)' });
 Object.assign(UI.th,{qtSvc:'บริการอื่นๆ', tabSvc:'ใบเสนอราคา'}); Object.assign(UI.ja,{qtSvc:'その他サービス', tabSvc:'見積書'}); Object.assign(UI.en,{qtSvc:'Other services', tabSvc:'Quotation'});
+Object.assign(UI.th,{sidW:'กว้าง', sidFull:'เต็มผนัง', sidWood:'เปลี่ยนเป็นลายไม้', sidBlack:'เปลี่ยนเป็นสีดำ'});
+Object.assign(UI.ja,{sidW:'幅', sidFull:'壁全面', sidWood:'木目に変更', sidBlack:'黒に変更'});
+Object.assign(UI.en,{sidW:'Width', sidFull:'Whole wall', sidWood:'Make wood', sidBlack:'Make black'});
 Object.assign(UI.th,{acColSz:'ขนาด BTU (พิมพ์เอง)', acColN:'จำนวน (เครื่อง)', acColR:'ค่าเช่า/เครื่อง/เดือน', acColS:'ราคาขาย/เครื่อง', acRowAdd:'+ เพิ่มแอร์อีกขนาด', pickU:'WH มือสอง (พร้อมไฟและแอร์)', tWSP:'ค่าขนส่งไป ระเบียง+บันได (บาท/เที่ยว)', tWSBP:'ค่าขนส่งกลับ ระเบียง+บันได (บาท/เที่ยว)', depWP:'ค่ามัดจำระเบียงบันได (บาท/ชุด)', depWQ:'จำนวน (ชุด)', depSP:'ค่ามัดจำบันได (บาท/ชุด)', pdfQBtn:'💰 PDF ใบเสนอราคาอย่างเดียว (ส่งลูกค้า)', pdfDBtn:'📐 PDF แบบผลิตอย่างเดียว (ส่งโรงงาน)', pdfNeedOk:'กด "อนุมัติแบบผลิตนี้" ในข้อ 1 ก่อน', qiH:'รายการในใบเสนอราคานี้', qiAddFirst:'+ ลูกค้าเอาหลายอย่าง: เพิ่มรายการที่ 2 ในใบนี้', qiAddMore:'+ เพิ่มรายการใหม่ในใบนี้', qiHint1:'เช่น ตู้สำนักงานแยก 2 ตู้ + บ้านพัก + ห้องน้ำ ในใบเสนอราคาเดียว: ทำแบบแรกให้เสร็จ แล้วกดปุ่มนี้เพื่อทำแบบถัดไป', qiHint2:'แต่ละรายการมีแบบผลิตของตัวเอง ใบเสนอราคารวมทุกรายการ ค่าขนส่งคิดรวมครั้งเดียว ลูกค้าและข้อมูลใบเสนอราคาใช้ร่วมกัน', qiEditing:'กำลังแก้', qiOpen:'แก้ไข', qiDel:'ลบ', qiDelSure:'กดอีกครั้งเพื่อลบ', qiAdded:n=>`เพิ่มรายการที่ ${n} แล้ว ตั้งค่าตู้ของรายการนี้ได้เลย`, gDiscP:'ส่วนลดรวมท้ายใบ (บาท)', jtSgl:'ผนังเดี่ยว', eqJSgl:'ผนังเดี่ยว', pick2:'บ้านพักกั้น 2 ห้อง', pickB:'ห้องน้ำในตัว', acBrand:'ยี่ห้อแอร์', acBrand0:'— ไม่ระบุ —', acBrandX:'อื่นๆ (พิมพ์เอง)', acBrandO:'ชื่อยี่ห้อ', acEdT:'แอร์', acEdSub:'แอร์ที่เลือกในผัง', acEdSz:'ขนาด', acEdStd:'เครื่องนี้คือแอร์มาตรฐานที่รวมในราคาตู้แล้ว เปลี่ยนขนาดได้ แต่ไม่คิดเงินเพิ่ม', acPR:'ค่าเช่าแอร์เพิ่ม (บาท/เครื่อง/เดือน)', acPS:'ราคาขายแอร์เพิ่ม (บาท/เครื่อง)', acPHint:'เว้นว่าง = ใช้ราคามาตรฐาน (ตัวเลขสีจาง) · กรอกเองได้ตามที่เสนอลูกค้า', acPNone:'กรอกราคา', acSzH:'แอร์เพิ่ม', acSzHint:'พิมพ์จำนวนแล้วโปรแกรมวางแอร์ในแบบให้เอง ไม่ต้องวางซ้ำ · WH / WL / PH มีแอร์มาตรฐาน 18,000 BTU ตู้ละ 1 เครื่องอยู่แล้ว', tDiscP:'ส่วนลดค่าขนส่ง (บาท/เที่ยว)', eqAcN:'แอร์เพิ่ม (จำนวนเครื่อง)', eqAcHint:'พิมพ์จำนวนแต่ละขนาด แล้วโปรแกรมจะวางแอร์ (พร้อมคอยล์ร้อน) ในแบบให้เอง ไม่ต้องวางซ้ำ ลากย้ายตำแหน่งได้ · WH / WL / PH มีแอร์มาตรฐาน 18,000 BTU ตู้ละ 1 เครื่องอยู่แล้ว ช่องนี้คือที่เพิ่ม', qType:'เสนอราคา', qtRent:'เช่า', qtSale:'ขาย', qtBoth:'เทียบราคาเช่า/ซื้อ', addHint:'ของที่วาดในแบบแล้ว (ประตู หน้าต่าง ห้องน้ำ ฉากกั้น แอร์) ระบบคิดราคาให้เอง ไม่ต้องใส่ซ้ำตรงนี้', acBtu:'ขนาดแอร์ (ราคาขาย)', dcolOn:'+ ช่องส่วนลด', dcolOff:'ซ่อนช่องส่วนลดที่ว่าง', discP:'ส่วนลดค่าเช่าต่อตู้ (บาท/เดือน)', discSP:'ส่วนลดราคาขายต่อตู้ (บาท)', rKind:'แบบตู้', rKind0:'ตู้สำนักงาน มีไฟ+แอร์', rKind1:'บ้านพัก กั้น 2 ห้อง (มีไฟ ไม่มีแอร์)', addH:'รายการเพิ่มที่ไม่ได้วาดในแบบ (ขาย) กดเพื่อใส่จำนวน', phEl:'แบบตู้ขาย', phEl0:'พร้อมไฟฟ้า', phElA:'พร้อมไฟฟ้า + แอร์', phEl1:'ไม่มีไฟฟ้า', q_aPart:'ฉากกั้น (ชุด)', q_aDW:'ชุดประตูหน้าต่างแยก', q_aDoor:'ประตูอย่างเดียว (บาน)', q_aEl:'ชุดไฟเพิ่ม (ชุด)', q_aWin:'หน้าต่างเล็ก 0.8×0.8', q_aBath:'ห้องน้ำ (ห้อง)', q_aAc12:'แอร์ 12,000 BTU', q_aAc18:'แอร์ 18,000 BTU'});
 Object.assign(UI.ja,{acColSz:'サイズ (BTU)', acColN:'台数', acColR:'レンタル 1台・月', acColS:'販売 1台', acRowAdd:'+ 別のサイズを追加', pickU:'中古 WH（電気・エアコン付き）', tWSP:'通路・階段 運送 往路（1便）', tWSBP:'通路・階段 運送 復路（1便）', depWP:'通路・階段 保証金（/式）', depWQ:'数量（式）', depSP:'階段 保証金（1式）', pdfQBtn:'💰 見積書だけ PDF（顧客用）', pdfDBtn:'📐 製作図だけ PDF（工場用）', pdfNeedOk:'先に「この製作図を承認」を押してください', qiH:'この見積の品目', qiAddFirst:'+ 複数品目: この見積に2つ目を追加', qiAddMore:'+ この見積に品目を追加', qiHint1:'例：事務所2台＋宿舎＋トイレを1枚の見積に。1つ目を作ってからこのボタンで次へ。', qiHint2:'品目ごとに図面があり、見積は全品目の合計。運送は全体で1回計算。顧客と見積情報は共通。', qiEditing:'編集中', qiOpen:'編集', qiDel:'削除', qiDelSure:'もう一度押すと削除', qiAdded:n=>`品目 ${n} を追加しました。`, gDiscP:'全体値引き（円）', jtSgl:'単壁', eqJSgl:'単壁', pick2:'2室仕切りの宿舎', pickB:'トイレ・シャワー室付き', acBrand:'エアコンのメーカー', acBrand0:'— 指定なし —', acBrandX:'その他（入力）', acBrandO:'メーカー名', acEdT:'エアコン', acEdSub:'平面図で選んだエアコン', acEdSz:'サイズ', acEdStd:'これはユニット価格に含まれる標準のエアコンです。サイズは変えられますが追加料金はかかりません。', acPR:'追加エアコン レンタル（1台・月額）', acPS:'追加エアコン 販売価格（1台）', acPHint:'空欄 = 標準価格（薄い数字）。見積ごとに入力できます。', acPNone:'価格を入力', acSzH:'追加エアコン（サイズ別の台数）', acSzHint:'台数を入れると図面に自動で配置されます（重ねて置かないでください）。WH / WL / PH は標準で 18,000 BTU が1台/ユニット付き。', tDiscP:'送料値引き（円/便）', eqAcN:'追加エアコン（台数）', eqAcHint:'台数を入れると図面にエアコン（室外機付き）を配置します。ドラッグで移動できます。WH / WL / PH は標準で1台/ユニット付き、ここはその追加分です。', qType:'見積の種類', qtRent:'レンタル', qtSale:'販売', qtBoth:'レンタル/購入の比較', addHint:'図面に描いたもの（ドア・窓・トイレ・間仕切り・エアコン）は自動で計上されます。ここに重ねて入れないでください。', acBtu:'エアコン能力（販売価格）', dcolOn:'+ 値引き欄', dcolOff:'空の値引き欄を隠す', discP:'レンタル値引き 1台・月額（バーツ）', discSP:'販売値引き 1台（バーツ）', rKind:'ユニットの種類', rKind0:'事務所 電気・エアコン付き', rKind1:'半分仕切り 2 室（電気付き・エアコンなし）', addH:'追加オプション（販売）数量', phEl:'販売タイプ', phEl0:'電気付き', phElA:'電気・エアコン付き', phEl1:'電気なし', q_aPart:'間仕切り（式）', q_aDW:'ドア・窓セット', q_aDoor:'ドアのみ（枚）', q_aEl:'電気セット追加', q_aWin:'小窓 0.8×0.8', q_aBath:'トイレ・シャワー室', q_aAc12:'エアコン 12,000 BTU', q_aAc18:'エアコン 18,000 BTU'});
 Object.assign(UI.en,{acColSz:'Size (BTU)', acColN:'Units', acColR:'Rent/unit/month', acColS:'Sale/unit', acRowAdd:'+ Add another size', pickU:'Used WH (electrical + A/C)', tWSP:'Walkway + stairs delivery (THB/trip)', tWSBP:'Walkway + stairs return (THB/trip)', depWP:'Walkway + stairs deposit (THB/set)', depWQ:'Quantity (sets)', depSP:'Stairs deposit (THB/set)', pdfQBtn:'💰 Quotation only (PDF, customer)', pdfDBtn:'📐 Drawing only (PDF, factory)', pdfNeedOk:'Press "Approve this drawing" in step 1 first', qiH:'Items in this quotation', qiAddFirst:'+ Several items: add a 2nd item to this quote', qiAddMore:'+ Add another item to this quote', qiHint1:'E.g. 2 separate offices + a 2-room house + a toilet in one quotation: finish the first, then press this to make the next.', qiHint2:'Each item has its own drawing; the quotation totals all items; delivery is counted once; customer and quotation details are shared.', qiEditing:'editing', qiOpen:'Edit', qiDel:'Delete', qiDelSure:'Press again to delete', qiAdded:n=>`Item ${n} added.`, gDiscP:'Overall discount (THB)', jtSgl:'Single wall', eqJSgl:'Single', pick2:'2-room house', pickB:'with bathroom', acBrand:'A/C brand', acBrand0:'— not specified —', acBrandX:'Other (type it)', acBrandO:'Brand name', acEdT:'A/C', acEdSub:'the A/C selected in the plan', acEdSz:'Size', acEdStd:'This is the standard A/C included in the unit price; its size can change but it is not charged.', acPR:'Extra A/C rent (THB/unit/month)', acPS:'Extra A/C sale price (THB/unit)', acPHint:'Blank = standard price (the faint number); type your own for this quote.', acPNone:'Enter price', acSzH:'Extra A/C (units per size)', acSzHint:'Type the numbers and the A/C units are placed in the drawing; do not place them again. WH / WL / PH come with one 18,000 BTU A/C per unit.', tDiscP:'Delivery discount (THB/trip)', eqAcN:'Extra A/C (units)', eqAcHint:'Type a number and the A/C units (with condensers) are placed in the drawing; drag to move them. WH / WL / PH come with one A/C per unit; this is on top of that.', qType:'Quote', qtRent:'Rent', qtSale:'Sale', qtBoth:'Compare rent / buy', addHint:'Items drawn in the plan (doors, windows, bathrooms, partitions, A/C) are priced automatically; do not enter them again here.', acBtu:'A/C size (sale price)', dcolOn:'+ Discount column', dcolOff:'Hide empty discount column', discP:'Rent discount per unit (THB/month)', discSP:'Sale discount per unit (THB)', rKind:'Unit type', rKind0:'Office, electrical + A/C', rKind1:'Split in half, 2 rooms (electrical, no A/C)', addH:'Add-ons not drawn (sale), quantity', phEl:'Sale type', phEl0:'With electrical', phElA:'Electrical + A/C', phEl1:'No electrical', q_aPart:'Partition (sets)', q_aDW:'Door + window set', q_aDoor:'Door only', q_aEl:'Extra electrical set', q_aWin:'Small window 0.8×0.8', q_aBath:'Bathroom', q_aAc12:'A/C 12,000 BTU', q_aAc18:'A/C 18,000 BTU'});
@@ -2053,7 +2056,11 @@ function elvFace(c,f){
   const arrow=(x1,x2,z,col='#1d4ed8')=>{ const d=x2>x1?1:-1, ah=55; Ln(x1,z,x2,z,.22,col); P.push(`<path d="M${q(X(x2-d*ah*2))} ${q(Z(z)-ah/s)} L${q(X(x2))} ${q(Z(z))} L${q(X(x2-d*ah*2))} ${q(Z(z)+ah/s)}" fill="${col}" stroke="${col}" stroke-width=".22"/>`); };
   const winHatch=(x0,x1,zA,zB)=>{ const gw=x1-x0, gh=zB-zA; [[.26,.22,.62,.78],[.44,.30,.72,.68]].forEach(([a,b,c2,d])=>Ln(x0+gw*a,zA+gh*b,x0+gw*c2,zA+gh*d,.12,'#555')); };   // window glass: two strokes in the middle of each pane (company W1, user 2026-12-11)
   const slide=(xc,ww,zm)=>{ arrow(xc-ww*.24,xc+ww*.2,zm+80); arrow(xc+ww*.24,xc-ww*.2,zm-80); };
+  // siding first, between the floor and the top rail, so the doors and windows (white) go over it (user 2026-12-14)
+  (f.items||[]).filter(o=>o.e.t==='sid').forEach(({e,c:xc})=>{ const sw=e.cl||600, xL=Math.max(a0+PO,xc-sw/2), xR=Math.min(a0+w-PO,xc+sw/2), zt=top-TB, st=e.lf?'#000':'#6b4f2a';
+    R(xL,zt,xR-xL,zt-FL,.2,e.lf?'#3a3a3a':'#dcc3a0',st); for(let x=xL+100;x<xR-20;x+=100) Ln(x,FL,x,zt,.08,e.lf?'#777':'#8a6a40'); });
   (f.items||[]).forEach(({e,c:xc,hs})=>{
+    if(e.t==='sid') return;
     if(f.wta&&e.t==='av') return;   // WT-A: the air vents are the grilles low on the doors (company drawing)
     if(f.wt&&e.t==='door'&&opSpec(e).k==='swing'){ const D=opSpec(e), xL=xc-D.w/2, z0=FL, z1=z0+D.h, xk=xc-hs*(D.w/2-55), xh=xc+hs*(D.w/2-55);   // WT door as drawn by the company: frame, swing triangle pointing to the hinge, knob, grille
       R(xL-50,z1+50,D.w+100,D.h+50,.3,'#fff'); R(xL,z1,D.w,D.h,.25,'#fff');
@@ -2125,7 +2132,7 @@ function cabDoors(L,f,k){ if(!L.cab) return []; const out=[];
     for(let i=0;i<g.n;i++){ const st=wcuStall(g,i,e.h), p=g.P((st.g0+st.g1)/2,g.D);
       out.push({id:'cd'+e.id+'_'+i, t:'door', ty:'D4', f, k, fx:p[0]/g.ux, fy:p[1]/g.uy, h:e.h?0:1, out:1, d:null, gr:L.model==='TW2'?1:0}); } });
   return out; }
-function elvItems(L,fl,k,wall,toView,mir){ return [...eqVisible(L),...cabDoors(L,fl,k)].filter(e=>e.f===fl&&e.k===k&&(OPD[e.t]||ELV_T.includes(e.t))).map(e=>({e,p:eqPlace(e,L)})).filter(o=>o.p.w===wall)
+function elvItems(L,fl,k,wall,toView,mir){ return [...eqVisible(L),...cabDoors(L,fl,k)].filter(e=>e.f===fl&&e.k===k&&(OPD[e.t]||e.t==='sid'||ELV_T.includes(e.t))).map(e=>({e,p:eqPlace(e,L)})).filter(o=>o.p.w===wall)
   .map(({e,p})=>({e, c:toView((wall==='L'||wall==='R')?p.y:p.x), hs:(e.h?-1:1)*(mir?-1:1)})); }
 function opCodeTxt(parts,code,w,X,Y,px,py,inside,e){ if(!code) return; const o0={B:[0,-1],F:[0,1],L:[-1,0],R:[1,0]}[w]||[0,1], sc=1/Math.max(1e-6,X(1)-X(0)), D=e&&e.t==='door'?opSpec(e):null, swing=!!D&&(D.k==='swing'||D.k==='dswing');
   const sg=swing?(opOut(e)?1:-1):(inside?-1:1), o=[o0[0]*sg,o0[1]*sg], off=swing?D.w*0.45:Math.max(420,3.4*sc), x=X(px+o[0]*off), y=Y(py+o[1]*off)+0.55;
@@ -2188,10 +2195,10 @@ function opEditPaint(){
   ch('opW',v=>{ e.cw=Math.round(Math.min(6000,Math.max(300,+v||900))); }); ch('opH',v=>{ e.ch=Math.round(Math.min(3000,Math.max(300,+v||2000))); });
   ch('opSill',v=>{ e.cs=Math.round(Math.min(2500,Math.max(0,+v||0))); }); ch('opPp',v=>{ e.pp=Math.max(0,Math.round(+v||0)); });
 }
-const EQ_WALL={counter:1,ac:1,cdu:1,vent:1,bulb:1,sw:1,outlet:1,db:1,pp:1,av:1,door:1,win:1,xwc:1,xsq:1,xbs:1,xur:1,xsp:1,xtp:1,xsh:1,xtw:1};
-const EQ_L={ th:{fan:'พัดลมโคจร',counter:'เคาน์เตอร์',bulb:'หลอดไฟติดผนัง',ac:'แอร์',cdu:'คอยล์ร้อนแอร์ (CDU)',av:'ช่องระบายอากาศ',vent:'พัดลมระบายอากาศ',light:'ไฟ',sw:'สวิตช์',outlet:'ปลั๊ก',db:'ตู้เบรกเกอร์',pp:'ปลั๊กพาวเวอร์ (ภายนอก)',door:'ประตู',win:'หน้าต่าง',bath:'ห้องน้ำ',wall:'ผนังกั้นห้อง'},
-             ja:{fan:'天井扇',counter:'カウンター',bulb:'壁付け電球',ac:'エアコン',cdu:'エアコン室外機 (CDU)',av:'換気口',vent:'換気扇',light:'照明',sw:'スイッチ',outlet:'コンセント',db:'分電盤',pp:'外部電源プラグ',door:'ドア',win:'窓',bath:'トイレ',wall:'間仕切り'},
-             en:{fan:'Ceiling fan',counter:'Counter',bulb:'Wall bulb',ac:'A/C',cdu:'A/C condenser',av:'Air vent',vent:'Exhaust fan',light:'Light',sw:'Switch',outlet:'Outlet',db:'Breaker panel',pp:'Power plug',door:'Door',win:'Window',bath:'Bathroom',wall:'Partition'} };
+const EQ_WALL={sid:1,counter:1,ac:1,cdu:1,vent:1,bulb:1,sw:1,outlet:1,db:1,pp:1,av:1,door:1,win:1,xwc:1,xsq:1,xbs:1,xur:1,xsp:1,xtp:1,xsh:1,xtw:1};
+const EQ_L={ th:{sid:'ไซดิ้ง',fan:'พัดลมโคจร',counter:'เคาน์เตอร์',bulb:'หลอดไฟติดผนัง',ac:'แอร์',cdu:'คอยล์ร้อนแอร์ (CDU)',av:'ช่องระบายอากาศ',vent:'พัดลมระบายอากาศ',light:'ไฟ',sw:'สวิตช์',outlet:'ปลั๊ก',db:'ตู้เบรกเกอร์',pp:'ปลั๊กพาวเวอร์ (ภายนอก)',door:'ประตู',win:'หน้าต่าง',bath:'ห้องน้ำ',wall:'ผนังกั้นห้อง'},
+             ja:{sid:'サイディング',fan:'天井扇',counter:'カウンター',bulb:'壁付け電球',ac:'エアコン',cdu:'エアコン室外機 (CDU)',av:'換気口',vent:'換気扇',light:'照明',sw:'スイッチ',outlet:'コンセント',db:'分電盤',pp:'外部電源プラグ',door:'ドア',win:'窓',bath:'トイレ',wall:'間仕切り'},
+             en:{sid:'Siding',fan:'Ceiling fan',counter:'Counter',bulb:'Wall bulb',ac:'A/C',cdu:'A/C condenser',av:'Air vent',vent:'Exhaust fan',light:'Light',sw:'Switch',outlet:'Outlet',db:'Breaker panel',pp:'Power plug',door:'Door',win:'Window',bath:'Bathroom',wall:'Partition'} };
 EQ_L.th.wcu='ห้องส้วม (WT)'; EQ_L.ja.wcu='トイレブース'; EQ_L.en.wcu='Toilet stalls';
 Object.assign(EQ_L.th,{xwc:'ชักโครก',xsq:'โถนั่งยอง',xbs:'อ่างล้างมือ',xur:'โถปัสสาวะชาย',xsp:'สายฉีดชำระ',xtp:'ที่ใส่กระดาษทิชชู่',xsh:'ฝักบัวอาบน้ำ',xtw:'ราวแขวนผ้า',xdr:'ตะแกรงกันกลิ่น (ท่อระบายน้ำพื้น)',san:'สุขภัณฑ์'});
 Object.assign(EQ_L.ja,{xwc:'洋式便器',xsq:'和式便器',xbs:'洗面台',xur:'小便器',xsp:'洗浄用ハンドシャワー',xtp:'トイレットペーパーホルダー',xsh:'シャワー',xtw:'タオル掛け',xdr:'防臭目皿（床排水）',san:'衛生器具'});
@@ -2361,7 +2368,7 @@ function eqPlace(e,L){
   const {ux,uy}=eqDims(e,L), cl=(v,a,b)=>Math.min(b,Math.max(a,v)); let x=e.fx*ux, y=e.fy*uy, w=null;
   if(EQ_WALL[e.t]){
     const d={L:x,R:ux-x,B:y,F:uy-y}; w=['B','F','L','R'].reduce((a,b)=>d[b]<d[a]?b:a);
-    const m=SAN[e.t]?SAN_M[e.t]:e.t==='counter'?Math.min((e.cl||1000)/2+60,(w==='L'||w==='R'?uy:ux)/2):OPD[e.t]?opSpec(e).w/2+150:Math.min(ux,uy)<1500?70:L.gb?120:({ac:550,cdu:450,db:140,pp:120}[e.t]||300);   // keeps the item (or the whole opening) clear of the corner posts
+    const m=e.t==='sid'?Math.min((e.cl||600)/2+150,(w==='L'||w==='R'?uy:ux)/2):SAN[e.t]?SAN_M[e.t]:e.t==='counter'?Math.min((e.cl||1000)/2+60,(w==='L'||w==='R'?uy:ux)/2):OPD[e.t]?opSpec(e).w/2+150:Math.min(ux,uy)<1500?70:L.gb?120:({ac:550,cdu:450,db:140,pp:120}[e.t]||300);   // keeps the item (or the whole opening) clear of the corner posts
     if(w==='L'||w==='R'){ x=w==='L'?0:ux; y=cl(y,m,uy-m); } else { y=w==='B'?0:uy; x=cl(x,m,ux-m); }
   } else if(SAN[e.t]){ x=cl(x,90,ux-90); y=cl(y,90,uy-90); }   // the floor drain: anywhere on the floor
   else { const h=e.t==='light'?eqHoriz(e,L):ux>=uy, sm=Math.min(ux,uy)<1500, mx=sm?(h?200:70):Math.min(h?700:300,ux/2), my=sm?(h?70:200):Math.min(h?300:700,uy/2); x=cl(x,mx,ux-mx); y=cl(y,my,uy-my); }
@@ -2384,6 +2391,8 @@ function eqSym(t,w,horiz,k,ts,lf,cl,rk,tg){
     return `<g transform="rotate(${horiz?90:0})">${body}</g>`+(horiz?lab(0,(lf?330:-330)*k):lab((lf?440:-440)*k,0)); }
   if(t==='fan'){ const bl=[0,90,180,270].map(a=>`<ellipse cx="0" cy="${n(-170)}" rx="${n(70)}" ry="${n(130)}" fill="#e3f1ef" stroke="${C}" ${sw(16)} transform="rotate(${a+20})"/>`).join('');
     return `<circle cx="0" cy="0" r="${n(320)}" fill="#fff" stroke="${C}" ${sw(18)} stroke-dasharray="${n(60)} ${n(40)}"/>${bl}<circle cx="0" cy="0" r="${n(60)}" fill="${C}"/>`+lab(0,-430*k); }
+  if(t==='sid'){ const r=rk||k, L_=(cl||600)*r, T_=Math.max(90*r,.5*Math.min(1,r*400)), rot={B:0,R:90,F:180,L:270}[w]||0, fc=lf?'#2b2b2b':'#c9a77c', st=lf?'#000':'#6b4f2a';   // siding (user 2026-12-14)
+    return `<g transform="rotate(${rot})"><rect x="${(-L_/2).toFixed(3)}" y="${(-T_).toFixed(3)}" width="${L_.toFixed(3)}" height="${T_.toFixed(3)}" fill="${fc}" stroke="${st}" stroke-width="${(Math.max(10*r,T_*.12)).toFixed(3)}"/></g>`; }
   if(t==='counter'){ const r=rk||k, L_=(cl||1000)*r, D_=450*r, rot={B:0,R:90,F:180,L:270}[w]||0;
     return `<g transform="rotate(${rot})"><rect x="${(-L_/2).toFixed(3)}" y="0" width="${L_.toFixed(3)}" height="${D_.toFixed(3)}" fill="#f6eadb" stroke="${C}" stroke-width="${(Math.max(14*k,8*r)).toFixed(3)}"/>`
       +`<path d="M${(-L_/2).toFixed(3)} ${(D_*.8).toFixed(3)}H${(L_/2).toFixed(3)}" stroke="${C}" stroke-width="${(8*r).toFixed(3)}" stroke-dasharray="${(40*r).toFixed(3)} ${(30*r).toFixed(3)}"/></g>`
@@ -2463,15 +2472,18 @@ function eqItemInner(e,L,p){
   if(OPD[e.t]){ const D=opSpec(e), ax=opAxes(p.w), al=ax.al, inn=opOut(e)?[-ax.inn[0],-ax.inn[1]]:ax.inn, hw=D.w/2+120, i1=e.t==='door'&&D.k==='swing'?D.w+60:e.t==='door'&&D.k==='dswing'?D.w/2+60:300, P=(a,i)=>`${(al[0]*a+inn[0]*i).toFixed(0)} ${(al[1]*a+inn[1]*i).toFixed(0)}`;
     return `<path class="hl" d="M${P(-hw,-260)}L${P(hw,-260)}L${P(hw,i1)}L${P(-hw,i1)}Z" fill="#000" fill-opacity="0"/>${opSym(e,p.w,1,OP_ED)}<text x="${(e.t==='door'&&(D.k==='swing'||D.k==='dswing')?inn[0]*D.w*0.45:-inn[0]*560).toFixed(0)}" y="${((e.t==='door'&&(D.k==='swing'||D.k==='dswing')?inn[1]*D.w*0.45:-inn[1]*560)+(L.wt?50:70)).toFixed(0)}" font-size="${L.wt?140:200}" text-anchor="middle" font-weight="700" fill="#b3261e" font-family="Sarabun,sans-serif">${D.ty}</text>`; }
   const sk0=L.sq?0.3:L.cab?0.38:L.wt?0.55:L.gb?(L.ux<1500?0.34:0.55):1, sk=SAN[e.t]?1:sk0, tsz=SAN[e.t]?170*sk0:250*sk;   // sanitary fittings: real size with a small code tag (user 2026-12-09)   // sanitary fittings: real size; toilet units and guard boxes: smaller symbols (user 2026-11-26)
+  if(e.t==='sid'){ const rot={B:0,R:90,F:180,L:270}[p.w]||0, Lc=e.cl||600;
+    return `<g transform="rotate(${rot})"><rect class="hl" x="${-Lc/2}" y="-260" width="${Lc}" height="380" fill="#000" fill-opacity="0"/></g>${eqSym('sid',p.w,true,1,0,e.lf,Lc,1)}<text x="0" y="${p.w==='F'?470:p.w==='B'?-330:70}" font-size="200" text-anchor="middle" font-weight="700" fill="#6b4f2a" transform="translate(${p.w==='L'?-520:p.w==='R'?520:0} 0)">SD ${(Lc/1000).toFixed(2)}</text>`; }
   if(e.t==='counter'){ const rot={B:0,R:90,F:180,L:270}[p.w]||0, Lc=e.cl||1000;
     return `<g transform="rotate(${rot})"><rect class="hl" x="${-Lc/2}" y="-60" width="${Lc}" height="570" fill="#000" fill-opacity="0"/></g>${eqSym('counter',p.w,true,sk,250*sk,0,Lc,1)}`; }
   let cx=0, cy=0; if(p.w){ const a={B:0,R:90,F:180,L:270}[p.w]*Math.PI/180, d0=(SAN[e.t]?(e.t==='xdr'?0:250):e.t==='pp'?-260:e.t==='cdu'?-180:e.t==='vent'||e.t==='av'?0:170)*sk; cx=-Math.sin(a)*d0; cy=Math.cos(a)*d0; }
   return `<circle class="hl" cx="${cx.toFixed(0)}" cy="${cy.toFixed(0)}" r="${((e.t==='light'?520:e.t==='cdu'?440:SAN[e.t]?(e.t==='xdr'?150:e.t==='xwc'||e.t==='xsq'?420:300):360)*sk).toFixed(0)}" fill="#000" fill-opacity="0"/>${eqSym(e.t,p.w,eqHoriz(e,L),sk,tsz,e.lf,undefined,undefined,e.tg)}`;
 }
-const eqZ=e=>e.t==='light'||e.t==='bulb'?2:e.t==='db'||e.t==='pp'?0:1;   // lights drawn over the breaker, so N stays visible (user 2026-12-09)
+const eqZ=e=>e.t==='sid'?-1:e.t==='light'||e.t==='bulb'?2:e.t==='db'||e.t==='pp'?0:1;   // lights drawn over the breaker, so N stays visible (user 2026-12-09)
 function eqItemSVG(e,L){ const {x0,y0}=eqUnitXY(e.f,e.k,L), p=eqPlace(e,L);
   return `<g class="eqi${E.sel===e.id?' on':''}" data-id="${e.id}" transform="translate(${(x0+p.x).toFixed(0)} ${(y0+p.y).toFixed(0)})">${eqItemInner(e,L,p)}</g>`; }
-const eqIcon=t=>t==='wcu'?WCU_IC:t==='bath'?BATH_IC:t==='wall'?WALL_IC:OPD[t]
+const SID_IC=`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" fill="#c9a77c" stroke="#6b4f2a" stroke-width="1.4"/><path d="M7 3v18M11 3v18M15 3v18M19 3v18" stroke="#6b4f2a" stroke-width="1"/></svg>`;
+const eqIcon=t=>t==='sid'?SID_IC:t==='wcu'?WCU_IC:t==='bath'?BATH_IC:t==='wall'?WALL_IC:OPD[t]
   ? `<svg class="ico" viewBox="${t==='door'?'-900 -50 1800 900':'-760 -380 1520 760'}" aria-hidden="true"><path d="M${t==='door'?-900:-760} 0H${-OPD[t].w/2}M${OPD[t].w/2} 0H${t==='door'?900:760}" stroke="#17201a" stroke-width="110"/>${opSym({t,h:0},'B',1,OP_ICO)}</svg>`
   : `<svg class="ico" viewBox="${t==='pp'||t==='cdu'?'-650 -440 1300 580':t==='fan'?'-520 -380 1040 760':t==='counter'?'-650 -100 1300 600':'-650 -140 1300 580'}" aria-hidden="true">${eqSym(t,'B',true,1,0,0,1100)}</svg>`;
 
@@ -2551,9 +2563,10 @@ function eqEditorHTML(L){
   const vis=L.free?eqVisible(L).filter(e=>fuFl(fuById(e.k))===(E.fl||1)):eqVisible(L);
   vis.filter(e=>e.t==='bath'||e.t==='wcu').forEach(e=>P.push(eqItemSVG(e,L)));
   vis.filter(e=>e.t==='wall').forEach(e=>P.push(eqItemSVG(e,L)));   // bathrooms at the bottom (their floor colour)
+  vis.filter(e=>e.t==='sid').forEach(e=>P.push(eqItemSVG(e,L)));   // siding under the doors and windows, so they stay easy to grab
   vis.filter(e=>OPD[e.t]).forEach(e=>P.push(eqItemSVG(e,L)));     // doors and windows underneath, so equipment next to a door stays easy to grab
   P.push(...PJ);                                                   // joint tags above the walls, below the equipment
-  vis.filter(e=>!OPD[e.t]&&!ROOMT[e.t]).sort((a,b)=>eqZ(a)-eqZ(b)).forEach(e=>P.push(eqItemSVG(e,L)));
+  vis.filter(e=>!OPD[e.t]&&!ROOMT[e.t]&&e.t!=='sid').sort((a,b)=>eqZ(a)-eqZ(b)).forEach(e=>P.push(eqItemSVG(e,L)));
   P.push(SKL.over);
   const skBar=SK.src?`<div class="skbar" role="group" aria-label="${esc(u.skT)}"><b>${esc(u.skT)}</b>
       <label><input type="checkbox" id="skOn"${SKP.on?' checked':''}>${esc(u.skOn)}</label>
@@ -2568,7 +2581,7 @@ function eqEditorHTML(L){
   const zBase=`max(${minPx}px, min(100%, ${((L.cab?78:62)*vbW/vbH).toFixed(2)}vh))`;   // a small cabin may use more of the screen height
   const KINDS=[...OPT,'bath','wall',...(L.wt?['wcu']:[]),...EQT,...SANT.filter(t=>vis.some(e=>e.t===t))];
   const sanOn=E.tool==='wcu'||SAN[E.tool], sanSel=`<label class="sanpick${sanOn?' on':''}">${eqIcon('wcu')}<select id="sanPick" aria-label="${esc(lab.san)}"><option value=""${sanOn?'':' selected'}>${esc(lab.san)} ▾</option>${[...(L.wt?['wcu']:[]),...SANT].map(t=>`<option value="${t}"${E.tool===t?' selected':''}>${esc(lab[t])}</option>`).join('')}</select></label>`;
-  const tools=[['sel',`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3l12 8-5.5 1.3L11 18z" fill="currentColor"/></svg>`,u.eqSel], ...(L.free?[['uv',FU_IC.uv,u.fuV],['uh',FU_IC.uh,u.fuH],['num',FU_IC.num,u.fuNum]]:[]), ...OPT.map(k=>[k,eqIcon(k),lab[k]]), ['bath',eqIcon('bath'),lab.bath], ['wall',eqIcon('wall'),lab.wall]], tools2=EQT.map(k=>[k,eqIcon(k),lab[k]]);
+  const tools=[['sel',`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3l12 8-5.5 1.3L11 18z" fill="currentColor"/></svg>`,u.eqSel], ...(L.free?[['uv',FU_IC.uv,u.fuV],['uh',FU_IC.uh,u.fuH],['num',FU_IC.num,u.fuNum]]:[]), ...OPT.map(k=>[k,eqIcon(k),lab[k]]), ['sid',SID_IC,lab.sid], ['bath',eqIcon('bath'),lab.bath], ['wall',eqIcon('wall'),lab.wall]], tools2=EQT.map(k=>[k,eqIcon(k),lab[k]]);
   const tb=list=>list.map(([k,ic,l])=>`<button data-tool="${k}" aria-pressed="${E.tool===k}">${ic}<span>${esc(l)}</span></button>`).join('');
   const c=(tp,f)=>vis.filter(e=>e.t===tp&&(!f||e.f===f)).length, AI=eqAcInfo(L.n1,L.n2);
   const table=`<table class="eqtab"><thead><tr><th>${esc(u.eqItem)}</th><th>${esc(u.f1)}</th>${two?`<th>${esc(u.f2)}</th>`:''}<th>${esc(u.eqTotal)}</th></tr></thead><tbody>${
@@ -2636,7 +2649,8 @@ function eqBind(L){
   $('eqDel').onclick=eqDelete;
   AC_SZ.forEach(b=>{ const e=$('eqAc'+b); if(e) e.addEventListener('change',()=>{ $('ac'+b).value=Math.max(0,Math.min(60,Math.round(+e.value||0))); $('ac'+b).dispatchEvent(new Event('input')); }); });   // the extra A/C per size, from the equipment tab   // the extra A/C count, from the equipment tab
   $('eqRot').onclick=eqRotate;
-  $('eqPop').onclick=ev=>{ const b=ev.target.closest('[data-pop]'); if(!b) return; const a=b.dataset.pop; if(a==='rot') eqRotate(); else if(a==='flip') $('eqFlip').click(); else if(a==='out') eqOut(); else if(a==='lab') eqLabFlip(); else if(a==='breset') bathReset(); else if(a==='wreset') wcuReset(); else if(a==='pside') wallSide(); else if(a==='del') eqDelete(); else if(a==='urot') fuRotate(); else if(a==='udel') fuDelete(); };
+  $('eqPop').onchange=ev=>{ const i=ev.target.closest('[data-sidw]'); if(i) sidSet({w:+i.value*1000}); };
+  $('eqPop').onclick=ev=>{ const b=ev.target.closest('[data-pop]'); if(!b) return; const a=b.dataset.pop; if(a==='rot') eqRotate(); else if(a==='flip') $('eqFlip').click(); else if(a==='out') eqOut(); else if(a==='lab') eqLabFlip(); else if(a==='breset') bathReset(); else if(a==='wreset') wcuReset(); else if(a==='pside') wallSide(); else if(a==='del') eqDelete(); else if(a==='sidc') sidSet({c:1}); else if(a==='sidfull') sidSet({full:1}); else if(a==='urot') fuRotate(); else if(a==='udel') fuDelete(); };
   svg.addEventListener('dblclick',ev=>{ const g=ev.target.closest('.eqi'), id=g?+g.dataset.id:E.lastHit; if(id==null||E.tool!=='sel') return; const e=EQ.find(x=>x.id===id); if(e&&e.t==='light'){ E.sel=e.id; eqRotate(); } });
   $('eqFlip').onclick=()=>{ const e=EQ.find(x=>x.id===E.sel); if(!e||(e.t!=='door'&&!ROOMT[e.t])) return; eqPush(); e.h=e.h?0:1; eqChanged(); };
   $('eqUndo').onclick=histUndo; $('eqRedo').onclick=histRedo;
@@ -2679,7 +2693,7 @@ function eqBind(L){
     if(E.tool==='uh'||E.tool==='uv') return;   // units are placed on pointer up (one click = one unit, a drag = a run)
     const p=pt(ev), b=hit(p); if(!b) return;
     if(E.tool==='num'){ fuRenumber(b.k); return; }
-    eqPush(); const e={id:eqSeq++, t:E.tool, f:b.f, k:b.k, fx:(p.x-b.x0)/(b.ux||L.ux), fy:(p.y-b.y0)/(b.uy||L.uy), h:0, ...(E.tool==='door'?{ty:'D1'}:E.tool==='win'?{ty:'W1'}:E.tool==='bath'?{bw:1200,bd:1400,r:(b.ux||L.ux)<(b.uy||L.uy)?1:0}:E.tool==='wall'?{dty:'D4',sd:0}:E.tool==='wcu'?{n:3,bd:1500,m:2,g:''}:{})}; EQ.push(e); if(e.t==='ac') EQ.push(cduFor(e,L)); if(e.t==='bath') bathClear(e,L); E.sel=e.id; E.selU=null; eqChanged();
+    eqPush(); const e={id:eqSeq++, t:E.tool, f:b.f, k:b.k, fx:(p.x-b.x0)/(b.ux||L.ux), fy:(p.y-b.y0)/(b.uy||L.uy), h:0, ...(E.tool==='door'?{ty:'D1'}:E.tool==='win'?{ty:'W1'}:E.tool==='sid'?{cl:600}:E.tool==='bath'?{bw:1200,bd:1400,r:(b.ux||L.ux)<(b.uy||L.uy)?1:0}:E.tool==='wall'?{dty:'D4',sd:0}:E.tool==='wcu'?{n:3,bd:1500,m:2,g:''}:{})}; EQ.push(e); if(e.t==='ac') EQ.push(cduFor(e,L)); if(e.t==='bath') bathClear(e,L); E.sel=e.id; E.selU=null; eqChanged();
   });
   svg.addEventListener('pointerdown',ev=>{
     if(E.skPick){ ev.preventDefault(); return; }   // the corner picks: on click, below
@@ -2785,7 +2799,8 @@ function eqPopPaint(){
     +(e.t==='wcu'?`<button class="btn primary" data-pop="rot">${ROT_IC}${esc(u.wcuRot)}</button><button class="btn" data-pop="flip">${esc(u.bathHgFlip)}</button>${e.bp&&Object.keys(e.bp).length?`<button class="btn" data-pop="wreset">${esc(u.bathResetShort)}</button>`:''}`:'')
     +(e.t==='door'&&opSpec(e).k==='swing'?`<button class="btn primary" data-pop="flip">${esc(u.eqFlip)}</button>`:'')
     +(e.t==='door'&&['swing','dswing'].includes(opSpec(e).k)?`<button class="btn" data-pop="out">${esc(e.out?u.opToIn:u.opToOut)}</button>`:'')
-    +(!OPD[e.t]&&!ROOMT[e.t]?`<button class="btn" data-pop="lab">${esc(e.t==='light'?u.labSide:labOut(e)?u.labIn:u.labOut)}</button>`:'')
+    +(e.t==='sid'?`<label class="sidw">${esc(u.sidW)} <input type="number" step="0.05" min="0.1" data-sidw value="${((e.cl||600)/1000).toFixed(2)}"> m</label><button class="btn" data-pop="sidfull">${esc(u.sidFull)}</button><button class="btn" data-pop="sidc">${esc(e.lf?u.sidWood:u.sidBlack)}</button>`:'')
+    +(!OPD[e.t]&&!ROOMT[e.t]&&e.t!=='sid'?`<button class="btn" data-pop="lab">${esc(e.t==='light'?u.labSide:labOut(e)?u.labIn:u.labOut)}</button>`:'')
     +`<button class="btn" data-pop="del">${esc(u.eqDelShort)}</button>`;
   pop.hidden=false;
   const r=g.getBoundingClientRect(), wr=w.getBoundingClientRect();
@@ -2794,6 +2809,12 @@ function eqPopPaint(){
   x=Math.max(4,Math.min(x,w.scrollWidth-pop.offsetWidth-4));
   pop.style.left=x.toFixed(0)+'px'; pop.style.top=y.toFixed(0)+'px';
 }
+/* siding (user 2026-12-14): width cl (mm) along its wall, lf = black instead of wood; full = the whole wall between the corner posts */
+function sidSet(o){ const e=EQ.find(x=>x.id===E.sel), L=layout(); if(!e||e.t!=='sid') return; const p=eqPlace(e,L), {ux,uy}=eqDims(e,L), len=(p.w==='L'||p.w==='R')?uy:ux, mx=Math.max(100,len-300);
+  eqPush(); if(o.c) e.lf=e.lf?0:1;
+  if(o.full){ e.cl=mx; if(p.w==='L'||p.w==='R') e.fy=.5; else e.fx=.5; }
+  if(o.w!=null&&isFinite(o.w)) e.cl=Math.round(Math.max(100,Math.min(mx,o.w))/10)*10;
+  eqChanged(); }
 function eqLabFlip(){ const e=EQ.find(x=>x.id===E.sel); if(!e||OPD[e.t]) return; eqPush(); e.lf=e.lf?0:1; eqChanged(); }
 function eqOut(){ const e=EQ.find(x=>x.id===E.sel); if(!e||e.t!=='door') return; eqPush(); e.out=e.out?0:1; eqChanged(); }
 function cduFor(e,L){ const p=eqPlace(e,L), {ux}=eqDims(e,L); let fx=e.fx, fy=e.fy, shared=false;
@@ -3489,7 +3510,17 @@ function build3D(L){
   /* what sales placed that shows outside: an exhaust fan (louvred, high on its wall) and, for every air conditioner, its condenser low on the
      outside of the same wall with a pipe cover up to the indoor unit. A wall shared with the next unit or with the stairs has no outside,
      so that condenser goes on the back wall at that end. Nothing is drawn here that is not on the plan. */
-  const exterior=(f,k,x0,y0,zF,zB,xL,xR)=>{
+  /* siding (user 2026-12-14): a ribbed metal sheet, wood pattern or black, on the outside of its wall from the floor to the top rail, cut around the doors and windows */
+  const SDM={w:matL('#b8946a'), wr:matL('#8f6c45'), b:matL('#2b2b2b'), br:matL('#151515')};
+  const siding=(f,k,x0,y0,zF,zB,xL,xR)=>{ eqVisible(L).filter(e=>e.t==='sid'&&e.f===f&&e.k===k).forEach(e=>{ const p=eqPlace(e,L), w=p.w, c=(w==='L'||w==='R')?p.y/1000:x0+p.x/1000, F=face(w,zF,zB,xL,xR), hw=(e.cl||600)/2000, mb=e.lf?SDM.b:SDM.w, mr=e.lf?SDM.br:SDM.wr;
+    let rs=[[c-hw,c+hw,y0,y0+H]];
+    unitOps(f,k,x0).filter(o=>o.w===w).forEach(({e:oe,c:oc})=>{ const D=opSpec(oe), a0=oc-D.w/2000-0.04, a1=oc+D.w/2000+0.04, b0=y0+D.sill/1000-(D.sill?0.04:0.1), b1=y0+(D.sill+D.h)/1000+0.04, nx=[];
+      rs.forEach(r=>{ if(a1<=r[0]||a0>=r[1]||b1<=r[2]||b0>=r[3]){ nx.push(r); return; }
+        if(a0>r[0]) nx.push([r[0],a0,r[2],r[3]]); if(a1<r[1]) nx.push([a1,r[1],r[2],r[3]]);
+        const m0=Math.max(a0,r[0]), m1=Math.min(a1,r[1]); if(b0>r[2]) nx.push([m0,m1,r[2],b0]); if(b1<r[3]) nx.push([m0,m1,b1,r[3]]); }); rs=nx; });
+    rs.filter(r=>r[1]-r[0]>.01&&r[3]-r[2]>.01).forEach(r=>{ F.box(r[0],r[1],r[2],r[3],0.004,0.018,mb);
+      for(let a=Math.ceil((r[0]+.02)/0.1)*0.1;a<r[1]-.02;a+=0.1) F.box(a-0.02,a+0.02,r[2],r[3],0.018,0.03,mr); }); }); };
+  const exterior=(f,k,x0,y0,zF,zB,xL,xR)=>{ siding(f,k,x0,y0,zF,zB,xL,xR);
     const count=f===1?L.n1:L.n2, doors=unitOps(f,k,x0).filter(o=>o.e.t==='door'), used={F:[],B:[],L:[],R:[]};
     eqVisible(L).filter(e=>(e.t==='cdu'||e.t==='vent'||e.t==='pp'||e.t==='av')&&e.f===f&&e.k===k).forEach(e=>{   // a standard A/C left out (2-room house, sale without A/C) has no condenser outside
       const p=eqPlace(e,L); let w=p.w, c=(w==='L'||w==='R')?p.y/1000:x0+p.x/1000;
@@ -4023,13 +4054,13 @@ function cleanDesign(d){
   if(TM[lay.model]||GM[lay.model]||BM[lay.model]){ lay.n2=0; lay.mode='row'; lay.free=cleanFree(null); }
   lay.sk=skClean(l.sk);   // a toilet unit: one storey, in a row
   if(l.jn&&typeof l.jn==='object') Object.entries(l.jn).forEach(([k,v])=>{ if(KEY_RE.test(k)&&(v==='open'||v==='dbl'||v==='sgl'||/^half(:\d{3,5})?$/.test(v))) lay.jn[k]=v; });
-  const TY=new Set([...OPT,'bath','wall','wcu',...EQT,...SANT]), DS=new Set(['door','doorA2','winF','winB','gwL','gwR','chE','r2wall','r2door','r2win','r2sw','rbath',...[...Array(12)].map((_,i)=>'e'+i)]); let id=1;
+  const TY=new Set([...OPT,'sid','bath','wall','wcu',...EQT,...SANT]), DS=new Set(['door','doorA2','winF','winB','gwL','gwR','chE','r2wall','r2door','r2win','r2sw','rbath',...[...Array(12)].map((_,i)=>'e'+i)]); let id=1;
   const eq=(Array.isArray(d.eq)?d.eq:[]).slice(0,3000).filter(e=>e&&TY.has(e.t)).map(e=>({id:id++, t:e.t, f:e.f===2?2:1, k:Math.round(clampN(e.k,0,9999,0)), fx:clampN(e.fx,0,1,.5), fy:clampN(e.fy,0,1,.5), h:e.h?1:0, d:DS.has(e.d)?e.d:null, std:e.std?1:0, r:e.r?1:0,
     ty:typeof e.ty==='string'&&OP_TY[e.ty]?e.ty:null, cw:e.cw?Math.round(clampN(e.cw,300,6000,900)):null, ch:e.ch?Math.round(clampN(e.ch,300,3000,2000)):null,
     cs:e.cs!=null?Math.round(clampN(e.cs,0,2500,1000)):null, ck:['swing','dswing','slide','fix'].includes(e.ck)?e.ck:null, pm:e.pm==='pc'||e.pm==='m2'?e.pm:null, pp:e.pp?Math.round(clampN(e.pp,0,1e7,0)):null, out:e.out?1:0, lf:e.lf?1:0, tg:e.tg?Math.round(clampN(e.tg,0,1500,0)):null, bw:e.bw?Math.round(clampN(e.bw,900,5400,1200)):null, bd:e.bd?Math.round(clampN(e.bd,900,5700,1400)):null,
     sh:e.sh?1:0, tw:e.tw?1:0, dty:e.t==='wall'&&(e.dty==='D1'||e.dty==='D4')?e.dty:null, dc:e.dc!=null&&isFinite(+e.dc)?Math.round(clampN(e.dc,0,6000,0)):null, sd:e.sd?1:0,
     bp:(e.t==='bath'||e.t==='wcu')&&e.bp&&typeof e.bp==='object'?Object.fromEntries((e.t==='wcu'?WCU_PARTS:BATH_PARTS).filter(k=>Array.isArray(e.bp[k])&&e.bp[k].length===2&&e.bp[k].every(v=>isFinite(+v))).map(k=>[k,e.bp[k].map(v=>Math.round(clampN(v,0,6000,0)))])):null,
-    n:e.t==='wcu'?Math.round(clampN(e.n,1,6,3)):null, m:e.t==='wcu'?Math.round(clampN(e.m,0,4,2)):null, y:e.t==='wcu'?Math.round(clampN(e.y,0,4,0)):null, sp:e.t==='wcu'&&e.sp?1:0, g:e.t==='wcu'&&(e.g==='MAN'||e.g==='WOMAN')?e.g:'', cl:e.t==='counter'?Math.round(clampN(e.cl,300,6000,1000)):undefined, btu:e.t==='ac'&&['18','12','9'].includes(String(e.btu))?String(e.btu):undefined}));
+    n:e.t==='wcu'?Math.round(clampN(e.n,1,6,3)):null, m:e.t==='wcu'?Math.round(clampN(e.m,0,4,2)):null, y:e.t==='wcu'?Math.round(clampN(e.y,0,4,0)):null, sp:e.t==='wcu'&&e.sp?1:0, g:e.t==='wcu'&&(e.g==='MAN'||e.g==='WOMAN')?e.g:'', cl:e.t==='counter'?Math.round(clampN(e.cl,300,6000,1000)):e.t==='sid'?Math.round(clampN(e.cl,100,12000,600)):undefined, btu:e.t==='ac'&&['18','12','9'].includes(String(e.btu))?String(e.btu):undefined}));
   if(eq.some(e=>e.t==='ac')&&!eq.some(e=>e.t==='cdu')) eq.filter(e=>e.t==='ac').forEach(a=>eq.push({...a, id:id++, t:'cdu', r:0, lf:0, d:null}));
   const opn=(Array.isArray(d.opn)?d.opn:[]).filter(k=>typeof k==='string'&&KEY_RE.test(k));
   const c=d.cust&&typeof d.cust==='object'?d.cust:{}, cust={}; CUST_IDS.forEach(k=>cust[k]=typeof c[k]==='string'?c[k].slice(0,300):'');
