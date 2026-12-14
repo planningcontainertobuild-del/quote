@@ -1584,9 +1584,9 @@ Object.assign(UI.en,{jkmT:'Joint table (typed by sales)', jkmH:'Enter the sets o
   wcuNote:'WCs, basins and piping are in the toilet unit price ("Toilet unit WT-A / B / C" in the price list).', wcuTip:'Click inside the unit near the wall for the stalls',
   gbOn:'Switched to a guard box: standard door, windows, counter and electrical placed again (Undo brings the old ones back)', wtOn:'Switched to a toilet unit: standard door, stalls and electrical placed again (Undo brings the old ones back)', wtOff:'Switched to an office unit: standard door, window and electrical placed again (Undo brings the old ones back)' });
 Object.assign(UI.th,{qtSvc:'บริการอื่นๆ', tabSvc:'ใบเสนอราคา'}); Object.assign(UI.ja,{qtSvc:'その他サービス', tabSvc:'見積書'}); Object.assign(UI.en,{qtSvc:'Other services', tabSvc:'Quotation'});
-Object.assign(UI.th,{navT:'เครื่องมือมุมมอง', navSel:'เลือก', navMove:'ย้าย (ลากของในแบบ)', navPan:'เลื่อนมุมมอง (ลากแบบ)', navZoom:'ซูม (คลิก = ขยาย, Shift+คลิก = ย่อ)', navCopied:'คัดลอกแล้ว: กด Ctrl+V แล้วจะวางตรงเมาส์'});
-Object.assign(UI.ja,{navT:'表示ツール', navSel:'選択', navMove:'移動（図面の物をドラッグ）', navPan:'パン（図面をドラッグ）', navZoom:'ズーム（クリックで拡大、Shift+クリックで縮小）', navCopied:'コピーしました：Ctrl+V でマウスの位置に貼り付け'});
-Object.assign(UI.en,{navT:'View tools', navSel:'Select', navMove:'Move (drag items on the plan)', navPan:'Pan (drag the plan)', navZoom:'Zoom (click = in, Shift+click = out)', navCopied:'Copied: Ctrl+V pastes at the mouse'});
+Object.assign(UI.th,{navT:'เครื่องมือมุมมอง', navSel:'เลือก', navMove:'ย้าย (ลากของในแบบ)', navPan:'เลื่อนมุมมอง (ลากแบบ)', navZoom:'ซูม (คลิก = ขยาย, Shift+คลิก = ย่อ)', navCopied:'คัดลอกแล้ว: กด Ctrl+V แล้วจะวางตรงเมาส์', navCopiedU:'คัดลอกตู้แล้ว: ชี้เมาส์ตรงที่จะวางแล้วกด Ctrl+V (จำนวนตู้ในใบเสนอราคาเพิ่มให้เอง)'});
+Object.assign(UI.ja,{navT:'表示ツール', navSel:'選択', navMove:'移動（図面の物をドラッグ）', navPan:'パン（図面をドラッグ）', navZoom:'ズーム（クリックで拡大、Shift+クリックで縮小）', navCopied:'コピーしました：Ctrl+V でマウスの位置に貼り付け', navCopiedU:'ユニットをコピーしました：置く場所にマウスを合わせて Ctrl+V（見積の台数は自動で増えます）'});
+Object.assign(UI.en,{navT:'View tools', navSel:'Select', navMove:'Move (drag items on the plan)', navPan:'Pan (drag the plan)', navZoom:'Zoom (click = in, Shift+click = out)', navCopied:'Copied: Ctrl+V pastes at the mouse', navCopiedU:'Unit copied: point where it goes and press Ctrl+V (the quotation counts it)'});
 Object.assign(UI.th,{sidW:'กว้าง', sidFull:'เต็มผนัง', sidWood:'เปลี่ยนเป็นลายไม้', sidBlack:'เปลี่ยนเป็นสีดำ'});
 Object.assign(UI.ja,{sidW:'幅', sidFull:'壁全面', sidWood:'木目に変更', sidBlack:'黒に変更'});
 Object.assign(UI.en,{sidW:'Width', sidFull:'Whole wall', sidWood:'Make wood', sidBlack:'Make black'});
@@ -2728,7 +2728,7 @@ function eqBind(L){
     E.selU=null; E.sel=+g.dataset.id; E.drag={id:E.sel,moved:false,snap:eqSnap()}; try{ svg.setPointerCapture(ev.pointerId); }catch(_){} eqPaintSel(); ev.preventDefault();
   });
   svg.addEventListener('pointermove',ev=>{
-    { const p=pt(ev), b=hit(p); E.mp=b?{f:b.f,k:b.k,fx:(p.x-b.x0)/(b.ux||L.ux),fy:(p.y-b.y0)/(b.uy||L.uy)}:null; }
+    { const p=pt(ev), b=hit(p); E.mpt={x:p.x,y:p.y}; E.mp=b?{f:b.f,k:b.k,fx:(p.x-b.x0)/(b.ux||L.ux),fy:(p.y-b.y0)/(b.uy||L.uy)}:null; }
     if(E.jhd){ const d=E.jhd, p=pt(ev), h=Math.round(Math.max(300,Math.min(d.len-300,(d.v?p.y:p.x)-d.a0))/50)*50; d.h=h;
       const g=d.g, gd=g.dataset, mx=d.v?+gd.x0:+gd.x0+h, my=d.v?+gd.y0+h:+gd.y0, c=g.querySelector('circle'), t=g.querySelector('text');
       c.setAttribute('cx',mx); c.setAttribute('cy',my); t.setAttribute('x',d.v?mx+300:mx); t.setAttribute('y',d.v?my+90:my-300); t.textContent=(h/1000).toFixed(2)+' m';
@@ -2835,7 +2835,15 @@ function sidSet(o){ const e=EQ.find(x=>x.id===E.sel), L=layout(); if(!e||e.t!=='
   if(o.w!=null&&isFinite(o.w)) e.cl=Math.round(Math.max(100,Math.min(mx,o.w))/10)*10;
   eqChanged(); }
 /* Ctrl+V: the copied item at the mouse when it is over a unit (on the same kind of place), otherwise next to the one copied */
-function eqPaste(){ const c=E.clip, L=layout(); if(!c) return; eqPush();
+/* a copied unit (free layout, user 2026-12-14): a new unit of the same size and turn, with what was placed in it, at the mouse or the nearest free place;
+   the quotation counts it like any other unit */
+function fuPaste(c){ const u0=c.unit, fl=E.fl||1, mp=E.mpt?fuSnap(E.mpt,u0.o):{gx:u0.gx,gy:u0.gy}, sx=u0.o==='h'?FG.a:FG.b, sy=u0.o==='h'?FG.b:FG.a;
+  const cand=[mp]; for(let r=1;r<40;r++) for(let i=-r;i<=r;i++) [[i,-r],[i,r],[-r,i],[r,i]].forEach(([a,b])=>cand.push({gx:mp.gx+a,gy:mp.gy+b}));
+  const at=cand.find(q=>fuFree(q.gx,q.gy,u0.o,null,fl)); if(!at){ E.fmsg=U().fuBusy; render(); return; }
+  eqPush(); const nu={...JSON.parse(JSON.stringify(u0)), id:FREE.seq++, gx:at.gx, gy:at.gy, fl}; delete nu.no; FREE.units.push(nu); { const kv=UK['1:'+u0.id]; if(kv) UK['1:'+nu.id]=kv; }
+  c.eq.forEach(e=>EQ.push({...JSON.parse(JSON.stringify(e)), id:eqSeq++, k:nu.id, f:1, d:null, std:0}));
+  E.sel=null; E.selU=nu.id; E.tool='sel'; E.fmsg=''; eqChanged(); }
+function eqPaste(){ const c=E.clip, L=layout(); if(!c) return; if(c.unit){ if(S.mode==='free') fuPaste(c); return; } eqPush();
   const e={...JSON.parse(JSON.stringify(c)), id:eqSeq++, d:null, std:0}, m=E.mp;
   if(m&&(!L.free||fuById(m.k))){ e.f=m.f; e.k=m.k; e.fx=Math.min(1,Math.max(0,m.fx)); e.fy=Math.min(1,Math.max(0,m.fy)); }
   else { const p=eqPlace(c,L); if(p.w==='L'||p.w==='R') e.fy=Math.min(1,c.fy+.12); else if(p.w) e.fx=Math.min(1,c.fx+.12); else { e.fx=Math.min(1,c.fx+.08); e.fy=Math.min(1,c.fy+.08); } }
@@ -3228,6 +3236,7 @@ document.addEventListener('keydown',ev=>{
     if(ev.code==='KeyZ'){ ev.preventDefault(); histUndo(); return; }
   }
   if(S.tab!=='elec'||inField) return;
+  if((ev.ctrlKey||ev.metaKey)&&ev.code==='KeyC'&&E.sel==null&&E.selU!=null&&S.mode==='free'&&!String(getSelection()||'')){ const u=fuById(E.selU); if(u){ ev.preventDefault(); E.clip={unit:JSON.parse(JSON.stringify(u)), eq:JSON.parse(JSON.stringify(EQ.filter(e=>e.k===u.id)))}; E.fmsg=U().navCopiedU; render(); } return; }
   if((ev.ctrlKey||ev.metaKey)&&ev.code==='KeyC'&&E.sel!=null&&!String(getSelection()||'')){ const e=EQ.find(x=>x.id===E.sel); if(e){ ev.preventDefault(); E.clip=JSON.parse(JSON.stringify(e)); E.fmsg=U().navCopied; render(); } return; }
   if((ev.ctrlKey||ev.metaKey)&&ev.code==='KeyV'&&E.clip){ ev.preventDefault(); eqPaste(); return; }
   if((ev.key==='Delete'||ev.key==='Backspace') && (E.sel!=null||E.selU!=null)){ ev.preventDefault(); eqDelete(); }
