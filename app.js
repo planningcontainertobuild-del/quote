@@ -542,10 +542,12 @@ function drawingSVGFree(L, lang, img, opt){ const PO=!!(opt&&opt.plans);
   // two sheet arrangements: plan across the top with the elevations below (wide layouts), or plan on the left with the elevations on the right (deep layouts);
   // the one that draws the plan larger wins, the elevations counting half
   const lays=img ? [{A:[12,14,396,150],B:[12,168,130,72],C:[144,168,130,72],T:[278,168,130,72]}, {A:[12,14,264,226],T:[280,14,128,78],B:[280,96,128,70],C:[280,170,128,70]}]
-                 : [{A:[12,14,396,150],B:[12,168,196,72],C:[212,168,196,72]}, {A:[12,14,264,226],B:[280,14,128,110],C:[280,130,128,110]}];
+                 : [{A:[12,14,396,150],B:[12,168,196,72],C:[212,168,196,72]}, {A:[12,14,264,226],B:[280,14,128,110],C:[280,130,128,110]}, {A:[12,14,396,120],B:[12,138,270,102],C:[286,138,122,102]}];
   const oRF=Math.max(opOutReach(vis.filter(e=>OPD[e.t]&&eqPlace(e,L).w==='F')), vis.some(e=>labOut(e)&&eqPlace(e,L).w==='F')?620:0);
-  const scales=c=>[fit(PW,PD+oRF,c.A), Math.max(fit(PW,EH,c.B),fit(PD,EH,c.C))], score=c=>{ const [p,e]=scales(c); return p+e/2; };
-  const cells=PO?{A:[12,14,396,226]}:score(lays[0])<=score(lays[1])?lays[0]:lays[1], [sP,sE]=PO?[fit(PW,PD+oRF,[12,14,396,226]),0]:scales(cells);
+  /* all four sides (user 2026-12-14): front + rear in cell B (side by side or one above the other, whichever is larger), left + right ends side by side in C */
+  const GW=Math.max(1500,PW*.12), GD=Math.max(1500,PD*.15), pairB=c=>{ const a=fit(2*PW+GW,EH,c), b=fit(PW,2*EH+1800,c); return a<=b?{s:a,row:true}:{s:b,row:false}; };
+  const scales=c=>[fit(PW,PD+oRF,c.A), Math.max(pairB(c.B).s,fit(2*PD+GD,EH,c.C))], score=c=>{ const [p,e]=scales(c); return p+e/2; };
+  const cells=PO?{A:[12,14,396,226]}:lays.reduce((a,b)=>score(b)<score(a)?b:a), [sP,sE]=PO?[fit(PW,PD+oRF,[12,14,396,226]),0]:scales(cells);
   const frame=(c,lab,s)=>{ parts.push(`<rect x="${c[0]}" y="${c[1]}" width="${c[2]}" height="${c[3]}" fill="none" stroke="#bbb" stroke-width=".2"/>`); text(c[0]+3,c[1]+c[3]-3,`${lab}  1:${SCL(s)}`,3.2,'start','font-weight="700"'); };
   const planAt=(A,list,s,title,det,vis)=>{ // plan of one floor
     const [cx,cy,cw,ch]=A; frame(A,title,s);
@@ -596,22 +598,29 @@ function drawingSVGFree(L, lang, img, opt){ const PO=!!(opt&&opt.plans);
     planAt(A1,list.filter(u=>u.fl!==2),s2,t.p1,true,vis.filter(e=>(U_(e.k)||{}).fl!==2)); planAt(A2,list.filter(u=>u.fl===2),s2,t.p2,false,vis.filter(e=>(U_(e.k)||{}).fl===2)); }
   else planAt(cells.A,list,sP,t.p1,true,vis);
   DRW_SP=SCL(sPl); if(PO) return drwFrame(parts,line,text,L,lang,sPl,false);
-  { // front elevation: units further back are drawn first, so the ones in front cover them
-    const [cx,cy,cw,ch]=cells.B, s=sE; frame(cells.B,t.fe,s);
-    const ox=cx+(cw-PW/s)/2, gy=cy+(ch+EH/s)/2-4, X=x=>ox+(x-bx)/s, Z=z=>gy-z/s, fs=Math.min(2.4,3000/s/4);
-    line(X(bx)-6,Z(0),X(bx+PW)+6,Z(0),.5);
-    [...list].sort((a,b)=>(a.fl||1)-(b.fl||1)||(a.y0+a.uy)-(b.y0+b.uy)).forEach(u=>{
-      elvFace({parts,X,Z,s,dimH,dimV},{a0:u.x0,w:u.ux,zb:zOf(u),H:L.H,items:elvItems(L,1,u.id,'F',v=>u.x0+v,false),pockets:L.model==='W-House'&&u.fl!==2,dims:u===list[0],wtag:u===list[0],code:opSchedule(L,lang).code});
-      text(X(u.x0+250),Z(zOf(u)+L.H-450),'No.'+u.no,fs,'start','font-weight="700"'); });
-    if(list.length){ const xr=X(bx+PW)+5, top=(up?zb2:f1)+L.H+ROOF; dimV(xr+5,Z(0),Z(top),mm(top)); dimV(xr,Z(f1),Z(f1+L.H),mm(L.H)); if(up) dimV(xr,Z(zb2),Z(zb2+L.H),mm(L.H)); dimH(X(bx),X(bx+PW),Z(0)+5,mm(PW)); }
+  { // front and rear elevations: on each, the units further away are drawn first, so the nearer ones cover them
+    const [cx,cy,cw,ch]=cells.B, s=sE, pb=pairB(cells.B), row=pb.row; frame(cells.B,t.fe+' / '+t.be,s);
+    const fs=Math.min(2.4,3000/s/4), totW=row?(2*PW+GW)/s:PW/s, totH=row?EH/s:(2*EH+1800)/s;
+    const one=(view,ox,gy)=>{ const X=x=>ox+(x-bx)/s, Z=z=>gy-z/s, B=view==='B', mx=x=>2*bx+PW-x;
+      line(X(bx)-6,Z(0),X(bx+PW)+6,Z(0),.5);
+      [...list].sort((a,b)=>(a.fl||1)-(b.fl||1)||(B?(b.y0-a.y0):((a.y0+a.uy)-(b.y0+b.uy)))).forEach(u=>{
+        const a0=B?mx(u.x0+u.ux):u.x0;
+        elvFace({parts,X,Z,s,dimH,dimV},{a0,w:u.ux,zb:zOf(u),H:L.H,items:elvItems(L,1,u.id,view,B?(v=>mx(u.x0+v)):(v=>u.x0+v),B),pockets:L.model==='W-House'&&u.fl!==2,dims:!B&&u===list[0],wtag:u===list[0],code:opSchedule(L,lang).code});
+        text(X(a0+250),Z(zOf(u)+L.H-450),'No.'+u.no,fs,'start','font-weight="700"'); });
+      if(list.length){ const xr=X(bx+PW)+5, top=(up?zb2:f1)+L.H+ROOF; dimV(xr+5,Z(0),Z(top),mm(top)); if(!B){ dimV(xr,Z(f1),Z(f1+L.H),mm(L.H)); if(up) dimV(xr,Z(zb2),Z(zb2+L.H),mm(L.H)); } dimH(X(bx),X(bx+PW),Z(0)+5,mm(PW)); }
+      text(X(bx+PW/2),Z(0)+10,B?t.be:t.fe,2.6,'middle','font-weight="700"'); };
+    const ox0=cx+(cw-totW)/2, gy0=cy+(ch+totH)/2-6;
+    if(row){ one('F',ox0,gy0); one('B',ox0+(PW+GW)/s,gy0); } else { one('F',ox0,gy0-(EH+1800)/s); one('B',ox0,gy0); }
   }
   { // side elevation, seen from the left end: units further right are drawn first
     const [cx,cy,cw,ch]=cells.C, s=sE; frame(cells.C,t.se,s);
-    const ox=cx+(cw-PD/s)/2, gy=tblGy(L,lang,cy,ch,EH/s), X=y=>ox+(y-by)/s, Z=z=>gy-z/s;
-    line(X(by)-6,Z(0),X(by+PD)+6,Z(0),.5);
-    [...list].sort((a,b)=>(a.fl||1)-(b.fl||1)||b.x0-a.x0).forEach(u=>{
-      elvFace({parts,X,Z,s,dimH,dimV},{a0:u.y0,w:u.uy,zb:zOf(u),H:L.H,items:elvItems(L,1,u.id,'L',v=>u.y0+v,false),pockets:L.model==='W-House'&&u.fl!==2,code:opSchedule(L,lang).code}); });
-    if(list.length) dimH(X(by),X(by+PD),Z(0)+5,mm(PD));
+    const ox=cx+(cw-(2*PD+GD)/s)/2, gy=tblGy(L,lang,cy,ch,EH/s), Z=z=>gy-z/s;
+    [['L',ox],['R',ox+(PD+GD)/s]].forEach(([w,o])=>{ const X=y=>o+(y-by)/s, Rt=w==='R', my=y=>2*by+PD-y;   // the right end seen from the right: back and front swap sides
+      line(X(by)-6,Z(0),X(by+PD)+6,Z(0),.5);
+      [...list].sort((a,b)=>(a.fl||1)-(b.fl||1)||(Rt?a.x0-b.x0:b.x0-a.x0)).forEach(u=>{
+        elvFace({parts,X,Z,s,dimH,dimV},{a0:Rt?my(u.y0+u.uy):u.y0,w:u.uy,zb:zOf(u),H:L.H,items:elvItems(L,1,u.id,w,Rt?(v=>my(u.y0+v)):(v=>u.y0+v),Rt),pockets:L.model==='W-House'&&u.fl!==2,code:opSchedule(L,lang).code}); });
+      if(list.length) dimH(X(by),X(by+PD),Z(0)+5,mm(PD));
+      text(X(by+PD/2),Z(0)+10,Rt?t.sR:t.sL,2.6,'middle','font-weight="700"'); });
     drwSchedule(parts,text,line,cx,cy,Z(EH)-3,L,lang);   // door & window schedule above the side elevation
     drwDetailsBeside(parts,text,line,cx,cy,cw,Z(EH)-3,L,lang);
   }
