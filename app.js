@@ -540,7 +540,7 @@ function drawingSVGFree(L, lang, img, opt){ const PO=!!(opt&&opt.plans);
   const jl=(x1,y1,x2,y2,w,col,extra='')=>parts.push(`<line x1="${x1.toFixed(2)}" y1="${y1.toFixed(2)}" x2="${x2.toFixed(2)}" y2="${y2.toFixed(2)}" stroke="${col}" stroke-width="${w}" ${extra}/>`);
   const mm=v=>fmt(v), tw=str=>[...str].reduce((a,c)=>a+(c.charCodeAt(0)>0x2e80?2.1:0.92),0);
   const fit=(w,h,c)=>SCA([50,60,75,80,100,125,150,200,250,300,400,500,600,800,1000,1500,2000]).find(k=>w/k<=c[2]-28&&h/k<=c[3]-32)||2500*KA4;
-  const up=list.some(u=>u.fl===2), bx=L.bx0, by=L.by0, PW=L.bw, PD=L.bd, EH=(up?2:1)*(BASE+L.H+ROOF), f1=BASE, zb2=2*BASE+L.H+ROOF, zOf=u=>u.fl===2?zb2:f1, vis=eqVisible(L), U_=k=>list.find(q=>q.id===k);
+  const up=list.some(u=>u.fl===2)||DK.some(d=>d.fl===2), bx=L.bx0, by=L.by0, PW=L.bw, PD=L.bd, EH=(up?2:1)*(BASE+L.H+ROOF), f1=BASE, zb2=2*BASE+L.H+ROOF, zOf=u=>u.fl===2?zb2:f1, vis=eqVisible(L), U_=k=>list.find(q=>q.id===k);
   // two sheet arrangements: plan across the top with the elevations below (wide layouts), or plan on the left with the elevations on the right (deep layouts);
   // the one that draws the plan larger wins, the elevations counting half
   const lays=img ? [{A:[12,14,396,150],B:[12,168,130,72],C:[144,168,130,72],T:[278,168,130,72]}, {A:[12,14,264,226],T:[280,14,128,78],B:[280,96,128,70],C:[280,170,128,70]}]
@@ -574,7 +574,7 @@ function drawingSVGFree(L, lang, img, opt){ const PO=!!(opt&&opt.plans);
     if(jUsed.length){ const JL=JT_L[lang]||JT_L.en, lyb=cy+ch-3; let lx=cx+cw-3-jUsed.reduce((a,tp)=>a+4+tw(JL[tp])+3,0)+3;
       jUsed.forEach(tp=>{ if(tp==='dbl'){ jl(lx+.9,lyb-2.4,lx+.9,lyb+.4,.3,'#111'); jl(lx+2.1,lyb-2.4,lx+2.1,lyb+.4,.3,'#111'); } else if(tp==='sgl') jl(lx+1.5,lyb-2.4,lx+1.5,lyb+.4,.5,'#111'); else if(tp==='half'){ jl(lx+1.5,lyb-2.4,lx+1.5,lyb-1,.5,'#111'); jl(lx+1.5,lyb-1,lx+1.5,lyb+.4,.25,'#111','stroke-dasharray=".5 .4"'); } else jl(lx+1.5,lyb-2.4,lx+1.5,lyb+.4,.25,'#111','stroke-dasharray=".8 .5"');
         text(lx+4,lyb,JL[tp],2.1,'start'); lx+=4+tw(JL[tp])+3; }); }
-    if(det) parts.push(dkSVG(X,Y,1/s,DK_DRW));   // decks and wide steps (ground floor)
+    parts.push(dkSVG(X,Y,1/s,DK_DRW,null,det?1:2));   // decks (each floor) and wide steps (ground floor)
     list.forEach(u=>{ const p=pcOf(1,u.id); if(p) parts.push(pcSVG(p,u.ux,u.uy,X(u.x0),Y(u.y0),1/s,PC_DRW)); });   // porches
     vis.filter(e=>e.t==='bath').forEach(e=>{ const u=U_(e.k); if(u) parts.push(bathSVG(e,L,X(u.x0),Y(u.y0),1/s,BATH_DRW)); });
     vis.filter(e=>e.t==='wall').forEach(e=>{ const u=U_(e.k); if(u) parts.push(partSVG(e,L,X(u.x0),Y(u.y0),1/s,PART_DRW)); });
@@ -607,12 +607,12 @@ function drawingSVGFree(L, lang, img, opt){ const PO=!!(opt&&opt.plans);
     const fs=Math.min(2.4,3000/s/4), totW=row?(2*PW+GW)/s:PW/s, totH=row?EH/s:(2*EH+1800)/s;
     const one=(view,ox,gy)=>{ const X=x=>ox+(x-bx)/s, Z=z=>gy-z/s, B=view==='B', mx=x=>2*bx+PW-x;
       line(X(bx)-6,Z(0),X(bx+PW)+6,Z(0),.5);
-      const UB=dkUB(list), dctx={parts,X,Z}, dhv=B?((x,y)=>mx(x)):((x,y)=>x); dkElv(dctx,view,dhv,f1+170,f1,false,UB);
+      const UB=dkUB(list), dctx={parts,X,Z}, dhv=B?((x,y)=>mx(x)):((x,y)=>x); dkElv(dctx,view,dhv,f1+170,f1,false,UB,zb2);
       [...list].sort((a,b)=>(a.fl||1)-(b.fl||1)||(B?(b.y0-a.y0):((a.y0+a.uy)-(b.y0+b.uy)))).forEach(u=>{
         const a0=B?mx(u.x0+u.ux):u.x0;
         elvFace({parts,X,Z,s,dimH,dimV},{a0,w:u.ux,zb:zOf(u),H:L.H,items:elvItems(L,1,u.id,view,B?(v=>mx(u.x0+v)):(v=>u.x0+v),B),pockets:L.model==='W-House'&&u.fl!==2,dims:!B&&u===list[0],wtag:u===list[0],code:opSchedule(L,lang).code});
         text(X(a0+250),Z(zOf(u)+L.H-450),'No.'+u.no,fs,'start','font-weight="700"'); });
-      dkElv(dctx,view,dhv,f1+170,f1,true,UB);
+      dkElv(dctx,view,dhv,f1+170,f1,true,UB,zb2);
       if(list.length){ const xr=X(bx+PW)+5, top=(up?zb2:f1)+L.H+ROOF; dimV(xr+5,Z(0),Z(top),mm(top)); if(!B){ dimV(xr,Z(f1),Z(f1+L.H),mm(L.H)); if(up) dimV(xr,Z(zb2),Z(zb2+L.H),mm(L.H)); } dimH(X(bx),X(bx+PW),Z(0)+5,mm(PW)); }
       text(X(bx+PW/2),Z(0)+10,B?t.be:t.fe,2.6,'middle','font-weight="700"'); };
     const ox0=cx+(cw-totW)/2, gy0=cy+(ch+totH)/2-6;
@@ -623,10 +623,10 @@ function drawingSVGFree(L, lang, img, opt){ const PO=!!(opt&&opt.plans);
     const ox=cx+(cw-(2*PD+GD)/s)/2, gy=tblGy(L,lang,cy,ch,EH/s), Z=z=>gy-z/s;
     [['L',ox],['R',ox+(PD+GD)/s]].forEach(([w,o])=>{ const X=y=>o+(y-by)/s, Rt=w==='R', my=y=>2*by+PD-y;   // the right end seen from the right: back and front swap sides
       line(X(by)-6,Z(0),X(by+PD)+6,Z(0),.5);
-      const UB=dkUB(list), dctx={parts,X,Z}, dhv=Rt?((x,y)=>my(y)):((x,y)=>y); dkElv(dctx,w,dhv,f1+170,f1,false,UB);
+      const UB=dkUB(list), dctx={parts,X,Z}, dhv=Rt?((x,y)=>my(y)):((x,y)=>y); dkElv(dctx,w,dhv,f1+170,f1,false,UB,zb2);
       [...list].sort((a,b)=>(a.fl||1)-(b.fl||1)||(Rt?a.x0-b.x0:b.x0-a.x0)).forEach(u=>{
         elvFace({parts,X,Z,s,dimH,dimV},{a0:Rt?my(u.y0+u.uy):u.y0,w:u.uy,zb:zOf(u),H:L.H,items:elvItems(L,1,u.id,w,Rt?(v=>my(u.y0+v)):(v=>u.y0+v),Rt),pockets:L.model==='W-House'&&u.fl!==2,code:opSchedule(L,lang).code}); });
-      dkElv(dctx,w,dhv,f1+170,f1,true,UB);
+      dkElv(dctx,w,dhv,f1+170,f1,true,UB,zb2);
       if(list.length) dimH(X(by),X(by+PD),Z(0)+5,mm(PD));
       text(X(by+PD/2),Z(0)+10,Rt?t.sR:t.sL,2.6,'middle','font-weight="700"'); });
     drwSchedule(parts,text,line,cx,cy,Z(EH)-3,L,lang);   // door & window schedule above the side elevation
@@ -863,20 +863,20 @@ const dkR=d=>({x0:d.x,y0:d.y,x1:d.x+d.w,y1:d.y+d.h});
 const stR=t=>{ const L_=t.n*t.t; return t.d==='F'?{x0:t.x-t.w/2,y0:t.y,x1:t.x+t.w/2,y1:t.y+L_}:t.d==='B'?{x0:t.x-t.w/2,y0:t.y-L_,x1:t.x+t.w/2,y1:t.y}:t.d==='L'?{x0:t.x-L_,y0:t.y-t.w/2,x1:t.x,y1:t.y+t.w/2}:{x0:t.x,y0:t.y-t.w/2,x1:t.x+L_,y1:t.y+t.w/2}; };
 const dkAll=()=>[...DK.map(dkR),...ST.map(stR)];
 /* the edge of a unit or deck nearest to p (within 900 mm): where wide steps go */
-function stAttach(p,L){ const rs=[...(L.units||[]).filter(u=>(u.fl||1)===1).map(u=>({x0:u.x0,y0:u.y0,x1:u.x0+u.ux,y1:u.y0+u.uy})),...DK.map(dkR)]; let best=null;
+function stAttach(p,L){ const rs=[...(L.units||[]).filter(u=>(u.fl||1)===1).map(u=>({x0:u.x0,y0:u.y0,x1:u.x0+u.ux,y1:u.y0+u.uy})),...DK.filter(d=>(d.fl||1)===1).map(dkR)]; let best=null;
   rs.forEach(r=>[['B',r.x0,r.y0,r.x1,r.y0],['F',r.x0,r.y1,r.x1,r.y1],['L',r.x0,r.y0,r.x0,r.y1],['R',r.x1,r.y0,r.x1,r.y1]].forEach(([d,a,b,c,e])=>{ const h=b===e;
     const q=h?Math.max(a,Math.min(c,p.x)):Math.max(b,Math.min(e,p.y)), dist=h?Math.hypot(p.x-q,p.y-b):Math.hypot(p.x-a,p.y-q); if(dist<900&&(!best||dist<best.dist)) best={d,dist,x:h?q:a,y:h?b:q,len:h?c-a:e-b,lo:h?a:b}; }));
   return best; }
 /* deck and steps on a plan: X, Y map mm to output, k = output units per mm; o = line widths / colours */
-function dkSVG(X,Y,k,o,sel){ const f=v=>v.toFixed(2), out=[];
-  DK.forEach(d=>{ const r=dkR(d), g=[]; g.push(`<rect x="${f(X(r.x0))}" y="${f(Y(r.y0))}" width="${f(d.w*k)}" height="${f(d.h*k)}" fill="${o.deck}" stroke="${o.edge}" stroke-width="${f(o.ln)}"/>`);
+function dkSVG(X,Y,k,o,sel,fl){ const f=v=>v.toFixed(2), out=[]; fl=fl||1;   // fl: 2 = decks on the upper floor (user 2026-12-14), no steps there
+  DK.filter(d=>(d.fl||1)===fl).forEach(d=>{ const r=dkR(d), g=[]; g.push(`<rect x="${f(X(r.x0))}" y="${f(Y(r.y0))}" width="${f(d.w*k)}" height="${f(d.h*k)}" fill="${o.deck}" stroke="${o.edge}" stroke-width="${f(o.ln)}"/>`);
     const along=d.w>=d.h; for(let t=150;t<(along?d.h:d.w);t+=150) g.push(along?`<line x1="${f(X(r.x0))}" y1="${f(Y(r.y0+t))}" x2="${f(X(r.x1))}" y2="${f(Y(r.y0+t))}" stroke="${o.board}" stroke-width="${f(o.bw)}"/>`:`<line x1="${f(X(r.x0+t))}" y1="${f(Y(r.y0))}" x2="${f(X(r.x0+t))}" y2="${f(Y(r.y1))}" stroke="${o.board}" stroke-width="${f(o.bw)}"/>`);
     const rl=d.rl||{}, gw=+d.gw||0, rail=(a,b,c,e)=>g.push(`<line x1="${f(X(a))}" y1="${f(Y(b))}" x2="${f(X(c))}" y2="${f(Y(e))}" stroke="${o.rc}" stroke-width="${f(o.rail)}"/>`);
     [['B',r.x0,r.y0,r.x1,r.y0],['F',r.x0,r.y1,r.x1,r.y1],['L',r.x0,r.y0,r.x0,r.y1],['R',r.x1,r.y0,r.x1,r.y1]].forEach(([sd,a,b,c,e])=>{ if(!rl[sd]) return; const h=b===e, L_=h?c-a:e-b;
       if(gw>0&&d.gs===sd&&gw<L_){ const m0=(L_-gw)/2, m1=(L_+gw)/2; if(h){ rail(a,b,a+m0,b); rail(a+m1,b,c,b); } else { rail(a,b,a,b+m0); rail(a,b+m1,a,e); } } else rail(a,b,c,e); });
     if(o.lab) g.push(`<text x="${f(X(r.x0+d.w/2))}" y="${f(Y(r.y0+d.h/2)+o.lab*.35)}" font-size="${f(o.lab)}" text-anchor="middle" font-weight="700" fill="#8a4b22" font-family="Sarabun,Tahoma,sans-serif">${esc(o.txt)} ${(d.w/1000).toFixed(2)}×${(d.h/1000).toFixed(2)}</text>`);
     out.push(o.ed?`<g class="dkg${sel==='DK:'+d.id?' on':''}" data-dk="${d.id}">${g.join('')}${sel==='DK:'+d.id?`<rect x="${f(X(r.x0)-60)}" y="${f(Y(r.y0)-60)}" width="${f(d.w*k+120)}" height="${f(d.h*k+120)}" fill="none" stroke="#13612e" stroke-width="40" stroke-dasharray="160 100"/>`:''}</g>`:g.join('')); });
-  ST.forEach(t=>{ const r=stR(t), g=[]; g.push(`<rect x="${f(X(r.x0))}" y="${f(Y(r.y0))}" width="${f((r.x1-r.x0)*k)}" height="${f((r.y1-r.y0)*k)}" fill="${o.step}" stroke="${o.edge}" stroke-width="${f(o.ln)}"/>`);
+  (fl===1?ST:[]).forEach(t=>{ const r=stR(t), g=[]; g.push(`<rect x="${f(X(r.x0))}" y="${f(Y(r.y0))}" width="${f((r.x1-r.x0)*k)}" height="${f((r.y1-r.y0)*k)}" fill="${o.step}" stroke="${o.edge}" stroke-width="${f(o.ln)}"/>`);
     for(let i=1;i<t.n;i++){ const a=i*t.t; if(t.d==='F'||t.d==='B'){ const y=t.d==='F'?r.y0+a:r.y1-a; g.push(`<line x1="${f(X(r.x0))}" y1="${f(Y(y))}" x2="${f(X(r.x1))}" y2="${f(Y(y))}" stroke="${o.edge}" stroke-width="${f(o.ln*.7)}"/>`); }
       else { const x=t.d==='R'?r.x0+a:r.x1-a; g.push(`<line x1="${f(X(x))}" y1="${f(Y(r.y0))}" x2="${f(X(x))}" y2="${f(Y(r.y1))}" stroke="${o.edge}" stroke-width="${f(o.ln*.7)}"/>`); } }
     const cx=(r.x0+r.x1)/2, cy=(r.y0+r.y1)/2, L_=t.n*t.t*.35, v={F:[0,1],B:[0,-1],L:[-1,0],R:[1,0]}[t.d], a=[cx-v[0]*L_,cy-v[1]*L_], b=[cx+v[0]*L_,cy+v[1]*L_];   // arrow: down
@@ -885,26 +885,27 @@ function dkSVG(X,Y,k,o,sel){ const f=v=>v.toFixed(2), out=[];
   return out.join(''); }
 /* decks and wide steps on an elevation (free layout): view V looking at the F/B/L/R side; hv(x, y) = the horizontal place on the drawing,
    zt = deck top (the units' floor), zb = bottom of the floor frame; 'near' ones (outside the units, toward the viewer) go over the units, the rest under */
-function dkElv(c,V,hv,zt,zb,near,ub){ const {parts:P,X,Z}=c, q=v=>v.toFixed(2), col='#5a3a26';
+function dkElv(c,V,hv,zt1,zb1,near,ub,z2){ const {parts:P,X,Z}=c, q=v=>v.toFixed(2), col='#5a3a26'; let zt=zt1, zb=zb1;
   const Ln=(x1,z1,x2,z2,w)=>P.push(`<line x1="${q(X(x1))}" y1="${q(Z(z1))}" x2="${q(X(x2))}" y2="${q(Z(z2))}" stroke="${col}" stroke-width="${w}"/>`);
   const Rc=(a,b,z0,z1,fill,w)=>P.push(`<rect x="${q(X(Math.min(a,b)))}" y="${q(Z(z1))}" width="${q(Math.abs(X(b)-X(a)))}" height="${q(Z(z0)-Z(z1))}" fill="${fill}" stroke="${col}" stroke-width="${w||.25}"/>`);
   const isNear=r=>V==='F'?r.y0>=ub.y1-1:V==='B'?r.y1<=ub.y0+1:V==='L'?r.x1<=ub.x0+1:r.x0>=ub.x1-1;
   const span=r=>{ const a=V==='F'||V==='B'?[hv(r.x0,0),hv(r.x1,0)]:[hv(0,r.y0),hv(0,r.y1)]; return [Math.min(...a),Math.max(...a)]; };
   const rail=(a,b,rh,gap)=>{ const segs=gap>0&&gap<b-a?[[a,(a+b)/2-gap/2],[(a+b)/2+gap/2,b]]:[[a,b]]; segs.forEach(([u0,u1])=>{ Ln(u0,zt+rh,u1,zt+rh,.3); Ln(u0,zt+60,u1,zt+60,.2); Ln(u0,zt,u0,zt+rh,.25); Ln(u1,zt,u1,zt+rh,.25); for(let x=u0+110;x<u1-40;x+=110) Ln(x,zt+60,x,zt+rh,.12); }); };
-  DK.forEach(d=>{ const r=dkR(d); if(isNear(r)!==near) return; const [a,b]=span(r); Rc(a,b,zb,zt,'#fbf0e2',.3); Ln(a,zt-30,b,zt-30,.12);
-    [a+60,b-120].forEach(x=>Rc(x,x+60,0,zb,'#fff',.2));   // legs / blocks under the frame
+  DK.forEach(d=>{ const r=dkR(d); if(isNear(r)!==near) return; const up=d.fl===2; zt=up?z2+170:zt1; zb=up?z2:zb1; const [a,b]=span(r); Rc(a,b,zb,zt,'#fbf0e2',.3); Ln(a,zt-30,b,zt-30,.12);
+    if(!up) [a+60,b-120].forEach(x=>Rc(x,x+60,0,zb,'#fff',.2));   // legs / blocks under the frame (an upper deck stands on what is under it)
     const rl=d.rl||{}, face=V, back={F:'B',B:'F',L:'R',R:'L'}[V];
     if(rl[face]||rl[back]) rail(a,b,1000,rl[face]&&d.gs===face?+d.gw||0:0); });
+  zt=zt1; zb=zb1;
   ST.forEach(t=>{ const r=stR(t); if(isNear(r)!==near) return; const [a,b]=span(r), n=t.n, rs=(zt)/(n+1);
     const prof=(V==='F'||V==='B')!==(t.d==='F'||t.d==='B');   // seen from the side: the steps' profile
     if(prof){ const out=hv(t.d==='L'?r.x0:t.d==='R'?r.x1:0,t.d==='B'?r.y0:t.d==='F'?r.y1:0), inn=hv(t.d==='L'?r.x1:t.d==='R'?r.x0:0,t.d==='B'?r.y1:t.d==='F'?r.y0:0), dir=out>inn?1:-1;
       for(let i=1;i<=n;i++){ const z=zt-i*rs, x0=inn+dir*(i-1)*t.t, x1=inn+dir*i*t.t; Rc(x0,x1,z-40,z,'#f6e6d2',.25); Ln(x1,0,x1,z-40,.2); } }
     else for(let i=1;i<=n;i++){ const z=zt-i*rs; Rc(a,b,z-40,z,'#f6e6d2',.25); if(i===n){ Ln(a,0,a,z-40,.2); Ln(b,0,b,z-40,.2); } } }); }
 const dkUB=list=>{ const g=list.filter(u=>(u.fl||1)===1); return g.length?{x0:Math.min(...g.map(u=>u.x0)),y0:Math.min(...g.map(u=>u.y0)),x1:Math.max(...g.map(u=>u.x0+u.ux)),y1:Math.max(...g.map(u=>u.y0+u.uy))}:{x0:0,y0:0,x1:0,y1:0}; };
-const DK_ED={ed:1,deck:'#f3dcc0',board:'#dfbd95',bw:8,edge:'#7a4524',ln:24,rail:40,rc:'#5a3a26',step:'#ead1b3',lab:200}, DK_DRW={deck:'#fbf0e2',board:'#e6cfb2',bw:.06,edge:'#5a3a26',ln:.25,rail:.4,rc:'#5a3a26',step:'#f6e6d2',lab:0};
+const DK_ED={ed:1,deck:'#f3dcc0',board:'#dfbd95',bw:8,edge:'#7a4524',ln:24,rail:40,rc:'#5a3a26',step:'#ead1b3',lab:200}, DK_DRW={deck:'#fbf0e2',board:'#e6cfb2',bw:.06,edge:'#5a3a26',ln:.25,rail:.7,rc:'#5a3a26',step:'#f6e6d2',lab:0};
 const pcCl=(v,a,b,d)=>{ v=+v; return isFinite(v)&&v>0?Math.min(b,Math.max(a,v)):d; };
 function dkLoad(l){ const n=v=>isFinite(+v)?Math.round(+v):0, sd=v=>['F','B','L','R'].includes(v)?v:'F';
-  DK=(Array.isArray(l.dk)?l.dk:[]).slice(0,200).map(d=>({id:n(d.id), x:n(d.x), y:n(d.y), w:Math.max(500,n(d.w)||3000), h:Math.max(500,n(d.h)||2000), rl:Object.fromEntries(['F','B','L','R'].map(k=>[k,d.rl&&d.rl[k]?1:0])), gw:Math.max(0,n(d.gw)), gs:sd(d.gs)}));
+  DK=(Array.isArray(l.dk)?l.dk:[]).slice(0,200).map(d=>({id:n(d.id), x:n(d.x), y:n(d.y), w:Math.max(500,n(d.w)||3000), h:Math.max(500,n(d.h)||2000), rl:Object.fromEntries(['F','B','L','R'].map(k=>[k,d.rl&&d.rl[k]?1:0])), gw:Math.max(0,n(d.gw)), gs:sd(d.gs), fl:d.fl===2?2:1}));
   ST=(Array.isArray(l.st)?l.st:[]).slice(0,200).map(t=>({id:n(t.id), x:n(t.x), y:n(t.y), d:sd(t.d), w:Math.max(300,n(t.w)||1200), n:Math.max(1,Math.min(12,n(t.n)||3)), t:Math.max(150,n(t.t)||300)}));
   dkSeq=Math.max(0,...DK.map(d=>d.id),...ST.map(t=>t.id))+1; }
 const pcOf=(f,k)=>{ const p=PC[f+':'+k]; if(!p||!['L','R','F','B'].includes(p.s)) return null; return {s:p.s, d:pcCl(p.d,300,4000,1500), rh:pcCl(p.rh,300,1500,1000), gw:p.gw===0?0:pcCl(p.gw,0,3000,900), ro:p.ro!==0, r1:p.r1!==0, r2:p.r2!==0}; };
@@ -1696,6 +1697,9 @@ Object.assign(UI.en,{jkmT:'Joint table (typed by sales)', jkmH:'Enter the sets o
   wcuNote:'WCs, basins and piping are in the toilet unit price ("Toilet unit WT-A / B / C" in the price list).', wcuTip:'Click inside the unit near the wall for the stalls',
   gbOn:'Switched to a guard box: standard door, windows, counter and electrical placed again (Undo brings the old ones back)', wtOn:'Switched to a toilet unit: standard door, stalls and electrical placed again (Undo brings the old ones back)', wtOff:'Switched to an office unit: standard door, window and electrical placed again (Undo brings the old ones back)' });
 Object.assign(UI.th,{qtSvc:'บริการอื่นๆ', tabSvc:'ใบเสนอราคา'}); Object.assign(UI.ja,{qtSvc:'その他サービス', tabSvc:'見積書'}); Object.assign(UI.en,{qtSvc:'Other services', tabSvc:'Quotation'});
+Object.assign(UI.th,{dkFl:'ชั้น', dkFl1:'ชั้น 1', dkFl2:'ชั้น 2 (บนตู้หรือฐานระเบียงชั้น 1)'});
+Object.assign(UI.ja,{dkFl:'階', dkFl1:'1階', dkFl2:'2階（1階ユニットかデッキの上）'});
+Object.assign(UI.en,{dkFl:'Floor', dkFl1:'1F', dkFl2:'2F (on a 1F unit or deck)'});
 Object.assign(UI.th,{dkTool:'ฐานระเบียง', stTool:'บันไดขั้นกว้าง', dkLab:'ฐานระเบียง', dkT:'ฐานระเบียง (ฐานตู้)', stT:'บันไดขั้นกว้าง', dkW:'กว้าง (ม.)', dkH:'ลึก (ม.)', dkGs:'ทางเข้าอยู่ด้าน', dkSB:'หลัง', dkSF:'หน้า', dkSL:'ซ้าย', dkSR:'ขวา', stW:'กว้าง (ม.)', stN:'จำนวนขั้น', stTd:'ลูกนอน (ม.)', stNoEdge:'คลิกใกล้ขอบตู้หรือฐานระเบียง แล้วบันไดจะติดขอบนั้น', dkToFree:'ฐานระเบียงและบันไดขั้นกว้างใช้แบบวางอิสระ: เปลี่ยนเป็นวางอิสระให้แล้ว (ย้อนกลับได้)'});
 Object.assign(UI.ja,{dkTool:'デッキ', stTool:'幅広階段', dkLab:'デッキ', dkT:'デッキ（床フレーム）', stT:'幅広階段', dkW:'幅 (m)', dkH:'奥行き (m)', dkGs:'入口の側', dkSB:'背面', dkSF:'正面', dkSL:'左', dkSR:'右', stW:'幅 (m)', stN:'段数', stTd:'踏面 (m)', stNoEdge:'ユニットかデッキの縁の近くをクリックすると、そこに付きます', dkToFree:'デッキと幅広階段は自由配置で使います：自由配置に切り替えました（元に戻せます）'});
 Object.assign(UI.en,{dkTool:'Deck', stTool:'Wide steps', dkLab:'DECK', dkT:'Deck (unit floor frame)', stT:'Wide steps', dkW:'Width (m)', dkH:'Depth (m)', dkGs:'Entrance on', dkSB:'Rear', dkSF:'Front', dkSL:'Left', dkSR:'Right', stW:'Width (m)', stN:'Steps', stTd:'Tread (m)', stNoEdge:'Click near the edge of a unit or deck; the steps go on that edge', dkToFree:'Decks and wide steps use the free layout: switched to it (Undo goes back)'});
@@ -2308,13 +2312,13 @@ function dkEditPaint(box){ const u=U(), [kind,id]=E.sel.split(':'), dk=kind==='D
   const m=v=>(v/1000).toFixed(2), num=(i,l,v,st)=>`<label>${esc(l)}<input type="number" id="${i}" step="${st||0.05}" min="0" value="${v}"></label>`;
   box.innerHTML=`<div class="pcbox" style="border:0;padding:0;margin:0"><div class="ttl">${esc(dk?u.dkT:u.stT)}</div>`+(dk?num('dkW',u.dkW,m(o.w))+num('dkH',u.dkH,m(o.h))
       +`<div class="ckrow"><span>${esc(u.pcRails)}</span><div>${['B','F','L','R'].map(sd=>`<label class="ck"><input type="checkbox" data-rl="${sd}"${(o.rl||{})[sd]?' checked':''}>${esc(u['dkS'+sd])}</label>`).join('')}</div></div>`
-      +num('dkGw',u.pcGw,m(o.gw||0))+`<label>${esc(u.dkGs)}<select id="dkGs">${['B','F','L','R'].map(sd=>`<option value="${sd}"${o.gs===sd?' selected':''}>${esc(u['dkS'+sd])}</option>`).join('')}</select></label>`
+      +num('dkGw',u.pcGw,m(o.gw||0))+`<label>${esc(u.dkFl)}<select id="dkFl"><option value="1"${(o.fl||1)===1?' selected':''}>${esc(u.dkFl1)}</option><option value="2"${o.fl===2?' selected':''}>${esc(u.dkFl2)}</option></select></label><label>${esc(u.dkGs)}<select id="dkGs">${['B','F','L','R'].map(sd=>`<option value="${sd}"${o.gs===sd?' selected':''}>${esc(u['dkS'+sd])}</option>`).join('')}</select></label>`
     :num('stW',u.stW,m(o.w))+num('stN',u.stN,o.n,1)+num('stTd',u.stTd,m(o.t)))+`<button class="btn" id="dkDel" style="align-self:flex-end">${esc(u.eqDelShort)}</button></div>`;
   box.style.display=''; box.hidden=false;
   const go=fn=>{ eqPush(); fn(); eqChanged(); }, g=$, mm=i=>Math.max(0,Math.round((+g(i).value||0)*1000));
   if(dk){ g('dkW').onchange=()=>go(()=>{ o.w=Math.max(500,mm('dkW')); }); g('dkH').onchange=()=>go(()=>{ o.h=Math.max(500,mm('dkH')); });
     box.querySelectorAll('[data-rl]').forEach(c=>c.onchange=()=>go(()=>{ o.rl={...(o.rl||{}), [c.dataset.rl]:c.checked?1:0}; }));
-    g('dkGw').onchange=()=>go(()=>{ o.gw=mm('dkGw'); }); g('dkGs').onchange=()=>go(()=>{ o.gs=g('dkGs').value; }); }
+    g('dkGw').onchange=()=>go(()=>{ o.gw=mm('dkGw'); }); g('dkFl').onchange=()=>go(()=>{ o.fl=+g('dkFl').value===2?2:1; E.fl=o.fl; }); g('dkGs').onchange=()=>go(()=>{ o.gs=g('dkGs').value; }); }
   else { g('stW').onchange=()=>go(()=>{ o.w=Math.max(300,mm('stW')); }); g('stN').onchange=()=>go(()=>{ o.n=Math.max(1,Math.min(12,Math.round(+g('stN').value||1))); }); g('stTd').onchange=()=>go(()=>{ o.t=Math.max(150,mm('stTd')); }); }
   g('dkDel').onclick=()=>eqDelete(); }
 function pcPanelWire(key){ const g=id=>$(id), cur=()=>PC[key]||(PC[key]={});
@@ -2687,7 +2691,8 @@ function freePlanEd(L,P,PJ,txt,u,t){
   for(let x=x0;x<=x1;x+=C) P.push(`<line x1="${x}" y1="${y0}" x2="${x}" y2="${y1}" stroke="#e1e6e1" stroke-width="14"/>`);
   for(let y=y0;y<=y1;y+=C) P.push(`<line x1="${x0}" y1="${y}" x2="${x1}" y2="${y}" stroke="#e1e6e1" stroke-width="14"/>`);
   txt(x0,y0-420,fl===2?t.p2:t.p1,340,'start','font-weight="700" fill="#17201a"');
-  if(fl===2) all.filter(a=>(a.fl||1)===1).forEach(a=>P.push(`<rect x="${a.x0}" y="${a.y0}" width="${a.ux}" height="${a.uy}" fill="#f4f6f4" stroke="#aab4ac" stroke-width="30" stroke-dasharray="160 120"/>`));   // 1F underneath, where 2F units can stand
+  if(fl===2) all.filter(a=>(a.fl||1)===1).forEach(a=>P.push(`<rect x="${a.x0}" y="${a.y0}" width="${a.ux}" height="${a.uy}" fill="#f4f6f4" stroke="#aab4ac" stroke-width="30" stroke-dasharray="160 120"/>`));
+  if(fl===2) DK.filter(d=>(d.fl||1)===1).forEach(d=>P.push(`<rect x="${d.x}" y="${d.y}" width="${d.w}" height="${d.h}" fill="#f8efe4" stroke="#c9a985" stroke-width="30" stroke-dasharray="160 120"/>`));   // 1F decks underneath   // 1F underneath, where 2F units can stand
   txt(x1,y0-420,'▲ '+u.eqBack,240,'end','fill="#6b766e"');
   txt(x1,y1+420,'▼ '+u.eqFront,240,'end','fill="#6b766e"');
   const idx=new Map(FREE.units.map((q,i)=>[q.id,i])), FN="Sarabun,'IBM Plex Sans JP','Noto Sans JP',Tahoma,sans-serif";
@@ -2695,7 +2700,7 @@ function freePlanEd(L,P,PJ,txt,u,t){
     const done=E.tool==='num'&&idx.get(a.id)<E.numPos, cx=a.x0+a.ux/2, cy=a.y0+a.uy/2, fz=a.no>999?200:a.no>99?240:320;
     P.push(`<g class="fu${E.selU===a.id?' on':''}${done?' done':''}" data-u="${a.id}"><rect class="b" x="${a.x0}" y="${a.y0}" width="${a.ux}" height="${a.uy}" fill="#fff" stroke="#17201a" stroke-width="40"/>`
       +`<circle cx="${cx}" cy="${cy}" r="330" fill="#f1f4f1" stroke="#c4ccc5" stroke-width="16"/><text x="${cx}" y="${cy+fz*0.36}" font-size="${fz}" text-anchor="middle" font-weight="700" fill="#7b867e" font-family="${FN}">${a.no}</text></g>`); });
-  if(fl===1) P.push(dkSVG(v=>v,v=>v,1,{...DK_ED,txt:u.dkLab},E.sel));   // decks and wide steps
+  P.push(dkSVG(v=>v,v=>v,1,{...DK_ED,txt:u.dkLab},E.sel,fl));   // decks and wide steps
   freeJoints(list).forEach(j=>{ const open=jtK(j.key)==='open'||jHalf(jtK(j.key)), sgl=jtK(j.key)==='sgl', half=jHalf(jtK(j.key));
     if(half){ if(j.v) jHalfEd(P,PJ,j.key,true,j.x,j.y0,j.x,j.y1); else jHalfEd(P,PJ,j.key,false,j.x0,j.y,j.x1,j.y); }
     else if(j.v){ P.push(`<line x1="${j.x}" y1="${j.y0+30}" x2="${j.x}" y2="${j.y1-30}" stroke="#fff" stroke-width="${open?90:sgl?200:110}"/>`);
@@ -2890,8 +2895,8 @@ function eqBind(L){
       render(); return; }
     if(E.skAdj||E.skDrag) return;   // moving the sketch: no placing, no selecting
     if(ev.target.closest('.jhd')) return;
-    if(E.tool==='dk'&&L.free&&(E.fl||1)===1){ const p=pt(ev), r50=v=>Math.round(v/50)*50; eqPush(); const d={id:dkSeq++, x:r50(p.x-1500), y:r50(p.y-1000), w:3000, h:2000, rl:{}, gw:0, gs:'F'}; DK.push(d); E.sel='DK:'+d.id; E.tool='sel'; E.fmsg=''; eqChanged(); return; }
-    if(E.tool==='stp'&&L.free&&(E.fl||1)===1){ const a=stAttach(pt(ev),L); if(!a){ E.fmsg=U().stNoEdge; render(); return; } eqPush(); const w=Math.min(a.len,2400), t={id:dkSeq++, x:Math.round((a.d==='F'||a.d==='B'?Math.max(a.lo+w/2,Math.min(a.lo+a.len-w/2,a.x)):a.x)/10)*10, y:Math.round((a.d==='L'||a.d==='R'?Math.max(a.lo+w/2,Math.min(a.lo+a.len-w/2,a.y)):a.y)/10)*10, d:a.d, w, n:3, t:300}; ST.push(t); E.sel='ST:'+t.id; E.tool='sel'; E.fmsg=''; eqChanged(); return; }
+    if(E.tool==='dk'&&L.free){ const p=pt(ev), r50=v=>Math.round(v/50)*50; eqPush(); const d={id:dkSeq++, x:r50(p.x-1500), y:r50(p.y-1000), w:3000, h:2000, rl:(E.fl||1)===2?{F:1,B:1,L:1,R:1}:{}, gw:0, gs:'F', fl:E.fl||1}; DK.push(d); E.sel='DK:'+d.id; E.tool='sel'; E.fmsg=''; eqChanged(); return; }
+    if(E.tool==='stp'&&L.free&&(E.fl||1)===1){ const a=stAttach(pt(ev),L,1); if(!a){ E.fmsg=U().stNoEdge; render(); return; } eqPush(); const w=Math.min(a.len,2400), t={id:dkSeq++, x:Math.round((a.d==='F'||a.d==='B'?Math.max(a.lo+w/2,Math.min(a.lo+a.len-w/2,a.x)):a.x)/10)*10, y:Math.round((a.d==='L'||a.d==='R'?Math.max(a.lo+w/2,Math.min(a.lo+a.len-w/2,a.y)):a.y)/10)*10, d:a.d, w, n:3, t:300}; ST.push(t); E.sel='ST:'+t.id; E.tool='sel'; E.fmsg=''; eqChanged(); return; }
     const j=ev.target.closest('.jt'); if(j){ jtToggle(j.dataset.j); return; }
     if(E.tool==='sel'){ const onItem=!!ev.target.closest('.eqi')||E.downHit; E.downHit=false; if(!onItem){ E.selU=null; const b=!L.free&&!ev.target.closest('.jt')?hit(pt(ev)):null; E.sel=b?`U:${b.f}:${b.k}`:null; eqPaintSel(); } return; }   // a click inside a unit: its kind (1 room / 2 rooms)
     if(E.tool==='uh'||E.tool==='uv') return;   // units are placed on pointer up (one click = one unit, a drag = a run)
@@ -2960,7 +2965,7 @@ function eqBind(L){
   const end=()=>{
     if(E.dkd){ const d=E.dkd; E.dkd=null; if(!d.moved){ render(); return; } eqPush();
       if(d.dk){ const k=DK.find(q=>q.id===d.id); if(k){ const ox=k.x, oy=k.y; let nx=Math.round((k.x+d.dx)/50)*50, ny=Math.round((k.y+d.dy)/50)*50;
-          const xs=[],ys=[]; (L.units||[]).forEach(u=>{ xs.push(u.x0,u.x0+u.ux); ys.push(u.y0,u.y0+u.uy); }); DK.filter(q=>q!==k).forEach(q=>{ xs.push(q.x,q.x+q.w); ys.push(q.y,q.y+q.h); });
+          const xs=[],ys=[]; (L.units||[]).filter(u=>(u.fl||1)===(k.fl||1)||(k.fl===2)).forEach(u=>{ xs.push(u.x0,u.x0+u.ux); ys.push(u.y0,u.y0+u.uy); }); DK.filter(q=>q!==k).forEach(q=>{ xs.push(q.x,q.x+q.w); ys.push(q.y,q.y+q.h); });
           const sn=(v,len,arr)=>{ let best=null; arr.forEach(a=>[a-v,a-(v+len)].forEach(dl=>{ if(Math.abs(dl)<250&&(best==null||Math.abs(dl)<Math.abs(best))) best=dl; })); return v+(best||0); };
           nx=sn(nx,k.w,xs); ny=sn(ny,k.h,ys); const mx=nx-ox, my=ny-oy;
           ST.forEach(t=>{ const r=dkR(k), on=(t.d==='F'&&Math.abs(t.y-r.y1)<5)||(t.d==='B'&&Math.abs(t.y-r.y0)<5)||(t.d==='L'&&Math.abs(t.x-r.x0)<5)||(t.d==='R'&&Math.abs(t.x-r.x1)<5);
@@ -4145,9 +4150,9 @@ function build3D(L){
     (CTm?unitCT(0,(BLK?0.45:0)+(u2?(L.H+BASE+ROOF)/1000:0),q.no):PH?unitPH(0,u2?f2:B,q.no,'',1,q.id):unit(0,u2?f2:B,q.no,'',1,q.id)); if(BLK&&!u2&&!CTm) piers(0,ux,uy,PH?B-0.1:B); tgt=scene; });
   if(L.free&&!CTm){   // decks on a unit floor frame and wide steps (user 2026-12-14): frame and blocks, wood-look boards, railing; steel-framed steps
     const W=v=>v/1000, gx=x=>W(x-L.bx0), gz=y=>W(y-L.by0), DM={deck:matL('#b4643a'), fr:matL('#4a2f1f'), blk:matL('#b9bcbe')}, yt=B;
-    DK.forEach(d=>{ const x0=gx(d.x), x1=gx(d.x+d.w), z0=gz(d.y), z1=gz(d.y+d.h);
+    DK.forEach(d=>{ const x0=gx(d.x), x1=gx(d.x+d.w), z0=gz(d.y), z1=gz(d.y+d.h), yt=d.fl===2?f2:B, up=d.fl===2;
       boxAt(x0,x1,yt-0.03,yt,z0,z1,DM.deck); boxAt(x0,x1,yt-0.19,yt-0.03,z0,z0+0.08,DM.fr); boxAt(x0,x1,yt-0.19,yt-0.03,z1-0.08,z1,DM.fr); boxAt(x0,x0+0.08,yt-0.19,yt-0.03,z0,z1,DM.fr); boxAt(x1-0.08,x1,yt-0.19,yt-0.03,z0,z1,DM.fr);
-      for(let x=x0+0.15;x<x1;x+=Math.max(0.6,(x1-x0)/Math.max(1,Math.round((x1-x0)/1.5)))) [z0+0.15,z1-0.15].forEach(z=>{ if(yt-0.19>0.01) boxAt(x-0.12,x+0.12,0,yt-0.19,z-0.12,z+0.12,DM.blk); });
+      for(let x=x0+0.15;x<x1;x+=Math.max(0.6,(x1-x0)/Math.max(1,Math.round((x1-x0)/1.5)))) [z0+0.15,z1-0.15].forEach(z=>{ if(!up&&yt-0.19>0.01) boxAt(x-0.12,x+0.12,0,yt-0.19,z-0.12,z+0.12,DM.blk); });
       for(let t=0.15;t<Math.max(x1-x0,z1-z0);t+=0.15){ if(x1-x0>=z1-z0){ if(z0+t<z1) boxAt(x0,x1,yt,yt+0.002,z0+t-0.004,z0+t+0.004,DM.fr,false); } else if(x0+t<x1) boxAt(x0+t-0.004,x0+t+0.004,yt,yt+0.002,z0,z1,DM.fr,false); }
       const rl=d.rl||{}, rh=1.0, gw=W(+d.gw||0);
       const run=(p,q,gap)=>{ const dx=q[0]-p[0], dz=q[1]-p[1], L_=Math.hypot(dx,dz); if(L_<.05) return; const ux_=dx/L_, uz_=dz/L_, g0=gap>0&&gap<L_?(L_-gap)/2:L_, g1=gap>0&&gap<L_?(L_+gap)/2:L_;
