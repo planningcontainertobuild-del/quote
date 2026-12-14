@@ -41,11 +41,11 @@ const CO = {
 
 const PRICE_DEF = [
   ['grpR','レンタル（月額）'],
-  ['rUnit','ユニット 1台（電気・エアコン付）',4500],['rPart','ユニット 1台（半分仕切り・2室、電気付き・エアコンなし）',5500],['rBH','ユニット BH 3.70×2.30 1台',0],['rKO','ユニット KO 3×3（2.84×3.07）1台',0],['rC20','倉庫コンテナ 20 ft 1台（電気なし）',3500],['rWalk','2階通路 1台分',500],['rStair','階段 1式',2000],['rWalk2','2階通路 タイプ2（0.82×3.85 m）1台分',500],['rStair2','階段 タイプ2（幅 0.87 m）1式',2000],['rWalk3','2階通路 タイプ3（0.85×3.0 m）1台分',500],['rStair3','階段 タイプ3（壁沿い 幅 0.80 m）1式',2000],['rWalk4','2階通路 タイプ4（長い通路）1台分',500],['rStair4','階段 タイプ4（端・壁沿い 幅 0.80 m）1式',2000],['rCanMS','庇 メタルシート 1 m あたり（月）',0],['rCanWP','庇 壁パネル 1 m あたり（月）',0],['rAc','追加エアコン 1台',800],['rWT-A','トイレユニット WT-A 1台',0],['rWT-A_T','トイレユニット WT-A（汚物タンク付き）1台',0],['rWT-B','トイレユニット WT-B 1台',0],['rWT-B_T','トイレユニット WT-B（汚物タンク付き）1台',0],['rWT','トイレユニット WT-C 1台',0],['rWT_T','トイレユニット WT-C（汚物タンク付き）1台',0],['rKT-S','トイレユニット KT-S（和式）1台',0],['rKT-S_T','トイレユニット KT-S（和式）（汚物タンク付き）1台',0],['rKT-W','トイレユニット KT-W（洋式）1台',0],['rKT-W_T','トイレユニット KT-W（洋式）（汚物タンク付き）1台',0],['rTW2','2 室トイレ TW2 1台',0],['rTW2_T','2 室トイレ TW2（汚物タンク付き）1台',0],
+  ['rUnit','ユニット 1台（電気・エアコン付）',4500],['rPart','ユニット 1台（半分仕切り・2室、電気付き・エアコンなし）',5500],['rBH','ユニット BH 3.70×2.30 1台',0],['rKO','ユニット KO 3×3（2.84×3.07）1台',0],['rC20','倉庫コンテナ 20 ft 1台（電気なし）',3500],['rWalk','2階通路 1台分',500],['rStair','階段 1式',2000],['rWalk2','2階通路 タイプ2（0.82×3.85 m）1台分',500],['rStair2','階段 タイプ2（幅 0.87 m）1式',2000],['rWalk3','2階通路 タイプ3（0.85×3.0 m）1台分',500],['rStair3','階段 タイプ3（壁沿い 幅 0.80 m）1式',2000],['rWalk4','2階通路 タイプ4（長い通路）1台分',500],['rStair4','階段 タイプ4（端・壁沿い 幅 0.80 m）1式',2000],['rCanMS','庇 メタルシート 1 m あたり（月）',0],['rCanWP','庇 壁パネル 1 m あたり（月）',0],['rPch','ユニット内ポーチ（デッキ・手すり）1台分（月）',0],['rAc','追加エアコン 1台',800],['rWT-A','トイレユニット WT-A 1台',0],['rWT-A_T','トイレユニット WT-A（汚物タンク付き）1台',0],['rWT-B','トイレユニット WT-B 1台',0],['rWT-B_T','トイレユニット WT-B（汚物タンク付き）1台',0],['rWT','トイレユニット WT-C 1台',0],['rWT_T','トイレユニット WT-C（汚物タンク付き）1台',0],['rKT-S','トイレユニット KT-S（和式）1台',0],['rKT-S_T','トイレユニット KT-S（和式）（汚物タンク付き）1台',0],['rKT-W','トイレユニット KT-W（洋式）1台',0],['rKT-W_T','トイレユニット KT-W（洋式）（汚物タンク付き）1台',0],['rTW2','2 室トイレ TW2 1台',0],['rTW2_T','2 室トイレ TW2（汚物タンク付き）1台',0],
   ['rGB1','守衛所 GB1 1台',0],['rGB15','守衛所 G2 1.50×1.50 1台',0],['rGB2','守衛所 GB2 1台',0],['rGB3','守衛所 GB3 1台',0],
   ['depU','保証金 1台',10000],['tWS','2階通路・階段 運送 1便',0],['depWalk','保証金 2階通路 1台分',0],['depStair','保証金 階段 1式',0],
   ['grpS','販売'],
-  ['sUnit','ユニット 1台',119000],['sBH','ユニット BH 3.70×2.30 1台',69900],['sKO','ユニット KO 3×3（2.84×3.07）1台',54900],['sC20','倉庫コンテナ 20 ft 1台',0],['sWH_AC','ユニット WH 1台（電気・エアコン付き）',165000],['sWH_U','中古ユニット WH 1台（電気・エアコン付き）',105000],['sWH','ユニット WH 1台（電気付き）',145000],['sWH0','ユニット WH 1台（電気なし）',0],['sWL','ユニット WL 1台（電気付き）',135000],['sWL0','ユニット WL 1台（電気なし）',0],['sWL_AC','ユニット WL 1台（電気・エアコン付き）',155000],['sPH','ユニット PH 1台（電気付き）',95000],['sPH_AC','ユニット PH 1台（電気・エアコン付き）',119000],['sPH0','ユニット PH 1台（電気なし）',89000],['sCH','ユニット CH（中国製）1台（電気付き）',79000],['sGB1','守衛所 GB1 1.20×1.20 1台',45000],['sGB15','守衛所 G2 1.50×1.50 1台',0],['sGB2','守衛所 GB2 2.30×2.30 1台',75000],['sGB3','守衛所 GB3 3.00×3.00 1台',95000],['sWalk','2階通路 1台分',12000],['sStair','階段 1式',20000],['sWalk2','2階通路 タイプ2（0.82×3.85 m）1台分',12000],['sStair2','階段 タイプ2（幅 0.87 m）1式',20000],['sWalk3','2階通路 タイプ3（0.85×3.0 m）1台分',12000],['sStair3','階段 タイプ3（壁沿い 幅 0.80 m）1式',20000],['sWalk4','2階通路 タイプ4（長い通路）1台分',12000],['sStair4','階段 タイプ4（端・壁沿い 幅 0.80 m）1式',20000],['sCanMS','庇 メタルシート 1 m あたり',0],['sCanWP','庇 壁パネル 1 m あたり',0],['sAc','追加エアコン 1台',15000],['sWT-A','トイレユニット WT-A 1台',0],['sWT-A_T','トイレユニット WT-A（汚物タンク付き）1台',0],['sWT-B','トイレユニット WT-B 1台',0],['sWT-B_T','トイレユニット WT-B（汚物タンク付き）1台',0],['sWT','トイレユニット WT-C 1台',0],['sWT_T','トイレユニット WT-C（汚物タンク付き）1台',0],['sKT-S','トイレユニット KT-S（和式）1台',0],['sKT-S_T','トイレユニット KT-S（和式）（汚物タンク付き）1台',0],['sKT-W','トイレユニット KT-W（洋式）1台',0],['sKT-W_T','トイレユニット KT-W（洋式）（汚物タンク付き）1台',0],['sTW2','2 室トイレ TW2 1台',0],['sTW2_T','2 室トイレ TW2（汚物タンク付き）1台',0],
+  ['sUnit','ユニット 1台',119000],['sBH','ユニット BH 3.70×2.30 1台',69900],['sKO','ユニット KO 3×3（2.84×3.07）1台',54900],['sC20','倉庫コンテナ 20 ft 1台',0],['sWH_AC','ユニット WH 1台（電気・エアコン付き）',165000],['sWH_U','中古ユニット WH 1台（電気・エアコン付き）',105000],['sWH','ユニット WH 1台（電気付き）',145000],['sWH0','ユニット WH 1台（電気なし）',0],['sWL','ユニット WL 1台（電気付き）',135000],['sWL0','ユニット WL 1台（電気なし）',0],['sWL_AC','ユニット WL 1台（電気・エアコン付き）',155000],['sPH','ユニット PH 1台（電気付き）',95000],['sPH_AC','ユニット PH 1台（電気・エアコン付き）',119000],['sPH0','ユニット PH 1台（電気なし）',89000],['sCH','ユニット CH（中国製）1台（電気付き）',79000],['sGB1','守衛所 GB1 1.20×1.20 1台',45000],['sGB15','守衛所 G2 1.50×1.50 1台',0],['sGB2','守衛所 GB2 2.30×2.30 1台',75000],['sGB3','守衛所 GB3 3.00×3.00 1台',95000],['sWalk','2階通路 1台分',12000],['sStair','階段 1式',20000],['sWalk2','2階通路 タイプ2（0.82×3.85 m）1台分',12000],['sStair2','階段 タイプ2（幅 0.87 m）1式',20000],['sWalk3','2階通路 タイプ3（0.85×3.0 m）1台分',12000],['sStair3','階段 タイプ3（壁沿い 幅 0.80 m）1式',20000],['sWalk4','2階通路 タイプ4（長い通路）1台分',12000],['sStair4','階段 タイプ4（端・壁沿い 幅 0.80 m）1式',20000],['sCanMS','庇 メタルシート 1 m あたり',0],['sCanWP','庇 壁パネル 1 m あたり',0],['sPch','ユニット内ポーチ（デッキ・手すり）1台分',0],['sAc','追加エアコン 1台',15000],['sWT-A','トイレユニット WT-A 1台',0],['sWT-A_T','トイレユニット WT-A（汚物タンク付き）1台',0],['sWT-B','トイレユニット WT-B 1台',0],['sWT-B_T','トイレユニット WT-B（汚物タンク付き）1台',0],['sWT','トイレユニット WT-C 1台',0],['sWT_T','トイレユニット WT-C（汚物タンク付き）1台',0],['sKT-S','トイレユニット KT-S（和式）1台',0],['sKT-S_T','トイレユニット KT-S（和式）（汚物タンク付き）1台',0],['sKT-W','トイレユニット KT-W（洋式）1台',0],['sKT-W_T','トイレユニット KT-W（洋式）（汚物タンク付き）1台',0],['sTW2','2 室トイレ TW2 1台',0],['sTW2_T','2 室トイレ TW2（汚物タンク付き）1台',0],
   ['grpA','追加オプション（販売・見積ごとに数量を入力）'],
   ['aPart','間仕切り 1式',10500],['aDW','ドア・窓セット（別付け）1式',13500],['aDoor','ドアのみ 1枚',8000],['aEl','電気セット（照明1・コンセント1・扇風機1）1式',2000],['aWin','小窓 0.80×0.80 1式',6000],['aBath','トイレ・シャワー室 1室',28000],['aAc9','エアコン 9,000 BTU 1台',0],['aAc12','エアコン 12,000 BTU 1台（換気扇別）',10000],['aAc18','エアコン 18,000 BTU 1台',15000],
   ['grpO','ドア・窓（1 枚の金額。0 ならユニット価格に含む）'],
@@ -181,7 +181,7 @@ function layout(){
   fuGridSync();
   if(S.mode==='free'&&!tm&&!gm&&(!bm||bm.ct)) return layoutFree();
   const n1=Math.round(num('n1',1)); const n2=tm||gm||bm?0:S.joint==='sep'&&n1>1?(num('n2',0)>0?n1:0):Math.min(n1,Math.round(num('n2',0)));   // separate 2-storey sets: every set has its upper unit, walkway and stairs (user 2026-12-04)
-  UN={n1,n2}; for(const key in UK){ const [f,k]=key.split(':').map(Number); if(k>=(f===1?n1:n2)) delete UK[key]; }
+  UN={n1,n2}; if(S.mode!=='free') for(const key in PC){ const [f,k]=key.split(':').map(Number); if(k>=(f===1?n1:n2)) delete PC[key]; } for(const key in UK){ const [f,k]=key.split(':').map(Number); if(k>=(f===1?n1:n2)) delete UK[key]; }
   const H=(num('h',1500)||2690)-(bm?BASE+ROOF:0); const long=tm||gm||bm?true:S.dir==='long', ux=tm?tm.w:gm?gm.w:bm?bm.w:long?3000:6000, uy=tm?tm.d:gm?gm.d:bm?bm.d:long?6000:3000;
   eqEnsure({bathIn:withBath()&&!tm&&!gm&&!bm,two:AC_STD.has($('model').value)&&ux>uy&&!tm&&!gm&&!bm,n1,n2,ux,uy,stair:S.stair,gb:!!gm,bh:!!bm,ct:!!(bm&&bm.ct),wt:!!tm,cab:!!(tm&&tm.cab),wtt:tm&&tm.wt||'',sq:tm&&tm.sq||'',model:$('model').value});   // every unit gets its standard door and windows the first time it appears
   // once sales place air conditioners on the plan, the counts come from there (rent: one per unit is in the unit price; sale: every one)
@@ -280,6 +280,7 @@ function drawingSVG(L, lang, img, opt){
         let lx=cx+cw-3-jUsed.reduce((a,tp)=>a+4+tw(JL[tp])+3,0)+3;
         jUsed.forEach(tp=>{ if(tp==='dbl'){ jl(lx+.9,by-2.4,lx+.9,by+.4,.3,'#111'); jl(lx+2.1,by-2.4,lx+2.1,by+.4,.3,'#111'); } else if(tp==='sgl') jl(lx+1.5,by-2.4,lx+1.5,by+.4,.5,'#111'); else if(tp==='half'){ jl(lx+1.5,by-2.4,lx+1.5,by-1,.5,'#111'); jl(lx+1.5,by-1,lx+1.5,by+.4,.25,'#111','stroke-dasharray=".5 .4"'); } else jl(lx+1.5,by-2.4,lx+1.5,by+.4,.25,'#111','stroke-dasharray=".8 .5"');
           text(lx+4,by,JL[tp],2.1,'start'); lx+=4+tw(JL[tp])+3; }); }
+      for(let k=0;k<count;k++){ const p=pcOf(fl,k); if(p) parts.push(pcSVG(p,L.ux,L.uy,X((first+k)*L.ux),Y(0),1/s,PC_DRW)); }   // porches
       eqVisible(L).filter(e=>e.t==='bath'&&e.f===fl).forEach(e=>parts.push(bathSVG(e,L,X((first+e.k)*L.ux),Y(0),1/s,BATH_DRW)));
       eqVisible(L).filter(e=>e.t==='wall'&&e.f===fl).forEach(e=>parts.push(partSVG(e,L,X((first+e.k)*L.ux),Y(0),1/s,PART_DRW)));   // under the posts and doors
       eqVisible(L).filter(e=>e.t==='wcu'&&e.f===fl).forEach(e=>parts.push(wcuSVG(e,L,X((first+e.k)*L.ux),Y(0),1/s,WCU_DRW,v.pe?'el':'san')));
@@ -572,6 +573,7 @@ function drawingSVGFree(L, lang, img, opt){ const PO=!!(opt&&opt.plans);
     if(jUsed.length){ const JL=JT_L[lang]||JT_L.en, lyb=cy+ch-3; let lx=cx+cw-3-jUsed.reduce((a,tp)=>a+4+tw(JL[tp])+3,0)+3;
       jUsed.forEach(tp=>{ if(tp==='dbl'){ jl(lx+.9,lyb-2.4,lx+.9,lyb+.4,.3,'#111'); jl(lx+2.1,lyb-2.4,lx+2.1,lyb+.4,.3,'#111'); } else if(tp==='sgl') jl(lx+1.5,lyb-2.4,lx+1.5,lyb+.4,.5,'#111'); else if(tp==='half'){ jl(lx+1.5,lyb-2.4,lx+1.5,lyb-1,.5,'#111'); jl(lx+1.5,lyb-1,lx+1.5,lyb+.4,.25,'#111','stroke-dasharray=".5 .4"'); } else jl(lx+1.5,lyb-2.4,lx+1.5,lyb+.4,.25,'#111','stroke-dasharray=".8 .5"');
         text(lx+4,lyb,JL[tp],2.1,'start'); lx+=4+tw(JL[tp])+3; }); }
+    list.forEach(u=>{ const p=pcOf(1,u.id); if(p) parts.push(pcSVG(p,u.ux,u.uy,X(u.x0),Y(u.y0),1/s,PC_DRW)); });   // porches
     vis.filter(e=>e.t==='bath').forEach(e=>{ const u=U_(e.k); if(u) parts.push(bathSVG(e,L,X(u.x0),Y(u.y0),1/s,BATH_DRW)); });
     vis.filter(e=>e.t==='wall').forEach(e=>{ const u=U_(e.k); if(u) parts.push(partSVG(e,L,X(u.x0),Y(u.y0),1/s,PART_DRW)); });
     list.forEach(u=>drwPosts(parts,X,Y,u.x0,u.y0,u.ux,u.uy,s));
@@ -818,6 +820,11 @@ function canRow(L,rows,rent,lang){ if(!canOn(L)||L.free) return; const f2=L.stai
   const d=lang==='th'?`${rent?'ค่าเช่า ':''}กันสาด${ms?'เมทัลชีท':'แผ่นผนังแซนวิช'} ยาว ${len.toFixed(2)} ม. ยื่น ${D.toFixed(2)} ม. พร้อมโครงเหล็ก`:lang==='ja'?`庇（${ms?'メタルシート':'壁パネル'}）長さ ${len.toFixed(2)} m・出 ${D.toFixed(2)} m 鉄骨フレーム付き`:`${rent?'Rental: ':''}Canopy, ${ms?'metal sheet':'wall panel'}, ${len.toFixed(2)} m long, ${D.toFixed(2)} m deep, with steel frame`;
   const p=Math.round((+P[(rent?'r':'s')+(ms?'CanMS':'CanWP')]||0)*len), i=rows.findIndex(r=>r.k==='walk');
   rows.splice(i>=0?i+1:rows.length,0,{k:'can',d:[d],q:1,u:'set',p,...(rent?{m:L.months}:{}),a:0}); }
+/* porches in the quotation (user 2026-12-14): one row, per unit with a porch */
+function pcRow(L,rows,rent,lang){ const n=Object.keys(PC).filter(key=>{ const [f,k]=key.split(':').map(Number); if(!pcOf(f,k)) return false; return L.free?!!(L.units||[]).find(u=>u.id===k):k<(f===1?L.n1:L.n2); }).length; if(!n) return;
+  const d=lang==='th'?`${rent?'ค่าเช่า ':''}ระเบียงในตัวตู้ พร้อมพื้นระเบียงและราวกันตก`:lang==='ja'?`ユニット内ポーチ（床デッキ・手すり付き）`:`${rent?'Rental: ':''}Built-in porch with deck and railing`;
+  const p=+P[rent?'rPch':'sPch']||0, i=rows.findIndex(r=>r.k==='unit'||r.k==='unit2');
+  rows.splice(i>=0?i+1:rows.length,0,{k:'pch',d:[d],q:n,u:'set',p,...(rent?{m:L.months}:{}),a:0}); }
 function partRow(L,rows,rent,lang){ const i=rows.findIndex(r=>r.k==='unit'); if(L.free||!RKIND_OK(L)||i<0) return; const n=partN(); if(!(n>0&&n<L.total)) return;
   const ac=['พร้อมระบบไฟฟ้าและเครื่องปรับอากาศ','電気設備・エアコン付き','with electrical system and air conditioner'], el=['พร้อมระบบไฟฟ้า','電気設備付き','with electrical system'];
   const to=rent?['พร้อมระบบไฟฟ้า แบ่งครึ่งเป็นสองห้อง','半分仕切り 2 室・電気設備付き（エアコンなし）','split in half into 2 rooms, with electrical system']:['แบบกั้นครึ่ง 1 ตู้ได้ห้องพัก 2 ห้อง พร้อมระบบไฟฟ้า','半分仕切り 2 室・電気設備付き（エアコンなし）','split in half into 2 rooms, with electrical system'];
@@ -830,6 +837,37 @@ const isUsed=()=>$('model')&&$('model').value==='W-House'&&$('usedU')&&$('usedU'
 const defPart=()=>{ const m=$('model')&&$('model').value; return AC_STD.has(m)&&!!$('rKind')&&$('rKind').value==='part'; };
 /* per unit: standard (one room) or split into 2 rooms, set by clicking the unit on the plan (user 2026-12-11); UK holds the units that differ from the quote's choice */
 var UK={}, UN={n1:1,n2:0};
+/* porch inside a unit (user 2026-12-14, WL 3x6 photos): the wall on side s moves in by d, the floor in front is a wood deck under the unit's own roof,
+   railing (height rh) on the open outer edge with an entrance gap gw in the middle (ro) and on the two short edges (r1 = the back or left one, r2 = the front or right one).
+   PC['f:k'] (free layout: '1:<unit id>'); all sizes typed by sales, mm */
+var PC={};
+const pcCl=(v,a,b,d)=>{ v=+v; return isFinite(v)&&v>0?Math.min(b,Math.max(a,v)):d; };
+const pcOf=(f,k)=>{ const p=PC[f+':'+k]; if(!p||!['L','R','F','B'].includes(p.s)) return null; return {s:p.s, d:pcCl(p.d,300,4000,1500), rh:pcCl(p.rh,300,1500,1000), gw:p.gw===0?0:pcCl(p.gw,0,3000,900), ro:p.ro!==0, r1:p.r1!==0, r2:p.r2!==0}; };
+/* the porch drawn on a plan at the unit's corner (ox, oy), k = output units per mm */
+function pcSVG(p,ux,uy,ox,oy,k,o){ const f=v=>v.toFixed(2), d=p.d, x=a=>ox+a*k, y=a=>oy+a*k, out=[], ow=o.ow;
+  const r=p.s==='L'?[0,0,d,uy]:p.s==='R'?[ux-d,0,ux,uy]:p.s==='B'?[0,0,ux,d]:[0,uy-d,ux,uy];
+  const ex=[p.s==='R'?0:ow, p.s==='F'?0:ow, p.s==='L'?0:ow, p.s==='B'?0:ow];   // over the open edges' wall lines, not the new wall
+  out.push(`<rect x="${f(x(r[0])-ex[0])}" y="${f(y(r[1])-ex[1])}" width="${f((r[2]-r[0])*k+ex[0]+ex[2])}" height="${f((r[3]-r[1])*k+ex[1]+ex[3])}" fill="${o.deck}" stroke="none"/>`);
+  const along=p.s==='L'||p.s==='R'; for(let t=150;t<(along?d:d);t+=150){ const a=p.s==='L'||p.s==='B'?t:(along?ux:uy)-t; out.push(along?`<line x1="${f(x(a))}" y1="${f(y(0))}" x2="${f(x(a))}" y2="${f(y(uy))}" stroke="${o.board}" stroke-width="${f(o.bw)}"/>`:`<line x1="${f(x(0))}" y1="${f(y(a))}" x2="${f(x(ux))}" y2="${f(y(a))}" stroke="${o.board}" stroke-width="${f(o.bw)}"/>`); }
+  const L_=(a,b,c,dd,w,col)=>out.push(`<line x1="${f(x(a))}" y1="${f(y(b))}" x2="${f(x(c))}" y2="${f(y(dd))}" stroke="${col}" stroke-width="${f(w)}"/>`);
+  if(p.s==='L') L_(d,0,d,uy,o.wall,o.wc); else if(p.s==='R') L_(ux-d,0,ux-d,uy,o.wall,o.wc); else if(p.s==='B') L_(0,d,ux,d,o.wall,o.wc); else L_(0,uy-d,ux,uy-d,o.wall,o.wc);   // the wall, set back
+  const rail=(a,b,c,dd)=>L_(a,b,c,dd,o.rail,o.rc);
+  // outer edge, with the entrance gap in the middle
+  const len=along?uy:ux, g0=(len-p.gw)/2, g1=(len+p.gw)/2, e0=along?(p.s==='L'?0:ux):(p.s==='B'?0:uy);
+  if(p.ro){ if(along){ if(p.gw>0){ rail(e0,0,e0,g0); rail(e0,g1,e0,uy); } else rail(e0,0,e0,uy); } else { if(p.gw>0){ rail(0,e0,g0,e0); rail(g1,e0,ux,e0); } else rail(0,e0,ux,e0); } }
+  if(along){ const a0=p.s==='L'?0:ux-d, a1=p.s==='L'?d:ux; if(p.r1) rail(a0,0,a1,0); if(p.r2) rail(a0,uy,a1,uy); }
+  else { const b0=p.s==='B'?0:uy-d, b1=p.s==='B'?d:uy; if(p.r1) rail(0,b0,0,b1); if(p.r2) rail(ux,b0,ux,b1); }
+  if(o.lab){ const fo=.3, cx=x(p.s==='L'?d*fo:p.s==='R'?ux-d*fo:(r[0]+r[2])/2), cy=y(p.s==='B'?d*fo:p.s==='F'?uy-d*fo:(r[1]+r[3])/2); out.push(`<text x="${f(cx)}" y="${f(cy+o.lab*.35)}" font-size="${f(o.lab)}" text-anchor="middle" font-weight="700" fill="#8a4b22" font-family="Sarabun,Tahoma,sans-serif"${along?` transform="rotate(-90 ${f(cx)} ${f(cy)})"`:''}>${esc(o.txt)}</text>`); }
+  return `<g pointer-events="none">${out.join('')}</g>`; }
+const PC_ED={ow:30,deck:'#f3dcc0',board:'#e0bf98',bw:8,wall:55,wc:'#17201a',rail:34,rc:'#7a4524',lab:220}, PC_DRW={ow:.4,deck:'#fbf0e2',board:'#e6cfb2',bw:.06,wall:.5,wc:'#111',rail:.35,rc:'#5a3a26',lab:0};
+/* the porch on one elevation: face V of unit (f, k), along-coordinate mapped by tv */
+function pcElv(L,f,k,V,tv){ const p=pcOf(f,k); if(!p) return null; const {ux,uy}=eqDims({k},L);
+  if(p.s===V) return {end:true, p};
+  const opp={L:'R',R:'L',F:'B',B:'F'}[p.s]; if(V===opp) return null;
+  let lo,hi,inner,rail;
+  if(p.s==='L'||p.s==='R'){ lo=p.s==='L'?0:ux-p.d; hi=p.s==='L'?p.d:ux; inner=p.s==='L'?p.d:ux-p.d; rail=V==='B'?p.r1:p.r2; }
+  else { lo=p.s==='B'?0:uy-p.d; hi=p.s==='B'?p.d:uy; inner=p.s==='B'?p.d:uy-p.d; rail=V==='L'?p.r1:p.r2; }
+  const a=tv(lo), b=tv(hi); return {end:false, p, lo:Math.min(a,b), hi:Math.max(a,b), inner:tv(inner), rail}; }
 const uPart=(f,k)=>{ const v=UK[f+':'+k]; return v?v==='part':defPart(); };
 const partN=()=>{ let n=0; for(let k=0;k<UN.n1;k++) if(uPart(1,k)) n++; for(let k=0;k<UN.n2;k++) if(uPart(2,k)) n++; return n; };
 const twoRooms=()=>{ const m=$('model')&&$('model').value; if(!AC_STD.has(m)||S.mode==='free') return false; const t=UN.n1+UN.n2; return t>0&&partN()===t; };   // every unit has 2 rooms
@@ -935,7 +973,7 @@ function calc(L,type,lang){
   { const fl=FLOOR_LOAD[L.model], u=rows.find(r=>r.k==='unit'); if(fl&&u) u.d=[...u.d, L3(lang,`พื้นรับน้ำหนักได้ ${fl} กก./ตร.ม.`,`床の許容荷重 ${fl} kg/m²`,`Floor load ${fl} kg/m²`)]; }
   if(L.ct) rows.forEach(r=>{ if(r.k!=='unit') r.d=r.d.map(x=>x.replace('ตู้สำนักงาน','ตู้คอนเทนเนอร์').replace(/office unit/g,'container').replace(/Office unit/g,'Container')); });   // a storage container is not an office unit
   { const z=QSIZE[L.model], u=rows.find(r=>r.k==='unit'); if(z&&u) u.d=u.d.map(x=>x.replace('3.00 x 6.00',z).replace('3.00 × 6.00',z.replace(' x ',' × '))); }   // sizes of the sale price table (user 2026-12-01)
-  qTidy(rows,L,type,lang); partRow(L,rows,type==='rent',lang); canRow(L,rows,type==='rent',lang);
+  qTidy(rows,L,type,lang); partRow(L,rows,type==='rent',lang); canRow(L,rows,type==='rent',lang); pcRow(L,rows,type==='rent',lang);
   if(!QI.items.length||QI.cur<0) qDiscRows(rows,lang);
   rows.forEach(r=>{ r.a=r.q*(r.p-(r.dc||0))*(r.m||1); });
   const sub=rows.reduce((t,r)=>t+r.a,0), vat=Math.round(sub*7)/100, total=sub+vat;
@@ -1593,6 +1631,9 @@ Object.assign(UI.en,{jkmT:'Joint table (typed by sales)', jkmH:'Enter the sets o
   wcuNote:'WCs, basins and piping are in the toilet unit price ("Toilet unit WT-A / B / C" in the price list).', wcuTip:'Click inside the unit near the wall for the stalls',
   gbOn:'Switched to a guard box: standard door, windows, counter and electrical placed again (Undo brings the old ones back)', wtOn:'Switched to a toilet unit: standard door, stalls and electrical placed again (Undo brings the old ones back)', wtOff:'Switched to an office unit: standard door, window and electrical placed again (Undo brings the old ones back)' });
 Object.assign(UI.th,{qtSvc:'บริการอื่นๆ', tabSvc:'ใบเสนอราคา'}); Object.assign(UI.ja,{qtSvc:'その他サービス', tabSvc:'見積書'}); Object.assign(UI.en,{qtSvc:'Other services', tabSvc:'Quotation'});
+Object.assign(UI.th,{pcT:'ระเบียงในตัวตู้', pcSide:'ด้านที่ทำระเบียง', pc0:'ไม่มี', pcL:'หัวตู้ด้านซ้าย', pcR:'หัวตู้ด้านขวา', pcF:'ด้านหน้า (ด้านยาว)', pcB:'ด้านหลัง (ด้านยาว)', pcD:'ความลึกระเบียง (ม.)', pcRh:'ความสูงราวกันตก (ม.)', pcGw:'ช่องทางเข้า กว้าง (ม.)', pcRo:'ราวด้านนอก (เว้นช่องทางเข้า)', pcEdB:'ราวด้านหลัง', pcEdF:'ราวด้านหน้า', pcEdL:'ราวด้านซ้าย', pcEdR:'ราวด้านขวา', pcLab:'ระเบียง'});
+Object.assign(UI.ja,{pcT:'ユニット内ポーチ', pcSide:'ポーチの位置', pc0:'なし', pcL:'左妻側', pcR:'右妻側', pcF:'正面（長辺）', pcB:'背面（長辺）', pcD:'奥行き (m)', pcRh:'手すりの高さ (m)', pcGw:'入口の幅 (m)', pcRo:'外側の手すり（入口を空ける）', pcEdB:'背面側の手すり', pcEdF:'正面側の手すり', pcEdL:'左側の手すり', pcEdR:'右側の手すり', pcLab:'ポーチ'});
+Object.assign(UI.en,{pcT:'Built-in porch', pcSide:'Porch side', pc0:'None', pcL:'Left end', pcR:'Right end', pcF:'Front (long side)', pcB:'Rear (long side)', pcD:'Porch depth (m)', pcRh:'Railing height (m)', pcGw:'Entrance gap (m)', pcRo:'Outer railing (with the entrance gap)', pcEdB:'Rear railing', pcEdF:'Front railing', pcEdL:'Left railing', pcEdR:'Right railing', pcLab:'PORCH'});
 Object.assign(UI.th,{opCc:'รหัส (กรอกเอง)', opCcPh:'เว้นว่าง = CD1 / CW1 อัตโนมัติ', opNp:'จำนวนบาน', opFc:'สีกรอบ', opFcW:'ขาว', opFcB:'ดำ', opBh:'เส้นตกแต่งแนวนอน (ต่อบาน)', opBv:'เส้นตกแต่งแนวตั้ง (ต่อบาน)', opTr:'ช่องแสง (กระจกตาย)', opTr0:'ไม่มี', opTrT:'ด้านบน', opTrB:'ด้านล่าง', opTh:'ความสูงช่องแสง (มม.)'});
 Object.assign(UI.ja,{opCc:'符号（入力）', opCcPh:'空欄 = CD1 / CW1 自動', opNp:'枚数', opFc:'枠の色', opFcW:'白', opFcB:'黒', opBh:'飾り桟 横（1枚あたり）', opBv:'飾り桟 縦（1枚あたり）', opTr:'FIX 窓', opTr0:'なし', opTrT:'上', opTrB:'下', opTh:'FIX の高さ (mm)'});
 Object.assign(UI.en,{opCc:'Code (typed)', opCcPh:'blank = CD1 / CW1 automatically', opNp:'Leaves', opFc:'Frame colour', opFcW:'White', opFcB:'Black', opBh:'Decor strips across (per leaf)', opBv:'Decor strips up (per leaf)', opTr:'Fixed light', opTr0:'None', opTrT:'Top', opTrB:'Bottom', opTh:'Fixed light height (mm)'});
@@ -1605,8 +1646,8 @@ Object.assign(UI.en,{sidW:'Width', sidFull:'Whole wall', sidWood:'Make wood', si
 Object.assign(UI.th,{acColSz:'ขนาด BTU (พิมพ์เอง)', acColN:'จำนวน (เครื่อง)', acColR:'ค่าเช่า/เครื่อง/เดือน', acColS:'ราคาขาย/เครื่อง', acRowAdd:'+ เพิ่มแอร์อีกขนาด', pickU:'WH มือสอง (พร้อมไฟและแอร์)', tWSP:'ค่าขนส่งไป ระเบียง+บันได (บาท/เที่ยว)', tWSBP:'ค่าขนส่งกลับ ระเบียง+บันได (บาท/เที่ยว)', depWP:'ค่ามัดจำระเบียงบันได (บาท/ชุด)', depWQ:'จำนวน (ชุด)', depSP:'ค่ามัดจำบันได (บาท/ชุด)', pdfQBtn:'💰 PDF ใบเสนอราคาอย่างเดียว (ส่งลูกค้า)', pdfDBtn:'📐 PDF แบบผลิตอย่างเดียว (ส่งโรงงาน)', pdfNeedOk:'กด "อนุมัติแบบผลิตนี้" ในข้อ 1 ก่อน', qiH:'รายการในใบเสนอราคานี้', qiAddFirst:'+ ลูกค้าเอาหลายอย่าง: เพิ่มรายการที่ 2 ในใบนี้', qiAddMore:'+ เพิ่มรายการใหม่ในใบนี้', qiHint1:'เช่น ตู้สำนักงานแยก 2 ตู้ + บ้านพัก + ห้องน้ำ ในใบเสนอราคาเดียว: ทำแบบแรกให้เสร็จ แล้วกดปุ่มนี้เพื่อทำแบบถัดไป', qiHint2:'แต่ละรายการมีแบบผลิตของตัวเอง ใบเสนอราคารวมทุกรายการ ค่าขนส่งคิดรวมครั้งเดียว ลูกค้าและข้อมูลใบเสนอราคาใช้ร่วมกัน', qiEditing:'กำลังแก้', qiOpen:'แก้ไข', qiDel:'ลบ', qiDelSure:'กดอีกครั้งเพื่อลบ', qiAdded:n=>`เพิ่มรายการที่ ${n} แล้ว ตั้งค่าตู้ของรายการนี้ได้เลย`, gDiscP:'ส่วนลดรวมท้ายใบ (บาท)', jtSgl:'ผนังเดี่ยว', eqJSgl:'ผนังเดี่ยว', pick2:'บ้านพักกั้น 2 ห้อง', pickB:'ห้องน้ำในตัว', acBrand:'ยี่ห้อแอร์', acBrand0:'— ไม่ระบุ —', acBrandX:'อื่นๆ (พิมพ์เอง)', acBrandO:'ชื่อยี่ห้อ', acEdT:'แอร์', acEdSub:'แอร์ที่เลือกในผัง', acEdSz:'ขนาด', acEdStd:'เครื่องนี้คือแอร์มาตรฐานที่รวมในราคาตู้แล้ว เปลี่ยนขนาดได้ แต่ไม่คิดเงินเพิ่ม', acPR:'ค่าเช่าแอร์เพิ่ม (บาท/เครื่อง/เดือน)', acPS:'ราคาขายแอร์เพิ่ม (บาท/เครื่อง)', acPHint:'เว้นว่าง = ใช้ราคามาตรฐาน (ตัวเลขสีจาง) · กรอกเองได้ตามที่เสนอลูกค้า', acPNone:'กรอกราคา', acSzH:'แอร์เพิ่ม', acSzHint:'พิมพ์จำนวนแล้วโปรแกรมวางแอร์ในแบบให้เอง ไม่ต้องวางซ้ำ · WH / WL / PH มีแอร์มาตรฐาน 18,000 BTU ตู้ละ 1 เครื่องอยู่แล้ว', tDiscP:'ส่วนลดค่าขนส่ง (บาท/เที่ยว)', eqAcN:'แอร์เพิ่ม (จำนวนเครื่อง)', eqAcHint:'พิมพ์จำนวนแต่ละขนาด แล้วโปรแกรมจะวางแอร์ (พร้อมคอยล์ร้อน) ในแบบให้เอง ไม่ต้องวางซ้ำ ลากย้ายตำแหน่งได้ · WH / WL / PH มีแอร์มาตรฐาน 18,000 BTU ตู้ละ 1 เครื่องอยู่แล้ว ช่องนี้คือที่เพิ่ม', qType:'เสนอราคา', qtRent:'เช่า', qtSale:'ขาย', qtBoth:'เทียบราคาเช่า/ซื้อ', addHint:'ของที่วาดในแบบแล้ว (ประตู หน้าต่าง ห้องน้ำ ฉากกั้น แอร์) ระบบคิดราคาให้เอง ไม่ต้องใส่ซ้ำตรงนี้', acBtu:'ขนาดแอร์ (ราคาขาย)', dcolOn:'+ ช่องส่วนลด', dcolOff:'ซ่อนช่องส่วนลดที่ว่าง', discP:'ส่วนลดค่าเช่าต่อตู้ (บาท/เดือน)', discSP:'ส่วนลดราคาขายต่อตู้ (บาท)', rKind:'แบบตู้', rKind0:'ตู้สำนักงาน มีไฟ+แอร์', rKind1:'บ้านพัก กั้น 2 ห้อง (มีไฟ ไม่มีแอร์)', addH:'รายการเพิ่มที่ไม่ได้วาดในแบบ (ขาย) กดเพื่อใส่จำนวน', phEl:'แบบตู้ขาย', phEl0:'พร้อมไฟฟ้า', phElA:'พร้อมไฟฟ้า + แอร์', phEl1:'ไม่มีไฟฟ้า', q_aPart:'ฉากกั้น (ชุด)', q_aDW:'ชุดประตูหน้าต่างแยก', q_aDoor:'ประตูอย่างเดียว (บาน)', q_aEl:'ชุดไฟเพิ่ม (ชุด)', q_aWin:'หน้าต่างเล็ก 0.8×0.8', q_aBath:'ห้องน้ำ (ห้อง)', q_aAc12:'แอร์ 12,000 BTU', q_aAc18:'แอร์ 18,000 BTU'});
 Object.assign(UI.ja,{acColSz:'サイズ (BTU)', acColN:'台数', acColR:'レンタル 1台・月', acColS:'販売 1台', acRowAdd:'+ 別のサイズを追加', pickU:'中古 WH（電気・エアコン付き）', tWSP:'通路・階段 運送 往路（1便）', tWSBP:'通路・階段 運送 復路（1便）', depWP:'通路・階段 保証金（/式）', depWQ:'数量（式）', depSP:'階段 保証金（1式）', pdfQBtn:'💰 見積書だけ PDF（顧客用）', pdfDBtn:'📐 製作図だけ PDF（工場用）', pdfNeedOk:'先に「この製作図を承認」を押してください', qiH:'この見積の品目', qiAddFirst:'+ 複数品目: この見積に2つ目を追加', qiAddMore:'+ この見積に品目を追加', qiHint1:'例：事務所2台＋宿舎＋トイレを1枚の見積に。1つ目を作ってからこのボタンで次へ。', qiHint2:'品目ごとに図面があり、見積は全品目の合計。運送は全体で1回計算。顧客と見積情報は共通。', qiEditing:'編集中', qiOpen:'編集', qiDel:'削除', qiDelSure:'もう一度押すと削除', qiAdded:n=>`品目 ${n} を追加しました。`, gDiscP:'全体値引き（円）', jtSgl:'単壁', eqJSgl:'単壁', pick2:'2室仕切りの宿舎', pickB:'トイレ・シャワー室付き', acBrand:'エアコンのメーカー', acBrand0:'— 指定なし —', acBrandX:'その他（入力）', acBrandO:'メーカー名', acEdT:'エアコン', acEdSub:'平面図で選んだエアコン', acEdSz:'サイズ', acEdStd:'これはユニット価格に含まれる標準のエアコンです。サイズは変えられますが追加料金はかかりません。', acPR:'追加エアコン レンタル（1台・月額）', acPS:'追加エアコン 販売価格（1台）', acPHint:'空欄 = 標準価格（薄い数字）。見積ごとに入力できます。', acPNone:'価格を入力', acSzH:'追加エアコン（サイズ別の台数）', acSzHint:'台数を入れると図面に自動で配置されます（重ねて置かないでください）。WH / WL / PH は標準で 18,000 BTU が1台/ユニット付き。', tDiscP:'送料値引き（円/便）', eqAcN:'追加エアコン（台数）', eqAcHint:'台数を入れると図面にエアコン（室外機付き）を配置します。ドラッグで移動できます。WH / WL / PH は標準で1台/ユニット付き、ここはその追加分です。', qType:'見積の種類', qtRent:'レンタル', qtSale:'販売', qtBoth:'レンタル/購入の比較', addHint:'図面に描いたもの（ドア・窓・トイレ・間仕切り・エアコン）は自動で計上されます。ここに重ねて入れないでください。', acBtu:'エアコン能力（販売価格）', dcolOn:'+ 値引き欄', dcolOff:'空の値引き欄を隠す', discP:'レンタル値引き 1台・月額（バーツ）', discSP:'販売値引き 1台（バーツ）', rKind:'ユニットの種類', rKind0:'事務所 電気・エアコン付き', rKind1:'半分仕切り 2 室（電気付き・エアコンなし）', addH:'追加オプション（販売）数量', phEl:'販売タイプ', phEl0:'電気付き', phElA:'電気・エアコン付き', phEl1:'電気なし', q_aPart:'間仕切り（式）', q_aDW:'ドア・窓セット', q_aDoor:'ドアのみ（枚）', q_aEl:'電気セット追加', q_aWin:'小窓 0.8×0.8', q_aBath:'トイレ・シャワー室', q_aAc12:'エアコン 12,000 BTU', q_aAc18:'エアコン 18,000 BTU'});
 Object.assign(UI.en,{acColSz:'Size (BTU)', acColN:'Units', acColR:'Rent/unit/month', acColS:'Sale/unit', acRowAdd:'+ Add another size', pickU:'Used WH (electrical + A/C)', tWSP:'Walkway + stairs delivery (THB/trip)', tWSBP:'Walkway + stairs return (THB/trip)', depWP:'Walkway + stairs deposit (THB/set)', depWQ:'Quantity (sets)', depSP:'Stairs deposit (THB/set)', pdfQBtn:'💰 Quotation only (PDF, customer)', pdfDBtn:'📐 Drawing only (PDF, factory)', pdfNeedOk:'Press "Approve this drawing" in step 1 first', qiH:'Items in this quotation', qiAddFirst:'+ Several items: add a 2nd item to this quote', qiAddMore:'+ Add another item to this quote', qiHint1:'E.g. 2 separate offices + a 2-room house + a toilet in one quotation: finish the first, then press this to make the next.', qiHint2:'Each item has its own drawing; the quotation totals all items; delivery is counted once; customer and quotation details are shared.', qiEditing:'editing', qiOpen:'Edit', qiDel:'Delete', qiDelSure:'Press again to delete', qiAdded:n=>`Item ${n} added.`, gDiscP:'Overall discount (THB)', jtSgl:'Single wall', eqJSgl:'Single', pick2:'2-room house', pickB:'with bathroom', acBrand:'A/C brand', acBrand0:'— not specified —', acBrandX:'Other (type it)', acBrandO:'Brand name', acEdT:'A/C', acEdSub:'the A/C selected in the plan', acEdSz:'Size', acEdStd:'This is the standard A/C included in the unit price; its size can change but it is not charged.', acPR:'Extra A/C rent (THB/unit/month)', acPS:'Extra A/C sale price (THB/unit)', acPHint:'Blank = standard price (the faint number); type your own for this quote.', acPNone:'Enter price', acSzH:'Extra A/C (units per size)', acSzHint:'Type the numbers and the A/C units are placed in the drawing; do not place them again. WH / WL / PH come with one 18,000 BTU A/C per unit.', tDiscP:'Delivery discount (THB/trip)', eqAcN:'Extra A/C (units)', eqAcHint:'Type a number and the A/C units (with condensers) are placed in the drawing; drag to move them. WH / WL / PH come with one A/C per unit; this is on top of that.', qType:'Quote', qtRent:'Rent', qtSale:'Sale', qtBoth:'Compare rent / buy', addHint:'Items drawn in the plan (doors, windows, bathrooms, partitions, A/C) are priced automatically; do not enter them again here.', acBtu:'A/C size (sale price)', dcolOn:'+ Discount column', dcolOff:'Hide empty discount column', discP:'Rent discount per unit (THB/month)', discSP:'Sale discount per unit (THB)', rKind:'Unit type', rKind0:'Office, electrical + A/C', rKind1:'Split in half, 2 rooms (electrical, no A/C)', addH:'Add-ons not drawn (sale), quantity', phEl:'Sale type', phEl0:'With electrical', phElA:'Electrical + A/C', phEl1:'No electrical', q_aPart:'Partition (sets)', q_aDW:'Door + window set', q_aDoor:'Door only', q_aEl:'Extra electrical set', q_aWin:'Small window 0.8×0.8', q_aBath:'Bathroom', q_aAc12:'A/C 12,000 BTU', q_aAc18:'A/C 18,000 BTU'});
-const PL_EN = {grpR:'Rent (per month)', rUnit:'Unit, 1 (with electrical and A/C)', rWalk:'2F walkway, per unit', rStair:'Stair, 1 set', rWalk2:'Walkway type 2 (0.82×3.85 m), per unit', rStair2:'Stair type 2 (0.87 m wide), 1 set', rWalk3:'Walkway type 3 (0.85×3.0 m), per unit', rStair3:'Stair type 3 (along the wall, 0.80 m), 1 set', rWalk4:'Walkway type 4 (long), per unit', rStair4:'Stair type 4 (along the wall at the end, 0.80 m), 1 set', rCanMS:'Canopy, metal sheet, per m', rCanWP:'Canopy, wall panel, per m', rAc:'Extra A/C, 1', depU:'Deposit, per unit', tWS:'Delivery of the 2F walkway and stairs, per trip', depWalk:'Deposit, 2F walkway per unit', depStair:'Deposit, stairs per set',
-  grpS:'Sale', sUnit:'Unit, 1', sWalk:'2F walkway, per unit', sStair:'Stair, 1 set', sWalk2:'Walkway type 2 (0.82×3.85 m), per unit', sStair2:'Stair type 2 (0.87 m wide), 1 set', sWalk3:'Walkway type 3 (0.85×3.0 m), per unit', sStair3:'Stair type 3 (along the wall, 0.80 m), 1 set', sWalk4:'Walkway type 4 (long), per unit', sStair4:'Stair type 4 (along the wall at the end, 0.80 m), 1 set', sCanMS:'Canopy, metal sheet, per m', sCanWP:'Canopy, wall panel, per m', sAc:'Extra A/C, 1',
+const PL_EN = {grpR:'Rent (per month)', rUnit:'Unit, 1 (with electrical and A/C)', rWalk:'2F walkway, per unit', rStair:'Stair, 1 set', rWalk2:'Walkway type 2 (0.82×3.85 m), per unit', rStair2:'Stair type 2 (0.87 m wide), 1 set', rWalk3:'Walkway type 3 (0.85×3.0 m), per unit', rStair3:'Stair type 3 (along the wall, 0.80 m), 1 set', rWalk4:'Walkway type 4 (long), per unit', rStair4:'Stair type 4 (along the wall at the end, 0.80 m), 1 set', rCanMS:'Canopy, metal sheet, per m', rCanWP:'Canopy, wall panel, per m', rPch:'Built-in porch (deck + railing), per unit', rAc:'Extra A/C, 1', depU:'Deposit, per unit', tWS:'Delivery of the 2F walkway and stairs, per trip', depWalk:'Deposit, 2F walkway per unit', depStair:'Deposit, stairs per set',
+  grpS:'Sale', sUnit:'Unit, 1', sWalk:'2F walkway, per unit', sStair:'Stair, 1 set', sWalk2:'Walkway type 2 (0.82×3.85 m), per unit', sStair2:'Stair type 2 (0.87 m wide), 1 set', sWalk3:'Walkway type 3 (0.85×3.0 m), per unit', sStair3:'Stair type 3 (along the wall, 0.80 m), 1 set', sWalk4:'Walkway type 4 (long), per unit', sStair4:'Stair type 4 (along the wall at the end, 0.80 m), 1 set', sCanMS:'Canopy, metal sheet, per m', sCanWP:'Canopy, wall panel, per m', sPch:'Built-in porch (deck + railing), per unit', sAc:'Extra A/C, 1',
   grpO:'Doors & windows (price per piece; 0 = included in the unit price)', oD1:'D1 half-glass swing door 0.90×1.90', oD4:'D4 solid door (toilet) 0.69×1.84', oDD1:'DD1 double swing door 1.60×2.00', oSD1:'SD1 aluminium sliding door 1.80×2.10', oTS1:'TS1 TOSTEM sliding door 1.80×2.00',
   oW1:'W1 sliding window 1.80×1.00', oW2:'W2 sliding window (small) 1.20×1.00', oBath:'Bathroom, 1 room (fittings and piping included)', oWall:'Partition, per metre (same panels as the unit)',
   grpH:'Mounting heights (cm from the floor to the centre; used in the details table and elevations)', hP:'Outlet P', hS:'Switch S', hBK:'Breaker BK', hAC:'A/C (indoor unit)', hEF:'Exhaust fan EF', hPP:'Power plug PP', hAV:'Air vent AV',
@@ -1614,8 +1655,8 @@ const PL_EN = {grpR:'Rent (per month)', rUnit:'Unit, 1 (with electrical and A/C)
   iUnit:'Installation, per unit (0 = not shown)', i2f:'2F installation extra, per unit', grpC:'Sale conditions', lead:'Production time (days)'};
 const PL_TH = {grpO:'ประตู・หน้าต่าง (ราคาต่อบาน 0 = รวมในราคาตู้)', oD1:'D1 ประตูบานเปิดครึ่งกระจก 0.90×1.90', oD4:'D4 ประตูบานทึบ ห้องน้ำ 0.69×1.84', oDD1:'DD1 ประตูสวิงบานคู่ 1.60×2.00', oSD1:'SD1 ประตูบานเลื่อนคู่อลูมิเนียม 1.80×2.10', oTS1:'TS1 ประตูบานเลื่อน TOSTEM 1.80×2.00',
   oW1:'W1 หน้าต่างบานเลื่อน 1.80×1.00', oW2:'W2 หน้าต่างบานเลื่อน (เล็ก) 1.20×1.00', oBath:'ห้องน้ำ 1 ห้อง (พร้อมสุขภัณฑ์และระบบท่อ)', oWall:'ผนังกั้นห้อง ราคาต่อเมตร (แผ่นผนังแบบเดียวกับตู้)',
-  grpH:'ความสูงติดตั้งอุปกรณ์ (ซม. จากพื้นถึงกึ่งกลาง ขึ้นในตารางรายละเอียดและรูปด้านของแบบผลิต)', hP:'ปลั๊ก P', hS:'สวิตช์ S', hBK:'เบรกเกอร์ BK', hAC:'แอร์ AC (ตัวเครื่องภายใน)', hEF:'พัดลมระบายอากาศ EF', hPP:'เพาเวอร์ปลั๊ก PP', hAV:'ช่องระบายอากาศ AV', oM2:'ประตู・หน้าต่างสั่งทำ ราคาต่อ ตร.ม. (ที่เลือก "คิดตามพื้นที่")', grpR:'ค่าเช่า (ต่อเดือน)', rUnit:'ตู้ 1 ตู้ (พร้อมไฟฟ้าและแอร์)', rWalk:'ทางเดินชั้น 2 ต่อตู้', rStair:'บันได 1 ชุด', rWalk2:'ระเบียงแบบ 2 (0.82×3.85 ม.) ต่อตู้', rStair2:'บันไดแบบ 2 (กว้าง 0.87 ม.) 1 ชุด', rWalk3:'ระเบียงแบบ 3 (0.85×3.0 ม.) ต่อตู้', rStair3:'บันไดแบบ 3 (เลียบผนัง กว้าง 0.80 ม.) 1 ชุด', rWalk4:'ระเบียงแบบ 4 (ระเบียงยาว) ต่อตู้', rStair4:'บันไดแบบ 4 (เลียบผนังที่ปลาย กว้าง 0.80 ม.) 1 ชุด', rCanMS:'กันสาดเมทัลชีท ต่อเมตร', rCanWP:'กันสาดแผ่นผนัง ต่อเมตร', rAc:'แอร์เพิ่ม 1 เครื่อง', depU:'เงินมัดจำ ต่อตู้', tWS:'ค่าขนส่ง ระเบียงชั้น 2 และบันได ต่อเที่ยว', depWalk:'เงินมัดจำ ทางเดิน/ระเบียงชั้น 2 ต่อตู้', depStair:'เงินมัดจำ บันได ต่อชุด',
-  grpS:'ขาย', sUnit:'ตู้ 1 ตู้', sWalk:'ทางเดินชั้น 2 ต่อตู้', sStair:'บันได 1 ชุด', sWalk2:'ระเบียงแบบ 2 (0.82×3.85 ม.) ต่อตู้', sStair2:'บันไดแบบ 2 (กว้าง 0.87 ม.) 1 ชุด', sWalk3:'ระเบียงแบบ 3 (0.85×3.0 ม.) ต่อตู้', sStair3:'บันไดแบบ 3 (เลียบผนัง กว้าง 0.80 ม.) 1 ชุด', sWalk4:'ระเบียงแบบ 4 (ระเบียงยาว) ต่อตู้', sStair4:'บันไดแบบ 4 (เลียบผนังที่ปลาย กว้าง 0.80 ม.) 1 ชุด', sCanMS:'กันสาดเมทัลชีท ต่อเมตร', sCanWP:'กันสาดแผ่นผนัง ต่อเมตร', sAc:'แอร์เพิ่ม 1 เครื่อง', grpT:'ขนส่ง・ติดตั้ง', tTrip:'ค่าขนส่ง 1 เที่ยว (รถหกล้อติดเครน)',
+  grpH:'ความสูงติดตั้งอุปกรณ์ (ซม. จากพื้นถึงกึ่งกลาง ขึ้นในตารางรายละเอียดและรูปด้านของแบบผลิต)', hP:'ปลั๊ก P', hS:'สวิตช์ S', hBK:'เบรกเกอร์ BK', hAC:'แอร์ AC (ตัวเครื่องภายใน)', hEF:'พัดลมระบายอากาศ EF', hPP:'เพาเวอร์ปลั๊ก PP', hAV:'ช่องระบายอากาศ AV', oM2:'ประตู・หน้าต่างสั่งทำ ราคาต่อ ตร.ม. (ที่เลือก "คิดตามพื้นที่")', grpR:'ค่าเช่า (ต่อเดือน)', rUnit:'ตู้ 1 ตู้ (พร้อมไฟฟ้าและแอร์)', rWalk:'ทางเดินชั้น 2 ต่อตู้', rStair:'บันได 1 ชุด', rWalk2:'ระเบียงแบบ 2 (0.82×3.85 ม.) ต่อตู้', rStair2:'บันไดแบบ 2 (กว้าง 0.87 ม.) 1 ชุด', rWalk3:'ระเบียงแบบ 3 (0.85×3.0 ม.) ต่อตู้', rStair3:'บันไดแบบ 3 (เลียบผนัง กว้าง 0.80 ม.) 1 ชุด', rWalk4:'ระเบียงแบบ 4 (ระเบียงยาว) ต่อตู้', rStair4:'บันไดแบบ 4 (เลียบผนังที่ปลาย กว้าง 0.80 ม.) 1 ชุด', rCanMS:'กันสาดเมทัลชีท ต่อเมตร', rCanWP:'กันสาดแผ่นผนัง ต่อเมตร', rPch:'ระเบียงในตัวตู้ (พื้น + ราวกันตก) ต่อตู้', rAc:'แอร์เพิ่ม 1 เครื่อง', depU:'เงินมัดจำ ต่อตู้', tWS:'ค่าขนส่ง ระเบียงชั้น 2 และบันได ต่อเที่ยว', depWalk:'เงินมัดจำ ทางเดิน/ระเบียงชั้น 2 ต่อตู้', depStair:'เงินมัดจำ บันได ต่อชุด',
+  grpS:'ขาย', sUnit:'ตู้ 1 ตู้', sWalk:'ทางเดินชั้น 2 ต่อตู้', sStair:'บันได 1 ชุด', sWalk2:'ระเบียงแบบ 2 (0.82×3.85 ม.) ต่อตู้', sStair2:'บันไดแบบ 2 (กว้าง 0.87 ม.) 1 ชุด', sWalk3:'ระเบียงแบบ 3 (0.85×3.0 ม.) ต่อตู้', sStair3:'บันไดแบบ 3 (เลียบผนัง กว้าง 0.80 ม.) 1 ชุด', sWalk4:'ระเบียงแบบ 4 (ระเบียงยาว) ต่อตู้', sStair4:'บันไดแบบ 4 (เลียบผนังที่ปลาย กว้าง 0.80 ม.) 1 ชุด', sCanMS:'กันสาดเมทัลชีท ต่อเมตร', sCanWP:'กันสาดแผ่นผนัง ต่อเมตร', sPch:'ระเบียงในตัวตู้ (พื้น + ราวกันตก) ต่อตู้', sAc:'แอร์เพิ่ม 1 เครื่อง', grpT:'ขนส่ง・ติดตั้ง', tTrip:'ค่าขนส่ง 1 เที่ยว (รถหกล้อติดเครน)',
   tKm:'ค่าระยะทางเพิ่ม ต่อเที่ยว ต่อ กม.', tPer:'จำนวนตู้ต่อเที่ยว', iUnit:'ค่าติดตั้ง ต่อตู้ (0 = ไม่แสดง)', i2f:'ค่าติดตั้งชั้น 2 เพิ่ม ต่อตู้', grpC:'เงื่อนไขการขาย', lead:'ระยะเวลาผลิต (วัน)'};
 Object.assign(PL_EN,{'rWT-A':'Toilet unit WT-A, 1', 'sWT-A':'Toilet unit WT-A, 1', 'rWT-B':'Toilet unit WT-B, 1', 'sWT-B':'Toilet unit WT-B, 1', rWT:'Toilet unit WT-C, 1', sWT:'Toilet unit WT-C, 1', 'rKT-S':'Toilet unit KT-S (squat), 1', 'sKT-S':'Toilet unit KT-S (squat), 1', 'rKT-W':'Toilet unit KT-W (WC), 1', 'sKT-W':'Toilet unit KT-W (WC), 1', rTW2:'Double toilet TW2, 1', sTW2:'Double toilet TW2, 1'}); Object.assign(PL_TH,{'rKT-S':'ห้องน้ำเดี่ยว KT-S นั่งยอง 1 ตู้', 'sKT-S':'ห้องน้ำเดี่ยว KT-S นั่งยอง 1 ตู้', 'rKT-W':'ห้องน้ำเดี่ยว KT-W ชักโครก 1 ตู้', 'sKT-W':'ห้องน้ำเดี่ยว KT-W ชักโครก 1 ตู้', rTW2:'ห้องน้ำคู่ TW2 1 ตู้', sTW2:'ห้องน้ำคู่ TW2 1 ตู้', 'rWT-A':'ตู้ห้องน้ำ WT-A 1 ตู้', 'sWT-A':'ตู้ห้องน้ำ WT-A 1 ตู้', 'rWT-B':'ตู้ห้องน้ำ WT-B 1 ตู้', 'sWT-B':'ตู้ห้องน้ำ WT-B 1 ตู้', rWT:'ตู้ห้องน้ำ WT-C 1 ตู้', sWT:'ตู้ห้องน้ำ WT-C 1 ตู้'});
 ['1','15','2','3'].forEach(i=>{ const z={1:'1.20×1.20',15:'1.50×1.50',2:'2.30×2.30',3:'2.95×3.00'}[i], c=GB_NM['GB'+i]; PL_TH['rGB'+i]=PL_TH['sGB'+i]=`ป้อมยาม ${c} ${z} 1 หลัง`; PL_EN['rGB'+i]=PL_EN['sGB'+i]=`Guard box ${c} ${z}, 1`; });
@@ -2078,11 +2119,19 @@ function elvFace(c,f){
   const arrow=(x1,x2,z,col='#1d4ed8')=>{ const d=x2>x1?1:-1, ah=55; Ln(x1,z,x2,z,.22,col); P.push(`<path d="M${q(X(x2-d*ah*2))} ${q(Z(z)-ah/s)} L${q(X(x2))} ${q(Z(z))} L${q(X(x2-d*ah*2))} ${q(Z(z)+ah/s)}" fill="${col}" stroke="${col}" stroke-width=".22"/>`); };
   const winHatch=(x0,x1,zA,zB)=>{ const gw=x1-x0, gh=zB-zA; [[.26,.22,.62,.78],[.44,.30,.72,.68]].forEach(([a,b,c2,d])=>Ln(x0+gw*a,zA+gh*b,x0+gw*c2,zA+gh*d,.12,'#555')); };   // window glass: two strokes in the middle of each pane (company W1, user 2026-12-11)
   const slide=(xc,ww,zm)=>{ arrow(xc-ww*.24,xc+ww*.2,zm+80); arrow(xc+ww*.24,xc-ww*.2,zm-80); };
+  // porch (user 2026-12-14): the open part of a side wall (white, the set-back wall's edge), railing with balusters; on its own end, the railing in front
+  const pcR=(a,b,gap)=>{ const zt=FL+f.items.pc.p.rh, segs=gap>0?[[a,(a+b)/2-gap/2],[(a+b)/2+gap/2,b]]:[[a,b]];
+    segs.forEach(([u0,u1])=>{ if(u1-u0<30) return; Ln(u0,zt,u1,zt,.3,'#5a3a26'); Ln(u0,FL+60,u1,FL+60,.2,'#5a3a26'); Ln(u0,FL,u0,zt,.25,'#5a3a26'); Ln(u1,FL,u1,zt,.25,'#5a3a26'); for(let x=u0+110;x<u1-40;x+=110) Ln(x,FL+60,x,zt,.12,'#5a3a26'); }); };
+  const pcDraw=()=>{ const q=f.items&&f.items.pc; if(!q) return; const zt=top-TB;
+    if(q.end){ pcR(a0+PO,a0+w-PO,q.p.ro?q.p.gw:0); if(!q.p.ro) {} return; }
+    const lo=Math.max(a0+PO,q.lo), hi=Math.min(a0+w-PO,q.hi); if(hi>lo){ R(lo,zt,hi-lo,zt-FL,.01,'#fff','#fff'); Ln(q.inner,FL,q.inner,zt,.3); Ln(lo,FL,hi,FL,.25); }
+    if(q.rail) pcR(Math.max(a0+PO,q.lo),Math.min(a0+w-PO,q.hi),0); };
   // siding first, between the floor and the top rail, so the doors and windows (white) go over it (user 2026-12-14)
   (f.items||[]).filter(o=>o.e.t==='sid').forEach(({e,c:xc})=>{ const sw=e.cl||600, xL=Math.max(a0+PO,xc-sw/2), xR=Math.min(a0+w-PO,xc+sw/2), zt=top-TB, st=e.lf?'#000':'#6b4f2a';
     R(xL,zt,xR-xL,zt-FL,.2,e.lf?'#3a3a3a':'#dcc3a0',st); for(let x=xL+100;x<xR-20;x+=100) Ln(x,FL,x,zt,.08,e.lf?'#777':'#8a6a40'); });
   (f.items||[]).forEach(({e,c:xc,hs})=>{
     if(e.t==='sid') return;
+    if(f.items.pc&&!f.items.pc.end&&xc>=f.items.pc.lo&&xc<=f.items.pc.hi) return;   // nothing on a wall that is not there
     if(f.wta&&e.t==='av') return;   // WT-A: the air vents are the grilles low on the doors (company drawing)
     if(f.wt&&e.t==='door'&&opSpec(e).k==='swing'){ const D=opSpec(e), xL=xc-D.w/2, z0=FL, z1=z0+D.h, xk=xc-hs*(D.w/2-55), xh=xc+hs*(D.w/2-55);   // WT door as drawn by the company: frame, swing triangle pointing to the hinge, knob, grille
       R(xL-50,z1+50,D.w+100,D.h+50,.3,'#fff'); R(xL,z1,D.w,D.h,.25,'#fff');
@@ -2132,6 +2181,7 @@ function elvFace(c,f){
     P.push(`<rect x="${q(bx-bw/2)}" y="${q(by-bh/2)}" width="${q(bw)}" height="${q(bh)}" fill="#fff" stroke="${col}" stroke-width=".2"/><text x="${q(bx)}" y="${q(by+tz*.36)}" font-size="${tz}" text-anchor="middle" font-weight="700" fill="${col}" font-family="Sarabun,Tahoma,sans-serif">${code}</text>`
       +`<line x1="${q(bx-dir*bw/2)}" y1="${q(by)}" x2="${q(sx+dir*.3)}" y2="${q(by)}" stroke="${col}" stroke-width=".22"/><path d="M${q(sx+dir*1.3)} ${q(by-.6)} L${q(sx+dir*.3)} ${q(by)} L${q(sx+dir*1.3)} ${q(by+.6)}" fill="none" stroke="${col}" stroke-width=".22"/>`);
   });
+  pcDraw();
   if(f.wtag) drwTag(P,X(a0+w-PO-380),Z(FL+330),'W','tri','#111');
   if(f.ctag) drwTag(P,X(a0+w)+3.4,Z(zb+(H+ROOF)*.62),'C','hex','#111');
 }
@@ -2161,7 +2211,8 @@ function cabDoors(L,f,k){ if(!L.cab) return []; const out=[];
     for(let i=0;i<g.n;i++){ const st=wcuStall(g,i,e.h), p=g.P((st.g0+st.g1)/2,g.D);
       out.push({id:'cd'+e.id+'_'+i, t:'door', ty:'D4', f, k, fx:p[0]/g.ux, fy:p[1]/g.uy, h:e.h?0:1, out:1, d:null, gr:L.model==='TW2'?1:0}); } });
   return out; }
-function elvItems(L,fl,k,wall,toView,mir){ return [...eqVisible(L),...cabDoors(L,fl,k)].filter(e=>e.f===fl&&e.k===k&&(OPD[e.t]||e.t==='sid'||ELV_T.includes(e.t))).map(e=>({e,p:eqPlace(e,L)})).filter(o=>o.p.w===wall)
+function elvItems(L,fl,k,wall,toView,mir){ const r=elvItems0(L,fl,k,wall,toView,mir); r.pc=pcElv(L,fl,k,wall,toView); return r; }
+function elvItems0(L,fl,k,wall,toView,mir){ return [...eqVisible(L),...cabDoors(L,fl,k)].filter(e=>e.f===fl&&e.k===k&&(OPD[e.t]||e.t==='sid'||ELV_T.includes(e.t))).map(e=>({e,p:eqPlace(e,L)})).filter(o=>o.p.w===wall)
   .map(({e,p})=>({e, c:toView((wall==='L'||wall==='R')?p.y:p.x), hs:(e.h?-1:1)*(mir?-1:1)})); }
 function opCodeTxt(parts,code,w,X,Y,px,py,inside,e){ if(!code) return; const o0={B:[0,-1],F:[0,1],L:[-1,0],R:[1,0]}[w]||[0,1], sc=1/Math.max(1e-6,X(1)-X(0)), D=e&&e.t==='door'?opSpec(e):null, swing=!!D&&(D.k==='swing'||D.k==='dswing');
   const sg=swing?(opOut(e)?1:-1):(inside?-1:1), o=[o0[0]*sg,o0[1]*sg], off=swing?D.w*0.45:Math.max(420,3.4*sc), x=X(px+o[0]*off), y=Y(py+o[1]*off)+0.55;
@@ -2174,10 +2225,21 @@ function wkDrop(d,L){ const G=wkGeo(L), T=G.T, RL=L.n1*L.ux, short=G.wb-G.wa<G.b
   else if(T.par){ if(short&&S.wkx==null) S.wkx=G.wa-G.a; S.wkp=d.px<(G.wa+G.wb)/2?-1:1; }   // the stairs to the other side of the walkway
   else { S.stair=d.px<RL/2?'L':'R'; S.wkx=null; setSeg('stL','stR',S.stair==='L'); }   // end stairs: to the other end
   unconfirm(); render(); }
-function unitEditPaint(box){ const [,f,k]=E.sel.split(':').map(Number), u=U(), key=f+':'+k, part=uPart(f,k), no=noOff()+(f===1?k+1:UN.n1+k+1);
-  box.innerHTML=`<div class="ttl">${esc(u.ukT)} No.${no}</div><div class="seg" role="group" style="max-width:380px"><button id="ukStd" aria-pressed="${!part}">${esc(u.ukStd)}</button><button id="ukPart" aria-pressed="${part}">${esc(u.ukPart)}</button></div><p class="eqmsg" style="color:var(--muted)">${esc(u.ukHint)}</p>`; box.style.display='';
+function unitEditPaint(box){ const [,f,k]=E.sel.split(':').map(Number), u=U(), key=f+':'+k, part=uPart(f,k), no=noOff()+(f===1?k+1:UN.n1+k+1), Lc=layout(), rk=RKIND_OK(Lc)&&Lc.ux>Lc.uy;
+  box.innerHTML=`<div class="ttl">${esc(u.ukT)} No.${no}</div>${rk?`<div class="seg" role="group" style="max-width:380px"><button id="ukStd" aria-pressed="${!part}">${esc(u.ukStd)}</button><button id="ukPart" aria-pressed="${part}">${esc(u.ukPart)}</button></div><p class="eqmsg" style="color:var(--muted)">${esc(u.ukHint)}</p>`:''}${pcPanelHTML(key)}`; box.style.display=''; box.hidden=false;
   const set=v=>{ if((v==='part')===defPart()) delete UK[key]; else UK[key]=v; unconfirm(); render(); };
-  $('ukStd').onclick=()=>set('std'); $('ukPart').onclick=()=>set('part'); }
+  if(rk){ $('ukStd').onclick=()=>set('std'); $('ukPart').onclick=()=>set('part'); } pcPanelWire(key); }
+/* the porch settings of one unit (user 2026-12-14): side, depth, railing height, entrance gap, which edges have railing; sizes in m, typed by sales */
+function pcPanelHTML(key){ const u=U(), p=pcOf(...key.split(':').map(Number)), m=v=>(v/1000).toFixed(2), sd=p?p.s:'';
+  const ed=sd==='L'||sd==='R'?[u.pcEdB,u.pcEdF]:[u.pcEdL,u.pcEdR];
+  return `<div class="pcbox"><div class="ttl" style="margin-top:6px">${esc(u.pcT)}</div><label>${esc(u.pcSide)}<select id="pcS">${[['',u.pc0],['L',u.pcL],['R',u.pcR],['F',u.pcF],['B',u.pcB]].map(([v,l])=>`<option value="${v}"${v===sd?' selected':''}>${esc(l)}</option>`).join('')}</select></label>`
+    +(p?`<label>${esc(u.pcD)}<input type="number" id="pcD" step="0.05" min="0.3" max="4" value="${m(p.d)}"></label><label>${esc(u.pcRh)}<input type="number" id="pcRh" step="0.05" min="0.3" max="1.5" value="${m(p.rh)}"></label><label>${esc(u.pcGw)}<input type="number" id="pcGw" step="0.05" min="0" max="3" value="${m(p.gw)}"></label>`
+      +`<label class="ck"><input type="checkbox" id="pcRo"${p.ro?' checked':''}> ${esc(u.pcRo)}</label><label class="ck"><input type="checkbox" id="pcR1"${p.r1?' checked':''}> ${esc(ed[0])}</label><label class="ck"><input type="checkbox" id="pcR2"${p.r2?' checked':''}> ${esc(ed[1])}</label>`:'')+`</div>`; }
+function pcPanelWire(key){ const g=id=>$(id), cur=()=>PC[key]||(PC[key]={});
+  const go=fn=>{ eqPush(); fn(); unconfirm(); eqChanged(); };
+  if(g('pcS')) g('pcS').onchange=()=>go(()=>{ const v=g('pcS').value; if(!v) delete PC[key]; else { const o=cur(); o.s=v; if(o.d==null){ o.d=1500; o.rh=1000; o.gw=900; } } });
+  [['pcD','d'],['pcRh','rh'],['pcGw','gw']].forEach(([id,f])=>{ if(g(id)) g(id).onchange=()=>go(()=>{ const v=Math.round((+g(id).value||0)*1000); cur()[f]=f==='gw'&&v<=0?0:v; }); });
+  [['pcRo','ro'],['pcR1','r1'],['pcR2','r2']].forEach(([id,f])=>{ if(g(id)) g(id).onchange=()=>go(()=>{ cur()[f]=g(id).checked?1:0; }); }); }
 function wkEditPaint(box){ const u=U(), Lc=layout(), G=wkGeo(Lc), T=G.T, k=wkN(S.wk), m=v=>(v/1000).toFixed(2);
   const num=(id,lab,v,ph)=>`<label>${esc(lab)}<input type="number" class="wkn" id="${id}" step="0.01" min="0" max="12" value="${v}"${ph?` placeholder="${esc(ph)}"`:''}></label>`;
   box.innerHTML=`<div class="ttl">${esc(u.wkEdT)}</div><label>${esc(u.wkEdTy)}<select id="wkTy">${[1,2,3,4].map(i=>`<option value="${i}"${i===k?' selected':''}>${esc(u['wk'+i])}</option>`).join('')}</select></label>
@@ -2202,6 +2264,7 @@ function opEditPaint(){
     box.hidden=false; $('acSz').onchange=()=>{ eqPush(); e.btu=$('acSz').value; eqChanged(); }; return; }
   if(E.sel==='WK'){ wkEditPaint(box); return; }
   if(typeof E.sel==='string'&&E.sel[0]==='U'){ unitEditPaint(box); return; }
+  if(!e&&E.selU!=null&&S.mode==='free'&&fuById(E.selU)){ const key='1:'+E.selU, u=fuById(E.selU); box.innerHTML=`<div class="ttl">${esc(U().ukT)} No.${u.no??''}</div>${pcPanelHTML(key)}`; box.style.display=''; box.hidden=false; pcPanelWire(key); return; }
   if(!e||!OPD[e.t]){ box.innerHTML=''; box.style.display='none'; return; }   /* nothing selected: no empty panel (user 2026-12-11) */
   const u=U(), N=OP_NAME[UL]||OP_NAME.th, sp=opSpec(e), d=e.t==='door', tys=Object.keys(OP_TY).filter(k=>OP_TY[k].t===e.t);
   const opt=(v,l,cur)=>`<option value="${v}"${v===cur?' selected':''}>${esc(l)}</option>`;
@@ -2353,7 +2416,7 @@ function eqEnsure(L){
    After every render the design is compared with the last recorded state; a difference becomes one step. Typing in one field
    (e.g. "12" in the unit count) within a second counts as one step. Customer and quote fields are left to the browser's own undo. */
 const H={past:[], future:[], last:null, lastJ:'', src:'', prevSrc:'', srcT:0, lock:false};
-const histSnap=()=>({ lay:{frame:S.frame, wall:S.wall, base:S.base, blk:S.blk, model:$('model').value, h:$('h').value, dir:S.dir, n1:$('n1').value, n2:$('n2').value, ac:$('ac').value, stair:S.stair, wk:S.wk||3, wkv:2, jkh:S.jkh||'F', jksp:S.jksp||'', jkm:S.jkm||null, jkx:S.jkx||null, can:S.can||null, wkd:S.wkd||null, wkx:S.wkx??null, wkp:S.wkp||0, uk:{...UK}, months:$('months').value, km:$('km').value},
+const histSnap=()=>({ lay:{frame:S.frame, wall:S.wall, base:S.base, blk:S.blk, model:$('model').value, h:$('h').value, dir:S.dir, n1:$('n1').value, n2:$('n2').value, ac:$('ac').value, stair:S.stair, wk:S.wk||3, wkv:2, jkh:S.jkh||'F', jksp:S.jksp||'', jkm:S.jkm||null, jkx:S.jkx||null, can:S.can||null, wkd:S.wkd||null, wkx:S.wkx??null, wkp:S.wkp||0, uk:{...UK}, pc:JSON.parse(JSON.stringify(PC)), months:$('months').value, km:$('km').value},
   jd:S.joint, mode:S.mode, free:JSON.parse(JSON.stringify(FREE)), jn:{...JN}, eq:EQ.map(e=>({...e})), op:[...OPN].sort(), sp:JSON.parse(JSON.stringify(SP)), qe:JSON.parse(JSON.stringify(QE)) });
 function histCommit(){
   const st=histSnap(), j=JSON.stringify(st);
@@ -2367,7 +2430,7 @@ function histCommit(){
 function histApply(st){
   const lay0=o=>JSON.stringify({...o,sp:0,qe:0}), textOnly=!!H.last&&lay0(H.last)===lay0(st);   // undoing a text edit on a sheet keeps the approval
   const l=st.lay; S.frame=l.frame||'grey'; S.wall=l.wall||'grey'; S.base=l.base==='tank'?'tank':'frame'; S.blk=!!l.blk; $('model').value=l.model; $('h').value=l.h; S.dir=l.dir; setSeg('dirLong','dirShort',S.dir==='long');
-  $('n1').value=l.n1; $('n2').value=l.n2; $('ac').value=l.ac; S.stair=l.stair; setSeg('stL','stR',S.stair==='L'); S.wk=l.wkv?wkN(l.wk):(+l.wk>1?wkN(l.wk):3); S.can=l.can||null; S.jkh=l.jkh==='H'?'H':'F'; S.jkm=l.jkm||null; S.jkx=l.jkx||(l.jksp?[{n:l.jksp,s:+l.jkspn||1}]:null); S.wkd=l.wkd||null; S.wkx=l.wkx??null; S.wkp=l.wkp||0; UK={...(l.uk||{})}; $('months').value=l.months; $('km').value=l.km;
+  $('n1').value=l.n1; $('n2').value=l.n2; $('ac').value=l.ac; S.stair=l.stair; setSeg('stL','stR',S.stair==='L'); S.wk=l.wkv?wkN(l.wk):(+l.wk>1?wkN(l.wk):3); S.can=l.can||null; S.jkh=l.jkh==='H'?'H':'F'; S.jkm=l.jkm||null; S.jkx=l.jkx||(l.jksp?[{n:l.jksp,s:+l.jkspn||1}]:null); S.wkd=l.wkd||null; S.wkx=l.wkx??null; S.wkp=l.wkp||0; UK={...(l.uk||{})}; PC=l.pc&&typeof l.pc==='object'?JSON.parse(JSON.stringify(l.pc)):{}; $('months').value=l.months; $('km').value=l.km;
   S.joint=st.jd; S.mode=st.mode||'row'; FREE=JSON.parse(JSON.stringify(st.free||{start:1,seq:1,units:[]})); JN={...st.jn}; EQ=st.eq.map(e=>({...e})); OPN=new Set(st.op); SP=spClean(st.sp); QE=qeClean(st.qe); eqSeq=Math.max(eqSeq,1+Math.max(0,...EQ.map(e=>e.id)));
   if(!EQ.some(e=>e.id===E.sel)) E.sel=null; if(E.selU!=null&&!fuById(E.selU)) E.selU=null; E.msg=''; H.prevSrc=''; H.lock=true;
   if(!textOnly) unconfirm(); render();
@@ -2403,10 +2466,11 @@ const eqHoriz=(e,L)=>{ const d=eqDims(e,L); return (d.ux>=d.uy)!==!!(e&&e.r); };
 function eqPlace(e,L){
   if(ROOMT[e.t]) return {x:0,y:0,w:null};   // a bathroom is drawn from the unit's corner (bathGeo)
   const {ux,uy}=eqDims(e,L), cl=(v,a,b)=>Math.min(b,Math.max(a,v)); let x=e.fx*ux, y=e.fy*uy, w=null;
-  if(EQ_WALL[e.t]){
-    const d={L:x,R:ux-x,B:y,F:uy-y}; w=['B','F','L','R'].reduce((a,b)=>d[b]<d[a]?b:a);
+  if(EQ_WALL[e.t]){ const pc=pcOf(e.f,e.k), sb=v=>pc&&pc.s===v?pc.d:0;
+    const d={L:Math.abs(x-sb('L')),R:Math.abs(ux-sb('R')-x),B:Math.abs(y-sb('B')),F:Math.abs(uy-sb('F')-y)}; w=['B','F','L','R'].reduce((a,b)=>d[b]<d[a]?b:a);
+    if(pc&&(pc.s==='L'?x<pc.d:pc.s==='R'?x>ux-pc.d:pc.s==='B'?y<pc.d:y>uy-pc.d)) w=pc.s;   // in the porch: on the set-back wall
     const m=e.t==='sid'?Math.min((e.cl||600)/2+150,(w==='L'||w==='R'?uy:ux)/2):SAN[e.t]?SAN_M[e.t]:e.t==='counter'?Math.min((e.cl||1000)/2+60,(w==='L'||w==='R'?uy:ux)/2):OPD[e.t]?opSpec(e).w/2+150:Math.min(ux,uy)<1500?70:L.gb?120:({ac:550,cdu:450,db:140,pp:120}[e.t]||300);   // keeps the item (or the whole opening) clear of the corner posts
-    if(w==='L'||w==='R'){ x=w==='L'?0:ux; y=cl(y,m,uy-m); } else { y=w==='B'?0:uy; x=cl(x,m,ux-m); }
+    if(w==='L'||w==='R'){ x=w==='L'?sb('L'):ux-sb('R'); y=cl(y,m,uy-m); } else { y=w==='B'?sb('B'):uy-sb('F'); x=cl(x,m,ux-m); }
   } else if(SAN[e.t]){ x=cl(x,90,ux-90); y=cl(y,90,uy-90); }   // the floor drain: anywhere on the floor
   else { const h=e.t==='light'?eqHoriz(e,L):ux>=uy, sm=Math.min(ux,uy)<1500, mx=sm?(h?200:70):Math.min(h?700:300,ux/2), my=sm?(h?70:200):Math.min(h?300:700,uy/2); x=cl(x,mx,ux-mx); y=cl(y,my,uy-my); }
   return {x,y,w};
@@ -2601,6 +2665,7 @@ function eqEditorHTML(L){
   let vbX=minX-M, vbY=-M-450, vbW=maxX-minX+2*M, vbH=oy1+uy+2*M+850;
   if(L.free){ const b=freePlanEd(L,P,PJ,txt,u,t); vbX=b.x-M; vbY=b.y-M; vbW=b.w+2*M; vbH=b.h+2*M; }
   else { if(two) floor(2,oy2,L.n2,first2,u.f2); floor(1,oy1,L.n1,0,u.f1); }
+  EQB.forEach(b=>{ const p=pcOf(b.f,b.k); if(p) P.push(pcSVG(p,b.ux||L.ux,b.uy||L.uy,b.x0,b.y0,1,{...PC_ED,txt:u.pcLab})); });   // porches, over the floor
   const SKL=skLayer(L); P.push(SKL.under);   // the sales sketch: over the unit floors, under everything placed
   const vis=L.free?eqVisible(L).filter(e=>fuFl(fuById(e.k))===(E.fl||1)):eqVisible(L);
   vis.filter(e=>e.t==='bath'||e.t==='wcu').forEach(e=>P.push(eqItemSVG(e,L)));
@@ -2740,7 +2805,7 @@ function eqBind(L){
     if(E.skAdj||E.skDrag) return;   // moving the sketch: no placing, no selecting
     if(ev.target.closest('.jhd')) return;
     const j=ev.target.closest('.jt'); if(j){ jtToggle(j.dataset.j); return; }
-    if(E.tool==='sel'){ const onItem=!!ev.target.closest('.eqi')||E.downHit; E.downHit=false; if(!onItem){ E.selU=null; const b=!L.free&&RKIND_OK(L)&&L.ux>L.uy&&!ev.target.closest('.jt')?hit(pt(ev)):null; E.sel=b?`U:${b.f}:${b.k}`:null; eqPaintSel(); } return; }   // a click inside a unit: its kind (1 room / 2 rooms)
+    if(E.tool==='sel'){ const onItem=!!ev.target.closest('.eqi')||E.downHit; E.downHit=false; if(!onItem){ E.selU=null; const b=!L.free&&!ev.target.closest('.jt')?hit(pt(ev)):null; E.sel=b?`U:${b.f}:${b.k}`:null; eqPaintSel(); } return; }   // a click inside a unit: its kind (1 room / 2 rooms)
     if(E.tool==='uh'||E.tool==='uv') return;   // units are placed on pointer up (one click = one unit, a drag = a run)
     const p=pt(ev), b=hit(p); if(!b) return;
     if(E.tool==='num'){ fuRenumber(b.k); return; }
@@ -2873,7 +2938,7 @@ function sidSet(o){ const e=EQ.find(x=>x.id===E.sel), L=layout(); if(!e||e.t!=='
 function fuPaste(c){ const u0=c.unit, fl=E.fl||1, mp=E.mpt?fuSnap(E.mpt,u0.o):{gx:u0.gx,gy:u0.gy}, sx=u0.o==='h'?FG.a:FG.b, sy=u0.o==='h'?FG.b:FG.a;
   const cand=[mp]; for(let r=1;r<40;r++) for(let i=-r;i<=r;i++) [[i,-r],[i,r],[-r,i],[r,i]].forEach(([a,b])=>cand.push({gx:mp.gx+a,gy:mp.gy+b}));
   const at=cand.find(q=>fuFree(q.gx,q.gy,u0.o,null,fl)); if(!at){ E.fmsg=U().fuBusy; render(); return; }
-  eqPush(); const nu={...JSON.parse(JSON.stringify(u0)), id:FREE.seq++, gx:at.gx, gy:at.gy, fl}; delete nu.no; FREE.units.push(nu); { const kv=UK['1:'+u0.id]; if(kv) UK['1:'+nu.id]=kv; }
+  eqPush(); const nu={...JSON.parse(JSON.stringify(u0)), id:FREE.seq++, gx:at.gx, gy:at.gy, fl}; delete nu.no; FREE.units.push(nu); { const kv=UK['1:'+u0.id]; if(kv) UK['1:'+nu.id]=kv; if(PC['1:'+u0.id]) PC['1:'+nu.id]={...PC['1:'+u0.id]}; }
   c.eq.forEach(e=>EQ.push({...JSON.parse(JSON.stringify(e)), id:eqSeq++, k:nu.id, f:1, d:null, std:0}));
   E.sel=null; E.selU=nu.id; E.tool='sel'; E.fmsg=''; eqChanged(); }
 function eqPaste(){ const c=E.clip, L=layout(); if(!c) return; if(c.unit){ if(S.mode==='free') fuPaste(c); return; } eqPush();
@@ -3660,8 +3725,9 @@ function build3D(L){
      white half-glass doors and sliding windows (same places as the drawing), wall-mounted condenser with a pipe cover */
   const unit=(x0,y0,no,cdu,f,k)=>{
     const xa=x0+0.02, x1=x0+ux-0.02, za=0.02, z1=uy-0.02, fw=0.16, top=y0+H+RF, inset=0.05;
-    const zF=z1-inset, zB=za+inset, xR=x1-inset;                       // outer faces of the panels
-    boxAt(xa+inset,x1-inset,y0,y0+H,zB,zF,M.wall);
+    const pc=pcOf(f,k), pd=pc?pc.d/1000:0;   // a porch: that wall set back by pd (user 2026-12-14)
+    const zF=pc&&pc.s==='F'?uy-pd:z1-inset, zB=pc&&pc.s==='B'?pd:za+inset, xR=pc&&pc.s==='R'?x0+ux-pd:x1-inset, xLw=pc&&pc.s==='L'?x0+pd:xa+inset;   // outer faces of the panels
+    boxAt(xLw,xR,y0,y0+H,zB,zF,M.wall);
     boxAt(xa+fw/2,x1-fw/2,y0+H,top-0.04,za+fw/2,z1-fw/2,M.roof);
     const corners=[[xa,za],[x1,za],[xa,z1],[x1,z1]];
     corners.forEach(([px,pz])=>boxAt(px-fw/2,px+fw/2,y0-0.12,top,pz-fw/2,pz+fw/2,M.frame));
@@ -3673,16 +3739,29 @@ function build3D(L){
       lug(px,pz,top,px<x0+ux/2?-1:1,pz<uy/2?-1:1,M.frame,fw); });   // the L-shaped lug of every model (user 2026-11-30)
     // vertical panel joints, about every 1.15 m
     const cutsW=len=>{ const n=Math.max(1,Math.round(len/1.15)); return Array.from({length:n-1},(_,i)=>(i+1)*len/n); };
-    cutsW(ux).forEach(t=>{ boxAt(x0+t-0.006,x0+t+0.006,y0+0.05,y0+H,zF,zF+0.004,M.joint,false); boxAt(x0+t-0.006,x0+t+0.006,y0+0.05,y0+H,zB-0.004,zB,M.joint,false); });
-    cutsW(uy).forEach(t=>{ boxAt(xa+inset-0.004,xa+inset,y0+0.05,y0+H,t-0.006,t+0.006,M.joint,false); boxAt(xR,xR+0.004,y0+0.05,y0+H,t-0.006,t+0.006,M.joint,false); });
+    cutsW(ux).filter(t=>x0+t>xLw+.05&&x0+t<xR-.05).forEach(t=>{ boxAt(x0+t-0.006,x0+t+0.006,y0+0.05,y0+H,zF,zF+0.004,M.joint,false); boxAt(x0+t-0.006,x0+t+0.006,y0+0.05,y0+H,zB-0.004,zB,M.joint,false); });
+    cutsW(uy).filter(t=>t>zB+.05&&t<zF-.05).forEach(t=>{ boxAt(xLw-0.004,xLw,y0+0.05,y0+H,t-0.006,t+0.006,M.joint,false); boxAt(xR,xR+0.004,y0+0.05,y0+H,t-0.006,t+0.006,M.joint,false); });
+    if(pc) porch3D(pc,x0,y0,xa,x1,za,z1,fw);
     // WH only: two forklift pockets in each 6 m bottom rail
     if(FORK){ const py0=y0-0.1, py1=y0+0.02;
       if(ux>4) [-1,1].forEach(sg=>{ const cx=x0+ux/2+sg*1.0; boxAt(cx-0.18,cx+0.18,py0,py1,z1+fw/2,z1+fw/2+0.004,M.pocket,false); boxAt(cx-0.18,cx+0.18,py0,py1,za-fw/2-0.004,za-fw/2,M.pocket,false); });
       if(uy>4) [-1,1].forEach(sg=>{ const cz=uy/2+sg*1.0; boxAt(x1+fw/2,x1+fw/2+0.004,py0,py1,cz-0.18,cz+0.18,M.pocket,false); boxAt(xa-fw/2-0.004,xa-fw/2,py0,py1,cz-0.18,cz+0.18,M.pocket,false); }); }
-    unitOps(f,k,x0).forEach(({e,w,c})=>opening(face(w,zF,zB,xa+inset,xR),e,c,y0));
-    exterior(f,k,x0,y0,zF,zB,xa+inset,xR);   // condenser per placed A/C, exhaust fan where placed
+    unitOps(f,k,x0).forEach(({e,w,c})=>opening(face(w,zF,zB,xLw,xR),e,c,y0));
+    exterior(f,k,x0,y0,zF,zB,xLw,xR);   // condenser per placed A/C, exhaust fan where placed
     label(String(no),x0+ux/2,top+0.8,uy/2);
   };
+  /* the porch: wood deck on the floor frame, brown railing (top and bottom rails, square balusters) on the open edges, a gap for the entrance */
+  const PCM={deck:matL('#b4643a'), rail:matL('#4a2f1f')};
+  const porch3D=(pc,x0,y0,xa,x1,za,z1,fw)=>{ const d=pc.d/1000, rh=pc.rh/1000, gw=pc.gw/1000, s=pc.s, i=fw/2+0.01;
+    const X0=s==='R'?x1-d:xa, X1=s==='L'?xa+d:x1, Z0=s==='F'?z1-d:za, Z1=s==='B'?za+d:z1;
+    boxAt(X0+(s==='R'?0:i),X1-(s==='L'?0:i),y0,y0+0.03,Z0+(s==='F'?0:i),Z1-(s==='B'?0:i),PCM.deck);
+    const run=(p,q,gap)=>{ const dx=q[0]-p[0], dz=q[1]-p[1], L_=Math.hypot(dx,dz); if(L_<.05) return; const ux_=dx/L_, uz_=dz/L_, g0=gap>0?(L_-gap)/2:L_, g1=gap>0?(L_+gap)/2:L_;
+      const seg=(a,b)=>{ if(b-a<.05) return; const P=t=>[p[0]+ux_*t,p[1]+uz_*t], A=P(a), B=P(b), th=.025;
+        [y0+rh-.04,y0+0.1].forEach(yy=>boxAt(Math.min(A[0],B[0])-th,Math.max(A[0],B[0])+th,yy,yy+.04,Math.min(A[1],B[1])-th,Math.max(A[1],B[1])+th,PCM.rail));
+        for(let t=a;t<=b+1e-6;t+=0.12){ const Q=P(Math.min(t,b)); boxAt(Q[0]-.011,Q[0]+.011,y0+.03,y0+rh,Q[1]-.011,Q[1]+.011,PCM.rail); } };
+      seg(0,g0); if(gap>0) seg(g1,L_); };
+    if(s==='L'||s==='R'){ const ex=s==='L'?xa+i:x1-i, ix=s==='L'?xa+d:x1-d; if(pc.ro) run([ex,za+i],[ex,z1-i],gw); if(pc.r1) run([ex,za+i],[ix,za+i],0); if(pc.r2) run([ex,z1-i],[ix,z1-i],0); }
+    else { const ez=s==='B'?za+i:z1-i, iz=s==='B'?za+d:z1-d; if(pc.ro) run([xa+i,ez],[x1-i,ez],gw); if(pc.r1) run([xa+i,ez],[xa+i,iz],0); if(pc.r2) run([x1-i,ez],[x1-i,iz],0); } };
   /* P-House as in the company photos (flush panels, thin frame); doors and windows are the WH ones */
   const unitPH=(x0,y0,no,plug,f,k)=>{
     const xa=x0+0.02, x1=x0+ux-0.02, za=0.02, z1=uy-0.02, fw=0.09, top=y0+H+RF;
@@ -4106,7 +4185,7 @@ function designBody(noMulti){
   if(!noMulti&&QI.items.length&&QI.cur>=0) QI.items[QI.cur]=itemSnap();
   const L=layout(), keys=new Set(); [[1,L.n1],[2,L.n2]].forEach(([f,n])=>{ for(let k=0;k<n;k++) keys.add(f+':'+k); });
   const jn={}; jointKeys(L).forEach(key=>{ const v=JN[key]; if(v) jn[key]=v; });
-  return { lay:{frame:S.frame, wall:S.wall, base:S.base, blk:S.blk, model:$('model').value, h:num('h',0), dir:S.dir, joint:S.joint, jn, n1:L.n1, n2:L.n2, ac:Math.round(num('ac',0)), stair:S.stair, wk:S.wk||3, wkv:2, jkh:S.jkh||'F', jksp:S.jksp||'', jkm:S.jkm||null, jkx:S.jkx||null, can:S.can||null, wkd:S.wkd||null, wkx:S.wkx??null, wkp:S.wkp||0, uk:{...UK}, months:L.months, km:L.km, rev:Math.round(num('rev',0)), co:S.co, mode:S.mode, free:S.mode==='free'?JSON.parse(JSON.stringify(FREE)):null, sk:SK.tok?{tok:SK.tok, x:SKP.x, y:SKP.y, w:SKP.w, rot:SKP.rot, op:SKP.op, on:SKP.on}:null},
+  return { lay:{frame:S.frame, wall:S.wall, base:S.base, blk:S.blk, model:$('model').value, h:num('h',0), dir:S.dir, joint:S.joint, jn, n1:L.n1, n2:L.n2, ac:Math.round(num('ac',0)), stair:S.stair, wk:S.wk||3, wkv:2, jkh:S.jkh||'F', jksp:S.jksp||'', jkm:S.jkm||null, jkx:S.jkx||null, can:S.can||null, wkd:S.wkd||null, wkx:S.wkx??null, wkp:S.wkp||0, uk:{...UK}, pc:JSON.parse(JSON.stringify(PC)), months:L.months, km:L.km, rev:Math.round(num('rev',0)), co:S.co, mode:S.mode, free:S.mode==='free'?JSON.parse(JSON.stringify(FREE)):null, sk:SK.tok?{tok:SK.tok, x:SKP.x, y:SKP.y, w:SKP.w, rot:SKP.rot, op:SKP.op, on:SKP.on}:null},
     cust:Object.fromEntries(CUST_IDS.map(id=>[id,$(id).value])),
     eq:eqVisible(L).map(e=>({t:e.t, f:e.f, k:e.k, fx:+e.fx.toFixed(4), fy:+e.fy.toFixed(4), h:e.h?1:0, d:e.d||null, std:e.std||e.d?1:0, r:e.r?1:0, ty:e.ty||null, cw:e.cw||null, ch:e.ch||null, cs:e.cs??null, ck:e.ck||null, pm:e.pm||null, pp:e.pp||null, out:e.out?1:0, lf:e.lf?1:0, bw:e.bw||null, bd:e.bd||null, bp:(e.t==='bath'||e.t==='wcu')&&e.bp?e.bp:null, sh:e.sh?1:0, tw:e.tw?1:0, dty:e.dty||null, dc:e.dc??null, sd:e.sd?1:0, n:e.n??null, m:e.m??null, y:e.y??null, sp:e.sp?1:0, g:e.g||'', cl:e.cl||null, btu:e.btu||null, tg:e.tg||null, cc:e.cc||null, np:e.np||null, fc:e.fc||null, bh:e.bh||null, bv:e.bv||null, tr:e.tr||null, th:e.th||null})),
     opn:[...OPN].filter(k=>keys.has(k)), sp:spClean(SP), qe:qeClean(QE),
@@ -4197,7 +4276,7 @@ function itemSnap(){ const L=layout(), rows={}; ['rent','sale'].forEach(t=>{ row
 function itemApply(body){ const d=cleanDesign(body), l=d.lay;
   S.frame=l.frame; S.wall=l.wall; S.base=l.base||'frame'; S.blk=!!l.blk; setSeg('blkOn','blkOff',S.blk); $('model').value=l.model; $('h').value=l.h; S.dir=l.dir; setSeg('dirLong','dirShort',S.dir==='long');
   S.joint=l.joint; JN={...l.jn}; S.mode=l.mode; FREE=l.free; $('n1').value=l.n1; $('n2').value=l.n2; $('ac').value=l.ac;
-  S.stair=l.stair; setSeg('stL','stR',S.stair==='L'); S.wk=l.wkv?wkN(l.wk):(+l.wk>1?wkN(l.wk):3); S.can=l.can||null; S.jkh=l.jkh==='H'?'H':'F'; S.jkm=l.jkm||null; S.jkx=l.jkx||(l.jksp?[{n:l.jksp,s:+l.jkspn||1}]:null); S.wkd=l.wkd||null; S.wkx=l.wkx??null; S.wkp=l.wkp||0; UK={...(l.uk||{})}; $('months').value=l.months;
+  S.stair=l.stair; setSeg('stL','stR',S.stair==='L'); S.wk=l.wkv?wkN(l.wk):(+l.wk>1?wkN(l.wk):3); S.can=l.can||null; S.jkh=l.jkh==='H'?'H':'F'; S.jkm=l.jkm||null; S.jkx=l.jkx||(l.jksp?[{n:l.jksp,s:+l.jkspn||1}]:null); S.wkd=l.wkd||null; S.wkx=l.wkx??null; S.wkp=l.wkp||0; UK={...(l.uk||{})}; PC=l.pc&&typeof l.pc==='object'?JSON.parse(JSON.stringify(l.pc)):{}; $('months').value=l.months;
   EQ=d.eq; OPN=new Set(d.opn); QE=qeClean(d.qe); eqSeq=d.seq; H.past=[]; H.future=[]; E.sel=null; E.selU=null; E.msg=''; E.fmsg='';
   CUST_IDS.forEach(k=>{ if(!QI_SHARED.has(k)&&d.cust[k]!=null) $(k).value=d.cust[k]; });   // this item's own prices, A/C, unit type
   rKindWas=$('rKind').value; }
@@ -4240,7 +4319,7 @@ function libApplyData(data,id,withCust,skImg){
   const d=cleanDesign(data), l=d.lay, u=U();
   S.frame=l.frame; S.wall=l.wall; S.base=l.base||'frame'; S.blk=!!l.blk; setSeg('blkOn','blkOff',S.blk); $('model').value=l.model; $('h').value=l.h; S.dir=l.dir; setSeg('dirLong','dirShort',S.dir==='long');
   S.joint=l.joint; JN={...l.jn}; S.mode=l.mode; FREE=l.free; $('n1').value=l.n1; $('n2').value=l.n2; $('ac').value=l.ac;
-  S.stair=l.stair; setSeg('stL','stR',S.stair==='L'); S.wk=l.wkv?wkN(l.wk):(+l.wk>1?wkN(l.wk):3); S.can=l.can||null; S.jkh=l.jkh==='H'?'H':'F'; S.jkm=l.jkm||null; S.jkx=l.jkx||(l.jksp?[{n:l.jksp,s:+l.jkspn||1}]:null); S.wkd=l.wkd||null; S.wkx=l.wkx??null; S.wkp=l.wkp||0; UK={...(l.uk||{})}; $('months').value=l.months; $('km').value=l.km;
+  S.stair=l.stair; setSeg('stL','stR',S.stair==='L'); S.wk=l.wkv?wkN(l.wk):(+l.wk>1?wkN(l.wk):3); S.can=l.can||null; S.jkh=l.jkh==='H'?'H':'F'; S.jkm=l.jkm||null; S.jkx=l.jkx||(l.jksp?[{n:l.jksp,s:+l.jkspn||1}]:null); S.wkd=l.wkd||null; S.wkx=l.wkx??null; S.wkp=l.wkp||0; UK={...(l.uk||{})}; PC=l.pc&&typeof l.pc==='object'?JSON.parse(JSON.stringify(l.pc)):{}; $('months').value=l.months; $('km').value=l.km;
   if(l.co&&l.co!==S.co){ S.co=l.co; applyCompany(); } $('rev').value=l.rev||0;
   EQ=d.eq; OPN=new Set(d.opn); SP=spClean(d.sp); QE=qeClean(d.qe); eqSeq=d.seq; skFromLib(id,l.sk,skImg); H.past=[]; H.future=[]; H.lock=true; E.sel=null; E.selU=null; E.numPos=0; E.fmsg=''; E.msg=''; E.src='1:0'; E.dst='all';
   if(withCust) CUST_IDS.forEach(k=>$(k).value=d.cust[k]);
