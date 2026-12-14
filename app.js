@@ -4377,7 +4377,7 @@ function libPaint(){
   $('libCur').classList.toggle('dirty',dirty);
   $('libOpen').disabled=!on; $('libSave').disabled=!on||!LIB.can||LIB.busy;
   const note=LIB.browser?u.libBrowserNote:LIB.local?u.locNote:!LIB.db||LIB.state==='err'?(LIB.state==='init'?'':u.libNA):!LIB.can?u.libRO:LIB.slow?u.libSlow:'';
-  $('libNote').textContent=note; $('libNote').hidden=!note;
+  $('libNote').textContent=''; $('libNote').hidden=true;   // the explanation is not shown (user 2026-12-14)
   $('libSaveBox').hidden=!(LIB.saveOpen&&on&&LIB.can);
   $('libOver').hidden=!LIB.cur||(LIB.local&&!LIB.fh); $('libOver').textContent=LIB.cur?u.libOver(LIB.local&&LIB.fh?LIB.fh.name:LIB.cur.name):'';
   if(LIB.arm!=='open') $('libOpen').textContent=u.libOpen;
@@ -5041,7 +5041,7 @@ if(mWant()){ const d=load('ecosMobDraft',null);
   let a=null; try{ a=JSON.parse(localStorage.getItem('ecosAutosave')||'null'); }catch(_){ a=null; }
   if(a&&a.body&&a.body.lay){ try{
     snapApply(a);
-    render(); const t=new Date(+a.at||Date.now()); libMsg(U().autoBack(`${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}`)); libPaint();
+    render(); const t=new Date(+a.at||Date.now()); libPaint();   // no notice (user 2026-12-14)
   }catch(_){} }
   AUTO_ON=true; })();
 const PRICE_EMBED={savedAt:0, prices:null};
