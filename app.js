@@ -3697,7 +3697,7 @@ let V3=null, camKeep=null, autoRot=false;   // the 3D view starts still; auto ro
 function build3D(L){
   if(L.sep&&L.n2) L={...L,n1:1,n2:1,total:2,sep:false};   // separate 2-storey sets: one set in 3D
   const scene=new THREE.Scene(); scene.background=new THREE.Color('#dfe9f0'); scene.fog=new THREE.Fog('#dfe9f0',60,160);
-  const BLK=!!S.blk, two=L.n2>0, H=L.H/1000, B=BLK?0.15:0.12, RF=0.15, W=WALK/1000, STW_=STW/1000;
+  const BLK=!!S.blk, two=L.n2>0, H=L.H/1000, B=BLK?0.45:0.12, RF=0.15, W=WALK/1000, STW_=STW/1000;
   let ux=L.ux/1000, uy=L.uy/1000, tgt=scene;   // free layout: ux/uy change per unit, and each unit is built in its own group moved to its place
   const GAP=L.sep?1.5:0;   // separate units stand 1.5 m apart
   const RL=L.free?L.bw/1000:L.n1*ux+(L.n1-1)*GAP;
@@ -3790,6 +3790,9 @@ function build3D(L){
   /* doors and windows as on the real WH unit (white frames), drawn from each item's type and size (D1, D4, SD1, W1, W2, made to order).
      Every model uses these (user 2026-11-18: "ประตูและหน้าต่างของรุ่น PH เอาให้เหมือน WH"). */
   const M3BLK=matL('#26292c');
+  /* concrete blocks under a unit (as in the company photos): at the corners and about every 2 m along the long sides */
+  const PIER=matL('#b9bcbe'), piers=(x0,ux,uy,h)=>{ const nx=Math.max(1,Math.round(ux/2)), nz=Math.max(1,Math.round(uy/2.5));
+    for(let i=0;i<=nx;i++) for(let j=0;j<=nz;j++){ const cx=x0+0.25+(ux-0.5)*i/nx, cz=0.25+(uy-0.5)*j/nz; if(i>0&&i<nx&&j>0&&j<nz) continue; boxAt(cx-0.2,cx+0.2,0,h,cz-0.15,cz+0.15,PIER); } };
   const opening=(F,e,c,y0)=>{ const D=opSpec(e), w=D.w/1000, h=D.h/1000, a=c-w/2;
     if(e.t==='door'&&D.k==='swing'){   // hinged door (D1 half glass, D4 solid); knob on the side away from the hinge
       F.box(a-0.06,a+w+0.06,y0+0.05,y0+h+0.12,-0.005,0.035,M.trim);
@@ -4139,7 +4142,7 @@ function build3D(L){
     label(String(no),x0+ux/2,top+0.6,uy/2);
   };
   if(L.free) L.units.forEach(q=>{ ux=q.ux/1000; uy=q.uy/1000; const g=new THREE.Group(), u2=q.fl===2; g.position.set((q.x0-L.bx0)/1000,0,(q.y0-L.by0)/1000); scene.add(g); tgt=g;
-    (CTm?unitCT(0,(BLK?0.15:0)+(u2?(L.H+BASE+ROOF)/1000:0),q.no):PH?unitPH(0,u2?f2:B,q.no,'',1,q.id):unit(0,u2?f2:B,q.no,'',1,q.id)); if(BLK&&!u2&&!CTm) [0.5,uy/2,uy-0.5].forEach(z=>boxAt(0.3,ux-0.3,0,B,z-.15,z+.15,M.sleeper)); tgt=scene; });
+    (CTm?unitCT(0,(BLK?0.45:0)+(u2?(L.H+BASE+ROOF)/1000:0),q.no):PH?unitPH(0,u2?f2:B,q.no,'',1,q.id):unit(0,u2?f2:B,q.no,'',1,q.id)); if(BLK&&!u2&&!CTm) piers(0,ux,uy,PH?B-0.1:B); tgt=scene; });
   if(L.free&&!CTm){   // decks on a unit floor frame and wide steps (user 2026-12-14): frame and blocks, wood-look boards, railing; steel-framed steps
     const W=v=>v/1000, gx=x=>W(x-L.bx0), gz=y=>W(y-L.by0), DM={deck:matL('#b4643a'), fr:matL('#4a2f1f'), blk:matL('#b9bcbe')}, yt=B;
     DK.forEach(d=>{ const x0=gx(d.x), x1=gx(d.x+d.w), z0=gz(d.y), z1=gz(d.y+d.h);
@@ -4158,15 +4161,14 @@ function build3D(L){
         const X0=along?cx-w/2:cx+dir[0]*a, X1=along?cx+w/2:cx+dir[0]*b, Z0=along?cz+dir[1]*a:cz-w/2, Z1=along?cz+dir[1]*b:cz+w/2;
         boxAt(Math.min(X0,X1),Math.max(X0,X1),y-0.03,y,Math.min(Z0,Z1),Math.max(Z0,Z1),DM.deck);
         (along?[[cx-w/2+0.03],[cx+w/2-0.03]]:[[cz-w/2+0.03],[cz+w/2-0.03]]).forEach(([c])=>{ if(along) boxAt(c-0.03,c+0.03,0,y-0.03,Math.min(Z0,Z1),Math.max(Z0,Z1),DM.fr); else boxAt(Math.min(X0,X1),Math.max(X0,X1),0,y-0.03,c-0.03,c+0.03,DM.fr); }); } }); }
-  else if(CTm) for(let k=0;k<L.n1;k++) unitCT(k*(ux+GAP),BLK?0.15:0,k+1);
-  else if(BHm||KOm||GBm) for(let k=0;k<L.n1;k++) (KOm?unitKO:unitBH)(k*(ux+GAP),BLK?0.15:0,k+1,1,k);
+  else if(CTm) for(let k=0;k<L.n1;k++) unitCT(k*(ux+GAP),BLK?0.45:0,k+1);
+  else if(BHm||KOm||GBm) for(let k=0;k<L.n1;k++) (KOm?unitKO:unitBH)(k*(ux+GAP),BLK?0.45:0,k+1,1,k);
   else if(KTm) for(let k=0;k<L.n1;k++) unitKT(k*(ux+GAP),k+1,1,k);
   else if(TWm) for(let k=0;k<L.n1;k++) unitTW(k*(ux+GAP),k+1,1,k);
   else if(WTm) for(let k=0;k<L.n1;k++) unitWT(k*(ux+GAP),k+1,1,k);
   else for(let k=0;k<L.n1;k++){ const x0=k*(ux+GAP); (CHm?unitCH(x0,B,k+1,1,k):PH?unitPH(x0,B,k+1,'',1,k):unit(x0,B,k+1,'',1,k));
     if(!BLK);
-    else if(PH) [x0+0.25,x0+ux/2,x0+ux-0.25].forEach(cx=>[0.12,uy-0.12].forEach(cz=>boxAt(cx-0.2,cx+0.2,0,B-0.1,cz-0.12,cz+0.12,M.block)));   // PH on concrete blocks (company photo)
-    else [0.5,uy/2,uy-0.5].forEach(z=>boxAt(x0+0.3,x0+ux-0.3,0,B,z-.15,z+.15,M.sleeper)); }
+    else piers(x0,ux,uy,PH?B-0.1:B); }
   if(two){
     for(let k=0;k<L.n2;k++) (CHm?unitCH((first2+k)*ux,f2,L.n1+k+1,2,k):PH?unitPH((first2+k)*ux,f2,L.n1+k+1,'',2,k):unit((first2+k)*ux,f2,L.n1+k+1,'',2,k));
     const [wx0,wx1]=wkSpan(L,first2*ux*1000,(first2+L.n2)*ux*1000).map(v=>v/1000);
