@@ -892,7 +892,7 @@ function dkElv(c,V,hv,zt1,zb1,near,ub,z2){ const {parts:P,X,Z}=c, q=v=>v.toFixed
   const isNear=r=>V==='F'?r.y0>=ub.y1-1:V==='B'?r.y1<=ub.y0+1:V==='L'?r.x1<=ub.x0+1:r.x0>=ub.x1-1;
   const span=r=>{ const a=V==='F'||V==='B'?[hv(r.x0,0),hv(r.x1,0)]:[hv(0,r.y0),hv(0,r.y1)]; return [Math.min(...a),Math.max(...a)]; };
   const rail=(a,b,rh,gap)=>{ const segs=gap>0&&gap<b-a?[[a,(a+b)/2-gap/2],[(a+b)/2+gap/2,b]]:[[a,b]]; segs.forEach(([u0,u1])=>{ Ln(u0,zt+rh,u1,zt+rh,.3); Ln(u0,zt+60,u1,zt+60,.2); Ln(u0,zt,u0,zt+rh,.25); Ln(u1,zt,u1,zt+rh,.25); for(let x=u0+120;x<u1-40;x+=120) Ln(x,zt+120,x,zt+rh,.12); Ln(u0,zt+120,u1,zt+120,.2); }); };
-  DK.forEach(d=>{ const r=dkR(d); if(isNear(r)!==near) return; const up=d.fl===2; zt=up?z2+170:zt1; zb=up?z2:zb1; const [a,b]=span(r); Rc(a,b,zb,zt,'#fbf0e2',.3); Ln(a,zt-30,b,zt-30,.12);
+  DK.forEach(d=>{ const r=dkR(d); if(isNear(r)!==near) return; const up=d.fl===2; zb=up?z2-BASE:zb1; zt=up?zb+200:zt1; /* upstairs: on the top rail of the unit under it */ const [a,b]=span(r); Rc(a,b,zb,zt,'#fbf0e2',.3); Ln(a,zt-30,b,zt-30,.12);
     if(!up) [a+60,b-120].forEach(x=>Rc(x,x+60,0,zb,'#fff',.2));   // legs / blocks under the frame (an upper deck stands on what is under it)
     const rl=d.rl||{}, face=V, back={F:'B',B:'F',L:'R',R:'L'}[V];
     if(rl[face]||rl[back]) rail(a,b,1000,rl[face]&&d.gs===face?+d.gw||0:0); });
@@ -2319,7 +2319,7 @@ function dkEditPaint(box){ const u=U(), [kind,id]=E.sel.split(':'), dk=kind==='D
   const go=fn=>{ eqPush(); fn(); eqChanged(); }, g=$, mm=i=>Math.max(0,Math.round((+g(i).value||0)*1000));
   if(dk){ g('dkW').onchange=()=>go(()=>{ o.w=Math.max(500,mm('dkW')); }); g('dkH').onchange=()=>go(()=>{ o.h=Math.max(500,mm('dkH')); });
     box.querySelectorAll('[data-rl]').forEach(c=>c.onchange=()=>go(()=>{ o.rl={...(o.rl||{}), [c.dataset.rl]:c.checked?1:0}; }));
-    g('dkGw').onchange=()=>go(()=>{ o.gw=mm('dkGw'); }); g('dkFs').onchange=()=>go(()=>{ o.fs=g('dkFs').value; }); g('dkFc').onchange=()=>go(()=>{ o.fc=g('dkFc').value; }); g('dkRc').onchange=()=>go(()=>{ o.rc=g('dkRc').value; }); g('dkFl').onchange=()=>go(()=>{ o.fl=+g('dkFl').value===2?2:1; E.fl=o.fl; }); g('dkGs').onchange=()=>go(()=>{ o.gs=g('dkGs').value; }); }
+    g('dkGw').onchange=()=>go(()=>{ o.gw=mm('dkGw'); }); g('dkFs').onchange=()=>go(()=>{ o.fs=g('dkFs').value; }); g('dkFc').onchange=()=>go(()=>{ o.fc=g('dkFc').value; }); g('dkRc').onchange=()=>go(()=>{ o.rc=g('dkRc').value; }); g('dkFl').onchange=()=>go(()=>{ o.fl=+g('dkFl').value===2?2:1; E.fl=o.fl; if(o.fl===2&&!Object.values(o.rl||{}).some(Boolean)) o.rl={F:1,B:1,L:1,R:1}; }); g('dkGs').onchange=()=>go(()=>{ o.gs=g('dkGs').value; }); }
   else { g('stW').onchange=()=>go(()=>{ o.w=Math.max(300,mm('stW')); }); g('stN').onchange=()=>go(()=>{ o.n=Math.max(1,Math.min(12,Math.round(+g('stN').value||1))); }); g('stTd').onchange=()=>go(()=>{ o.t=Math.max(150,mm('stTd')); }); }
   g('dkDel').onclick=()=>eqDelete(); }
 function pcPanelWire(key){ const g=id=>$(id), cur=()=>PC[key]||(PC[key]={});
@@ -4156,17 +4156,20 @@ function build3D(L){
        on blocks on the ground or straight on the unit under it upstairs; frame colour as the units or its own, railing colour of its own */
     DK.forEach(d=>{ const x0=gx(d.x), x1=gx(d.x+d.w), z0=gz(d.y), z1=gz(d.y+d.h), yt=d.fl===2?f2:B, up=d.fl===2, fw=0.16;
       const FC=FRAME_C[d.fc]||FRAME_C[S.frame]||FRAME_C.grey, fm=mt(FC.c), cm=matL(FC.cast), rm=mt(DKC[d.rc]||DKC.black,.5,.3), floor=d.fs==='wood'?DM.deck:mt('#9ea3a6',.9,.05);
-      boxAt(x0,x1,yt-0.12,yt+0.05,z0,z0+fw,fm); boxAt(x0,x1,yt-0.12,yt+0.05,z1-fw,z1,fm); boxAt(x0,x0+fw,yt-0.12,yt+0.05,z0+fw,z1-fw,fm); boxAt(x1-fw,x1,yt-0.12,yt+0.05,z0+fw,z1-fw,fm);
-      [[x0,z0],[x1,z0],[x0,z1],[x1,z1]].forEach(([px,pz])=>{ const sx=px<(x0+x1)/2?1:-1, sz=pz<(z0+z1)/2?1:-1; boxAt(Math.min(px,px+sx*0.18),Math.max(px,px+sx*0.18),yt-0.13,yt+0.06,Math.min(pz,pz+sz*0.18),Math.max(pz,pz+sz*0.18),cm); });
-      boxAt(x0+fw,x1-fw,yt-0.02,yt+0.03,z0+fw,z1-fw,floor);
-      if(d.fs==='wood') for(let t=0.15;t<Math.max(x1-x0,z1-z0);t+=0.15){ if(x1-x0>=z1-z0){ if(z0+t<z1-fw&&z0+t>z0+fw) boxAt(x0+fw,x1-fw,yt+0.03,yt+0.032,z0+t-0.004,z0+t+0.004,DM.fr,false); } else if(x0+t<x1-fw&&x0+t>x0+fw) boxAt(x0+t-0.004,x0+t+0.004,yt+0.03,yt+0.032,z0+fw,z1-fw,DM.fr,false); }
+      // ground floor: the frame round the floor level, like a unit; upstairs: a whole floor frame (0.2 m channel) standing on the unit's top rail (photos)
+      const fb=up?yt+0.005:yt-0.12, ft=up?yt+0.205:yt+0.05;
+      boxAt(x0,x1,fb,ft,z0,z0+fw,fm); boxAt(x0,x1,fb,ft,z1-fw,z1,fm); boxAt(x0,x0+fw,fb,ft,z0+fw,z1-fw,fm); boxAt(x1-fw,x1,fb,ft,z0+fw,z1-fw,fm);
+      boxAt(x0+0.01,x1-0.01,fb+(ft-fb)*0.45,fb+(ft-fb)*0.45+0.006,z0-0.002,z0,cm,false); boxAt(x0+0.01,x1-0.01,fb+(ft-fb)*0.45,fb+(ft-fb)*0.45+0.006,z1,z1+0.002,cm,false);   // the channel's line
+      [[x0,z0],[x1,z0],[x0,z1],[x1,z1]].forEach(([px,pz])=>{ const sx=px<(x0+x1)/2?1:-1, sz=pz<(z0+z1)/2?1:-1; boxAt(Math.min(px,px+sx*0.18),Math.max(px,px+sx*0.18),fb-0.005,ft+0.01,Math.min(pz,pz+sz*0.18),Math.max(pz,pz+sz*0.18),cm); });
+      boxAt(x0+fw,x1-fw,ft-0.05,ft-0.005,z0+fw,z1-fw,floor);
+      if(d.fs==='wood') for(let t=0.15;t<Math.max(x1-x0,z1-z0);t+=0.15){ if(x1-x0>=z1-z0){ if(z0+t<z1-fw&&z0+t>z0+fw) boxAt(x0+fw,x1-fw,ft-0.005,ft-0.003,z0+t-0.004,z0+t+0.004,DM.fr,false); } else if(x0+t<x1-fw&&x0+t>x0+fw) boxAt(x0+t-0.004,x0+t+0.004,ft-0.005,ft-0.003,z0+fw,z1-fw,DM.fr,false); }
       if(!up&&yt-0.12>0.03) piers(x0,x1-x0,0,yt-0.12,z0,z1-z0);
-      const rl=d.rl||{}, rh=1.0, gw=W(+d.gw||0), yr=yt+0.05;
+      const rl=d.rl||{}, rh=1.05, gw=W(+d.gw||0), yr=ft;
       const run=(p,q,gap)=>{ const dx=q[0]-p[0], dz=q[1]-p[1], L_=Math.hypot(dx,dz); if(L_<.05) return; const ux_=dx/L_, uz_=dz/L_, g0=gap>0&&gap<L_?(L_-gap)/2:L_, g1=gap>0&&gap<L_?(L_+gap)/2:L_;
         const seg=(a,b)=>{ if(b-a<.05) return; const P=t=>[p[0]+ux_*t,p[1]+uz_*t], A=P(a), Bq=P(b), th=.025;
           [yr+rh-.04,yr+0.12].forEach(yy=>boxAt(Math.min(A[0],Bq[0])-th,Math.max(A[0],Bq[0])+th,yy,yy+.04,Math.min(A[1],Bq[1])-th,Math.max(A[1],Bq[1])+th,rm));
-          [A,Bq].forEach(Q=>boxAt(Q[0]-.025,Q[0]+.025,yt-0.05,yr+rh,Q[1]-.025,Q[1]+.025,rm));   // posts at the ends, bolted to the frame
-          const nb=Math.max(1,Math.round((b-a)/0.12)); for(let k=1;k<nb;k++){ const Q=P(a+(b-a)*k/nb); boxAt(Q[0]-.013,Q[0]+.013,yr+0.12,yr+rh-0.04,Q[1]-.013,Q[1]+.013,rm); } };
+          [A,Bq].forEach(Q=>boxAt(Q[0]-.025,Q[0]+.025,yr-0.1,yr+rh,Q[1]-.025,Q[1]+.025,rm));   // posts at the ends, bolted to the frame
+          const nb=Math.max(1,Math.round((b-a)/0.15)); for(let k=1;k<nb;k++){ const Q=P(a+(b-a)*k/nb); boxAt(Q[0]-.013,Q[0]+.013,yr+0.12,yr+rh-0.04,Q[1]-.013,Q[1]+.013,rm); } };
         seg(0,g0); if(g1<L_) seg(g1,L_); };
       const i=0.06; if(rl.B) run([x0+i,z0+i],[x1-i,z0+i],d.gs==='B'?gw:0); if(rl.F) run([x0+i,z1-i],[x1-i,z1-i],d.gs==='F'?gw:0); if(rl.L) run([x0+i,z0+i],[x0+i,z1-i],d.gs==='L'?gw:0); if(rl.R) run([x1-i,z0+i],[x1-i,z1-i],d.gs==='R'?gw:0); });
     ST.forEach(t=>{ const n=t.n, rs=yt/(n+1), td=W(t.t), w=W(t.w), cx=gx(t.x), cz=gz(t.y), dir={F:[0,1],B:[0,-1],L:[-1,0],R:[1,0]}[t.d];
