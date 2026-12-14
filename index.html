@@ -13,6 +13,7 @@
 .pcbox .ckrow{display:flex;flex-direction:column;gap:2px;font-size:12px;color:var(--muted)}.pcbox .ckrow>div{display:flex;gap:12px;align-items:center;height:30px}
 .pcbox label.ck{flex-direction:row;align-items:center;gap:5px;font-size:13px;color:inherit;white-space:nowrap;cursor:pointer}
 .pcbox label.ck input{margin:0;width:auto;height:auto}
+.eqwrap,#out,.sheetwrap{contain:content}
 </style><script>window.LIBQ=(function(){var D={h2c:["https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js","libs/html2canvas.min.js",function(){return !!window.html2canvas}],pdf:["https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js","libs/jspdf.umd.min.js",function(){return !!window.jspdf}],three:["https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js","libs/three.min.js",function(){return !!window.THREE}],orbit:["https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js","libs/OrbitControls.js",function(){return !!(window.THREE&&THREE.OrbitControls)}]},P={};function one(k){if(P[k])return P[k];var d=D[k];return P[k]=new Promise(function(res){if(d[2]())return res();function add(src){var s=document.createElement("script");s.src=src;s.onload=function(){res()};s.onerror=function(){if(src!==d[1])add(d[1]);else res()};document.head.appendChild(s)}add(d[0])})}var A=null;return {all:function(){return A||(A=Promise.all([one("h2c"),one("pdf"),one("three").then(function(){return one("orbit")})]))}}})();</script></head><body>
 <title>ใบเสนอราคาและแบบตู้</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -374,7 +375,7 @@ body.mob{background:var(--bg)}
         <button id="coSh" aria-pressed="false">SUPERHOUSE</button>
       </div></div>
     <div class="cobar-r">
-      <span id="appVer" title="เวอร์ชันโปรแกรม" style="font-size:12px;color:#6b7280;white-space:nowrap">v 14/12 14:00</span>
+      <span id="appVer" title="เวอร์ชันโปรแกรม" style="font-size:12px;color:#6b7280;white-space:nowrap">v 14/12 14:15</span>
       <button class="btn" id="toMob"></button>
       <div class="seg" role="group" aria-label="Language" style="min-width:160px">
         <button id="uiTh" aria-pressed="true">ไทย</button>
@@ -678,6 +679,6 @@ body.mob{background:var(--bg)}
 
 
 
-<script src="https://cdn.jsdelivr.net/gh/planningcontainertobuild-del/quote@a4cdc0052aac075de9d09c8164c60edd28b493fe/app.js"></script><script>typeof render==="function"||document.write('<script src="app.js?a4cdc005"><\/script>')</script>
+<script src="https://cdn.jsdelivr.net/gh/planningcontainertobuild-del/quote@f36ce059955ff01db339ae63d215470eb2e075d0/app.js"></script><script>typeof render==="function"||document.write('<script src="app.js?f36ce059"><\/script>')</script>
 
 </body></html>
