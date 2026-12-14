@@ -1584,6 +1584,9 @@ Object.assign(UI.en,{jkmT:'Joint table (typed by sales)', jkmH:'Enter the sets o
   wcuNote:'WCs, basins and piping are in the toilet unit price ("Toilet unit WT-A / B / C" in the price list).', wcuTip:'Click inside the unit near the wall for the stalls',
   gbOn:'Switched to a guard box: standard door, windows, counter and electrical placed again (Undo brings the old ones back)', wtOn:'Switched to a toilet unit: standard door, stalls and electrical placed again (Undo brings the old ones back)', wtOff:'Switched to an office unit: standard door, window and electrical placed again (Undo brings the old ones back)' });
 Object.assign(UI.th,{qtSvc:'บริการอื่นๆ', tabSvc:'ใบเสนอราคา'}); Object.assign(UI.ja,{qtSvc:'その他サービス', tabSvc:'見積書'}); Object.assign(UI.en,{qtSvc:'Other services', tabSvc:'Quotation'});
+Object.assign(UI.th,{opCc:'รหัส (กรอกเอง)', opCcPh:'เว้นว่าง = CD1 / CW1 อัตโนมัติ', opNp:'จำนวนบาน', opFc:'สีกรอบ', opFcW:'ขาว', opFcB:'ดำ', opBh:'เส้นตกแต่งแนวนอน (ต่อบาน)', opBv:'เส้นตกแต่งแนวตั้ง (ต่อบาน)', opTr:'ช่องแสง (กระจกตาย)', opTr0:'ไม่มี', opTrT:'ด้านบน', opTrB:'ด้านล่าง', opTh:'ความสูงช่องแสง (มม.)'});
+Object.assign(UI.ja,{opCc:'符号（入力）', opCcPh:'空欄 = CD1 / CW1 自動', opNp:'枚数', opFc:'枠の色', opFcW:'白', opFcB:'黒', opBh:'飾り桟 横（1枚あたり）', opBv:'飾り桟 縦（1枚あたり）', opTr:'FIX 窓', opTr0:'なし', opTrT:'上', opTrB:'下', opTh:'FIX の高さ (mm)'});
+Object.assign(UI.en,{opCc:'Code (typed)', opCcPh:'blank = CD1 / CW1 automatically', opNp:'Leaves', opFc:'Frame colour', opFcW:'White', opFcB:'Black', opBh:'Decor strips across (per leaf)', opBv:'Decor strips up (per leaf)', opTr:'Fixed light', opTr0:'None', opTrT:'Top', opTrB:'Bottom', opTh:'Fixed light height (mm)'});
 Object.assign(UI.th,{navT:'เครื่องมือมุมมอง', navSel:'เลือก', navMove:'ย้าย (ลากของในแบบ)', navPan:'เลื่อนมุมมอง (ลากแบบ)', navZoom:'ซูม (คลิก = ขยาย, Shift+คลิก = ย่อ)', navCopied:'คัดลอกแล้ว: กด Ctrl+V แล้วจะวางตรงเมาส์', navCopiedU:'คัดลอกตู้แล้ว: ชี้เมาส์ตรงที่จะวางแล้วกด Ctrl+V (จำนวนตู้ในใบเสนอราคาเพิ่มให้เอง)'});
 Object.assign(UI.ja,{navT:'表示ツール', navSel:'選択', navMove:'移動（図面の物をドラッグ）', navPan:'パン（図面をドラッグ）', navZoom:'ズーム（クリックで拡大、Shift+クリックで縮小）', navCopied:'コピーしました：Ctrl+V でマウスの位置に貼り付け', navCopiedU:'ユニットをコピーしました：置く場所にマウスを合わせて Ctrl+V（見積の台数は自動で増えます）'});
 Object.assign(UI.en,{navT:'View tools', navSel:'Select', navMove:'Move (drag items on the plan)', navPan:'Pan (drag the plan)', navZoom:'Zoom (click = in, Shift+click = out)', navCopied:'Copied: Ctrl+V pastes at the mouse', navCopiedU:'Unit copied: point where it goes and press Ctrl+V (the quotation counts it)'});
@@ -1894,13 +1897,19 @@ const OP_NAME={
   en:{CHD:'Solid door (CH)',CHW:'Sliding window with bars (CH)',D1:'Half-glass swing door',D4:'Solid door (toilet)',SD1:'Aluminium sliding door',W1:'Sliding window',W2:'Sliding window (small)',W3:'Sliding window 0.80',CD:'Custom aluminium door',DD1:'Double swing door',TS1:'TOSTEM sliding door',dswing:'double swing',CW:'Custom window',swing:'swing',slide:'sliding',fix:'fixed'},
   th:{CHD:'ประตูบานทึบ (CH)',CHW:'หน้าต่างบานเลื่อนมีเหล็กดัด (CH)',D1:'ประตูบานเปิดครึ่งกระจก',D4:'ประตูบานทึบ (ห้องน้ำ)',SD1:'ประตูบานเลื่อนคู่อลูมิเนียม',W1:'หน้าต่างบานเลื่อน',W2:'หน้าต่างบานเลื่อน (เล็ก)',W3:'หน้าต่างบานเลื่อน 0.80',CD:'ประตูอลูมิเนียมสั่งทำพิเศษ',DD1:'ประตูสวิงบานคู่',TS1:'ประตูบานเลื่อน TOSTEM',dswing:'สวิงบานคู่',CW:'หน้าต่างสั่งทำ',swing:'บานเปิด',slide:'บานเลื่อน',fix:'บานกระจกตาย'},
   ja:{CHD:'ドア（ガラスなし・CH）',CHW:'面格子付き引き違い窓（CH）',D1:'半ガラス開き戸',D4:'トイレ用ドア（ガラスなし）',SD1:'アルミ引き違い戸',W1:'引き違い窓',W2:'引き違い窓（小）',W3:'引き違い窓 0.80',CD:'特注アルミドア',DD1:'両開きスイング戸',TS1:'TOSTEM 引き戸',dswing:'両開き',CW:'特注窓',swing:'開き戸',slide:'引き戸',fix:'はめ殺し'} };
+const OPX={th:{np:n=>n+' บาน',blk:'กรอบดำ',bar:'เส้นตกแต่ง',tr:v=>v==='t'?'ช่องแสงบน':'ช่องแสงล่าง'}, ja:{np:n=>n+'枚',blk:'黒枠',bar:'飾り桟',tr:v=>v==='t'?'上部FIX':'下部FIX'}, en:{np:n=>n+' leaves',blk:'black frame',bar:'decor strips',tr:v=>v==='t'?'top light':'bottom light'}};
 const SCH={ th:{t:'ตารางประตูหน้าต่าง',c:['รหัส','ชนิด','กว้าง×สูง (ม.)','จำนวน']}, ja:{t:'建具表',c:['符号','種類','幅×高さ (m)','数量']}, en:{t:'DOOR & WINDOW SCHEDULE',c:['Code','Type','W×H (m)','Qty']} };
 const opTy=e=>OP_TY[e.ty]&&OP_TY[e.ty].t===e.t?e.ty:(e.t==='door'?'D1':'W2');   // older saved designs: their windows were 1.20 wide
 /* the type, opening kind and size (mm) of one door or window */
 function opSpec(e){ const ty=opTy(e), T_=OP_TY[ty], d=e.t==='door';
   if(!T_.custom) return {ty, t:e.t, ...T_, ...(e.zw&&e.zt===ty?{w:e.zw}:{})};   // a model's own width of a standard door / window (KO)
   const k=d?(e.ck==='slide'||e.ck==='dswing'?e.ck:'swing'):(e.ck==='fix'?'fix':'slide');
-  return {ty, t:e.t, custom:true, k, w:e.cw||(d?900:1200), h:e.ch||(d?2000:1000), sill:d?0:(e.cs!=null?e.cs:1000), glass:true}; }
+  return {ty, t:e.t, custom:true, k, w:e.cw||(d?900:1200), h:e.ch||(d?2000:1000), sill:d?0:(e.cs!=null?e.cs:1000), glass:true,
+    np:k==='slide'?([2,3,4].includes(+e.np)?+e.np:2):1, fc:e.fc==='b'?'b':'', bh:Math.max(0,Math.min(8,+e.bh||0)), bv:Math.max(0,Math.min(8,+e.bv||0)),
+    tr:!d&&(e.tr==='t'||e.tr==='b')?e.tr:'', th:Math.max(100,Math.min(1500,+e.th||400))}; }
+/* made-to-order glazing (user 2026-12-14): 2-4 sliding leaves, white or black frame, decorative aluminium strips laid on the glass (bh across,
+   bv up, per leaf; the glass is not divided), and for a window a fixed light above or below */
+const opFancy=D=>D.custom&&(D.k==='slide'||D.k==='fix')&&(D.np>2||D.bh||D.bv||D.tr||D.fc);
 const opOut=e=>e.t==='door'&&!!e.out&&['swing','dswing'].includes(opSpec(e).k);
 const opOutReach=list=>Math.max(0,...list.filter(opOut).map(e=>{ const D=opSpec(e); return D.k==='dswing'?D.w/2:D.w; }));
 const opSz=sp=>`${(sp.w/1000).toFixed(2)}×${(sp.h/1000).toFixed(2)}`;
@@ -1909,9 +1918,10 @@ function opSchedule(L,lang){
   const N=OP_NAME[lang]||OP_NAME.th, rows=[], byKey=new Map(), code=new Map(), cnt={CD:0,CW:0};
   eqVisible(L).filter(e=>OPD[e.t]).forEach(e=>{ const sp=opSpec(e), pc=sp.custom&&e.pm==='pc';
     const unit=sp.custom?(pc?(+e.pp||0):Math.round(sp.w*sp.h/1e4)/100*(+P.oM2||0)):(+P['o'+sp.ty]||0);
-    const key=sp.custom?[sp.ty,sp.k,sp.w,sp.h,sp.sill,pc?'pc'+(+e.pp||0):'m2'].join('|'):sp.ty;
+    const cc=sp.custom&&typeof e.cc==='string'?e.cc.trim():'', key=sp.custom?[sp.ty,sp.k,sp.w,sp.h,sp.sill,pc?'pc'+(+e.pp||0):'m2',cc,sp.np,sp.fc,sp.bh,sp.bv,sp.tr,sp.tr?sp.th:''].join('|'):sp.ty;
     let r=byKey.get(key);
-    if(!r){ r={code:sp.custom?sp.ty+(++cnt[sp.ty]):sp.ty, sp, n:0, pm:sp.custom?(pc?'pc':'m2'):'pc', unit:Math.round(unit*100)/100, name:N[sp.ty]+(sp.custom?' ('+N[sp.k]+')':'')}; byKey.set(key,r); rows.push(r); }
+    if(!r){ const OX=OPX[lang]||OPX.th, ex=sp.custom?[sp.np>2?OX.np(sp.np):'', sp.fc?OX.blk:'', sp.bh||sp.bv?OX.bar:'', sp.tr?OX.tr(sp.tr):''].filter(Boolean):[];
+      r={code:cc||(sp.custom?sp.ty+(++cnt[sp.ty]):sp.ty), sp, n:0, pm:sp.custom?(pc?'pc':'m2'):'pc', unit:Math.round(unit*100)/100, name:N[sp.ty]+(sp.custom?' ('+[N[sp.k],...ex].join(', ')+')':'')}; byKey.set(key,r); rows.push(r); }
     r.n++; code.set(e.id,r.code); });
   eqVisible(L).filter(e=>e.t==='wall'&&OP_TY[e.dty]).forEach(e=>{ const ty=e.dty; let r=byKey.get(ty);
     if(!r){ r={code:ty, sp:{ty,t:'door',...OP_TY[ty]}, n:0, pm:'pc', unit:+P['o'+ty]||0, name:N[ty]}; byKey.set(ty,r); rows.push(r); } r.n++; });
@@ -2088,6 +2098,13 @@ function elvFace(c,f){
       else if(e.t==='door'&&D.k==='dswing'){ Ln(xc,z0,xc,z1,.15);
         [[xL,xc],[xc,xR]].forEach(([a,b])=>{ R(a+90,z1-140,b-a-180,(z1-140)-(z0+250),.15); hatch(a+90,b-90,z0+250,z1-140); });
         [-1,1].forEach(sg=>Ln(xc+sg*70,z0+D.h*.42,xc+sg*70,z0+D.h*.58,.3)); }
+      else if(opFancy(D)){ const zs=D.tr==='b'?z0+D.th:z0, ze=D.tr==='t'?z1-D.th:z1, n=D.np;
+        if(D.tr){ const za=D.tr==='b'?z0:ze, zb2=D.tr==='b'?zs:z1; Ln(xL,D.tr==='b'?zs:ze,xR,D.tr==='b'?zs:ze,.18); hatch(xL+60,xR-60,za+40,zb2-40); }
+        for(let i=0;i<n;i++){ const a=xL+i*D.w/n, b=a+D.w/n; if(i) Ln(a,zs,a,ze,.18); R(a+45,ze-45,b-a-90,ze-zs-90,.12);
+          for(let j=1;j<=D.bh;j++){ const z=zs+(ze-zs)*j/(D.bh+1); Ln(a+45,z,b-45,z,.15); }
+          for(let j=1;j<=D.bv;j++){ const x=a+(b-a)*j/(D.bv+1); Ln(x,zs+45,x,ze-45,.15); }
+          if(!D.bh&&!D.bv) hatch(a+45,b-45,zs+45,ze-45); }
+        if(D.k==='slide') slide(xc,Math.min(D.w,1800),zs+(ze-zs)*(D.bh?.5/(D.bh+1)+.5:.5)); }
       else if(e.t==='door'){ Ln(xc,z0,xc,z1,.15); [[xL,xc],[xc,xR]].forEach(([a,b])=>{ R(a+70,z1-90,b-a-140,(z1-90)-(z0+90),.15); hatch(a+70,b-70,z0+90,z1-90); }); slide(xc,D.w,z0+D.h*.5); }
       else if(D.k==='fix') hatch(xL+60,xR-60,z0+60,z1-60);
       else { Ln(xc,z0,xc,z1,.15); const gh=D.h; [[xL,xc],[xc,xR]].forEach(([a,b])=>{ const L=Math.min(b-a,gh)*.36, cx=(a+b)/2, cz=z0+gh*.5, o=L*.2; [[-o,1],[o,.65]].forEach(([dx,k])=>Ln(cx+dx-.3*L*k,cz-.5*L*k,cx+dx+.3*L*k,cz+.5*L*k,.12,'#555')); });   /* two parallel strokes centred in each pane, as on the door */ const zm=z0+D.h*.56, aw=Math.min(D.w*.12,260); arrow(xc+aw,xc-aw,zm+D.h*.08); arrow(xc-aw,xc+aw,zm-D.h*.08); }   // sliding window as the user's sample (2026-12-11): single frame and mullion, two strokes in the left pane, blue arrows in the middle, tag inside low
@@ -2187,6 +2204,11 @@ function opEditPaint(){
       +`<label>${esc(u.opW)}<input type="number" id="opW" value="${sp.w}" min="300" max="6000" step="10"></label>`
       +`<label>${esc(u.opH)}<input type="number" id="opH" value="${sp.h}" min="300" max="3000" step="10"></label>`
       +(d?'':`<label>${esc(u.opSill)}<input type="number" id="opSill" value="${sp.sill}" min="0" max="2500" step="10"></label>`)
+      +`<label>${esc(u.opCc)}<input type="text" id="opCc" maxlength="12" value="${esc(e.cc||'')}" placeholder="${esc(u.opCcPh)}"></label>`
+      +(sp.k==='slide'?`<label>${esc(u.opNp)}<select id="opNp">${[2,3,4].map(n=>opt(String(n),String(n),String(sp.np))).join('')}</select></label>`:'')
+      +(sp.k==='slide'||sp.k==='fix'?`<label>${esc(u.opFc)}<select id="opFc">${opt('',u.opFcW,sp.fc)}${opt('b',u.opFcB,sp.fc)}</select></label>`
+        +`<label>${esc(u.opBh)}<input type="number" id="opBh" value="${sp.bh}" min="0" max="8" step="1"></label><label>${esc(u.opBv)}<input type="number" id="opBv" value="${sp.bv}" min="0" max="8" step="1"></label>`:'')
+      +(!d?`<label>${esc(u.opTr)}<select id="opTr">${opt('',u.opTr0,sp.tr)}${opt('t',u.opTrT,sp.tr)}${opt('b',u.opTrB,sp.tr)}</select></label>${sp.tr?`<label>${esc(u.opTh)}<input type="number" id="opTh" value="${sp.th}" min="100" max="1500" step="10"></label>`:''}`:'')
       +`<label>${esc(u.opPm)}<select id="opPm">${opt('m2',u.opPmM2,e.pm==='pc'?'':'m2')}${opt('pc',u.opPmPc,e.pm==='pc'?'pc':'')}</select></label>`
       +(e.pm==='pc'?`<label>${esc(u.opPp)}<input type="number" id="opPp" value="${+e.pp||0}" min="0" step="100"></label>`
         :`<p class="eqmsg" style="color:var(--muted)">${esc(u.opM2Note(fmt(+P.oM2||0),(Math.round(sp.w*sp.h/1e4)/100).toFixed(2)))}</p>`);
@@ -2196,6 +2218,9 @@ function opEditPaint(){
   ch('opTy',v=>{ e.ty=v; });
   { const el=$('opDir'); if(el) el.onchange=()=>{ eqPush(); e.out=el.value==='out'?1:0; eqChanged(); }; } ch('opKind',v=>{ e.ck=v; }); ch('opPm',v=>{ e.pm=v; });
   ch('opW',v=>{ e.cw=Math.round(Math.min(6000,Math.max(300,+v||900))); }); ch('opH',v=>{ e.ch=Math.round(Math.min(3000,Math.max(300,+v||2000))); });
+  ch('opCc',v=>{ e.cc=String(v).trim().slice(0,12)||null; }); ch('opNp',v=>{ e.np=+v; }); ch('opFc',v=>{ e.fc=v||null; });
+  ch('opBh',v=>{ e.bh=Math.max(0,Math.min(8,Math.round(+v||0))); }); ch('opBv',v=>{ e.bv=Math.max(0,Math.min(8,Math.round(+v||0))); });
+  ch('opTr',v=>{ e.tr=v||null; }); ch('opTh',v=>{ e.th=Math.max(100,Math.min(1500,Math.round(+v||400))); });
   ch('opSill',v=>{ e.cs=Math.round(Math.min(2500,Math.max(0,+v||0))); }); ch('opPp',v=>{ e.pp=Math.max(0,Math.round(+v||0)); });
 }
 const EQ_WALL={sid:1,counter:1,ac:1,cdu:1,vent:1,bulb:1,sw:1,outlet:1,db:1,pp:1,av:1,door:1,win:1,xwc:1,xsq:1,xbs:1,xur:1,xsp:1,xtp:1,xsh:1,xtw:1};
@@ -3590,6 +3615,7 @@ function build3D(L){
   };
   /* doors and windows as on the real WH unit (white frames), drawn from each item's type and size (D1, D4, SD1, W1, W2, made to order).
      Every model uses these (user 2026-11-18: "ประตูและหน้าต่างของรุ่น PH เอาให้เหมือน WH"). */
+  const M3BLK=matL('#26292c');
   const opening=(F,e,c,y0)=>{ const D=opSpec(e), w=D.w/1000, h=D.h/1000, a=c-w/2;
     if(e.t==='door'&&D.k==='swing'){   // hinged door (D1 half glass, D4 solid); knob on the side away from the hinge
       F.box(a-0.06,a+w+0.06,y0+0.05,y0+h+0.12,-0.005,0.035,M.trim);
@@ -3601,6 +3627,14 @@ function build3D(L){
       F.box(a-0.06,a+w+0.06,y0+0.05,y0+h+0.12,-0.005,0.035,M.trim);
       [0,1].forEach(i=>{ const l0=a+i*w/2, l1=l0+w/2; F.box(l0+0.01,l1-0.01,y0+0.06,y0+h+0.06,0.03,0.05,M.trim); F.box(l0+0.08,l1-0.08,y0+0.16,y0+h-0.04,0.045,0.06,M.glassDark); });
       [-1,1].forEach(sg=>F.box(c+sg*0.07-0.012,c+sg*0.07+0.012,y0+0.8,y0+1.3,0.06,0.095,M.knob));
+    } else if(opFancy(D)){ const fm=D.fc?M3BLK:M.trim, n=D.np, yb=e.t==='door'?y0+0.06:y0+D.sill/1000, yt=yb+h, ys=D.tr==='b'?yb+D.th/1000:yb, ye=D.tr==='t'?yt-D.th/1000:yt;
+      F.box(a-0.05,a+w+0.05,yb-0.05,yt+0.05,-0.005,0.035,fm);
+      if(D.tr){ const ta=D.tr==='b'?yb:ye, tb=D.tr==='b'?ys:yt; F.box(a+0.03,a+w-0.03,ta+0.03,tb-0.02,0.03,0.04,M.glassDark); F.box(a,a+w,(D.tr==='b'?ys:ye)-0.025,(D.tr==='b'?ys:ye)+0.025,0.03,0.05,fm); }
+      for(let i=0;i<n;i++){ const l0=a+i*w/n, l1=l0+w/n, d0=i%2?0.047:0.03;
+        F.box(l0+0.01,l1-0.01,ys+0.02,ye-0.02,d0,d0+0.006,fm); F.box(l0+0.05,l1-0.05,ys+0.06,ye-0.06,d0+0.003,d0+0.012,M.glassDark);   // leaf frame and glass
+        [l0+0.01,l1-0.05].forEach(x=>F.box(x,x+0.04,ys+0.02,ye-0.02,d0,d0+0.016,fm)); [ys+0.02,ye-0.06].forEach(y=>F.box(l0+0.01,l1-0.01,y,y+0.04,d0,d0+0.016,fm));
+        for(let j=1;j<=D.bh;j++){ const y=ys+(ye-ys)*j/(D.bh+1); F.box(l0+0.05,l1-0.05,y-0.012,y+0.012,d0+0.012,d0+0.02,fm); }
+        for(let j=1;j<=D.bv;j++){ const x=l0+(l1-l0)*j/(D.bv+1); F.box(x-0.012,x+0.012,ys+0.06,ye-0.06,d0+0.012,d0+0.02,fm); } }
     } else if(e.t==='door'){             // sliding door: white aluminium frame, two glass leaves passing in the middle
       F.box(a-0.05,a+w+0.05,y0+0.05,y0+h+0.1,-0.005,0.035,M.trim);
       F.box(a+0.03,a+w/2+0.03,y0+0.08,y0+h+0.05,0.03,0.045,M.glassDark);
@@ -4066,7 +4100,7 @@ function designBody(noMulti){
   const jn={}; jointKeys(L).forEach(key=>{ const v=JN[key]; if(v) jn[key]=v; });
   return { lay:{frame:S.frame, wall:S.wall, base:S.base, blk:S.blk, model:$('model').value, h:num('h',0), dir:S.dir, joint:S.joint, jn, n1:L.n1, n2:L.n2, ac:Math.round(num('ac',0)), stair:S.stair, wk:S.wk||3, wkv:2, jkh:S.jkh||'F', jksp:S.jksp||'', jkm:S.jkm||null, jkx:S.jkx||null, can:S.can||null, wkd:S.wkd||null, wkx:S.wkx??null, wkp:S.wkp||0, uk:{...UK}, months:L.months, km:L.km, rev:Math.round(num('rev',0)), co:S.co, mode:S.mode, free:S.mode==='free'?JSON.parse(JSON.stringify(FREE)):null, sk:SK.tok?{tok:SK.tok, x:SKP.x, y:SKP.y, w:SKP.w, rot:SKP.rot, op:SKP.op, on:SKP.on}:null},
     cust:Object.fromEntries(CUST_IDS.map(id=>[id,$(id).value])),
-    eq:eqVisible(L).map(e=>({t:e.t, f:e.f, k:e.k, fx:+e.fx.toFixed(4), fy:+e.fy.toFixed(4), h:e.h?1:0, d:e.d||null, std:e.std||e.d?1:0, r:e.r?1:0, ty:e.ty||null, cw:e.cw||null, ch:e.ch||null, cs:e.cs??null, ck:e.ck||null, pm:e.pm||null, pp:e.pp||null, out:e.out?1:0, lf:e.lf?1:0, bw:e.bw||null, bd:e.bd||null, bp:(e.t==='bath'||e.t==='wcu')&&e.bp?e.bp:null, sh:e.sh?1:0, tw:e.tw?1:0, dty:e.dty||null, dc:e.dc??null, sd:e.sd?1:0, n:e.n??null, m:e.m??null, y:e.y??null, sp:e.sp?1:0, g:e.g||'', cl:e.cl||null, btu:e.btu||null, tg:e.tg||null})),
+    eq:eqVisible(L).map(e=>({t:e.t, f:e.f, k:e.k, fx:+e.fx.toFixed(4), fy:+e.fy.toFixed(4), h:e.h?1:0, d:e.d||null, std:e.std||e.d?1:0, r:e.r?1:0, ty:e.ty||null, cw:e.cw||null, ch:e.ch||null, cs:e.cs??null, ck:e.ck||null, pm:e.pm||null, pp:e.pp||null, out:e.out?1:0, lf:e.lf?1:0, bw:e.bw||null, bd:e.bd||null, bp:(e.t==='bath'||e.t==='wcu')&&e.bp?e.bp:null, sh:e.sh?1:0, tw:e.tw?1:0, dty:e.dty||null, dc:e.dc??null, sd:e.sd?1:0, n:e.n??null, m:e.m??null, y:e.y??null, sp:e.sp?1:0, g:e.g||'', cl:e.cl||null, btu:e.btu||null, tg:e.tg||null, cc:e.cc||null, np:e.np||null, fc:e.fc||null, bh:e.bh||null, bv:e.bv||null, tr:e.tr||null, th:e.th||null})),
     opn:[...OPN].filter(k=>keys.has(k)), sp:spClean(SP), qe:qeClean(QE),
     quote:{co:S.co, qno:$('qno').value, valid:$('valid').value, remark:$('remark').value, lang:$('lang').value, qtype:QTYPE.v, rep:Object.fromEntries(REP_IDS.map(id=>[id,$(id).value]))},
     ...(!noMulti&&QI.items.length?{multi:{cur:QI.cur, items:QI.items.map(it=>({body:it.body,title:it.title,units:it.units,rows:it.rows}))}}:{}) };   // quotation number, days, remark, rent/sale, salesperson (user 2026-12-03)
@@ -4094,7 +4128,7 @@ function cleanDesign(d){
   const TY=new Set([...OPT,'sid','bath','wall','wcu',...EQT,...SANT]), DS=new Set(['door','doorA2','winF','winB','gwL','gwR','chE','r2wall','r2door','r2win','r2sw','rbath',...[...Array(12)].map((_,i)=>'e'+i)]); let id=1;
   const eq=(Array.isArray(d.eq)?d.eq:[]).slice(0,3000).filter(e=>e&&TY.has(e.t)).map(e=>({id:id++, t:e.t, f:e.f===2?2:1, k:Math.round(clampN(e.k,0,9999,0)), fx:clampN(e.fx,0,1,.5), fy:clampN(e.fy,0,1,.5), h:e.h?1:0, d:DS.has(e.d)?e.d:null, std:e.std?1:0, r:e.r?1:0,
     ty:typeof e.ty==='string'&&OP_TY[e.ty]?e.ty:null, cw:e.cw?Math.round(clampN(e.cw,300,6000,900)):null, ch:e.ch?Math.round(clampN(e.ch,300,3000,2000)):null,
-    cs:e.cs!=null?Math.round(clampN(e.cs,0,2500,1000)):null, ck:['swing','dswing','slide','fix'].includes(e.ck)?e.ck:null, pm:e.pm==='pc'||e.pm==='m2'?e.pm:null, pp:e.pp?Math.round(clampN(e.pp,0,1e7,0)):null, out:e.out?1:0, lf:e.lf?1:0, tg:e.tg?Math.round(clampN(e.tg,0,1500,0)):null, bw:e.bw?Math.round(clampN(e.bw,900,5400,1200)):null, bd:e.bd?Math.round(clampN(e.bd,900,5700,1400)):null,
+    cs:e.cs!=null?Math.round(clampN(e.cs,0,2500,1000)):null, ck:['swing','dswing','slide','fix'].includes(e.ck)?e.ck:null, cc:typeof e.cc==='string'&&e.cc.trim()?e.cc.trim().slice(0,12):null, np:[3,4].includes(+e.np)?+e.np:null, fc:e.fc==='b'?'b':null, bh:e.bh?Math.round(clampN(e.bh,0,8,0)):null, bv:e.bv?Math.round(clampN(e.bv,0,8,0)):null, tr:e.tr==='t'||e.tr==='b'?e.tr:null, th:e.th?Math.round(clampN(e.th,100,1500,400)):null, pm:e.pm==='pc'||e.pm==='m2'?e.pm:null, pp:e.pp?Math.round(clampN(e.pp,0,1e7,0)):null, out:e.out?1:0, lf:e.lf?1:0, tg:e.tg?Math.round(clampN(e.tg,0,1500,0)):null, bw:e.bw?Math.round(clampN(e.bw,900,5400,1200)):null, bd:e.bd?Math.round(clampN(e.bd,900,5700,1400)):null,
     sh:e.sh?1:0, tw:e.tw?1:0, dty:e.t==='wall'&&(e.dty==='D1'||e.dty==='D4')?e.dty:null, dc:e.dc!=null&&isFinite(+e.dc)?Math.round(clampN(e.dc,0,6000,0)):null, sd:e.sd?1:0,
     bp:(e.t==='bath'||e.t==='wcu')&&e.bp&&typeof e.bp==='object'?Object.fromEntries((e.t==='wcu'?WCU_PARTS:BATH_PARTS).filter(k=>Array.isArray(e.bp[k])&&e.bp[k].length===2&&e.bp[k].every(v=>isFinite(+v))).map(k=>[k,e.bp[k].map(v=>Math.round(clampN(v,0,6000,0)))])):null,
     n:e.t==='wcu'?Math.round(clampN(e.n,1,6,3)):null, m:e.t==='wcu'?Math.round(clampN(e.m,0,4,2)):null, y:e.t==='wcu'?Math.round(clampN(e.y,0,4,0)):null, sp:e.t==='wcu'&&e.sp?1:0, g:e.t==='wcu'&&(e.g==='MAN'||e.g==='WOMAN')?e.g:'', cl:e.t==='counter'?Math.round(clampN(e.cl,300,6000,1000)):e.t==='sid'?Math.round(clampN(e.cl,100,12000,600)):undefined, btu:e.t==='ac'&&['18','12','9'].includes(String(e.btu))?String(e.btu):undefined}));
