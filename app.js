@@ -4284,10 +4284,15 @@ function render3D(L){
   const controls=new THREE.OrbitControls(camera,renderer.domElement);
   controls.enableDamping=true; controls.maxPolarAngle=Math.PI/2-0.03; controls.minDistance=3; controls.maxDistance=120; controls.autoRotate=autoRot; controls.autoRotateSpeed=1.2;
   if(camKeep){ camera.position.copy(camKeep.p); controls.target.copy(camKeep.t); } else { camera.position.copy(b.home); controls.target.copy(b.target); }
-  const size=()=>{ const w=el.clientWidth, h=el.clientHeight||w*0.625; renderer.setSize(w,h,false); renderer.domElement.style.width='100%'; renderer.domElement.style.height='100%'; camera.aspect=w/h; camera.updateProjectionMatrix(); };
-  const ro=new ResizeObserver(size); ro.observe(el); size();
-  V3={renderer,scene:b.scene,camera,controls,ro,raf:0};
-  const loop=()=>{ if(!V3) return; controls.update(); renderer.render(b.scene,camera); V3.raf=requestAnimationFrame(loop); }; loop();
+  const size=()=>{ const w=el.clientWidth, h=el.clientHeight||w*0.625; renderer.setSize(w,h,false); renderer.domElement.style.width='100%'; renderer.domElement.style.height='100%'; camera.aspect=w/h; camera.updateProjectionMatrix(); if(V3) V3.dirty=true; };
+  /* draw only when something moved, and not while the view is scrolled off screen (user 2026-12-14: scrolling was slow);
+     the scene does not move, so its shadows are worked out once */
+  renderer.shadowMap.autoUpdate=false; renderer.shadowMap.needsUpdate=true;
+  V3={renderer,scene:b.scene,camera,controls,ro:null,raf:0,dirty:true,vis:true};
+  const ro=new ResizeObserver(size); ro.observe(el); V3.ro=ro; size();
+  controls.addEventListener('change',()=>{ if(V3) V3.dirty=true; });
+  try{ const io=new IntersectionObserver(es=>{ if(V3){ V3.vis=es[es.length-1].isIntersecting; V3.dirty=true; } }); io.observe(el); const d0=ro.disconnect.bind(ro); ro.disconnect=()=>{ d0(); io.disconnect(); }; }catch(_){}
+  const loop=()=>{ if(!V3) return; if(V3.vis){ const mv=controls.update(); if(mv||V3.dirty||controls.autoRotate){ renderer.render(b.scene,camera); V3.dirty=false; } } V3.raf=requestAnimationFrame(loop); }; loop();
   /* SketchUp-like tools at the top right: Orbit (drag turns the view) and Pan (drag moves the view) (user 2026-12-11) */
   { const tl=U3[UL]||U3.th, ORB='<svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M4.5 13.5a8.5 4 0 0 1 17 0" fill="none" stroke="#dc2626" stroke-width="2.4" stroke-linecap="round"/><path d="M21.5 12.5a8.5 4 0 0 1-17 0" fill="none" stroke="#1d4ed8" stroke-width="2.4" stroke-linecap="round"/><path d="M18.5 8.6l3.4.9-1 3.3" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M7.5 17.4l-3.4-.9 1-3.3" fill="none" stroke="#1d4ed8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
       PAN='<svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M2.5 6.5h8M2.5 6.5l2.5-2.5M2.5 6.5l2.5 2.5M10.5 6.5L8 4M10.5 6.5L8 9" fill="none" stroke="#dc2626" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M11.5 23.5c-2.2-1.8-4.3-4.6-5-6.3-.4-1 .6-1.8 1.5-1.2l2 1.6V9.8c0-.9.6-1.4 1.3-1.4s1.3.5 1.3 1.4v5.2-6.6c0-.9.6-1.4 1.3-1.4s1.3.5 1.3 1.4V15V9.2c0-.9.6-1.4 1.3-1.4s1.3.5 1.3 1.4V15v-3.9c0-.9.6-1.4 1.3-1.4s1.3.5 1.3 1.4v6.4c0 3-1.3 4.9-2.6 6" fill="#fff" stroke="#111" stroke-width="1.3" stroke-linejoin="round"/></svg>';
