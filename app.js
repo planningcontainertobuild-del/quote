@@ -1450,13 +1450,19 @@ function qeClean(o){ o=o&&typeof o==='object'?o:{}; const out={}, str=v=>typeof 
     if(t==='svc'||t==='clm'){ const i0=o[t]&&Array.isArray(o[t].im)?o[t].im:[];   // photos in the item table, other-services quote (claims, user 2026-12-16)
       out[t].im=i0.filter(m=>m&&typeof m.s==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(m.s)&&m.s.length<1.6e6).slice(0,QIM_MAX).map(m=>({s:m.s, w:Math.min(100,Math.max(20,Math.round(+m.w||60)))})); } });
   return out; }
-const QIM_MAX=4;
+const QIM_MAX=4; let QIM_MSG='';
 let QE=qeClean({}), QEF=false;
 const qTab=()=>S.tab==='sale'?'sale':SVX(S.tab)?S.tab:'rent';
 const qeStore=()=>{ const t=qTab(), lg=dLang(); return QE[t][lg]; };
 const qeEdited=()=>{ const st=qeStore(), t=qTab(); return ((QE[t]&&QE[t].xr)||[]).length>0||Object.keys(st.ed).length>0||Object.keys(st.ex).length>0||Object.keys((QE[t]&&QE[t].px)||{}).length>0||Object.keys((QE[t]&&QE[t].dx)||{}).length>0; };
 const qeTyping=()=>{ const a=document.activeElement; return !!(a&&a.classList&&a.classList.contains('sx')&&$('sheetbox').contains(a)); };
-const qeBarHTML=()=>{ const u=U(); return `<div class="qebar"><p class="hint">${esc(u.qeHint)}</p><button type="button" class="btn" id="qeDcol" aria-pressed="${DC_ON}">${esc(DC_ON?u.dcolOff:u.dcolOn)}</button>${qTab()==='svc'||qTab()==='clm'?`<button type="button" class="btn" id="qeImg"${(QE[qTab()].im||[]).length>=QIM_MAX?' disabled':''}>${esc(L3(UL,'+ แนบรูป','+ 写真を添付','+ Add photo'))}</button><input type="file" id="qeImgF" accept="image/*" multiple hidden>`:''}<button type="button" class="btn" id="qeReset"${qeEdited()?'':' disabled'}>${esc(u.spReset)}</button></div>`; };
+const qeBarHTML=()=>{ const u=U(); return `<div class="qebar"><p class="hint">${esc(u.qeHint)}</p><button type="button" class="btn" id="qeDcol" aria-pressed="${DC_ON}">${esc(DC_ON?u.dcolOff:u.dcolOn)}</button>${qTab()==='svc'||qTab()==='clm'?`<button type="button" class="btn" id="qeImg"${(QE[qTab()].im||[]).length>=QIM_MAX?' disabled':''}>${esc(L3(UL,'+ แนบรูป','+ 写真を添付','+ Add photo'))}</button>${QIM_MSG?`<span class="hint" style="color:#b91c1c">${esc(QIM_MSG)}</span>`:''}`:''}<button type="button" class="btn" id="qeReset"${qeEdited()?'':' disabled'}>${esc(u.spReset)}</button></div>`; };
+/* the file picker lives outside the sheet: the sheet is redrawn when the dialog takes the focus, which lost the picked file (user 2026-12-16) */
+function qimPick(){ let f=$('qeImgF'); if(!f){ f=document.createElement('input'); f.type='file'; f.id='qeImgF'; f.accept='image/*'; f.multiple=true; f.hidden=true; document.body.appendChild(f);
+    f.addEventListener('change',async()=>{ const fs=[...f.files]; f.value=''; if(!fs.length) return; const t=qTab(); if(!QE[t]) return; const a=QE[t].im=QE[t].im||[]; let bad=0;
+      for(const x of fs){ if(a.length>=QIM_MAX) break; const s=await qimLoad(x); if(s) a.push({s,w:60}); else bad++; }
+      QIM_MSG=bad?L3(UL,'เปิดรูปไม่ได้ '+bad+' ไฟล์ (ถ้าเป็น .HEIC จาก iPhone ให้แปลงเป็น .JPG ก่อน)','画像を開けませんでした（'+bad+' 件）。HEIC は JPG に変換してください','Could not open '+bad+' image(s) (convert .HEIC to .JPG first)'):''; H.src=''; histCommit(); render(); }); }
+  f.click(); }
 /* a photo for the quote: shrunk to 1000 px JPEG so saves stay small */
 function qimLoad(f){ return new Promise(res=>{ const rd=new FileReader(); rd.onload=()=>{ const im=new Image(); im.onload=()=>{ const k=Math.min(1,1000/Math.max(im.width,im.height)), c=document.createElement('canvas'); c.width=Math.round(im.width*k); c.height=Math.round(im.height*k);
   const g=c.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,c.width,c.height); g.drawImage(im,0,0,c.width,c.height); res(c.toDataURL('image/jpeg',.8)); }; im.onerror=()=>res(null); im.src=rd.result; }; rd.onerror=()=>res(null); rd.readAsDataURL(f); }); }
@@ -1514,7 +1520,7 @@ function qeBind(){ const box=$('sheetbox'), sx=ev=>{ const el=ev.target&&ev.targ
   box.addEventListener('mousedown',ev=>{ const b=ev.target.closest&&ev.target.closest('#pf .sxb'); if(b) ev.preventDefault(); });
   box.addEventListener('click',ev=>{
     if(ev.target.closest&&ev.target.closest('#qeDcol')){ DC_ON=!DC_ON; render(); return; }
-    if(ev.target.closest&&ev.target.closest('#qeImg')){ $('qeImgF').click(); return; }
+    if(ev.target.closest&&ev.target.closest('#qeImg')){ qimPick(); return; }
     { const m=ev.target.closest&&ev.target.closest('[data-imd],[data-imw]'); if(m){ const a=QE[qTab()].im||[], i=+(m.dataset.imd??m.dataset.imw);
         if(m.dataset.imd!=null) a.splice(i,1); else if(a[i]) a[i].w=Math.min(100,Math.max(20,a[i].w+(+m.dataset.dw)));
         H.src=''; histCommit(); render(); return; } }
@@ -1527,9 +1533,6 @@ function qeBind(){ const box=$('sheetbox'), sx=ev=>{ const el=ev.target&&ev.targ
     else if(b.dataset.pr){ const t=qTab(), f=PX_FIELD(t)[b.dataset.pr]; if(f){ $(f).value=''; const pf=b.dataset.rt&&({tOutP:'tBackP',tWSP:'tWSBP'})[f]; if(pf) $(pf).value=''; } else if(QE[t].px) delete QE[t].px[b.dataset.pr]; }
     else if(b.dataset.r) delete st.ed[b.dataset.r]; else { const x=b.dataset.x, a=st.ex[x]||[]; a.splice(+b.dataset.i,1); if(!a.length) delete st.ex[x]; }
     H.src=''; const a=document.activeElement; if(a&&a.blur) a.blur(); render(); });
-  box.addEventListener('change',async ev=>{ if(ev.target.id!=='qeImgF') return; const fs=[...ev.target.files]; ev.target.value='';
-    const t=qTab(), a=QE[t].im=QE[t].im||[]; for(const f of fs){ if(a.length>=QIM_MAX) break; const s=await qimLoad(f); if(s) a.push({s,w:60}); }
-    H.src=''; histCommit(); render(); });
   box.addEventListener('focusout',()=>setTimeout(()=>{ if(!qeTyping()&&(S.tab==='rent'||S.tab==='sale'||SVX(S.tab))){ QEF=true; render(); QEF=false; } },0));
 }
 /* Google Docs import keeps inline styles and tables, not stylesheet classes: a plain, inline-styled copy of the same quotation.
