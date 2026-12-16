@@ -1124,6 +1124,11 @@ function CTB_SALE_T(){ const it=CTS.items, sp=t=>t.split('\n');
       ['ข้อมูลการชำระเงิน',['โอนเข้าบัญชี: บริษัท เอสบีที เวิลด์วายด์ โปรดักส์ จำกัด',...sp(it[0]).slice(1)]],
       ['เอกสารที่ใช้ในการสั่งซื้อ',[it[1].replace(/^เอกสารที่ใช้ในการสั่งซื้อตู้สำนักงานอเนกประสงค์ ประกอบด้วย /,'')]]],
     title:'เงื่อนไขในการสั่งซื้อ', items:[...it.slice(3).map(t=>t.replace('ตามข้อ 3.','ตามหัวข้อกำหนดส่งสินค้า')),...CTS.end] }; }
+const CLM_TITLE='เงื่อนไขในการสั่งซื้อ ชำระเงิน และจัดส่งสินค้า', CLM_END=['คู่สัญญา ได้เข้าใจในเงื่อนไขดังกล่าวข้างต้น และ ยอมรับในเงื่อนไขดังกล่าว จึงลงชื่อไว้เป็นสำคัญ','บริษัทฯ หวังเป็นอย่างยิ่งว่าจะได้รับการติดต่อจากท่านในเร็ววันนี้'];
+function CLM_FULL(bank){ const it=CLM_T().items;
+  return ['เงื่อนไขการชำระเงิน 100% ก่อนวันส่งสินค้า 1 วัน (ก่อน 11.00) เป็นเงินสด หรือ เงินโอน\n'+(bank||[]).join('\n'),
+    'เอกสารประกอบการซื้อ: '+CLM_T().left[2][1][0],
+    it[0].replace('ได้รับเอกสารประกอบการซื้อแล้ว','ได้รับเอกสารตามข้อ 2.แล้ว'), it[1].replace('ตามข้อ 1.','ตามข้อ 3.'), ...it.slice(2,6)]; }
 /* claim quotation texts (user 2026-12-16), in the existing two-column terms; the account is the letterhead company's */
 function CLM_T(){ return { left:[['เงื่อนไขการชำระเงิน',['100% ก่อนวันส่งสินค้า 1 วัน (ก่อน 11.00) เป็นเงินสด หรือ เงินโอน']],
       ['ข้อมูลการชำระเงิน',[...(CO[S.co].bank||[])]],
@@ -1151,9 +1156,11 @@ function shPaper(o){ const {L,type,lang,q,co,I,r,V,dv,rent,DCx,lines,xnew,emptie
       <h4>${V.sp('shD0',SHT.rent.docs[0],1)}</h4><div class="ind">${SHT.rent.docs[1].map((t,k)=>blk('shD'+(k+1),t)).join('')}</div>
       <h4>${V.sp('shT',SHT.rent.title,1)}</h4><ol>${SHT.rent.items.map((t,k)=>V.line('shI'+k,t,x=>`<li>${x}</li>`)).join('')}</ol>
       <div class="end">${SHT.rent.end.map((t,k)=>blk('shE'+k,t)).join('')}</div></div>`
+    :type==='clm'?`<div class="sht"><h4>${V.sp('shT',CLM_TITLE,1)}</h4><ol>${CLM_FULL([bank]).map((t,k)=>V.line('shI'+k,t,x=>`<li>${x}</li>`)).join('')}</ol>
+      <div class="end r">${CLM_END.map((t,k)=>blk('shE'+k,t)).join('')}</div></div>`
     :`<div class="sht"><h4>${V.sp('shT',SHT.sale.title,1)}</h4><ol>${SHT.sale.items.map((t,k)=>V.line('shI'+k,t.replace('\nBANK',''),x=>`<li>${x}${t.includes('BANK')?`<br>${esc(bank)}`:''}</li>`)).join('')}</ol>
       <div class="end r">${SHT.sale.end.map((t,k)=>blk('shE'+k,t)).join('')}</div></div>`;
-  const rmk=[...(rent?[]:SHT.saleRmk(lang)),...remark];
+  const rmk=[...(rent||type==='clm'?[]:SHT.saleRmk(lang)),...remark];
   const addr=String(I.addr||'').split('\n');
   return `<div class="paper shq" lang="${lang}">
     <div class="shh"><div class="shco"><b>${esc(SHT.co[lang]||SHT.co.th)}</b><p>${esc(co.lines[0])}</p><p>${esc(co.tel)} ${esc(co.web)}</p><p>${esc(T.taxid)} ${esc(co.tax)}</p></div>
@@ -1183,7 +1190,7 @@ function quoteHTML(L,type,ed){
   const xc=(i,f,v,num,ph)=>ed?`<span class="sx xrc${num?' xrn':''}" data-xr="${i}" data-xf="${f}"${num?' data-n="1" inputmode="decimal"':''}${ph?` data-ph="${esc(ph)}"`:''} contenteditable="true" spellcheck="false">${esc(v)}</span>`:esc(v);
   const xn=v=>v===''||v==null?'':fmt2(+v), XR=(QE[type]&&QE[type].xr)||[];
   /* rows built as cells, put in the company's column order: SUPERHOUSE has the description before the model, and months (rent) or discount (sale) (user 2026-12-16, company forms) */
-  const SH=S.co==='sh'&&!SVX(type), CS=S.co==='ecos'&&type==='sale', DCx=DC||(SH&&!rent)||CS;   // CS: the ECOS sale form (user 2026-12-16; SBT form reverted)
+  const SH=S.co==='sh'&&type!=='svc', CS=S.co==='ecos'&&(type==='sale'||type==='clm'), DCx=DC||(SH&&!rent)||CS;   // CS: the ECOS sale form (user 2026-12-16; SBT form reverted)
   const ORD=SH?['n','d','c','q','p',...(rent?['m']:[]),...(DCx?['dc']:[]),'a']:['n','c','d','q','p',...(DCx?['dc']:[]),...(rent?['m']:[]),'a'];
   const tr=(o,cls)=>`<tr${cls?` class="${cls}"`:''}>${ORD.map(k=>o[k]||'<td></td>').join('')}</tr>`;
   const xrow=(x,i,num)=>tr({n:`<td class="c">${xc(i,'n',x?x.n||num:'',false,x?'':'+')}</td>`, c:`<td class="c"><b>${xc(i,'c',x?x.code||'':'')}</b></td>`, d:`<td>${xc(i,'d',x?x.d[0]:'',false,x?'':L3(lang,'พิมพ์รายการเพิ่มตรงนี้','ここに入力して項目を追加','Type here to add an item'))}</td>`,
@@ -1201,14 +1208,14 @@ function quoteHTML(L,type,ed){
       a:`<td class="r">${x.note&&!rent?esc(x.note):x.note&&!x.a?(SH?'0.00':''):fmt2(x.a)}</td>`}); }).join('');
   const xnew=ed?xrow(null,XR.length,''):'';
   const QN=SH?[]:qNotes(type,lang,r), OI=QN.length?1:0, NL=[...QN.slice(0,OI),null,...QN.slice(OI)];
-  let empties;
-  if(CS){ const bot=[V.line('csW',CTS.warranty[lang]||CTS.warranty.th,dv),V.line('other',q.other,dv)], n=Math.max(bot.length+3,9-r.rows.length);
-    empties=[...Array(n-bot.length).fill(''),...bot].map(t=>tr({d:`<td>${t}</td>`})).join(''); }
-  else if(SH){ const prj=[L.project,L.site].filter(v=>v&&String(v).trim()).join(' '), top=[...(prj?[V.line('shPrj',L3(lang,'โครงการ ','プロジェクト ','Project ')+prj,dv)]:[]),...(rent?[V.line('other',q.other,dv)]:[])],
-      bot=rent?[]:SHT.saleRows(lang).map((t,k)=>V.line('shSr'+k,t,dv)), n=Math.max(top.length+bot.length,9-r.rows.length), mid=Math.max(0,n-top.length-bot.length);
-    empties=[...top,...Array(mid).fill(''),...bot].map(t=>tr({d:`<td>${t}</td>`})).join(''); }
   const IM=type==='svc'||type==='clm'?(QE[type].im||[]):[];
-  const imRow=IM.length?`<tr class="qim"><td></td><td></td><td>${IM.map((m,i)=>`<div class="qimw" style="width:${m.w}%"><img src="${m.s}" alt="">${ed?`<span class="qimb"><button type="button" data-imw="${i}" data-dw="-10">−</button><button type="button" data-imw="${i}" data-dw="10">+</button><button type="button" data-imd="${i}">×</button></span>`:''}</div>`).join('')}</td><td></td><td></td>${DC?'<td></td>':''}${rent?'<td></td>':''}<td></td></tr>`:'';
+  const imRow=IM.length?tr({d:`<td>${IM.map((m,i)=>`<div class="qimw" style="width:${m.w}%"><img src="${m.s}" alt="">${ed?`<span class="qimb"><button type="button" data-imw="${i}" data-dw="-10">−</button><button type="button" data-imw="${i}" data-dw="10">+</button><button type="button" data-imd="${i}">×</button></span>`:''}</div>`).join('')}</td>`},'qim'):'';
+  let empties;
+  if(CS){ const bot=[...(type==='clm'?[]:[V.line('csW',CTS.warranty[lang]||CTS.warranty.th,dv)]),V.line('other',q.other,dv)], n=Math.max(bot.length+3,9-r.rows.length);
+    empties=imRow+[...Array(Math.max(0,n-bot.length-(IM.length?4:0))).fill(''),...bot].map(t=>tr({d:`<td>${t}</td>`})).join(''); }
+  else if(SH){ const prj=[L.project,L.site].filter(v=>v&&String(v).trim()).join(' '), top=[...(prj?[V.line('shPrj',L3(lang,'โครงการ ','プロジェクト ','Project ')+prj,dv)]:[]),...(rent?[V.line('other',q.other,dv)]:[])],
+      bot=rent||type==='clm'?[]:SHT.saleRows(lang).map((t,k)=>V.line('shSr'+k,t,dv)), n=Math.max(top.length+bot.length,9-r.rows.length-(IM.length?4:0)), mid=Math.max(0,n-top.length-bot.length);
+    empties=imRow+[...top,...Array(mid).fill(''),...bot].map(t=>tr({d:`<td>${t}</td>`})).join(''); }
   if(type==='ren'){ const v=id=>{ const x=($(id).value||'').trim(); return x?`<b>${esc(x)}</b>`:'………'; }, dt=id=>{ const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec($(id).value||''); return m?`<b>${+m[3]}-${m[2]}-${lang==='th'?+m[1]+543:m[1]}</b>`:'………'; },
       site=(L.site||'').trim()?esc(L.site.trim()):'………',
       RL=lang==='ja'?[`保証金：前回の契約の保証金をそのまま使います（追加のご請求なし）`,`参照 番号 ${v('renRef')}　ORDER 番号 ${v('renOrd')}`,`レンタル期間 ${dt('renFrom')} から ${dt('renTo')} まで`,`ユニット番号 ${v('renUnit')}`,`今回はレンタル延長のみです。延長元（ ${v('renPrev')} ）`,`<b>設置場所：</b> ${site}`]
@@ -1221,7 +1228,7 @@ function quoteHTML(L,type,ed){
   const c=q.cols;
   if(SH) return shPaper({L,type,lang,q,co,I,r,V,dv,rent,DCx,lines,xnew,empties,remark,ed});
   const thF=false, thT=CS&&lang==='th', CR=S.co==='ecos'&&rent;  /* CR: ECOS rent in the sale-form look, same texts (user 2026-12-16) */
-  const CI=[CTS.e1,...CTS.items.slice(1)];
+  const CI=type==='clm'?CLM_FULL(CO.ecos.bank):[CTS.e1,...CTS.items.slice(1)];
   return `<div class="paper${CS||CR?' cts':''}" lang="${lang}">
     <div class="lh${co.wide?' wide':''}"><img src="${co.logo}" alt=""><div>
       ${co.en||co.th?`<div class="l1">${esc(co.en)}<span>${esc(co.th)}</span></div>`:''}
@@ -1244,7 +1251,7 @@ function quoteHTML(L,type,ed){
       <tbody>${lines}${xnew}${empties}</tbody></table>
     <table class="ft"><tr><td rowspan="3" style="width:62%"><b>${q.note}</b>&nbsp; ${rent&&S.co==='ecos'?V.line('rmkDmg',RMK_DMG[lang]||RMK_DMG.th,x=>`<div class="rmk-red">${x}</div>`):''}${remark.map((t,j)=>V.line('rmk'+j,t,dv)).join('')}</td><td>${q.sub}</td><td class="r">${fmt2(r.sub)}</td></tr>
       <tr><td>${q.vat}</td><td class="r">${fmt2(r.vat)}</td></tr><tr class="g"><td>${q.total}</td><td class="r">${fmt2(r.total)}</td></tr></table>
-    ${thT?`<div class="sht"><h4>${V.sp('csT',CTS.title,1)}</h4><ol>${CI.map((t,k)=>V.line('ceI'+k,t,x=>`<li>${x}</li>`)).join('')}</ol>${CTS.end.map((t,k)=>V.line('csE'+k,t,x=>`<p class="end">${x}</p>`)).join('')}</div>`
+    ${thT?`<div class="sht"><h4>${V.sp('csT',type==='clm'?CLM_TITLE:CTS.title,1)}</h4><ol>${CI.map((t,k)=>V.line('ceI'+k,t,x=>`<li>${x}</li>`)).join('')}</ol>${(type==='clm'?CLM_END:CTS.end).map((t,k)=>V.line('csE'+k,t,x=>`<p class="end">${x}</p>`)).join('')}</div>`
       :CR?`<div class="sht crt">${left}<h4>${V.sp('tt',T2.title,1)}</h4><ol>${T2.items.map((s0,i)=>V.line('ti:'+i,s0,x=>`<li>${x}</li>`)).join('')}</ol></div>`
       :`<div class="terms"><div>${left}</div><div><h4>${V.sp('tt',T2.title,1)}</h4><ol>${T2.items.map((s0,i)=>V.line('ti:'+i,s0,x=>`<li>${x}</li>`)).join('')}</ol></div></div>`}
     <div class="sg">
