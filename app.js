@@ -1420,7 +1420,7 @@ function qeClean(o){ o=o&&typeof o==='object'?o:{}; const out={}, str=v=>typeof 
     const d0=o[t]&&o[t].dx&&typeof o[t].dx==='object'?o[t].dx:{}, dx={};   // discount per unit typed on the sheet (row key -> baht)
     Object.keys(d0).slice(0,200).forEach(k=>{ if(/^[\w:.\-]{1,40}$/.test(k)&&isFinite(+d0[k])&&+d0[k]>0) dx[k]=+d0[k]; }); out[t].dx=dx;
     { const x0=o[t]&&Array.isArray(o[t].xr)?o[t].xr:[], nm=v=>v===''||v==null||!isFinite(+v)?'':+v;   // rows typed straight into the quotation table (user 2026-12-09)
-      out[t].xr=x0.slice(0,40).filter(r=>r&&typeof r==='object').map(r=>({n:str(r.n).slice(0,10), c:str(r.c).slice(0,40), d:str(r.d), q:nm(r.q), u:str(r.u).slice(0,20), p:nm(r.p), m:nm(r.m), a:nm(r.a)})); } });
+      out[t].xr=x0.slice(0,40).filter(r=>r&&typeof r==='object').map(r=>({n:str(r.n).slice(0,10), c:str(r.c).slice(0,40), d:typeof r.d==='string'?r.d.replace(/[\u0000-\u0009\u000b-\u001f]+/g,' ').slice(0,1500):'', q:nm(r.q), u:str(r.u).slice(0,20), p:nm(r.p), m:nm(r.m), a:nm(r.a)})); } });
   return out; }
 let QE=qeClean({}), QEF=false;
 const qTab=()=>S.tab==='sale'?'sale':S.tab==='svc'?'svc':'rent';
@@ -1444,10 +1444,11 @@ function qeView(type,lang,ed){ const st=(QE[type]&&QE[type][lang])||{ed:{},ex:{}
 function qeBind(){ const box=$('sheetbox'), sx=ev=>{ const el=ev.target&&ev.target.closest?ev.target.closest('.sx'):null; return el&&el.closest('#pf')?el:null; };
   const repaint=(sel,pos)=>{ QEF=true; render(); QEF=false; const el=$('pf')&&$('pf').querySelector(sel); if(!el) return;
     el.focus(); const r=document.createRange(); r.selectNodeContents(el); r.collapse(pos!=='end'); const g=getSelection(); g.removeAllRanges(); g.addRange(r); };
-  const save=el=>{ const v=(el.textContent||'').replace(/\s*\n\s*/g,' ').slice(0,1500), st=qeStore();
+  const ML=el=>el.dataset.xr!=null&&el.dataset.xf==='d';   // an added item's description keeps the lines typed with Enter (user 2026-12-16)
+  const save=el=>{ const v=ML(el)?(el.innerText||'').replace(/\r/g,'').replace(/\n+$/,'').slice(0,1500):(el.textContent||'').replace(/\s*\n\s*/g,' ').slice(0,1500), st=qeStore();
     if(el.dataset.xr!=null){ const t=qTab(), a=QE[t].xr||(QE[t].xr=[]), i=+el.dataset.xr, f=el.dataset.xf;
       while(a.length<=i) a.push({n:'',c:'',d:'',q:'',u:'',p:'',m:'',a:''});
-      const num=/^[qpma]$/.test(f), n=v.replace(/[^\d.\-]/g,''); a[i][f]=num?(n!==''&&isFinite(+n)?+n:''):v.trim();
+      const num=/^[qpma]$/.test(f), n=v.replace(/[^\d.\-]/g,''); a[i][f]=num?(n!==''&&isFinite(+n)?+n:''):(f==='d'?v.replace(/^\s+|\s+$/g,''):v.trim());
       if(f==='q'||f==='p'||f==='m') a[i].a='';   // amount follows quantity x price again
       const rb=$('qeReset'); if(rb) rb.disabled=!qeEdited(); return; }
     if(el.dataset.dk){ const t=qTab(), k=el.dataset.dk, n=v.replace(/[^\d.]/g,''), ok=n!==''&&isFinite(+n)&&+n>0;
@@ -1465,6 +1466,7 @@ function qeBind(){ const box=$('sheetbox'), sx=ev=>{ const el=ev.target&&ev.targ
   box.addEventListener('input',ev=>{ const el=sx(ev); if(!el) return; save(el); H.src='qeEd'; histCommit(); });
   box.addEventListener('keydown',ev=>{ const el=sx(ev); if(!el) return;
     if(ev.isComposing||ev.keyCode===229) return;
+    if(ev.key==='Enter'&&ML(el)){ ev.preventDefault(); document.execCommand('insertLineBreak'); return; }   // a new line inside the description
     if(ev.key==='Enter'&&el.dataset.xr!=null){ ev.preventDefault(); const all=[...$('pf').querySelectorAll('.xrc')], j=all.indexOf(el); if(all[j+1]) all[j+1].focus(); else el.blur(); return; }
     if(ev.key==='Enter'){ ev.preventDefault(); if(el.dataset.n) return;
       let after=''; const g=getSelection();
