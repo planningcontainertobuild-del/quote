@@ -1115,6 +1115,13 @@ const CTS={ warranty:{th:'รับประกันรั่วซึม 1 ป
   ...SHT.sale.items.slice(3)],
   e1:'ในวันสั่งสินค้า ให้ชำระ 30% ของราคาสินค้า และก่อนรับส่งสินค้าที่เหลือ ให้ชำระที่เหลือ 70% โดยโอนเข้าบัญชี: บริษัท เอคคอส (ประเทศไทย) จำกัด\nหมายเลขบัญชีกระแสรายวัน: 731-102-5125 ธนาคาร: กสิกรไทย สาขา: เมกาบางนา2\nเมื่อชำระด้วยเช็คโปรดขีดคร่อมเช็ค สั่งจ่ายในนาม "บริษัท เอคคอส (ประเทศไทย) จำกัด" เท่านั้น\nและหากชำระด้วยเช็ค ใบเสร็จรับเงินนั้นจะสมบูรณ์ต่อเมื่อ บริษัทฯ ขึ้นเงินตามเช็คธนาคารได้แล้ว',
   end:SHT.sale.end };
+/* SBT sale texts from the company form (SELL Update Sep 2024), laid out in the existing two-column terms (user 2026-12-16) */
+function CTB_SALE_T(){ const it=CTS.items, sp=t=>t.split('\n');
+  return { left:[['กำหนดส่งสินค้า',[it[2].replace('ได้รับเอกสารตามข้อ 2.แล้ว','ได้รับเอกสารการสั่งซื้อแล้ว')]],
+      ['เงื่อนไขการชำระเงิน',['ในวันสั่งสินค้า ให้ชำระ 30% ของราคาสินค้า','และก่อนรับส่งสินค้าที่เหลือ ให้ชำระที่เหลือ 70%']],
+      ['ข้อมูลการชำระเงิน',['โอนเข้าบัญชี: บริษัท เอสบีที เวิลด์วายด์ โปรดักส์ จำกัด',...sp(it[0]).slice(1)]],
+      ['เอกสารที่ใช้ในการสั่งซื้อ',[it[1].replace(/^เอกสารที่ใช้ในการสั่งซื้อตู้สำนักงานอเนกประสงค์ ประกอบด้วย /,'')]]],
+    title:'เงื่อนไขในการสั่งซื้อ', items:[...it.slice(3).map(t=>t.replace('ตามข้อ 3.','ตามหัวข้อกำหนดส่งสินค้า')),...CTS.end] }; }
 /* Thai baht in words, as on the company forms: หนึ่งแสนเจ็ดหมื่น…บาทถ้วน */
 function bahtText(v){ v=Math.round((+v||0)*100); const b=Math.floor(v/100), st=v%100, D=['ศูนย์','หนึ่ง','สอง','สาม','สี่','ห้า','หก','เจ็ด','แปด','เก้า'], P=['','สิบ','ร้อย','พัน','หมื่น','แสน'];
   const six=n=>{ const s=String(n), L_=s.length; let o=''; for(let i=0;i<L_;i++){ const d=+s[i], p=L_-i-1; if(!d) continue;
@@ -1157,7 +1164,7 @@ function shPaper(o){ const {L,type,lang,q,co,I,r,V,dv,rent,DCx,lines,xnew,emptie
     </div>
   </div>`; }
 function quoteHTML(L,type,ed){
-  const lang=dLang(), q=qlFor(lang,QI.items.length>1?null:L), co=CO[S.co], I=qinfo(), r=calcQ(L,type,lang), T2=q.terms[type], rent=type==='rent', V=qeView(type,lang,!!ed), dv=x=>`<div>${x}</div>`, DC=r.rows.some(x=>x.dc>0)||(!!ed&&DC_ON);
+  const lang=dLang(), q=qlFor(lang,QI.items.length>1?null:L), co=CO[S.co], I=qinfo(), r=calcQ(L,type,lang), T2=S.co==='ctb'&&type==='sale'&&lang==='th'?CTB_SALE_T():q.terms[type], rent=type==='rent', V=qeView(type,lang,!!ed), dv=x=>`<div>${x}</div>`, DC=r.rows.some(x=>x.dc>0)||(!!ed&&DC_ON);
   const xc=(i,f,v,num,ph)=>ed?`<span class="sx xrc${num?' xrn':''}" data-xr="${i}" data-xf="${f}"${num?' data-n="1" inputmode="decimal"':''}${ph?` data-ph="${esc(ph)}"`:''} contenteditable="true" spellcheck="false">${esc(v)}</span>`:esc(v);
   const xn=v=>v===''||v==null?'':fmt2(+v), XR=(QE[type]&&QE[type].xr)||[];
   /* rows built as cells, put in the company's column order: SUPERHOUSE has the description before the model, and months (rent) or discount (sale) (user 2026-12-16, company forms) */
@@ -1511,7 +1518,7 @@ function qeBind(){ const box=$('sheetbox'), sx=ev=>{ const el=ev.target&&ev.targ
 /* Google Docs import keeps inline styles and tables, not stylesheet classes: a plain, inline-styled copy of the same quotation.
    Docs ignores % widths and the body font, so every column gets a width in pt (A4, 1.5 cm margins = 510 pt) and every cell its own font. */
 function docHTML(L,type){
-  const lang=dLang(), q=qlFor(lang,QI.items.length>1?null:L), co=CO[S.co], I=qinfo(), r=calcQ(L,type,lang), T2=q.terms[type], rent=type==='rent', V=qeView(type,lang,false), DC=r.rows.some(x=>x.dc>0);
+  const lang=dLang(), q=qlFor(lang,QI.items.length>1?null:L), co=CO[S.co], I=qinfo(), r=calcQ(L,type,lang), T2=S.co==='ctb'&&type==='sale'&&lang==='th'?CTB_SALE_T():q.terms[type], rent=type==='rent', V=qeView(type,lang,false), DC=r.rows.some(x=>x.dc>0);
   const F="font-family:'Sarabun',Tahoma,sans-serif;", W=510;
   const cell=(w,x='')=>`${F}border:0.75pt solid #000;padding:2pt 4pt;font-size:10pt;vertical-align:top;${w?`width:${w}pt;`:''}${x}`;
   const P0=(sz,x='')=>`${F}font-size:${sz}pt;margin:0;line-height:1.15;${x}`;
