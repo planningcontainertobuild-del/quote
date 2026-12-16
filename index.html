@@ -399,7 +399,7 @@ body.mob{background:var(--bg)}
         <button id="coSh" aria-pressed="false">SUPERHOUSE</button>
       </div></div>
     <div class="cobar-r">
-      <span id="appVer" title="เวอร์ชันโปรแกรม" style="font-size:12px;color:#6b7280;white-space:nowrap">v 16/12 11:25</span>
+      <span id="appVer" title="เวอร์ชันโปรแกรม" style="font-size:12px;color:#6b7280;white-space:nowrap">v 16/12 11:32</span>
       <button class="btn" id="toMob"></button>
       <div class="seg" role="group" aria-label="Language" style="min-width:160px">
         <button id="uiTh" aria-pressed="true">ไทย</button>
@@ -456,6 +456,15 @@ body.mob{background:var(--bg)}
         <h2><span class="n">2</span><span data-t="p3"></span></h2>
         <div class="f" style="margin-bottom:10px"><span data-t="qType"></span>
           <div class="seg" role="group" id="qtSeg"><button data-v="rent" data-t="qtRent"></button><button data-v="sale" data-t="qtSale"></button><button data-v="svc" data-t="qtSvc"></button><button data-v="clm" data-t="qtClm"></button><button data-v="ren" data-t="qtRen"></button></div></div>
+        <div class="row" id="renBox" hidden style="margin-bottom:10px;border:1px dashed var(--line);border-radius:8px;padding:8px">
+          <div class="sub" data-t="renSub"></div>
+          <label class="f"><span data-t="renRef"></span><input id="renRef" placeholder="S2024/1209_REV1"></label>
+          <label class="f"><span data-t="renOrd"></span><input id="renOrd" placeholder="E2025/02/0027"></label>
+          <label class="f"><span data-t="renFrom"></span><input type="date" id="renFrom"></label>
+          <label class="f"><span data-t="renTo"></span><input type="date" id="renTo"></label>
+          <label class="f"><span data-t="renUnit"></span><input id="renUnit" placeholder="No. C014"></label>
+          <label class="f"><span data-t="renPrev"></span><input id="renPrev"></label>
+        </div>
         <div class="row">
           <label class="f"><span data-t="qno"></span><input id="qno" value="S2026/0001"></label>
           <label class="f"><span data-t="rev"></span><input type="number" id="rev" value="0" min="0" max="99"></label>
@@ -706,6 +715,6 @@ body.mob{background:var(--bg)}
 
 
 
-<script src="https://cdn.jsdelivr.net/gh/planningcontainertobuild-del/quote@7fdc7dba1ffcc414e5cb43172f330a760eaaedb6/app.js"></script><script>typeof render==="function"||document.write('<script src="app.js?7fdc7dba"><\/script>')</script>
+<script src="https://cdn.jsdelivr.net/gh/planningcontainertobuild-del/quote@caa6b47fa8d364a8b0c03e36f271ac6f11a89d28/app.js"></script><script>typeof render==="function"||document.write('<script src="app.js?caa6b47f"><\/script>')</script>
 
 </body></html>
