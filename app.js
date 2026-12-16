@@ -1192,7 +1192,9 @@ function quoteHTML(L,type,ed){
   else if(SH){ const prj=[L.project,L.site].filter(v=>v&&String(v).trim()).join(' '), top=[...(prj?[V.line('shPrj',L3(lang,'โครงการ ','プロジェクト ','Project ')+prj,dv)]:[]),...(rent?[V.line('other',q.other,dv)]:[])],
       bot=rent?[]:SHT.saleRows(lang).map((t,k)=>V.line('shSr'+k,t,dv)), n=Math.max(top.length+bot.length,9-r.rows.length), mid=Math.max(0,n-top.length-bot.length);
     empties=[...top,...Array(mid).fill(''),...bot].map(t=>tr({d:`<td>${t}</td>`})).join(''); }
-  else empties=Array.from({length:Math.max(NL.length,9-r.rows.length)},(_,i)=>`<tr><td></td><td></td><td>${i<NL.length?(NL[i]===null?V.line('other',q.other,dv):V.line('qn'+i,NL[i],dv)):''}</td><td></td><td></td>${DC?'<td></td>':''}${rent?'<td></td>':''}<td></td></tr>`).join('');
+  const IM=type==='svc'?(QE.svc.im||[]):[];
+  const imRow=IM.length?`<tr class="qim"><td></td><td></td><td>${IM.map((m,i)=>`<div class="qimw" style="width:${m.w}%"><img src="${m.s}" alt="">${ed?`<span class="qimb"><button type="button" data-imw="${i}" data-dw="-10">−</button><button type="button" data-imw="${i}" data-dw="10">+</button><button type="button" data-imd="${i}">×</button></span>`:''}</div>`).join('')}</td><td></td><td></td>${DC?'<td></td>':''}${rent?'<td></td>':''}<td></td></tr>`:'';
+  if(!SH&&!CS) empties=imRow+Array.from({length:Math.max(NL.length,9-r.rows.length-(IM.length?4:0))},(_,i)=>`<tr><td></td><td></td><td>${i<NL.length?(NL[i]===null?V.line('other',q.other,dv):V.line('qn'+i,NL[i],dv)):''}</td><td></td><td></td>${DC?'<td></td>':''}${rent?'<td></td>':''}<td></td></tr>`).join('');
   const remark=[...I.remark.split('\n').filter(s=>s.trim()), ...(type==='svc'?[]:[q.ref('D-'+docNo(),allRng(L))])];
   const left=T2.left.map(([h,b],i)=>b==='BANK'&&!bankLines(lang).length?'':`<h4>${V.sp('th:'+i,h,1)}</h4>${b==='BANK'&&!bankLines(lang).length?'':b==='BANK'?`<p>${bankLines(lang).map(esc).join('<br>')}<br>${esc(q.bankAfter)}</p>`:b.map((s0,j)=>V.line(`tp:${i}:${j}`,s0.replace('LEAD',P.lead),x=>`<p>${x}</p>`)).join('')}`).join('');
   const c=q.cols;
@@ -1443,14 +1445,20 @@ function qeClean(o){ o=o&&typeof o==='object'?o:{}; const out={}, str=v=>typeof 
     const d0=o[t]&&o[t].dx&&typeof o[t].dx==='object'?o[t].dx:{}, dx={};   // discount per unit typed on the sheet (row key -> baht)
     Object.keys(d0).slice(0,200).forEach(k=>{ if(/^[\w:.\-]{1,40}$/.test(k)&&isFinite(+d0[k])&&+d0[k]>0) dx[k]=+d0[k]; }); out[t].dx=dx;
     { const x0=o[t]&&Array.isArray(o[t].xr)?o[t].xr:[], nm=v=>v===''||v==null||!isFinite(+v)?'':+v;   // rows typed straight into the quotation table (user 2026-12-09)
-      out[t].xr=x0.slice(0,40).filter(r=>r&&typeof r==='object').map(r=>({n:str(r.n).slice(0,10), c:str(r.c).slice(0,40), d:typeof r.d==='string'?r.d.replace(/[\u0000-\u0009\u000b-\u001f]+/g,' ').slice(0,1500):'', q:nm(r.q), u:str(r.u).slice(0,20), p:nm(r.p), m:nm(r.m), a:nm(r.a)})); } });
+      out[t].xr=x0.slice(0,40).filter(r=>r&&typeof r==='object').map(r=>({n:str(r.n).slice(0,10), c:str(r.c).slice(0,40), d:typeof r.d==='string'?r.d.replace(/[\u0000-\u0009\u000b-\u001f]+/g,' ').slice(0,1500):'', q:nm(r.q), u:str(r.u).slice(0,20), p:nm(r.p), m:nm(r.m), a:nm(r.a)})); }
+    if(t==='svc'){ const i0=o[t]&&Array.isArray(o[t].im)?o[t].im:[];   // photos in the item table, other-services quote (claims, user 2026-12-16)
+      out[t].im=i0.filter(m=>m&&typeof m.s==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(m.s)&&m.s.length<1.6e6).slice(0,QIM_MAX).map(m=>({s:m.s, w:Math.min(100,Math.max(20,Math.round(+m.w||60)))})); } });
   return out; }
+const QIM_MAX=4;
 let QE=qeClean({}), QEF=false;
 const qTab=()=>S.tab==='sale'?'sale':S.tab==='svc'?'svc':'rent';
 const qeStore=()=>{ const t=qTab(), lg=dLang(); return QE[t][lg]; };
 const qeEdited=()=>{ const st=qeStore(), t=qTab(); return ((QE[t]&&QE[t].xr)||[]).length>0||Object.keys(st.ed).length>0||Object.keys(st.ex).length>0||Object.keys((QE[t]&&QE[t].px)||{}).length>0||Object.keys((QE[t]&&QE[t].dx)||{}).length>0; };
 const qeTyping=()=>{ const a=document.activeElement; return !!(a&&a.classList&&a.classList.contains('sx')&&$('sheetbox').contains(a)); };
-const qeBarHTML=()=>{ const u=U(); return `<div class="qebar"><p class="hint">${esc(u.qeHint)}</p><button type="button" class="btn" id="qeDcol" aria-pressed="${DC_ON}">${esc(DC_ON?u.dcolOff:u.dcolOn)}</button><button type="button" class="btn" id="qeReset"${qeEdited()?'':' disabled'}>${esc(u.spReset)}</button></div>`; };
+const qeBarHTML=()=>{ const u=U(); return `<div class="qebar"><p class="hint">${esc(u.qeHint)}</p><button type="button" class="btn" id="qeDcol" aria-pressed="${DC_ON}">${esc(DC_ON?u.dcolOff:u.dcolOn)}</button>${qTab()==='svc'?`<button type="button" class="btn" id="qeImg"${(QE.svc.im||[]).length>=QIM_MAX?' disabled':''}>${esc(L3(UL,'+ แนบรูป','+ 写真を添付','+ Add photo'))}</button><input type="file" id="qeImgF" accept="image/*" multiple hidden>`:''}<button type="button" class="btn" id="qeReset"${qeEdited()?'':' disabled'}>${esc(u.spReset)}</button></div>`; };
+/* a photo for the quote: shrunk to 1000 px JPEG so saves stay small */
+function qimLoad(f){ return new Promise(res=>{ const rd=new FileReader(); rd.onload=()=>{ const im=new Image(); im.onload=()=>{ const k=Math.min(1,1000/Math.max(im.width,im.height)), c=document.createElement('canvas'); c.width=Math.round(im.width*k); c.height=Math.round(im.height*k);
+  const g=c.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,c.width,c.height); g.drawImage(im,0,0,c.width,c.height); res(c.toDataURL('image/jpeg',.8)); }; im.onerror=()=>res(null); im.src=rd.result; }; rd.onerror=()=>res(null); rd.readAsDataURL(f); }); }
 let DC_ON=false;   // the discount column while editing; on the document it shows only when a row has a discount (user 2026-12-01)
 /* the texts of one quotation: ed = editable spans (screen), otherwise the text with the edits (PDF, Google Doc) */
 function qeView(type,lang,ed){ const st=(QE[type]&&QE[type][lang])||{ed:{},ex:{}}, OV=st.ed, EX=st.ex, u=U();
@@ -1505,6 +1513,10 @@ function qeBind(){ const box=$('sheetbox'), sx=ev=>{ const el=ev.target&&ev.targ
   box.addEventListener('mousedown',ev=>{ const b=ev.target.closest&&ev.target.closest('#pf .sxb'); if(b) ev.preventDefault(); });
   box.addEventListener('click',ev=>{
     if(ev.target.closest&&ev.target.closest('#qeDcol')){ DC_ON=!DC_ON; render(); return; }
+    if(ev.target.closest&&ev.target.closest('#qeImg')){ $('qeImgF').click(); return; }
+    { const m=ev.target.closest&&ev.target.closest('[data-imd],[data-imw]'); if(m){ const a=QE.svc.im||[], i=+(m.dataset.imd??m.dataset.imw);
+        if(m.dataset.imd!=null) a.splice(i,1); else if(a[i]) a[i].w=Math.min(100,Math.max(20,a[i].w+(+m.dataset.dw)));
+        H.src=''; histCommit(); render(); return; } }
     { const xd=ev.target.closest&&ev.target.closest('[data-xd]'); if(xd){ const t=qTab(), a=QE[t].xr||[]; a.splice(+xd.dataset.xd,1); H.src=''; histCommit(); render(); return; } }
     if(ev.target.closest&&ev.target.closest('#qeReset')){ const st=qeStore(); st.ed={}; st.ex={}; QE[qTab()].xr=[]; QE[qTab()].px={}; QE[qTab()].dx={}; QE[qTab()].qx={}; H.src=''; render(); return; }
     const b=ev.target.closest&&ev.target.closest('#pf .sxb'); if(!b) return; ev.preventDefault(); const st=qeStore();
@@ -1514,6 +1526,9 @@ function qeBind(){ const box=$('sheetbox'), sx=ev=>{ const el=ev.target&&ev.targ
     else if(b.dataset.pr){ const t=qTab(), f=PX_FIELD(t)[b.dataset.pr]; if(f){ $(f).value=''; const pf=b.dataset.rt&&({tOutP:'tBackP',tWSP:'tWSBP'})[f]; if(pf) $(pf).value=''; } else if(QE[t].px) delete QE[t].px[b.dataset.pr]; }
     else if(b.dataset.r) delete st.ed[b.dataset.r]; else { const x=b.dataset.x, a=st.ex[x]||[]; a.splice(+b.dataset.i,1); if(!a.length) delete st.ex[x]; }
     H.src=''; const a=document.activeElement; if(a&&a.blur) a.blur(); render(); });
+  box.addEventListener('change',async ev=>{ if(ev.target.id!=='qeImgF') return; const fs=[...ev.target.files]; ev.target.value='';
+    const a=QE.svc.im=QE.svc.im||[]; for(const f of fs){ if(a.length>=QIM_MAX) break; const s=await qimLoad(f); if(s) a.push({s,w:60}); }
+    H.src=''; histCommit(); render(); });
   box.addEventListener('focusout',()=>setTimeout(()=>{ if(!qeTyping()&&(S.tab==='rent'||S.tab==='sale'||S.tab==='svc')){ QEF=true; render(); QEF=false; } },0));
 }
 /* Google Docs import keeps inline styles and tables, not stylesheet classes: a plain, inline-styled copy of the same quotation.
