@@ -396,7 +396,7 @@ body.mob{background:var(--bg)}
         <button id="coSh" aria-pressed="false">SUPERHOUSE</button>
       </div></div>
     <div class="cobar-r">
-      <span id="appVer" title="เวอร์ชันโปรแกรม" style="font-size:12px;color:#6b7280;white-space:nowrap">v 16/12 10:52</span>
+      <span id="appVer" title="เวอร์ชันโปรแกรม" style="font-size:12px;color:#6b7280;white-space:nowrap">v 16/12 10:57</span>
       <button class="btn" id="toMob"></button>
       <div class="seg" role="group" aria-label="Language" style="min-width:160px">
         <button id="uiTh" aria-pressed="true">ไทย</button>
@@ -440,7 +440,35 @@ body.mob{background:var(--bg)}
         <p class="hint" id="libNote" hidden></p>
       </section>
       <section class="panel">
-        <h2><span class="n">1</span><span data-t="p2"></span></h2>
+        <h2><span class="n">1</span><span data-t="repSub"></span></h2>
+        <div class="row">
+        <label class="f"><span data-t="sm"></span><input id="sm" placeholder="เช่น ชื่อเล่น / ชื่อเซลล์"></label>
+        <label class="f"><span>Tel.</span><input id="smTel"></label>
+        <label class="f"><span>E-mail</span><input id="smMail"></label>
+        <label class="f"><span>LINE ID</span><input id="smLine"></label>
+        <label class="f full"><span data-t="signer"></span><input id="signer"></label>
+        </div>
+      </section>
+      <section class="panel">
+        <h2><span class="n">2</span><span data-t="p3"></span></h2>
+        <div class="row">
+          <label class="f"><span data-t="qno"></span><input id="qno" value="S2026/0001"></label>
+          <label class="f"><span data-t="rev"></span><input type="number" id="rev" value="0" min="0" max="99"></label>
+          <label class="f"><span data-t="valid"></span><input type="number" id="valid" value="15" min="1"></label>
+          <div class="sub" data-t="custSub"></div>
+          <label class="f full"><span data-t="cust"></span><input id="cust" placeholder="เช่น บริษัท เอบีซี คอนสตรัคชั่น จำกัด"></label>
+          <label class="f"><span data-t="cContact"></span><input id="cContact"></label>
+          <label class="f"><span>Tel.</span><input id="cTel"></label>
+          <label class="f"><span>E-mail</span><input id="cMail"></label>
+          <label class="f"><span data-t="cTax"></span><input id="cTax"></label>
+          <label class="f full"><span data-t="cAddr"></span><input id="cAddr"></label>
+          <label class="f"><span data-t="project"></span><input id="project" placeholder="เช่น ที่พักคนงาน ระยอง"></label>
+          <label class="f"><span data-t="site"></span><input id="site" placeholder="เช่น อ.ปลวกแดง จ.ระยอง"></label>
+          <label class="f full"><span data-t="remark"></span><textarea id="remark"></textarea></label>
+        </div>
+      </section>
+      <section class="panel">
+        <h2><span class="n">3</span><span data-t="p2"></span></h2>
         <div class="qibox" id="qiBox"><div class="qihd"><b data-t="qiH"></b> <span id="qiCnt"></span></div><div id="qiList"></div>
           <button class="btn" id="qiAdd"></button><p class="hint" id="qiHint" style="margin:4px 0 0"></p><p class="hint" id="qiMsg" role="status" style="margin:2px 0 0;color:var(--accent,#13612e)"></p></div>
         <div class="f"><span data-t="qType"></span>
@@ -545,30 +573,6 @@ body.mob{background:var(--bg)}
         <p class="hint" data-t="confirmHint" hidden></p>
       </section>
 
-      <section class="panel">
-        <h2><span class="n">2</span><span data-t="p3"></span></h2>
-        <div class="row">
-          <label class="f"><span data-t="qno"></span><input id="qno" value="S2026/0001"></label>
-          <label class="f"><span data-t="rev"></span><input type="number" id="rev" value="0" min="0" max="99"></label>
-          <label class="f"><span data-t="valid"></span><input type="number" id="valid" value="15" min="1"></label>
-          <div class="sub" data-t="custSub"></div>
-          <label class="f full"><span data-t="cust"></span><input id="cust" placeholder="เช่น บริษัท เอบีซี คอนสตรัคชั่น จำกัด"></label>
-          <label class="f"><span data-t="cContact"></span><input id="cContact"></label>
-          <label class="f"><span>Tel.</span><input id="cTel"></label>
-          <label class="f"><span>E-mail</span><input id="cMail"></label>
-          <label class="f"><span data-t="cTax"></span><input id="cTax"></label>
-          <label class="f full"><span data-t="cAddr"></span><input id="cAddr"></label>
-          <label class="f"><span data-t="project"></span><input id="project" placeholder="เช่น ที่พักคนงาน ระยอง"></label>
-          <label class="f"><span data-t="site"></span><input id="site" placeholder="เช่น อ.ปลวกแดง จ.ระยอง"></label>
-          <label class="f full"><span data-t="remark"></span><textarea id="remark"></textarea></label>
-          <div class="sub" data-t="repSub"></div>
-          <label class="f"><span data-t="sm"></span><input id="sm" placeholder="เช่น ชื่อเล่น / ชื่อเซลล์"></label>
-          <label class="f"><span>Tel.</span><input id="smTel"></label>
-          <label class="f"><span>E-mail</span><input id="smMail"></label>
-          <label class="f"><span>LINE ID</span><input id="smLine"></label>
-          <label class="f full"><span data-t="signer"></span><input id="signer"></label>
-        </div>
-      </section>
 
 
       <section class="panel">
@@ -593,7 +597,7 @@ body.mob{background:var(--bg)}
       </section>
 
       <section class="panel">
-        <h2><span class="n">3</span><span data-t="p1"></span></h2>
+        <h2><span class="n">4</span><span data-t="p1"></span></h2>
         <div class="sketch">
           <img id="sketchImg" alt="" hidden>
           <label class="drop" id="dropLbl"><span id="dropTxt"></span><input type="file" id="sketchFile" accept="image/*"></label>
