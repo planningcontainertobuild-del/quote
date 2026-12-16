@@ -812,7 +812,8 @@ const PX_FIELD=type=>({unit:type==='rent'?'uRentP':'uSaleP', trip:'tOutP', tripB
 const QSIZE={'P-House':'2.95 x 5.95','C-House':'3.00 x 5.95'};
 const PKG={'W-House':{'':'sWH_AC',el:'sWH','0':'sWH0'}, 'WL-House':{'':'sWL_AC',el:'sWL','0':'sWL0'}, 'P-House':{'':'sPH_AC',el:'sPH','0':'sPH0'}, 'C-House':{el:'sCH'}};   // '' = with A/C (standard, user 2026-12-02)
 const pkgOf=L=>{ if(isUsed()&&L.model==='W-House') return ''; let v=$('phEl')?$('phEl').value:''; if(v==='ac') v=''; const p=PKG[L.model]; if(p&&v===''&&p.el&&twoRooms()) v='el'; return p?(p[v]?v:Object.keys(p)[0]):''; };
-const QTYPE={v:load('ecosMobType','rent')};   // rent / sale / both: shared by the desktop and the phone view
+const QTYPE={v:load('ecosMobType','rent')};
+S.tab=QTYPE.v==='sale'?'sale':QTYPE.v==='svc'?'svc':'rent';   // the app opens on the quotation (sales, user 2026-12-16)   // rent / sale / both: shared by the desktop and the phone view
 const acBrandTx=()=>{ const v=$('acBrand')?$('acBrand').value:''; return v==='*'?(($('acBrandO')&&$('acBrandO').value.trim())||''):v; };   // A/C brand of the quote (sales, 2026-12-04)
 const AC_DEF={'18':18000,'12':12000,'9':9000}, acLab=b=>{ const v=Math.round(+(($('acL'+b)&&$('acL'+b).value)||AC_DEF[b])); return v>0?v:AC_DEF[b]; };   // each of the 3 A/C slots has the BTU sales typed (user 2026-12-04)
 const btuTx=b=>fmt(acLab(b))+' BTU';
