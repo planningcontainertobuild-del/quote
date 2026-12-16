@@ -1148,19 +1148,27 @@ function bahtText(v){ v=Math.round((+v||0)*100); const b=Math.floor(v/100), st=v
       if(p===1&&d===1) o+='สิบ'; else if(p===1&&d===2) o+='ยี่สิบ'; else if(p===0&&d===1&&L_>1) o+='เอ็ด'; else o+=D[d]+P[p]; } return o; };
   const num=n=>{ if(n===0) return ''; const m=Math.floor(n/1e6), r=n%1e6; return (m?num(m)+'ล้าน':'')+six(r); };
   return (b?num(b)+'บาท':st?'':'ศูนย์บาท')+(st?num(st)+'สตางค์':'ถ้วน'); }
+function shSpec(type,rent){ if(rent) return SHT.rent;
+  if(type==='sale'){ const it=SHT.sale.items;
+    return { lead:['กำหนดส่งสินค้า',it[2].replace('ได้รับเอกสารตามข้อ 2.แล้ว','ได้รับเอกสารประกอบการสั่งซื้อแล้ว')], pay:['เงื่อนไขการชำระเงิน',[it[0].split('\n')[0],'BANK']],
+      docs:['เอกสารประกอบการสั่งซื้อตู้สำนักงานประกอบด้วย',[it[1].replace(/^เอกสารที่ใช้ในการสั่งซื้อตู้สำนักงานอเนกประสงค์ ประกอบด้วย /,'')]],
+      title:'เงื่อนไขการขาย', items:it.slice(3).map(t=>t.replace('ตามข้อ 3.','ตามกำหนดส่งสินค้า')), end:SHT.sale.end }; }
+  if(type==='clm'){ const c=CLM_T();
+    return { lead:['กำหนดส่งสินค้า',c.items[0]], pay:['เงื่อนไขการชำระเงิน',[c.left[0][1][0],'BANK']], docs:['เอกสารประกอบการซื้อ',c.left[2][1]],
+      title:'เงื่อนไขการเคลม', items:c.items.slice(1,6).map(t=>t.replace('ตามข้อ 1.','ตามกำหนดส่งสินค้า')), end:CLM_END }; }
+  const v=QL.th.terms.svc;
+  return { pay:[v.left[0][0],[...v.left[0][1],'BANK']], title:v.title, items:v.items.slice(0,-1), end:v.items.slice(-1) }; }
 function shPaper(o){ const {L,type,lang,q,co,I,r,V,dv,rent,DCx,lines,xnew,empties,remark}=o, T=SHT.L[lang]||SHT.L.th, th=lang==='th', bank=SHT.bank;
   const blk=(k,t)=>V.line(k,t,x=>`<p>${x}</p>`);
-  const terms=!th?'':rent?`<div class="sht">
-      <div class="shr"><b>${V.sp('shL0',SHT.rent.lead[0],1)}</b><div>${blk('shL1',SHT.rent.lead[1])}</div></div>
-      <h4>${V.sp('shP0',SHT.rent.pay[0],1)}</h4><ul>${SHT.rent.pay[1].map((t,k)=>V.line('shP'+(k+1),t==='BANK'?bank:t,x=>`<li>${x}</li>`)).join('')}</ul>
-      <h4>${V.sp('shD0',SHT.rent.docs[0],1)}</h4><div class="ind">${SHT.rent.docs[1].map((t,k)=>blk('shD'+(k+1),t)).join('')}</div>
-      <h4>${V.sp('shT',SHT.rent.title,1)}</h4><ol>${SHT.rent.items.map((t,k)=>V.line('shI'+k,t,x=>`<li>${x}</li>`)).join('')}</ol>
-      <div class="end">${SHT.rent.end.map((t,k)=>blk('shE'+k,t)).join('')}</div></div>`
-    :type==='clm'?`<div class="sht"><h4>${V.sp('shT',CLM_TITLE,1)}</h4><ol>${CLM_FULL([bank]).map((t,k)=>V.line('shI'+k,t,x=>`<li>${x}</li>`)).join('')}</ol>
-      <div class="end r">${CLM_END.map((t,k)=>blk('shE'+k,t)).join('')}</div></div>`
-    :`<div class="sht"><h4>${V.sp('shT',SHT.sale.title,1)}</h4><ol>${SHT.sale.items.map((t,k)=>V.line('shI'+k,t.replace('\nBANK',''),x=>`<li>${x}${t.includes('BANK')?`<br>${esc(bank)}`:''}</li>`)).join('')}</ol>
-      <div class="end r">${SHT.sale.end.map((t,k)=>blk('shE'+k,t)).join('')}</div></div>`;
-  const rmk=[...(rent||type==='clm'?[]:SHT.saleRmk(lang)),...remark];
+  /* every SUPERHOUSE quotation uses the rent-form layout for its terms, with its own texts (user 2026-12-16) */
+  const sp=shSpec(type,rent), P_=rent?'':'s'+type+':', K=k=>P_+k;
+  const terms=!th?'':`<div class="sht">
+      ${sp.lead?`<div class="shr"><b>${V.sp(K('shL0'),sp.lead[0],1)}</b><div>${blk(K('shL1'),sp.lead[1])}</div></div>`:''}
+      <h4>${V.sp(K('shP0'),sp.pay[0],1)}</h4><ul>${sp.pay[1].map((t,k)=>V.line(K('shP'+(k+1)),t==='BANK'?bank:t,x=>`<li>${x}</li>`)).join('')}</ul>
+      ${sp.docs?`<h4>${V.sp(K('shD0'),sp.docs[0],1)}</h4><div class="ind">${sp.docs[1].map((t,k)=>blk(K('shD'+(k+1)),t)).join('')}</div>`:''}
+      <h4>${V.sp(K('shT'),sp.title,1)}</h4><ol>${sp.items.map((t,k)=>V.line(K('shI'+k),t,x=>`<li>${x}</li>`)).join('')}</ol>
+      <div class="end">${sp.end.map((t,k)=>blk(K('shE'+k),t)).join('')}</div></div>`;
+  const rmk=[...(rent||SVX(type)?[]:SHT.saleRmk(lang)),...remark];
   const addr=String(I.addr||'').split('\n');
   return `<div class="paper shq" lang="${lang}">
     <div class="shh"><div class="shco"><b>${esc(SHT.co[lang]||SHT.co.th)}</b><p>${esc(co.lines[0])}</p><p>${esc(co.tel)} ${esc(co.web)}</p><p>${esc(T.taxid)} ${esc(co.tax)}</p></div>
@@ -1182,7 +1190,7 @@ function shPaper(o){ const {L,type,lang,q,co,I,r,V,dv,rent,DCx,lines,xnew,emptie
     ${terms}
     <div class="shsg">
       <div><p><span>${T.sign}</span><i></i><span>${T.quoter}</span></p><p><span>(</span><i>${esc(I.signer)}</i><span>) ${T.print}</span></p><p><span>${T.dateS}</span><i></i><span></span></p></div>
-      <div><p><span>${T.sign}</span><i></i><span>${rent?T.renter:T.buyer}</span></p><p><span>(</span><i></i><span>) ${T.print}</span></p><p><span>${T.dateS}</span><i></i><span></span></p><p class="stamp">${T.stamp}</p></div>
+      <div><p><span>${T.sign}</span><i></i><span>${rent?T.renter:type==='svc'?q.client:T.buyer}</span></p><p><span>(</span><i></i><span>) ${T.print}</span></p><p><span>${T.dateS}</span><i></i><span></span></p><p class="stamp">${T.stamp}</p></div>
     </div>
   </div>`; }
 function quoteHTML(L,type,ed){
@@ -1190,7 +1198,7 @@ function quoteHTML(L,type,ed){
   const xc=(i,f,v,num,ph)=>ed?`<span class="sx xrc${num?' xrn':''}" data-xr="${i}" data-xf="${f}"${num?' data-n="1" inputmode="decimal"':''}${ph?` data-ph="${esc(ph)}"`:''} contenteditable="true" spellcheck="false">${esc(v)}</span>`:esc(v);
   const xn=v=>v===''||v==null?'':fmt2(+v), XR=(QE[type]&&QE[type].xr)||[];
   /* rows built as cells, put in the company's column order: SUPERHOUSE has the description before the model, and months (rent) or discount (sale) (user 2026-12-16, company forms) */
-  const SH=S.co==='sh'&&type!=='svc', CS=S.co==='ecos'&&(type==='sale'||type==='clm'), DCx=DC||(SH&&!rent)||CS;   // CS: the ECOS sale form (user 2026-12-16; SBT form reverted)
+  const SH=S.co==='sh', CS=S.co==='ecos'&&(type==='sale'||type==='clm'), DCx=DC||(SH&&!rent)||CS;   // CS: the ECOS sale form (user 2026-12-16; SBT form reverted)
   const ORD=SH?['n','d','c','q','p',...(rent?['m']:[]),...(DCx?['dc']:[]),'a']:['n','c','d','q','p',...(DCx?['dc']:[]),...(rent?['m']:[]),'a'];
   const tr=(o,cls)=>`<tr${cls?` class="${cls}"`:''}>${ORD.map(k=>o[k]||'<td></td>').join('')}</tr>`;
   const xrow=(x,i,num)=>tr({n:`<td class="c">${xc(i,'n',x?x.n||num:'',false,x?'':'+')}</td>`, c:`<td class="c"><b>${xc(i,'c',x?x.code||'':'')}</b></td>`, d:`<td>${xc(i,'d',x?x.d[0]:'',false,x?'':L3(lang,'พิมพ์รายการเพิ่มตรงนี้','ここに入力して項目を追加','Type here to add an item'))}</td>`,
@@ -1214,7 +1222,7 @@ function quoteHTML(L,type,ed){
   if(CS){ const bot=[...(type==='clm'?[]:[V.line('csW',CTS.warranty[lang]||CTS.warranty.th,dv)]),V.line('other',q.other,dv)], n=Math.max(bot.length+3,9-r.rows.length);
     empties=imRow+[...Array(Math.max(0,n-bot.length-(IM.length?4:0))).fill(''),...bot].map(t=>tr({d:`<td>${t}</td>`})).join(''); }
   else if(SH){ const prj=[L.project,L.site].filter(v=>v&&String(v).trim()).join(' '), top=[...(prj?[V.line('shPrj',L3(lang,'โครงการ ','プロジェクト ','Project ')+prj,dv)]:[]),...(rent?[V.line('other',q.other,dv)]:[])],
-      bot=rent||type==='clm'?[]:SHT.saleRows(lang).map((t,k)=>V.line('shSr'+k,t,dv)), n=Math.max(top.length+bot.length,9-r.rows.length-(IM.length?4:0)), mid=Math.max(0,n-top.length-bot.length);
+      bot=rent||SVX(type)?[]:SHT.saleRows(lang).map((t,k)=>V.line('shSr'+k,t,dv)), n=Math.max(top.length+bot.length,9-r.rows.length-(IM.length?4:0)), mid=Math.max(0,n-top.length-bot.length);
     empties=imRow+[...top,...Array(mid).fill(''),...bot].map(t=>tr({d:`<td>${t}</td>`})).join(''); }
   if(type==='ren'){ const v=id=>{ const x=($(id).value||'').trim(); return x?`<b>${esc(x)}</b>`:'………'; }, dt=id=>{ const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec($(id).value||''); return m?`<b>${+m[3]}-${m[2]}-${lang==='th'?+m[1]+543:m[1]}</b>`:'………'; },
       site=(L.site||'').trim()?esc(L.site.trim()):'………',
