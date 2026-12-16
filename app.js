@@ -2016,7 +2016,7 @@ function render(){
         r.closest('label').hidden=false; sp.closest('label').hidden=false;
         ['m_rAcP'+b,'m_sAcP'+b].forEach((id,i)=>{ const e=$(id); if(e){ e.placeholder=(i?sp:r).placeholder; e.closest('label').hidden=(i?sp:r).closest('label').hidden; } }); });
       const mr=$('mAcPR'), ms=$('mAcPS'); if(mr) mr.hidden=MOB.type==='sale'; if(ms) ms.hidden=MOB.type==='rent'; }
-    $('tabRent').hidden=!rentOn; $('tabSale').hidden=!saleOn;
+    $('tabRent').hidden=!rentOn||qt==='ren'; $('tabSale').hidden=!saleOn;
     ['tabDrw','tabEq','tabSpec','tab3d','pdfDBtn','pdfAllBtn'].forEach(id=>{ const e=$(id); if(e&&SV) e.hidden=true; });   // other services: only the quotation (user 2026-12-09)
     if(!SV){ ['tabDrw','tabEq','tabSpec','tab3d','pdfDBtn','pdfAllBtn'].forEach(id=>{ const e=$(id); if(e) e.hidden=false; }); }
     $('renBox').hidden=qt!=='ren';
