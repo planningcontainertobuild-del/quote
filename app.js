@@ -1106,6 +1106,14 @@ const SHT={
       'หลังจากจัดส่งเรียบร้อยแล้ว ผู้ซื้อต้องเดินระบบไฟ น้ำประปา ต่อสายดินให้เรียบร้อยหลังจากการจัดส่ง',
       'สินค้าที่ส่งมอบต่อผู้ซื้อ ยังคงเป็นทรัพย์สินของผู้ขาย จนกว่าผู้ซื้อจะชำระเงินเรียบร้อยแล้วทั้งหมด'],
     end:['คู่สัญญา ได้เข้าใจในเงื่อนไขดังกล่าวข้างต้น และ ยอมรับในเงื่อนไขดังกล่าว จึงลงชื่อไว้เป็นสำคัญ','บริษัทฯ หวังเป็นอย่างยิ่งว่าจะได้รับการติดต่อจากท่านในเร็ววันนี้'] } };
+/* SBT (ContainerToBuild) sale quotation, the company form (user 2026-12-16) */
+const CTS={ warranty:{th:'รับประกันรั่วซึม 1 ปี โครงสร้าง 2 ปี', ja:'雨漏り保証 1 年・構造保証 2 年', en:'Warranty: leaks 1 year, structure 2 years'},
+  title:'เงื่อนไขในการสั่งซื้อ ชำระเงิน และจัดส่งสินค้า', items:[
+  'ในวันสั่งสินค้า ให้ชำระ 30% ของราคาสินค้า และก่อนรับส่งสินค้าที่เหลือ ให้ชำระที่เหลือ 70% โดยโอนเข้าบัญชี: บริษัท เอสบีที เวิลด์วายด์ โปรดักส์ จำกัด\nหมายเลขบัญชีกระแสรายวัน: 739-101-1294 ธนาคาร: กสิกรไทย สาขา: ศรีนครินทร์\nเมื่อชำระด้วยเช็คโปรดขีดคร่อมเช็ค สั่งจ่ายในนาม "บริษัท เอสบีที เวิลด์วายด์ โปรดักส์ จำกัด" เท่านั้น\nและหากชำระด้วยเช็ค ใบเสร็จรับเงินนั้นจะสมบูรณ์ต่อเมื่อ บริษัทฯ ขึ้นเงินตามเช็คธนาคารได้แล้ว',
+  'เอกสารที่ใช้ในการสั่งซื้อตู้สำนักงานอเนกประสงค์ ประกอบด้วย หนังสือรับรองบริษัทหรือห้างหุ้นส่วน / ภพ20 /ใบสั่งซื้อหรือใบเสนอราคา โดยประทับตรานิติบุคคลและลงชื่อผู้มีอำนาจกระทำการแทนนิติบุคคลนั้น พร้อมแผนที่ตั้งพร้อมชื่อ เบอร์โทรศัพท์บุคคลที่สามารถติดต่อเพื่อรับสินค้า',
+  'ภายหลังจากที่บริษัทฯ ได้รับเอกสารตามข้อ 2.แล้ว บริษัทฯจะทำการส่งสินค้าภายใน 7-10 วันทำการ โดยผู้ซื้อต้องดำเนินการปรับพื้นที่หน้างานเพื่อรองรับสินค้า พื้นที่ต้องพร้อมยกวาง เป็นพื้นที่โล่งแจ้ง ไม่มีสิ่งกีดขวาง หรือ อุปสรรคในการยก และห้ามนำเหล็กมาเป็นฐานรองตู้สำนักงานอเนกประสงค์ และให้แล้วเสร็จเรียบร้อยก่อนการรับมอบสินค้า โดยค่าใช้จ่ายในส่วนนี้ ผู้ซื้อเป็นผู้ชำระทั้งสิ้น',
+  ...SHT.sale.items.slice(3)],
+  end:SHT.sale.end };
 /* Thai baht in words, as on the company forms: หนึ่งแสนเจ็ดหมื่น…บาทถ้วน */
 function bahtText(v){ v=Math.round((+v||0)*100); const b=Math.floor(v/100), st=v%100, D=['ศูนย์','หนึ่ง','สอง','สาม','สี่','ห้า','หก','เจ็ด','แปด','เก้า'], P=['','สิบ','ร้อย','พัน','หมื่น','แสน'];
   const six=n=>{ const s=String(n), L_=s.length; let o=''; for(let i=0;i<L_;i++){ const d=+s[i], p=L_-i-1; if(!d) continue;
@@ -1152,8 +1160,8 @@ function quoteHTML(L,type,ed){
   const xc=(i,f,v,num,ph)=>ed?`<span class="sx xrc${num?' xrn':''}" data-xr="${i}" data-xf="${f}"${num?' data-n="1" inputmode="decimal"':''}${ph?` data-ph="${esc(ph)}"`:''} contenteditable="true" spellcheck="false">${esc(v)}</span>`:esc(v);
   const xn=v=>v===''||v==null?'':fmt2(+v), XR=(QE[type]&&QE[type].xr)||[];
   /* rows built as cells, put in the company's column order: SUPERHOUSE has the description before the model, and months (rent) or discount (sale) (user 2026-12-16, company forms) */
-  const SH=S.co==='sh'&&type!=='svc', DCx=DC||(SH&&!rent);
-  const ORD=SH?['n','d','c','q','p',...(rent?['m']:[]),...(DCx?['dc']:[]),'a']:['n','c','d','q','p',...(DC?['dc']:[]),...(rent?['m']:[]),'a'];
+  const SH=S.co==='sh'&&type!=='svc', CS=S.co==='ctb'&&type==='sale', DCx=DC||(SH&&!rent)||CS;   // CS: the SBT sale form (user 2026-12-16)
+  const ORD=SH?['n','d','c','q','p',...(rent?['m']:[]),...(DCx?['dc']:[]),'a']:['n','c','d','q','p',...(DCx?['dc']:[]),...(rent?['m']:[]),'a'];
   const tr=(o,cls)=>`<tr${cls?` class="${cls}"`:''}>${ORD.map(k=>o[k]||'<td></td>').join('')}</tr>`;
   const xrow=(x,i,num)=>tr({n:`<td class="c">${xc(i,'n',x?x.n||num:'',false,x?'':'+')}</td>`, c:`<td class="c"><b>${xc(i,'c',x?x.code||'':'')}</b></td>`, d:`<td>${xc(i,'d',x?x.d[0]:'',false,x?'':L3(lang,'พิมพ์รายการเพิ่มตรงนี้','ここに入力して項目を追加','Type here to add an item'))}</td>`,
     q:`<td class="r">${xc(i,'q',x?x.qs:'',true)}&nbsp;${xc(i,'u',x?x.ut||'':'')}</td>`, p:`<td class="r">${xc(i,'p',x?xn(x.ps):'',true)}</td>`, m:rent?`<td class="c">${xc(i,'m',x&&x.m?x.m:'',true)}${x&&x.m?'&nbsp;'+q.u.mo:''}</td>`:'',
@@ -1170,7 +1178,9 @@ function quoteHTML(L,type,ed){
   const xnew=ed?xrow(null,XR.length,''):'';
   const QN=SH?[]:qNotes(type,lang,r), OI=QN.length?1:0, NL=[...QN.slice(0,OI),null,...QN.slice(OI)];
   let empties;
-  if(SH){ const prj=[L.project,L.site].filter(v=>v&&String(v).trim()).join(' '), top=[...(prj?[V.line('shPrj',L3(lang,'โครงการ ','プロジェクト ','Project ')+prj,dv)]:[]),...(rent?[V.line('other',q.other,dv)]:[])],
+  if(CS){ const bot=[V.line('csW',CTS.warranty[lang]||CTS.warranty.th,dv),V.line('other',q.other,dv)], n=Math.max(bot.length+3,9-r.rows.length);
+    empties=[...Array(n-bot.length).fill(''),...bot].map(t=>tr({d:`<td>${t}</td>`})).join(''); }
+  else if(SH){ const prj=[L.project,L.site].filter(v=>v&&String(v).trim()).join(' '), top=[...(prj?[V.line('shPrj',L3(lang,'โครงการ ','プロジェクト ','Project ')+prj,dv)]:[]),...(rent?[V.line('other',q.other,dv)]:[])],
       bot=rent?[]:SHT.saleRows(lang).map((t,k)=>V.line('shSr'+k,t,dv)), n=Math.max(top.length+bot.length,9-r.rows.length), mid=Math.max(0,n-top.length-bot.length);
     empties=[...top,...Array(mid).fill(''),...bot].map(t=>tr({d:`<td>${t}</td>`})).join(''); }
   else empties=Array.from({length:Math.max(NL.length,9-r.rows.length)},(_,i)=>`<tr><td></td><td></td><td>${i<NL.length?(NL[i]===null?V.line('other',q.other,dv):V.line('qn'+i,NL[i],dv)):''}</td><td></td><td></td>${DC?'<td></td>':''}${rent?'<td></td>':''}<td></td></tr>`).join('');
@@ -1178,16 +1188,17 @@ function quoteHTML(L,type,ed){
   const left=T2.left.map(([h,b],i)=>b==='BANK'&&!bankLines(lang).length?'':`<h4>${V.sp('th:'+i,h,1)}</h4>${b==='BANK'&&!bankLines(lang).length?'':b==='BANK'?`<p>${bankLines(lang).map(esc).join('<br>')}<br>${esc(q.bankAfter)}</p>`:b.map((s0,j)=>V.line(`tp:${i}:${j}`,s0.replace('LEAD',P.lead),x=>`<p>${x}</p>`)).join('')}`).join('');
   const c=q.cols;
   if(SH) return shPaper({L,type,lang,q,co,I,r,V,dv,rent,DCx,lines,xnew,empties,remark,ed});
-  return `<div class="paper" lang="${lang}">
+  const thF=CS&&lang==='th';
+  return `<div class="paper${CS?' cts':''}" lang="${lang}">
     <div class="lh${co.wide?' wide':''}"><img src="${co.logo}" alt=""><div>
       ${co.en||co.th?`<div class="l1">${esc(co.en)}<span>${esc(co.th)}</span></div>`:''}
       <p>${esc(co.lines[0])}</p>
       <div class="tax"><p>${esc(co.lines[1])}</p>${co.tax?`<p>${lang==='en'?'Tax ID':'เลขประจำตัวผู้เสียภาษี'} ${co.tax}</p>`:''}</div>
       <div class="tax"><p>${esc(co.tel)}</p><p>${esc(co.web)}</p></div></div></div>
-    <h3>${V.sp('title',q.title,1)}</h3>
+    <h3>${V.sp('title',CS?'QUOTATION':q.title,1)}</h3>
     <div class="info">
-      <div><b>${q.to}</b><span>: ${esc(L.cust)}${lang==='ja'&&L.cust?' 御中':''}</span></div><div><b>${q.no}</b><span>${esc(I.no)}</span></div>
-      <div><b>${q.contact}</b><span>: ${esc(I.contact)}${lang==='ja'&&I.contact?' 様':''}</span></div><div><b>${q.date}</b><span>${dQ(today(),lang)}</span></div>
+      <div><b>${q.to}</b><span>: ${esc(L.cust)}${lang==='ja'&&L.cust?' 御中':''}</span></div><div><b>${thF?'Quotation No.':q.no}</b><span>${esc(I.no)}</span></div>
+      <div><b>${q.contact}</b><span>: ${esc(I.contact)}${lang==='ja'&&I.contact?' 様':''}</span></div><div><b>${thF?'Date':q.date}</b><span>${dQ(today(),lang)}</span></div>
       <div><b>E-mail:</b><span>: ${esc(I.mail)}</span></div><div><b>${q.sm}</b><span>${esc(I.sm)}${I.smTel?esc(q.telno)+esc(I.smTel):''}</span></div>
       <div><b>Tel.</b><span>: ${esc(I.tel)}</span></div><div><b>E-mail:</b><span>${esc(I.smMail)}</span></div>
       <div><b>${q.tax}</b><span>: ${esc(I.tax)}</span></div><div><b>LINE ID:</b><span>${esc(I.smLine)}</span></div>
@@ -1195,15 +1206,16 @@ function quoteHTML(L,type,ed){
       <div class="w"><b>${q.valid}</b><span>: ${esc(I.valid)} ${q.days}</span></div>
     </div>
     ${V.line('intro',q.intro,x=>`<p class="intro">${x}</p>`)}
-    <table class="it"><colgroup><col style="width:42px"><col style="width:40px"><col><col style="width:${DC?58:62}px"><col style="width:${DC?(rent?80:90):(rent?84:96)}px">${DC?`<col style="width:${rent?66:74}px">`:''}${rent?'<col style="width:64px">':''}<col style="width:86px"></colgroup>
-      <thead><tr><th>${c[0]}</th><th>${c[1]}</th><th>${c[2]}</th><th>${c[3]}</th><th>${rent?q.priceRent:type==='svc'?q.priceSvc:q.priceSale}</th>${DC?`<th>${DCOL[lang]||DCOL.th}</th>`:''}${rent?`<th>${c[4]}</th>`:''}<th>${c[5]}</th></tr></thead>
+    <table class="it"><colgroup><col style="width:42px"><col style="width:40px"><col><col style="width:${DCx?58:62}px"><col style="width:${DCx?(rent?80:90):(rent?84:96)}px">${DCx?`<col style="width:${rent?66:74}px">`:''}${rent?'<col style="width:64px">':''}<col style="width:86px"></colgroup>
+      <thead><tr><th>${c[0]}</th><th>${c[1]}</th><th>${c[2]}</th><th>${c[3]}</th><th>${rent?q.priceRent:type==='svc'?q.priceSvc:q.priceSale}</th>${DCx?`<th>${DCOL[lang]||DCOL.th}</th>`:''}${rent?`<th>${c[4]}</th>`:''}<th>${c[5]}</th></tr></thead>
       <tbody>${lines}${xnew}${empties}</tbody></table>
     <table class="ft"><tr><td rowspan="3" style="width:62%"><b>${q.note}</b>&nbsp; ${rent&&S.co==='ecos'?V.line('rmkDmg',RMK_DMG[lang]||RMK_DMG.th,x=>`<div class="rmk-red">${x}</div>`):''}${remark.map((t,j)=>V.line('rmk'+j,t,dv)).join('')}</td><td>${q.sub}</td><td class="r">${fmt2(r.sub)}</td></tr>
       <tr><td>${q.vat}</td><td class="r">${fmt2(r.vat)}</td></tr><tr class="g"><td>${q.total}</td><td class="r">${fmt2(r.total)}</td></tr></table>
-    <div class="terms"><div>${left}</div><div><h4>${V.sp('tt',T2.title,1)}</h4><ol>${T2.items.map((s0,i)=>V.line('ti:'+i,s0,x=>`<li>${x}</li>`)).join('')}</ol></div></div>
+    ${thF?`<div class="sht"><h4>${V.sp('csT',CTS.title,1)}</h4><ol>${CTS.items.map((t,k)=>V.line('csI'+k,t,x=>`<li>${x}</li>`)).join('')}</ol>${CTS.end.map((t,k)=>V.line('csE'+k,t,x=>`<p class="end">${x}</p>`)).join('')}</div>`
+      :`<div class="terms"><div>${left}</div><div><h4>${V.sp('tt',T2.title,1)}</h4><ol>${T2.items.map((s0,i)=>V.line('ti:'+i,s0,x=>`<li>${x}</li>`)).join('')}</ol></div></div>`}
     <div class="sg">
       <div><span>${q.sign}</span><i></i><span>&nbsp;${q.quoter}</span><span></span><i>${esc(I.signer)}</i><span></span><span>${q.date}</span><i>${dQ(today(),lang)}</i><span></span></div>
-      <div><span>${q.sign}</span><i></i><span>&nbsp;${rent?q.renter:type==='svc'?q.client:q.buyer}</span><span></span><i></i><span>&nbsp;${q.print}</span><span>${q.date}</span><i></i><span></span></div>
+      <div><span>${q.sign}</span><i></i><span>&nbsp;${rent?q.renter:type==='svc'?q.client:q.buyer}</span><span></span><i></i><span>&nbsp;${q.print}</span><span>${q.date}</span><i></i><span></span>${CS?`<span></span><b class="stamp">${L3(lang,'ตราประทับ (ถ้ามี)','社印（あれば）','Company seal (if any)')}</b><span></span>`:''}</div>
     </div>
   </div>`;
 }
