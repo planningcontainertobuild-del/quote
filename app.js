@@ -1124,6 +1124,19 @@ function CTB_SALE_T(){ const it=CTS.items, sp=t=>t.split('\n');
       ['ข้อมูลการชำระเงิน',['โอนเข้าบัญชี: บริษัท เอสบีที เวิลด์วายด์ โปรดักส์ จำกัด',...sp(it[0]).slice(1)]],
       ['เอกสารที่ใช้ในการสั่งซื้อ',[it[1].replace(/^เอกสารที่ใช้ในการสั่งซื้อตู้สำนักงานอเนกประสงค์ ประกอบด้วย /,'')]]],
     title:'เงื่อนไขในการสั่งซื้อ', items:[...it.slice(3).map(t=>t.replace('ตามข้อ 3.','ตามหัวข้อกำหนดส่งสินค้า')),...CTS.end] }; }
+/* claim quotation texts (user 2026-12-16), in the existing two-column terms; the account is the letterhead company's */
+function CLM_T(){ return { left:[['เงื่อนไขการชำระเงิน',['100% ก่อนวันส่งสินค้า 1 วัน (ก่อน 11.00) เป็นเงินสด หรือ เงินโอน']],
+      ['ข้อมูลการชำระเงิน',[...(CO[S.co].bank||[])]],
+      ['เอกสารประกอบการซื้อ',['หนังสือรับรองบริษัท / ภพ20 /ใบสั่งซื้อ หรือ ใบเสนอราคาพร้อมลายเซ็นต์ + ตราประทับบริษัท / แผนที่หน้างานพร้อมชื่อ และ หมายเลขโทรศัพท์ติดต่อ / สำเนาบัตรประชาชน (บุคคลธรรมดา)']]],
+    title:'เงื่อนไขในการสั่งซื้อ ชำระเงิน และจัดส่งสินค้า', items:[
+      'ภายหลังจากที่บริษัทฯ ได้รับเอกสารประกอบการซื้อแล้ว บริษัทฯจะทำการส่งสินค้าภายใน 7-10 วันทำการ โดยผู้ซื้อต้องดำเนินการปรับพื้นที่หน้างานเพื่อรองรับสินค้า พื้นที่ต้องพร้อมยกวาง เป็นพื้นที่โล่งแจ้ง ไม่มีสิ่งกีดขวาง หรือ อุปสรรคในการยก และห้ามนำเหล็กมาเป็นฐานรองตู้สำนักงานอเนกประสงค์ และให้แล้วเสร็จเรียบร้อยก่อนการรับมอบสินค้า โดยค่าใช้จ่ายในส่วนนี้ ผู้ซื้อเป็นผู้ชำระทั้งสิ้น',
+      'หากถึงกำหนดส่งมอบสินค้า แต่ผู้สั่งซื้อไม่ดำเนินการจัดเตรียมพื้นที่ ตามข้อ 1. เพื่อใช้สำหรับติดตั้งตู้สำนักงานอเนกประสงค์ และจนส่งผลให้ผู้ขายไม่สามารถทำการจัดส่งตู้สำนักงานอเนกประสงค์ได้ และหากผู้ขายประเมิณแล้วว่าพื้นที่หน้างานดังกล่าว หากมีการจัดส่งหรือติดตั้งตู้สำนักงานอเนกประสงค์แล้วอาจจะก่อให้เกิดความเสียหายแก่ตู้สำนักงานอเนกประสงค์ ให้ถือว่าเป็นความผิดของผู้สั่งซื้อแต่ฝ่ายเดียว ผู้ขายจะสามารถริบเงินมัดจำที่ได้ชำระมาแล้วทั้งหมด',
+      'หากเกิดปัญหาหน้างาน จนไม่สามารถนำตู้สำนักงานอเนกประสงค์ลงได้ และหรือทางลูกค้ามีความจำเป็นต้องขอยกเลิกการสั่งซื้อในครั้งนี้ ทางบริษัทฯขอเรียกเก็บค่าความเสียหายดังกล่าวเป็นจำนวน 20% ของยอดสั่งซื้อในครั้งนี้',
+      'หากผู้ซื้อทำการดัดแปลงตู้สำนักงานอเนกประสงค์ การรับประกันจะสิ้นสุดลงทันที',
+      'กรณีต้องการปรับเปลี่ยนเพิ่มเติมใด ๆ นอกเหนือจากที่ได้ตกลงกันไว้ในวันจองและชำระค่ามัดจำ 30% บริษัทฯ สามารถดำเนินการให้ได้ ซึ่งผู้ซื้อจะต้องรับผิดชอบค่าใช้จ่ายเพิ่มเติมที่เกิดขึ้น (ถ้ามี)',
+      'หลังจากจัดส่งเรียบร้อยแล้ว ผู้ซื้อต้องเดินระบบไฟ น้ำประปา ต่อสายดินให้เรียบร้อยหลังจากการจัดส่ง',
+      'คู่สัญญา ได้เข้าใจในเงื่อนไขดังกล่าวข้างต้น และ ยอมรับในเงื่อนไขดังกล่าว จึงลงชื่อไว้เป็นสำคัญ',
+      'บริษัทฯ หวังเป็นอย่างยิ่งว่าจะได้รับการติดต่อจากท่านในเร็ววันนี้'] }; }
 /* Thai baht in words, as on the company forms: หนึ่งแสนเจ็ดหมื่น…บาทถ้วน */
 function bahtText(v){ v=Math.round((+v||0)*100); const b=Math.floor(v/100), st=v%100, D=['ศูนย์','หนึ่ง','สอง','สาม','สี่','ห้า','หก','เจ็ด','แปด','เก้า'], P=['','สิบ','ร้อย','พัน','หมื่น','แสน'];
   const six=n=>{ const s=String(n), L_=s.length; let o=''; for(let i=0;i<L_;i++){ const d=+s[i], p=L_-i-1; if(!d) continue;
@@ -1166,7 +1179,7 @@ function shPaper(o){ const {L,type,lang,q,co,I,r,V,dv,rent,DCx,lines,xnew,emptie
     </div>
   </div>`; }
 function quoteHTML(L,type,ed){
-  const lang=dLang(), q=qlFor(lang,QI.items.length>1?null:L), co=CO[S.co], I=qinfo(), r=calcQ(L,type,lang), T2=S.co==='ctb'&&type==='sale'&&lang==='th'?CTB_SALE_T():q.terms[SVX(type)?'svc':type], rent=type==='rent', V=qeView(type,lang,!!ed), dv=x=>`<div>${x}</div>`, DC=r.rows.some(x=>x.dc>0)||(!!ed&&DC_ON);
+  const lang=dLang(), q=qlFor(lang,QI.items.length>1?null:L), co=CO[S.co], I=qinfo(), r=calcQ(L,type,lang), T2=S.co==='ctb'&&type==='sale'&&lang==='th'?CTB_SALE_T():type==='clm'&&lang==='th'?CLM_T():q.terms[SVX(type)?'svc':type], rent=type==='rent', V=qeView(type,lang,!!ed), dv=x=>`<div>${x}</div>`, DC=r.rows.some(x=>x.dc>0)||(!!ed&&DC_ON);
   const xc=(i,f,v,num,ph)=>ed?`<span class="sx xrc${num?' xrn':''}" data-xr="${i}" data-xf="${f}"${num?' data-n="1" inputmode="decimal"':''}${ph?` data-ph="${esc(ph)}"`:''} contenteditable="true" spellcheck="false">${esc(v)}</span>`:esc(v);
   const xn=v=>v===''||v==null?'':fmt2(+v), XR=(QE[type]&&QE[type].xr)||[];
   /* rows built as cells, put in the company's column order: SUPERHOUSE has the description before the model, and months (rent) or discount (sale) (user 2026-12-16, company forms) */
@@ -1538,7 +1551,7 @@ function qeBind(){ const box=$('sheetbox'), sx=ev=>{ const el=ev.target&&ev.targ
 /* Google Docs import keeps inline styles and tables, not stylesheet classes: a plain, inline-styled copy of the same quotation.
    Docs ignores % widths and the body font, so every column gets a width in pt (A4, 1.5 cm margins = 510 pt) and every cell its own font. */
 function docHTML(L,type){
-  const lang=dLang(), q=qlFor(lang,QI.items.length>1?null:L), co=CO[S.co], I=qinfo(), r=calcQ(L,type,lang), T2=S.co==='ctb'&&type==='sale'&&lang==='th'?CTB_SALE_T():q.terms[SVX(type)?'svc':type], rent=type==='rent', V=qeView(type,lang,false), DC=r.rows.some(x=>x.dc>0);
+  const lang=dLang(), q=qlFor(lang,QI.items.length>1?null:L), co=CO[S.co], I=qinfo(), r=calcQ(L,type,lang), T2=S.co==='ctb'&&type==='sale'&&lang==='th'?CTB_SALE_T():type==='clm'&&lang==='th'?CLM_T():q.terms[SVX(type)?'svc':type], rent=type==='rent', V=qeView(type,lang,false), DC=r.rows.some(x=>x.dc>0);
   const F="font-family:'Sarabun',Tahoma,sans-serif;", W=510;
   const cell=(w,x='')=>`${F}border:0.75pt solid #000;padding:2pt 4pt;font-size:10pt;vertical-align:top;${w?`width:${w}pt;`:''}${x}`;
   const P0=(sz,x='')=>`${F}font-size:${sz}pt;margin:0;line-height:1.15;${x}`;
