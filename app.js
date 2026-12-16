@@ -1189,8 +1189,9 @@ function quoteHTML(L,type,ed){
   const left=T2.left.map(([h,b],i)=>b==='BANK'&&!bankLines(lang).length?'':`<h4>${V.sp('th:'+i,h,1)}</h4>${b==='BANK'&&!bankLines(lang).length?'':b==='BANK'?`<p>${bankLines(lang).map(esc).join('<br>')}<br>${esc(q.bankAfter)}</p>`:b.map((s0,j)=>V.line(`tp:${i}:${j}`,s0.replace('LEAD',P.lead),x=>`<p>${x}</p>`)).join('')}`).join('');
   const c=q.cols;
   if(SH) return shPaper({L,type,lang,q,co,I,r,V,dv,rent,DCx,lines,xnew,empties,remark,ed});
-  const thF=false, thT=CS&&lang==='th', CI=[CTS.e1,...CTS.items.slice(1)];
-  return `<div class="paper${CS?' cts':''}" lang="${lang}">
+  const thF=false, thT=CS&&lang==='th', CR=S.co==='ecos'&&rent;  /* CR: ECOS rent in the sale-form look, same texts (user 2026-12-16) */
+  const CI=[CTS.e1,...CTS.items.slice(1)];
+  return `<div class="paper${CS||CR?' cts':''}" lang="${lang}">
     <div class="lh${co.wide?' wide':''}"><img src="${co.logo}" alt=""><div>
       ${co.en||co.th?`<div class="l1">${esc(co.en)}<span>${esc(co.th)}</span></div>`:''}
       <p>${esc(co.lines[0])}</p>
@@ -1213,6 +1214,7 @@ function quoteHTML(L,type,ed){
     <table class="ft"><tr><td rowspan="3" style="width:62%"><b>${q.note}</b>&nbsp; ${rent&&S.co==='ecos'?V.line('rmkDmg',RMK_DMG[lang]||RMK_DMG.th,x=>`<div class="rmk-red">${x}</div>`):''}${remark.map((t,j)=>V.line('rmk'+j,t,dv)).join('')}</td><td>${q.sub}</td><td class="r">${fmt2(r.sub)}</td></tr>
       <tr><td>${q.vat}</td><td class="r">${fmt2(r.vat)}</td></tr><tr class="g"><td>${q.total}</td><td class="r">${fmt2(r.total)}</td></tr></table>
     ${thT?`<div class="sht"><h4>${V.sp('csT',CTS.title,1)}</h4><ol>${CI.map((t,k)=>V.line('ceI'+k,t,x=>`<li>${x}</li>`)).join('')}</ol>${CTS.end.map((t,k)=>V.line('csE'+k,t,x=>`<p class="end">${x}</p>`)).join('')}</div>`
+      :CR?`<div class="sht crt">${left}<h4>${V.sp('tt',T2.title,1)}</h4><ol>${T2.items.map((s0,i)=>V.line('ti:'+i,s0,x=>`<li>${x}</li>`)).join('')}</ol></div>`
       :`<div class="terms"><div>${left}</div><div><h4>${V.sp('tt',T2.title,1)}</h4><ol>${T2.items.map((s0,i)=>V.line('ti:'+i,s0,x=>`<li>${x}</li>`)).join('')}</ol></div></div>`}
     <div class="sg">
       <div><span>${q.sign}</span><i></i><span>&nbsp;${q.quoter}</span><span></span><i>${esc(I.signer)}</i><span></span><span>${q.date}</span><i>${dQ(today(),lang)}</i><span></span></div>
