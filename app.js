@@ -1118,10 +1118,10 @@ const CTS={ warranty:{th:'รับประกันรั่วซึม 1 ป
   e1:'ในวันสั่งสินค้า ให้ชำระ 30% ของราคาสินค้า และก่อนรับส่งสินค้าที่เหลือ ให้ชำระที่เหลือ 70% โดยโอนเข้าบัญชี: บริษัท เอคคอส (ประเทศไทย) จำกัด\nหมายเลขบัญชีกระแสรายวัน: 731-102-5125 ธนาคาร: กสิกรไทย สาขา: เมกาบางนา2\nเมื่อชำระด้วยเช็คโปรดขีดคร่อมเช็ค สั่งจ่ายในนาม "บริษัท เอคคอส (ประเทศไทย) จำกัด" เท่านั้น\nและหากชำระด้วยเช็ค ใบเสร็จรับเงินนั้นจะสมบูรณ์ต่อเมื่อ บริษัทฯ ขึ้นเงินตามเช็คธนาคารได้แล้ว',
   end:SHT.sale.end };
 /* SBT sale texts from the company form (SELL Update Sep 2024), laid out in the existing two-column terms (user 2026-12-16) */
-function CTB_SALE_T(){ const it=CTS.items, sp=t=>t.split('\n');
+function CTB_SALE_T(eco){ const it=eco?[CTS.e1,...CTS.items.slice(1)]:CTS.items, sp=t=>t.split('\n');
   return { left:[['กำหนดส่งสินค้า',[it[2].replace('ได้รับเอกสารตามข้อ 2.แล้ว','ได้รับเอกสารการสั่งซื้อแล้ว')]],
       ['เงื่อนไขการชำระเงิน',['ในวันสั่งสินค้า ให้ชำระ 30% ของราคาสินค้า','และก่อนรับส่งสินค้าที่เหลือ ให้ชำระที่เหลือ 70%']],
-      ['ข้อมูลการชำระเงิน',['โอนเข้าบัญชี: บริษัท เอสบีที เวิลด์วายด์ โปรดักส์ จำกัด',...sp(it[0]).slice(1)]],
+      ['ข้อมูลการชำระเงิน',['โอนเข้าบัญชี: '+(eco?'บริษัท เอคคอส (ประเทศไทย) จำกัด':'บริษัท เอสบีที เวิลด์วายด์ โปรดักส์ จำกัด'),...sp(it[0]).slice(1)]],
       ['เอกสารที่ใช้ในการสั่งซื้อ',[it[1].replace(/^เอกสารที่ใช้ในการสั่งซื้อตู้สำนักงานอเนกประสงค์ ประกอบด้วย /,'')]]],
     title:'เงื่อนไขในการสั่งซื้อ', items:[...it.slice(3).map(t=>t.replace('ตามข้อ 3.','ตามหัวข้อกำหนดส่งสินค้า')),...CTS.end] }; }
 const CLM_TITLE='เงื่อนไขในการสั่งซื้อ ชำระเงิน และจัดส่งสินค้า', CLM_END=['คู่สัญญา ได้เข้าใจในเงื่อนไขดังกล่าวข้างต้น และ ยอมรับในเงื่อนไขดังกล่าว จึงลงชื่อไว้เป็นสำคัญ','บริษัทฯ หวังเป็นอย่างยิ่งว่าจะได้รับการติดต่อจากท่านในเร็ววันนี้'];
@@ -1194,7 +1194,7 @@ function shPaper(o){ const {L,type,lang,q,co,I,r,V,dv,rent,DCx,lines,xnew,emptie
     </div>
   </div>`; }
 function quoteHTML(L,type,ed){
-  const lang=dLang(), q=qlFor(lang,QI.items.length>1?null:L), co=CO[S.co], I=qinfo(), r=calcQ(L,type,lang), T2=S.co==='ctb'&&type==='sale'&&lang==='th'?CTB_SALE_T():type==='clm'&&lang==='th'?CLM_T():q.terms[type==='ren'?'rent':SVX(type)?'svc':type], rent=type==='rent'||type==='ren', V=qeView(type,lang,!!ed), dv=x=>`<div>${x}</div>`, DC=r.rows.some(x=>x.dc>0)||(!!ed&&DC_ON);
+  const lang=dLang(), q=qlFor(lang,QI.items.length>1?null:L), co=CO[S.co], I=qinfo(), r=calcQ(L,type,lang), T2=(S.co==='ctb'||S.co==='ecos')&&type==='sale'&&lang==='th'?CTB_SALE_T(S.co==='ecos'):type==='clm'&&lang==='th'?CLM_T():q.terms[type==='ren'?'rent':SVX(type)?'svc':type], rent=type==='rent'||type==='ren', V=qeView(type,lang,!!ed), dv=x=>`<div>${x}</div>`, DC=r.rows.some(x=>x.dc>0)||(!!ed&&DC_ON);
   const xc=(i,f,v,num,ph)=>ed?`<span class="sx xrc${num?' xrn':''}" data-xr="${i}" data-xf="${f}"${num?' data-n="1" inputmode="decimal"':''}${ph?` data-ph="${esc(ph)}"`:''} contenteditable="true" spellcheck="false">${esc(v)}</span>`:esc(v);
   const xn=v=>v===''||v==null?'':fmt2(+v), XR=(QE[type]&&QE[type].xr)||[];
   /* rows built as cells, put in the company's column order: SUPERHOUSE has the description before the model, and months (rent) or discount (sale) (user 2026-12-16, company forms) */
@@ -1235,7 +1235,7 @@ function quoteHTML(L,type,ed){
   const left=T2.left.map(([h,b],i)=>b==='BANK'&&!bankLines(lang).length?'':`<h4>${V.sp('th:'+i,h,1)}</h4>${b==='BANK'&&!bankLines(lang).length?'':b==='BANK'?`<p>${bankLines(lang).map(esc).join('<br>')}<br>${esc(q.bankAfter)}</p>`:b.map((s0,j)=>V.line(`tp:${i}:${j}`,s0.replace('LEAD',P.lead),x=>`<p>${x}</p>`)).join('')}`).join('');
   const c=q.cols;
   if(SH) return shPaper({L,type,lang,q,co,I,r,V,dv,rent,DCx,lines,xnew,empties,remark,ed});
-  const thF=false, thT=CS&&lang==='th', CR=S.co==='ecos'&&rent;  /* CR: ECOS rent in the sale-form look, same texts (user 2026-12-16) */
+  const thF=false, thT=false, CR=S.co==='ecos';   /* every ECOS quotation: the rent-form terms layout, with its own texts (user 2026-12-16) */  /* CR: ECOS rent in the sale-form look, same texts (user 2026-12-16) */
   const CI=type==='clm'?CLM_FULL(CO.ecos.bank):[CTS.e1,...CTS.items.slice(1)];
   return `<div class="paper${CS||CR?' cts':''}" lang="${lang}">
     <div class="lh${co.wide?' wide':''}"><img src="${co.logo}" alt=""><div>
@@ -1573,7 +1573,7 @@ function qeBind(){ const box=$('sheetbox'), sx=ev=>{ const el=ev.target&&ev.targ
 /* Google Docs import keeps inline styles and tables, not stylesheet classes: a plain, inline-styled copy of the same quotation.
    Docs ignores % widths and the body font, so every column gets a width in pt (A4, 1.5 cm margins = 510 pt) and every cell its own font. */
 function docHTML(L,type){
-  const lang=dLang(), q=qlFor(lang,QI.items.length>1?null:L), co=CO[S.co], I=qinfo(), r=calcQ(L,type,lang), T2=S.co==='ctb'&&type==='sale'&&lang==='th'?CTB_SALE_T():type==='clm'&&lang==='th'?CLM_T():q.terms[type==='ren'?'rent':SVX(type)?'svc':type], rent=type==='rent'||type==='ren', V=qeView(type,lang,false), DC=r.rows.some(x=>x.dc>0);
+  const lang=dLang(), q=qlFor(lang,QI.items.length>1?null:L), co=CO[S.co], I=qinfo(), r=calcQ(L,type,lang), T2=(S.co==='ctb'||S.co==='ecos')&&type==='sale'&&lang==='th'?CTB_SALE_T(S.co==='ecos'):type==='clm'&&lang==='th'?CLM_T():q.terms[type==='ren'?'rent':SVX(type)?'svc':type], rent=type==='rent'||type==='ren', V=qeView(type,lang,false), DC=r.rows.some(x=>x.dc>0);
   const F="font-family:'Sarabun',Tahoma,sans-serif;", W=510;
   const cell=(w,x='')=>`${F}border:0.75pt solid #000;padding:2pt 4pt;font-size:10pt;vertical-align:top;${w?`width:${w}pt;`:''}${x}`;
   const P0=(sz,x='')=>`${F}font-size:${sz}pt;margin:0;line-height:1.15;${x}`;
