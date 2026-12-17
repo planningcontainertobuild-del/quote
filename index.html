@@ -77,7 +77,7 @@ header.top p{margin:0;color:var(--muted);font-size:13px}
 .steps li.now{border-color:var(--accent);color:var(--fg)}
 .grid{display:grid;grid-template-columns:minmax(0,390px) minmax(0,1fr);gap:16px;align-items:start}
 /* the quotation stays on screen while the left column scrolls (sales, user 2026-12-17) */
-@media (min-width:981px){.grid>.main{position:sticky;top:8px;max-height:calc(100vh - 16px);overflow:hidden}.grid>.main>*{flex-shrink:0}.grid>.main>.sheetbox,.grid>.main>.spbox{flex-shrink:1;min-height:0;overflow:auto}}   /* buttons, totals and tabs stay; only the sheet scrolls (user 2026-12-17) */
+@media (min-width:981px){body:not(.qlong) .grid>.main{position:sticky;top:8px;max-height:calc(100vh - 16px);overflow:hidden}body:not(.qlong) .grid>.main>*{flex-shrink:0}body:not(.qlong) .grid>.main>.sheetbox,body:not(.qlong) .grid>.main>.spbox{flex-shrink:1;min-height:0;overflow:auto}}   /* buttons, totals and tabs stay; only the sheet scrolls (user 2026-12-17) */
 #pf{contain:layout paint}
 /* smooth scrolling (user 2026-12-17): the right column and the sheet scroller get their own layers, no wide blurred shadows to repaint */
 @media (min-width:981px){.grid>.main>.sheetbox{contain:paint}}
@@ -416,7 +416,7 @@ body.mob{background:var(--bg)}
         <button id="coSh" aria-pressed="false">SUPERHOUSE</button>
       </div></div>
     <div class="cobar-r">
-      <span id="appVer" title="เวอร์ชันโปรแกรม" style="font-size:12px;color:#6b7280;white-space:nowrap">v 17/12 15:29</span>
+      <span id="appVer" title="เวอร์ชันโปรแกรม" style="font-size:12px;color:#6b7280;white-space:nowrap">v 17/12 15:33</span>
       <button class="btn" id="toMob"></button>
       <div class="seg" role="group" aria-label="Language" style="min-width:160px">
         <button id="uiTh" aria-pressed="true">ไทย</button>
@@ -662,6 +662,7 @@ body.mob{background:var(--bg)}
           <button role="tab" id="tabSvc" aria-selected="false" data-t="tabSvc" hidden></button>
         </div>
         <div class="actions" role="group" aria-label="history">
+          <button class="btn" id="qLong" type="button" aria-pressed="false"></button>
           <button class="btn" id="hUndo" disabled><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5M4 9h10.5a5.5 5.5 0 010 11H11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-t="hUndo"></span></button>
           <button class="btn" id="hRedo" disabled><span data-t="hRedo"></span><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14l5-5-5-5M20 9H9.5a5.5 5.5 0 000 11H13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         </div>
@@ -734,6 +735,6 @@ body.mob{background:var(--bg)}
 
 
 
-<script src="https://cdn.jsdelivr.net/gh/planningcontainertobuild-del/quote@d338593a9b728bed2092ba23f6450374ac2019cf/app.js"></script><script>typeof render==="function"||document.write('<script src="app.js?d338593a"><\/script>')</script>
+<script src="https://cdn.jsdelivr.net/gh/planningcontainertobuild-del/quote@9397404e97fec175e8d6dd99c97980c8223c35c7/app.js"></script><script>typeof render==="function"||document.write('<script src="app.js?9397404e"><\/script>')</script>
 
 </body></html>
