@@ -1960,6 +1960,10 @@ $('remark').addEventListener('input',()=>{ REMARK[dLang()]=$('remark').value; sa
 function setSeg(a,b,on){ $(a).setAttribute('aria-pressed',on); $(b).setAttribute('aria-pressed',!on); }
 function unconfirm(){}
 
+/* folded sections remember their state on this computer (user 2026-12-17) */
+(()=>{ let st={}; try{ st=JSON.parse(localStorage.getItem('ecosFold')||'{}')||{}; }catch(e){}
+  ['qiDet','layDet','skDet','repDet'].forEach(id=>{ const d=document.getElementById(id); if(!d) return; if(id in st) d.open=!!st[id];
+    d.addEventListener('toggle',()=>{ st[id]=d.open; try{ localStorage.setItem('ecosFold',JSON.stringify(st)); }catch(e){} }); }); })();
 function repFold(){ const v=$('sm').value.trim(); $('repSum').textContent=[v,$('smTel').value.trim()].filter(Boolean).join(' · ');   // the sales block folds once filled in (user 2026-12-17)
   if(!v) $('repDet').open=true; }
 function render(){ repFold();
