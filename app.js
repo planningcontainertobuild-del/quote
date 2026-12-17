@@ -1059,6 +1059,8 @@ function bankLines(lang){ return lang==='ja' ? BANK_JA[S.co] : lang==='en' ? BAN
 function pxCell(x,type,ed){ if(!ed||x.fixed||!x.k) return fmt2(x.p); const f=PX_FIELD(type)[x.k], px=(QE[type]&&QE[type].px)||{}, mod=f?($(f)&&$(f).value.trim()!==''):px[x.k]!=null;
   return `<span class="sx pxv${mod?' mod':''}" data-pk="${esc(x.k)}"${x.rt?' data-rt="1"':''} data-n="1" inputmode="decimal" contenteditable="true" spellcheck="false">${fmt2(x.p)}</span>${mod?`<button type="button" class="sxb" data-pr="${esc(x.k)}"${x.rt?' data-rt="1"':''} contenteditable="false" title="${esc(U().spReset1)}">↺</button>`:''}`; }
 const QX_FLD={unit:'uQty',trip:'tQty',tripB:'tQty'};   // the number of units / trips typed on the sheet = the fields on the left (user 2026-12-09)
+function qSel(id,inner,chip){ const el=$(id); if(!el) return inner;
+  return `<span class="qselw${chip?' chip':''}">${inner}<i class="qcar" aria-hidden="true">▾</i><select data-qsel="${id}" aria-label="${esc(id)}">${[...el.options].map(o=>`<option value="${esc(o.value)}"${o.value===el.value?' selected':''}>${esc(o.textContent)}</option>`).join('')}</select></span>`; }
 function qxCell(x,type){ const f=QX_FLD[x.k], mod=f?$(f).value.trim()!=='':((QE[type]&&QE[type].qx)||{})[x.k]!=null;
   return `<span class="sx qxv${mod?' mod':''}" data-qk="${esc(x.k)}" data-n="1" inputmode="numeric" contenteditable="true" spellcheck="false">${fmt(x.q)}</span>${mod?`<button type="button" class="sxb" data-qr="${esc(x.k)}" contenteditable="false" title="${esc(U().spReset1)}">↺</button>`:''}`; }
 function dxCell(x,type,ed){ const v=x.dc>0?fmt2(x.dc):''; if(!ed||x.note||!x.k) return v?`<span class="dcv">${v}</span>`:''; const mod=x.dc>0;
@@ -1211,7 +1213,8 @@ function quoteHTML(L,type,ed){
     if(x.hdr) return tr({d:`<td><b>${esc(x.d[0])}</b></td>`},'qhd');
     if(x.txt){ const n=++no; return tr({n:`<td class="c">${n}</td>`, d:`<td>${x.d.map((t,j)=>V.line(`r:${x.k}:${j}`,t,dv)).join('')}</td>`}); }
     const n=++no;
-    return tr({n:`<td class="c">${n}</td>`, c:`<td class="c"><b>${esc(x.code||'')}</b></td>`, d:`<td>${x.d.map((t,j)=>V.line(`r:${x.k||'i'+i}:${j}`,t,dv)).join('')}</td>`,
+    const QS=ed&&x.k==='unit'&&!QFZ;   // model and description picked right on the sheet (sales, user 2026-12-17)
+    return tr({n:`<td class="c">${n}</td>`, c:`<td class="c">${QS?qSel('modelPick',`<b>${esc(x.code||'')}</b>`):`<b>${esc(x.code||'')}</b>`}</td>`, d:`<td>${x.d.map((t,j)=>V.line(`r:${x.k||'i'+i}:${j}`,t,dv)).join('')}${QS&&!$('phElW').hidden?qSel('phEl','',1):''}</td>`,
       q:`<td class="r">${ed&&x.k&&(QX_OK.has(x.k)||QX_FLD[x.k])?qxCell(x,type):fmt(x.q)}&nbsp;&nbsp;${esc(x.ut||q.u[x.u])}</td>`, p:`<td class="r">${x.note?'':pxCell(x,type,ed)}</td>`, dc:`<td class="r">${dxCell(x,type,ed)}</td>`,
       m:rent?`<td class="c">${x.note?esc(SH&&x.note===q.r.lend?LEND:x.note):x.m?(ed&&type==='ren'?`<span class="sx qxv${QE.ren.mo?' mod':''}" data-mk="1" data-n="1" inputmode="numeric" contenteditable="true" spellcheck="false">${x.m}</span>${QE.ren.mo?`<button type="button" class="sxb" data-mr="1" contenteditable="false" title="${esc(U().spReset1)}">↺</button>`:''}`:x.m)+'&nbsp;&nbsp;'+q.u.mo:SH?'-':''}</td>`:'',
       a:`<td class="r">${x.note&&!rent?esc(x.note):x.note&&!x.a?(SH?'0.00':''):fmt2(x.a)}</td>`}); }).join('');
@@ -1572,6 +1575,8 @@ function qeBind(){ const box=$('sheetbox'), sx=ev=>{ const el=ev.target&&ev.targ
     else if(b.dataset.pr){ const t=qTab(), f=PX_FIELD(t)[b.dataset.pr]; if(f){ $(f).value=''; const pf=b.dataset.rt&&({tOutP:'tBackP',tWSP:'tWSBP'})[f]; if(pf) $(pf).value=''; } else if(QE[t].px) delete QE[t].px[b.dataset.pr]; }
     else if(b.dataset.r) delete st.ed[b.dataset.r]; else { const x=b.dataset.x, a=st.ex[x]||[]; a.splice(+b.dataset.i,1); if(!a.length) delete st.ex[x]; }
     H.src=''; const a=document.activeElement; if(a&&a.blur) a.blur(); render(); });
+  box.addEventListener('change',ev=>{ const s=ev.target.closest&&ev.target.closest('select[data-qsel]'); if(!s) return; const t=$(s.dataset.qsel); if(!t) return;
+    t.value=s.value; t.dispatchEvent(new Event('change',{bubbles:true})); t.dispatchEvent(new Event('input',{bubbles:true})); });
   box.addEventListener('focusout',()=>setTimeout(()=>{ if(!qeTyping()&&(S.tab==='rent'||S.tab==='sale'||SVX(S.tab))){ QEF=true; render(); QEF=false; } },0));
 }
 /* Google Docs import keeps inline styles and tables, not stylesheet classes: a plain, inline-styled copy of the same quotation.
