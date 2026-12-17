@@ -79,6 +79,8 @@ header.top p{margin:0;color:var(--muted);font-size:13px}
 /* the quotation stays on screen while the left column scrolls (sales, user 2026-12-17) */
 @media (min-width:981px){.grid>.main{position:sticky;top:8px;max-height:calc(100vh - 16px);overflow:hidden}.grid>.main>*{flex-shrink:0}.grid>.main>.sheetbox,.grid>.main>.spbox{flex-shrink:1;min-height:0;overflow:auto}}   /* buttons, totals and tabs stay; only the sheet scrolls (user 2026-12-17) */
 #pf{contain:layout paint}
+.qlink{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-size:14px}.qlink label{display:flex;align-items:center;gap:6px;cursor:pointer}.qlink input{width:18px;height:18px;accent-color:var(--accent)}
+.qlink.off{background:#fff7e6;border:1px solid #f3c77a;border-radius:8px;padding:6px 10px}
 @media print{.grid>.main{position:static;max-height:none;overflow:visible}}
 details.fold>summary{list-style:none;cursor:pointer;display:flex;flex-direction:column;gap:4px}details.fold>summary::-webkit-details-marker{display:none}
 details.fold>summary h2{width:100%}details.fold>summary h2::after{content:'▾';margin-left:auto;flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:20px;line-height:1;color:var(--accent-fg);background:var(--accent);transform:rotate(-90deg);transition:transform .15s}
@@ -407,7 +409,7 @@ body.mob{background:var(--bg)}
         <button id="coSh" aria-pressed="false">SUPERHOUSE</button>
       </div></div>
     <div class="cobar-r">
-      <span id="appVer" title="เวอร์ชันโปรแกรม" style="font-size:12px;color:#6b7280;white-space:nowrap">v 17/12 11:17</span>
+      <span id="appVer" title="เวอร์ชันโปรแกรม" style="font-size:12px;color:#6b7280;white-space:nowrap">v 17/12 11:27</span>
       <button class="btn" id="toMob"></button>
       <div class="seg" role="group" aria-label="Language" style="min-width:160px">
         <button id="uiTh" aria-pressed="true">ไทย</button>
@@ -657,6 +659,7 @@ body.mob{background:var(--bg)}
           <button class="btn" id="hRedo" disabled><span data-t="hRedo"></span><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14l5-5-5-5M20 9H9.5a5.5 5.5 0 000 11H13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         </div>
       </div>
+      <div class="qlink" id="qLinkW"><label><input type="checkbox" id="qLink" checked> <b data-t="qLink"></b></label><span class="hint" id="qLinkH"></span></div>
       <div class="status" id="status" role="status"></div>
       <div class="sheetbox" id="sheetbox"></div>
       <section class="spbox" id="specBox" hidden>
@@ -724,6 +727,6 @@ body.mob{background:var(--bg)}
 
 
 
-<script src="https://cdn.jsdelivr.net/gh/planningcontainertobuild-del/quote@e3b38a341a4adbaf9397c125880cfedd49454e66/app.js"></script><script>typeof render==="function"||document.write('<script src="app.js?e3b38a34"><\/script>')</script>
+<script src="https://cdn.jsdelivr.net/gh/planningcontainertobuild-del/quote@37d463d5a33b1c98de08159bc84d6ee4c51fb303/app.js"></script><script>typeof render==="function"||document.write('<script src="app.js?37d463d5"><\/script>')</script>
 
 </body></html>
