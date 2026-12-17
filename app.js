@@ -1231,7 +1231,7 @@ function quoteHTML(L,type,ed){
         :[`เงินมัดจำ: ใช้เงินมัดจำเดิมจากสัญญาเช่าเดิม (ไม่เรียกเก็บเพิ่ม)`,`อ้างอิง เลขที่ ${v('renRef')} เลขที่ ORDER ${v('renOrd')}`,`ระยะเวลาเช่า ตั้งแต่ <b>วันที่</b> ${dt('renFrom')} <b>ถึงวันที่</b> ${dt('renTo')}`,`ตู้เลขที่ ${v('renUnit')}`,`รอบนี้เป็นการต่อสัญญาเช่าเท่านั้น ต่อจาก ( ${v('renPrev')} )`,`<b>สถานที่ติดตั้ง/หน้างาน:</b> ${site}`];
     empties=[...RL.map(()=>''),   /* renewal lines left blank: sales write them by hand (user 2026-12-16) */...Array(Math.max(0,8-r.rows.length-RL.length)).fill('')].map(t=>tr({d:`<td>${t}</td>`})).join(''); }
   else if(!SH&&!CS) empties=imRow+Array.from({length:Math.max(NL.length,9-r.rows.length-(IM.length?4:0))},(_,i)=>`<tr><td></td><td></td><td>${i<NL.length?(NL[i]===null?V.line('other',q.other,dv):V.line('qn'+i,NL[i],dv)):''}</td><td></td><td></td>${DC?'<td></td>':''}${rent?'<td></td>':''}<td></td></tr>`).join('');
-  const remark=[...(type==='ren'?[L3(lang,'หากไม่มีการแจ้งคืน จะถือว่าเช่าต่อเนื่องจนกว่าบริษัทรับตู้คืนเรียบร้อยแล้ว','返却のご連絡がない場合は、弊社がユニットを回収するまでレンタルが続くものとします。','Unless the return is notified, the rental continues until the company has collected the units.')]:[]), ...I.remark.split('\n').filter(s=>s.trim()), ...(SVX(type)?[]:[q.ref('D-'+docNo(),allRng(L))])];
+  const remark=[...(type==='ren'?[L3(lang,'หากไม่มีการแจ้งคืน จะถือว่าเช่าต่อเนื่องจนกว่าบริษัทรับตู้คืนเรียบร้อยแล้ว','返却のご連絡がない場合は、弊社がユニットを回収するまでレンタルが続くものとします。','Unless the return is notified, the rental continues until the company has collected the units.')]:[]), ...I.remark.split('\n').filter(s=>s.trim()), ...(SVX(type)||QFZ?[]:[q.ref('D-'+docNo(),allRng(L))])];
   const left=T2.left.map(([h,b],i)=>b==='BANK'&&!bankLines(lang).length?'':`<h4>${V.sp('th:'+i,h,1)}</h4>${b==='BANK'&&!bankLines(lang).length?'':b==='BANK'?`<p>${bankLines(lang).map(esc).join('<br>')}<br>${esc(q.bankAfter)}</p>`:b.map((s0,j)=>V.line(`tp:${i}:${j}`,s0.replace('LEAD',P.lead),x=>`<p>${x}</p>`)).join('')}`).join('');
   const c=q.cols;
   if(SH) return shPaper({L,type,lang,q,co,I,r,V,dv,rent,DCx,lines,xnew,empties,remark,ed});
@@ -1591,7 +1591,7 @@ function docHTML(L,type){
       if(DC) c.push(x.dc>0?`<span style="color:#c00">${fmt2(x.dc)}</span>`:''); if(rent) c.push(x.note?esc(x.note):x.m?x.m+' '+q.u.mo:''); c.push(x.note&&!rent?esc(x.note):x.note&&!x.a?'':fmt2(x.a));
       return '<tr>'+c.map((v,k)=>`<td style="${td(k,k===0||k===1||k===iM?'text-align:center;':k===2?'':'text-align:right;')}">${v}</td>`).join('')+'</tr>'; }).join('');
   const hd=[q.cols[0],q.cols[1],q.cols[2],q.cols[3],rent?q.priceRent:SVX(type)?q.priceSvc:q.priceSale].concat(DC?[DCOL[lang]||DCOL.th]:[]).concat(rent?[q.cols[4]]:[]).concat([q.cols[5]]);
-  const remark=[...(type==='ren'?[L3(lang,'หากไม่มีการแจ้งคืน จะถือว่าเช่าต่อเนื่องจนกว่าบริษัทรับตู้คืนเรียบร้อยแล้ว','返却のご連絡がない場合は、弊社がユニットを回収するまでレンタルが続くものとします。','Unless the return is notified, the rental continues until the company has collected the units.')]:[]), ...I.remark.split('\n').filter(s=>s.trim()), ...(SVX(type)?[]:[q.ref('D-'+docNo(),allRng(L))])];
+  const remark=[...(type==='ren'?[L3(lang,'หากไม่มีการแจ้งคืน จะถือว่าเช่าต่อเนื่องจนกว่าบริษัทรับตู้คืนเรียบร้อยแล้ว','返却のご連絡がない場合は、弊社がユニットを回収するまでレンタルが続くものとします。','Unless the return is notified, the rental continues until the company has collected the units.')]:[]), ...I.remark.split('\n').filter(s=>s.trim()), ...(SVX(type)||QFZ?[]:[q.ref('D-'+docNo(),allRng(L))])];
   const left=T2.left.map(([h,b],i)=>b==='BANK'&&!bankLines(lang).length?'':`<p style="${P0(8.5,'margin-top:4pt')}"><b><u>${esc(V.tx('th:'+i,h))}</u></b></p><p style="${P0(8.5)}">${b==='BANK'?bankLines(lang).map(esc).join('<br>'):b.flatMap((s0,j)=>V.plain(`tp:${i}:${j}`,s0.replace('LEAD',P.lead))).map(esc).join('<br>')}</p>`).join('');
   const sumW=cw.slice(0,last-1).reduce((a,b)=>a+b,0), sum=(lab,val,bold)=>`<td style="${td(last-1)}">${bold?'<b>':''}${lab}${bold?'</b>':''}</td><td style="${td(last,'text-align:right;')}">${bold?'<b>':''}${val}${bold?'</b>':''}</td>`;
   return `<html><head><meta charset="utf-8"><style>@page{size:A4;margin:1.5cm}</style></head><body style="${F}">${head}
@@ -1882,6 +1882,7 @@ Object.assign(UI.en,{jkmT:'Joint table (typed by sales)', jkmH:'Enter the sets o
 Object.assign(UI.th,{renSub:'ข้อมูลต่อสัญญาเช่า (ขึ้นในตาราง) · สถานที่ใช้ช่อง "ที่ตั้งหน้างาน"', renRef:'อ้างอิง เลขที่', renOrd:'เลขที่ ORDER', renFrom:'เช่าตั้งแต่วันที่', renTo:'ถึงวันที่', renUnit:'ตู้เลขที่', renPrev:'ต่อจาก (เลขที่สัญญาเดิม)'});
 Object.assign(UI.ja,{renSub:'レンタル延長の情報（表に表示）・設置場所は「配送先」欄', renRef:'参照番号', renOrd:'ORDER 番号', renFrom:'期間（開始日）', renTo:'期間（終了日）', renUnit:'ユニット番号', renPrev:'延長元（前回の契約番号）'});
 Object.assign(UI.en,{renSub:'Rental renewal details (shown in the table) · site from "Delivery address"', renRef:'Reference No.', renOrd:'ORDER No.', renFrom:'Rental from', renTo:'Rental to', renUnit:'Unit No.', renPrev:'Renewal of (previous contract No.)'});
+Object.assign(UI.th,{qLink:'ใบเสนอราคาเชื่อมกับแบบตู้'}); Object.assign(UI.ja,{qLink:'見積書を図面と連動'}); Object.assign(UI.en,{qLink:'Quotation linked to the drawing'});
 Object.assign(UI.th,{qtSvc:'บริการอื่นๆ', tabSvc:'ใบเสนอราคา', qtClm:'เคลม', qtRen:'ต่อสัญญาเช่า', qType:'ประเภทใบเสนอราคา'}); Object.assign(UI.ja,{qtSvc:'その他サービス', tabSvc:'見積書', qtClm:'クレーム', qtRen:'レンタル延長'}); Object.assign(UI.en,{qtSvc:'Other services', tabSvc:'Quotation', qtClm:'Claim', qtRen:'Rental renewal'});
 Object.assign(UI.th,{dkFs:'พื้น', dkFsG:'แผ่นพื้นเทา', dkFsW:'ลายไม้', dkFc:'สีโครงฐาน', dkFc0:'เหมือนตู้', dkRc:'สีราวกันตก', dkCgrey:'เทา', dkCblack:'ดำ', dkCcream:'ครีม', dkCbrown:'น้ำตาล', dkCwhite:'ขาว', dkFl:'ชั้น', dkFl1:'ชั้น 1', dkFl2:'ชั้น 2'});
 Object.assign(UI.ja,{dkFs:'床', dkFsG:'グレー床板', dkFsW:'木目', dkFc:'フレーム色', dkFc0:'ユニットと同じ', dkRc:'手すり色', dkCgrey:'グレー', dkCblack:'黒', dkCcream:'クリーム', dkCbrown:'茶', dkCwhite:'白', dkFl:'階', dkFl1:'1階', dkFl2:'2階'});
@@ -1966,7 +1967,7 @@ function unconfirm(){}
     d.addEventListener('toggle',()=>{ st[id]=d.open; try{ localStorage.setItem('ecosFold',JSON.stringify(st)); }catch(e){} }); }); })();
 function repFold(){ const v=$('sm').value.trim(); $('repSum').textContent=[v,$('smTel').value.trim()].filter(Boolean).join(' · ');   // the sales block folds once filled in (user 2026-12-17)
   if(!v) $('repDet').open=true; }
-function render(){ repFold();
+function render(){ repFold(); qLinkPaint();
   const L=layout(), lang=dLang(), u=U();
   EQ.filter(e=>e.nc).forEach(e=>{ delete e.nc; try{ bathClear(e,L); }catch(_){} });
   qiPaint(L);
@@ -4525,7 +4526,7 @@ function designBody(noMulti){
     cust:Object.fromEntries(CUST_IDS.map(id=>[id,$(id).value])),
     eq:eqVisible(L).map(e=>({t:e.t, f:e.f, k:e.k, fx:+e.fx.toFixed(4), fy:+e.fy.toFixed(4), h:e.h?1:0, d:e.d||null, std:e.std||e.d?1:0, r:e.r?1:0, ty:e.ty||null, cw:e.cw||null, ch:e.ch||null, cs:e.cs??null, ck:e.ck||null, pm:e.pm||null, pp:e.pp||null, out:e.out?1:0, lf:e.lf?1:0, bw:e.bw||null, bd:e.bd||null, bp:(e.t==='bath'||e.t==='wcu')&&e.bp?e.bp:null, sh:e.sh?1:0, tw:e.tw?1:0, dty:e.dty||null, dc:e.dc??null, sd:e.sd?1:0, n:e.n??null, m:e.m??null, y:e.y??null, sp:e.sp?1:0, g:e.g||'', cl:e.cl||null, btu:e.btu||null, tg:e.tg||null, cc:e.cc||null, np:e.np||null, fc:e.fc||null, bh:e.bh||null, bv:e.bv||null, tr:e.tr||null, th:e.th||null})),
     opn:[...OPN].filter(k=>keys.has(k)), sp:spClean(SP), qe:qeClean(QE),
-    quote:{co:S.co, qno:$('qno').value, valid:$('valid').value, remark:$('remark').value, lang:$('lang').value, qtype:QTYPE.v, rep:Object.fromEntries(REP_IDS.map(id=>[id,$(id).value]))},
+    quote:{qfz:QFZ, co:S.co, qno:$('qno').value, valid:$('valid').value, remark:$('remark').value, lang:$('lang').value, qtype:QTYPE.v, rep:Object.fromEntries(REP_IDS.map(id=>[id,$(id).value]))},
     ...(!noMulti&&QI.items.length?{multi:{cur:QI.cur, items:QI.items.map(it=>({body:it.body,title:it.title,units:it.units,rows:it.rows}))}}:{}) };   // quotation number, days, remark, rent/sale, salesperson (user 2026-12-03)
 }
 const stateJ=()=>JSON.stringify(designBody());
@@ -4572,6 +4573,9 @@ const libDate=ms=>{ if(!ms) return ''; const d=new Date(ms); return dstr(d,UL)+'
 function libDefaultName(){ const L=layout(), c=$('cust').value.trim()||$('project').value.trim(); return (c?c+' · ':'')+$('model').value+' '+(L.n2?`${L.n1}+${L.n2}`:L.n1); }
 function libMsg(m,err){ LIB.msg=m||''; LIB.err=!!err; }
 let LPS_T=0; function libPaintSoon(){ clearTimeout(LPS_T); LPS_T=setTimeout(libPaint,350); }   // the saved/unsaved check serializes the whole design: once typing pauses (speed, user 2026-12-17)
+$('qLink').addEventListener('change',()=>{ QFZ=$('qLink').checked?null:qfzTake(); H.src='qLink'; render(); });
+function qLinkPaint(){ const qt=QTYPE.v, on=qt==='rent'||qt==='sale'||qt==='both'||qt==='ren', w=$('qLinkW'); w.hidden=!on; $('qLink').checked=!QFZ; w.classList.toggle('off',!!QFZ);
+  $('qLinkH').textContent=QFZ?L3(UL,'ใบเสนอราคาค้างไว้ตามแบบเมื่อ '+new Date(QFZ.at).toLocaleString('th-TH',{dateStyle:'short',timeStyle:'short'})+' · แก้แบบได้อิสระ รายการและราคาในใบไม่เปลี่ยนตาม · ติ๊กกลับเพื่อคำนวณใหม่จากแบบ','見積は '+new Date(QFZ.at).toLocaleString('ja-JP',{dateStyle:'short',timeStyle:'short'})+' の図面のまま固定。図面を変えても見積は変わりません。チェックを戻すと図面から再計算します。','Quotation kept as of '+new Date(QFZ.at).toLocaleString('en-GB',{dateStyle:'short',timeStyle:'short'})+' · the drawing can change without changing it · tick again to recalculate from the drawing'):''; }
 let RS_F=0; function renderSoon(){ if(!RS_F) RS_F=requestAnimationFrame(()=>{ RS_F=0; render(); }); }   // typing: at most one redraw a frame
 function libPaint(){
   if(!$('libCur')) return;
@@ -4643,9 +4647,15 @@ function qiPaint(L){ const box=$('qiList'); if(!box) return; const u=U(), n=QI.i
   box.innerHTML=n?QI.items.map((it,i)=>!it?'':`<div class="qirow${i===QI.cur?' on':''}"><b>${i+1}.</b> <span>${esc(String(it.title).replace(/\s*×\s*\d+/,''))}</span><label class="qiqx">×<input type="number" class="qiq" data-qq="${i}" min="1" max="999" inputmode="numeric" value="${it.units}" autocomplete="off"></label>${i===QI.cur?`<em>${esc(u.qiEditing)}</em>`:`<button class="btn" data-qo="${i}">${esc(u.qiOpen)}</button>`}<button class="btn" data-qd="${i}">${esc(qiArm===i?u.qiDelSure:u.qiDel)}</button></div>`).join(''):'';
   $('qiMsg').textContent=qiNote; }
 /* the quotation rows of all items: a heading per item, delivery once at the end, the overall discount */
-function calcQ(L,type,lang){ const r0=calc(L,type,lang);
+/* the quotation can be cut loose from the drawing (sales, user 2026-12-17): unticked, its rows stay as they were and the drawing can change freely */
+let QFZ=null;
+const qfzRows=(type,lang)=>clone((QFZ.rows[type]||{})[lang]||(QFZ.rows[type]||{}).th||[]);
+function qfzTake(){ const L=layout(), rows={}; ['rent','sale'].forEach(t=>{ rows[t]={}; ['th','ja','en'].forEach(lg=>{ rows[t][lg]=clone(calc(L,t,lg).rows); }); }); return {at:Date.now(), rows}; }
+function qfzClean(x){ if(!x||typeof x!=='object'||!x.rows||typeof x.rows!=='object') return null; const ok=a=>Array.isArray(a);
+  const rows={}; ['rent','sale'].forEach(t=>{ rows[t]={}; ['th','ja','en'].forEach(lg=>{ const a=x.rows[t]&&x.rows[t][lg]; if(ok(a)) rows[t][lg]=a.slice(0,200); }); }); return {at:+x.at||Date.now(), rows}; }
+function calcQ(L,type,lang){ const r0=QFZ&&(type==='rent'||type==='sale')?{rows:qfzRows(type,lang)}:calc(L,type,lang);
   let rows;
-  if(type==='ren'){ const rr=calc(L,'rent',lang).rows.filter(x=>x.m).map(x=>({...x}));   // rental renewal: the monthly rent only, the deposit already paid (user 2026-12-16)
+  if(type==='ren'){ const rr=(QFZ?qfzRows('rent',lang):calc(L,'rent',lang).rows).filter(x=>x.m).map(x=>({...x}));   // rental renewal: the monthly rent only, the deposit already paid (user 2026-12-16)
     rr.push({k:'renDep', txt:1, d:[L3(lang,'ค่ามัดจำตู้สำนักงาน ( ทำจ่ายแล้วให้ครั้งแรกแล้ว )','保証金（初回にお支払い済み）','Unit deposit (already paid with the first contract)')], q:0, p:0}); rows=rr; }
   else if(SVX(type)) rows=[];
   else if(!QI.items.length||QI.cur<0) rows=r0.rows.slice();
@@ -4671,6 +4681,7 @@ function libApplyData(data,id,withCust,skImg){
   EQ=d.eq; OPN=new Set(d.opn); SP=spClean(d.sp); QE=qeClean(d.qe); eqSeq=d.seq; skFromLib(id,l.sk,skImg); H.past=[]; H.future=[]; H.lock=true; E.sel=null; E.selU=null; E.numPos=0; E.fmsg=''; E.msg=''; E.src='1:0'; E.dst='all';
   if(withCust) CUST_IDS.forEach(k=>$(k).value=d.cust[k]);
   { const q=data&&data.quote&&typeof data.quote==='object'?data.quote:null, str=v=>typeof v==='string'?v.slice(0,4000):null;
+    QFZ=q?qfzClean(q.qfz):null;
     if(q&&withCust){
       if(q.co&&CO[q.co]&&q.co!==S.co){ const cb=$('co'+{ecos:'Ecos',ctb:'Ctb',sh:'Sh'}[q.co]); if(cb) cb.click(); }   // the company of that quotation
       if(q.lang==='th'||q.lang==='ja'||q.lang==='en'){ $('lang').value=q.lang; save('ecosQuoteDocLang',q.lang); }
@@ -4694,7 +4705,7 @@ function libNewDesign(){
   $('n1').value=1; $('n2').value=0; $('ac').value=0; $('rev').value=0; S.stair='L'; setSeg('stL','stR',true); $('months').value=6; $('km').value=0;
   CUST_IDS.forEach(k=>$(k).value='');
   skClear(); EQ=[]; OPN=new Set(); SP=spClean({}); QE=qeClean({}); E.sel=null; E.msg=''; E.src='1:0'; E.dst='all'; E.tool='sel'; E.selU=null; E.numPos=0; E.fmsg='';
-  H.past=[]; H.future=[]; H.lock=true; LIB.cur=null; LIB.saveOpen=false; libMsg(u.libNewDone); QI={items:[],cur:-1};
+  H.past=[]; H.future=[]; H.lock=true; LIB.cur=null; LIB.saveOpen=false; libMsg(u.libNewDone); QI={items:[],cur:-1}; QFZ=null;
   unconfirm(); render(); LIB.base=stateJ(); libPaint();
 }
 $('libNew').onclick=libNewDesign;
