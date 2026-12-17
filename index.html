@@ -216,6 +216,11 @@ details .row{margin-top:10px}
 .paper .sxb:hover{border-color:#777;color:#000}
 .spbox .sphd .btn{padding:4px 10px;font-size:12px}
 .qebar{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin-bottom:10px}
+/* the editing help folds into an (i): the sheet sits higher (user 2026-12-17) */
+.qeinfo{position:relative;display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;border:1px solid var(--line);color:var(--muted);font-size:15px;line-height:1;cursor:help;flex:none}
+.qeinfo:hover,.qeinfo:focus{color:var(--accent);border-color:var(--accent);outline:none}
+.qetip{display:none;position:absolute;left:0;top:30px;z-index:5;width:min(460px,70vw);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12px;line-height:1.5;color:var(--fg);box-shadow:0 4px 14px rgba(0,0,0,.15);cursor:auto}
+.qeinfo:hover .qetip,.qeinfo:focus .qetip{display:block}
 .qebar .hint{flex:1 1 320px}
 .qebar .btn{padding:4px 10px;font-size:12px}
 .paper tr.qim td{padding:6px}.qimw{position:relative;display:inline-block;margin:2px 4px 2px 0;vertical-align:top}.qimw img{display:block;width:100%;height:auto}
@@ -411,7 +416,7 @@ body.mob{background:var(--bg)}
         <button id="coSh" aria-pressed="false">SUPERHOUSE</button>
       </div></div>
     <div class="cobar-r">
-      <span id="appVer" title="เวอร์ชันโปรแกรม" style="font-size:12px;color:#6b7280;white-space:nowrap">v 17/12 15:15</span>
+      <span id="appVer" title="เวอร์ชันโปรแกรม" style="font-size:12px;color:#6b7280;white-space:nowrap">v 17/12 15:29</span>
       <button class="btn" id="toMob"></button>
       <div class="seg" role="group" aria-label="Language" style="min-width:160px">
         <button id="uiTh" aria-pressed="true">ไทย</button>
@@ -729,6 +734,6 @@ body.mob{background:var(--bg)}
 
 
 
-<script src="https://cdn.jsdelivr.net/gh/planningcontainertobuild-del/quote@cac5dddeb32b85d6a4d6217b297dcd105165fe6e/app.js"></script><script>typeof render==="function"||document.write('<script src="app.js?cac5ddde"><\/script>')</script>
+<script src="https://cdn.jsdelivr.net/gh/planningcontainertobuild-del/quote@d338593a9b728bed2092ba23f6450374ac2019cf/app.js"></script><script>typeof render==="function"||document.write('<script src="app.js?d338593a"><\/script>')</script>
 
 </body></html>
