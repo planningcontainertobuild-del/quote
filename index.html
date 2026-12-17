@@ -79,6 +79,8 @@ header.top p{margin:0;color:var(--muted);font-size:13px}
 /* the quotation stays on screen while the left column scrolls (sales, user 2026-12-17) */
 @media (min-width:981px){.grid>.main{position:sticky;top:8px;max-height:calc(100vh - 16px);overflow:hidden}.grid>.main>*{flex-shrink:0}.grid>.main>.sheetbox,.grid>.main>.spbox{flex-shrink:1;min-height:0;overflow:auto}}   /* buttons, totals and tabs stay; only the sheet scrolls (user 2026-12-17) */
 #pf{contain:layout paint}
+/* smooth scrolling (user 2026-12-17): the right column and the sheet scroller get their own layers, no wide blurred shadows to repaint */
+@media (min-width:981px){.grid>.main>.sheetbox{contain:paint}}
 .qlink{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-size:14px}.qlink label{display:flex;align-items:center;gap:6px;cursor:pointer}.qlink input{width:18px;height:18px;accent-color:var(--accent)}
 .qlink.off{background:#fff7e6;border:1px solid #f3c77a;border-radius:8px;padding:6px 10px}
 @media print{.grid>.main{position:static;max-height:none;overflow:visible}}
@@ -127,9 +129,9 @@ details .row{margin-top:10px}
 .status.err{color:var(--warn)}
 .status a{color:var(--accent)}
 .sheetbox{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;overflow:hidden}
-.sheetbox svg{display:block;width:100%;height:auto;background:#fff;box-shadow:var(--sheet-shadow)}
+.sheetbox svg{display:block;width:100%;height:auto;background:#fff;box-shadow:0 0 0 1px rgba(20,40,25,.12)}
 .paperfit{position:relative;overflow:hidden}
-.paperfit>.paper{transform-origin:0 0;position:absolute;left:0;top:0;box-shadow:var(--sheet-shadow)}
+.paperfit>.paper{transform-origin:0 0;position:absolute;left:0;top:0;box-shadow:0 0 0 1px rgba(20,40,25,.12);will-change:transform}
 .summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:0}
 .summary div{background:var(--bg);border-radius:6px;padding:6px 10px}
 .summary dt{font-size:11px;color:var(--muted)}
@@ -409,7 +411,7 @@ body.mob{background:var(--bg)}
         <button id="coSh" aria-pressed="false">SUPERHOUSE</button>
       </div></div>
     <div class="cobar-r">
-      <span id="appVer" title="เวอร์ชันโปรแกรม" style="font-size:12px;color:#6b7280;white-space:nowrap">v 17/12 11:27</span>
+      <span id="appVer" title="เวอร์ชันโปรแกรม" style="font-size:12px;color:#6b7280;white-space:nowrap">v 17/12 11:33</span>
       <button class="btn" id="toMob"></button>
       <div class="seg" role="group" aria-label="Language" style="min-width:160px">
         <button id="uiTh" aria-pressed="true">ไทย</button>
