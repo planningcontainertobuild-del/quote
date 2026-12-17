@@ -1960,7 +1960,9 @@ $('remark').addEventListener('input',()=>{ REMARK[dLang()]=$('remark').value; sa
 function setSeg(a,b,on){ $(a).setAttribute('aria-pressed',on); $(b).setAttribute('aria-pressed',!on); }
 function unconfirm(){}
 
-function render(){
+function repFold(){ const v=$('sm').value.trim(); $('repSum').textContent=[v,$('smTel').value.trim()].filter(Boolean).join(' · ');   // the sales block folds once filled in (user 2026-12-17)
+  if(!v) $('repDet').open=true; }
+function render(){ repFold();
   const L=layout(), lang=dLang(), u=U();
   EQ.filter(e=>e.nc).forEach(e=>{ delete e.nc; try{ bathClear(e,L); }catch(_){} });
   qiPaint(L);
