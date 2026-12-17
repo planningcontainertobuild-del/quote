@@ -76,6 +76,12 @@ header.top p{margin:0;color:var(--muted);font-size:13px}
 .steps li.done{color:var(--fg)} .steps li.done b{background:var(--accent);color:var(--accent-fg)}
 .steps li.now{border-color:var(--accent);color:var(--fg)}
 .grid{display:grid;grid-template-columns:minmax(0,390px) minmax(0,1fr);gap:16px;align-items:start}
+/* the quotation stays on screen while the left column scrolls (sales, user 2026-12-17) */
+@media (min-width:981px){.grid>.main{position:sticky;top:8px;max-height:calc(100vh - 16px);overflow:auto;overscroll-behavior:contain}}
+@media print{.grid>.main{position:static;max-height:none;overflow:visible}}
+details.fold>summary{list-style:none;cursor:pointer;display:flex;flex-direction:column;gap:4px}details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary h2::after{content:'▸';margin-left:auto;color:var(--muted);font-size:12px}details.fold[open]>summary h2::after{content:'▾'}
+details.fold[open]>summary{margin-bottom:12px}.foldsum{font-size:12px;color:var(--muted)}details.fold[open] .foldsum{display:none}
 @media (max-width:980px){.grid{grid-template-columns:minmax(0,1fr)}}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:12px;min-width:0}
 .panel h2{font-size:14px;margin:0;display:flex;align-items:center;gap:8px;font-weight:600}
@@ -399,7 +405,7 @@ body.mob{background:var(--bg)}
         <button id="coSh" aria-pressed="false">SUPERHOUSE</button>
       </div></div>
     <div class="cobar-r">
-      <span id="appVer" title="เวอร์ชันโปรแกรม" style="font-size:12px;color:#6b7280;white-space:nowrap">v 16/12 14:33</span>
+      <span id="appVer" title="เวอร์ชันโปรแกรม" style="font-size:12px;color:#6b7280;white-space:nowrap">v 17/12 11:02</span>
       <button class="btn" id="toMob"></button>
       <div class="seg" role="group" aria-label="Language" style="min-width:160px">
         <button id="uiTh" aria-pressed="true">ไทย</button>
@@ -442,8 +448,8 @@ body.mob{background:var(--bg)}
         <p class="status" id="libMsg" role="status"></p>
         <p class="hint" id="libNote" hidden></p>
       </section>
-      <section class="panel">
-        <h2><span class="n">1</span><span data-t="repSub"></span></h2>
+      <section class="panel"><details class="fold" id="repDet">
+        <summary><h2><span class="n">1</span><span data-t="repSub"></span></h2><span class="foldsum" id="repSum"></span></summary>
         <div class="row">
         <label class="f"><span data-t="sm"></span><input id="sm" placeholder="เช่น ชื่อเล่น / ชื่อเซลล์"></label>
         <label class="f"><span>Tel.</span><input id="smTel"></label>
@@ -451,7 +457,7 @@ body.mob{background:var(--bg)}
         <label class="f"><span>LINE ID</span><input id="smLine"></label>
         <label class="f full"><span data-t="signer"></span><input id="signer"></label>
         </div>
-      </section>
+      </details></section>
       <section class="panel">
         <h2><span class="n">2</span><span data-t="p3"></span></h2>
         <div class="f" style="margin-bottom:10px"><span data-t="qType"></span>
@@ -608,8 +614,8 @@ body.mob{background:var(--bg)}
         </details>
       </section>
 
-      <section class="panel">
-        <h2><span class="n">4</span><span data-t="p1"></span></h2>
+      <section class="panel"><details class="fold" id="skDet">
+        <summary><h2><span class="n">4</span><span data-t="p1"></span></h2></summary>
         <div class="sketch">
           <img id="sketchImg" alt="" hidden>
           <label class="drop" id="dropLbl"><span id="dropTxt"></span><input type="file" id="sketchFile" accept="image/*"></label>
@@ -617,7 +623,7 @@ body.mob{background:var(--bg)}
           <button class="btn primary" id="skGo" disabled data-t="skGo"></button>
           <p class="hint" id="aiNote"></p>
         </div>
-      </section>
+      </details></section>
     </div>
 
     <div class="main">
@@ -715,6 +721,6 @@ body.mob{background:var(--bg)}
 
 
 
-<script src="https://cdn.jsdelivr.net/gh/planningcontainertobuild-del/quote@fa7e5176dd929a25f164e815ee0af09420e37bea/app.js"></script><script>typeof render==="function"||document.write('<script src="app.js?fa7e5176"><\/script>')</script>
+<script src="https://cdn.jsdelivr.net/gh/planningcontainertobuild-del/quote@c5f0080d517b51001f8f4aba6246b5ac2b4dae10/app.js"></script><script>typeof render==="function"||document.write('<script src="app.js?c5f0080d"><\/script>')</script>
 
 </body></html>
