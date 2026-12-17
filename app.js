@@ -1968,7 +1968,7 @@ function unconfirm(){}
     d.addEventListener('toggle',()=>{ st[id]=d.open; try{ localStorage.setItem('ecosFold',JSON.stringify(st)); }catch(e){} }); }); })();
 function repFold(){ const v=$('sm').value.trim(); $('repSum').textContent=[v,$('smTel').value.trim()].filter(Boolean).join(' · ');   // the sales block folds once filled in (user 2026-12-17)
   if(!v) $('repDet').open=true; }
-function render(){ repFold(); qLinkPaint();
+function render(){ repFold(); qLinkPaint(); window.qLongPaint&&qLongPaint();
   const L=layout(), lang=dLang(), u=U();
   EQ.filter(e=>e.nc).forEach(e=>{ delete e.nc; try{ bathClear(e,L); }catch(_){} });
   qiPaint(L);
@@ -4577,6 +4577,10 @@ let LPS_T=0; function libPaintSoon(){ clearTimeout(LPS_T); LPS_T=setTimeout(libP
 $('qLink').addEventListener('change',()=>{ QFZ=$('qLink').checked?null:qfzTake(); H.src='qLink'; render(); });
 function qLinkPaint(){ const qt=QTYPE.v, on=qt==='rent'||qt==='sale'||qt==='both'||qt==='ren', w=$('qLinkW'); w.hidden=!on; $('qLink').checked=!QFZ; w.classList.toggle('off',!!QFZ);
   $('qLinkH').textContent=QFZ?L3(UL,'ใบเสนอราคาค้างไว้ตามแบบเมื่อ '+new Date(QFZ.at).toLocaleString('th-TH',{dateStyle:'short',timeStyle:'short'})+' · แก้แบบได้อิสระ รายการและราคาในใบไม่เปลี่ยนตาม · ติ๊กกลับเพื่อคำนวณใหม่จากแบบ','見積は '+new Date(QFZ.at).toLocaleString('ja-JP',{dateStyle:'short',timeStyle:'short'})+' の図面のまま固定。図面を変えても見積は変わりません。チェックを戻すと図面から再計算します。','Quotation kept as of '+new Date(QFZ.at).toLocaleString('en-GB',{dateStyle:'short',timeStyle:'short'})+' · the drawing can change without changing it · tick again to recalculate from the drawing'):''; }
+/* the sheet either stays on screen (scrolls inside) or runs the full length of the page (user 2026-12-17) */
+(()=>{ const b=$('qLong'); let on=false; try{ on=localStorage.getItem('ecosQLong')==='1'; }catch(e){}
+  const paint=()=>{ document.body.classList.toggle('qlong',on); b.setAttribute('aria-pressed',on); b.textContent=on?L3(UL,'⤒ ล็อกใบไว้บนจอ','⤒ 画面に固定','⤒ Keep on screen'):L3(UL,'⇕ ยืดใบเต็มความยาว','⇕ 全体を表示','⇕ Full length'); };
+  b.onclick=()=>{ on=!on; try{ localStorage.setItem('ecosQLong',on?'1':'0'); }catch(e){} paint(); }; paint(); window.qLongPaint=paint; })();
 let RS_F=0; function renderSoon(){ if(!RS_F) RS_F=requestAnimationFrame(()=>{ RS_F=0; render(); }); }   // typing: at most one redraw a frame
 function libPaint(){
   if(!$('libCur')) return;
