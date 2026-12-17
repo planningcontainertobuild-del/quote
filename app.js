@@ -1943,19 +1943,19 @@ function applyUi(){
 function buildPriceFields(){
   $('priceFields').innerHTML = PRICE_DEF.map(d=>{ const lab=(UL==='th'?PL_TH[d[0]]:UL==='en'?(PL_EN[d[0]]||d[1]):d[1])+(OP_TMP.has(d[0].slice(1))&&d[0][0]==='o'?U().tmpMark:''); return d.length===2 ? `<div class="sub">${lab}</div>`
     : `<label class="f">${lab}<input type="number" id="p_${d[0]}" value="${P[d[0]]}" min="0"></label>`; }).join('');
-  PRICE_DEF.forEach(d=>{ if(d.length>2) $('p_'+d[0]).addEventListener('input',e=>{ const v=parseFloat(e.target.value); P[d[0]]=isFinite(v)?v:0; save('ecosQuotePrices2',P); render(); }); });
+  PRICE_DEF.forEach(d=>{ if(d.length>2) $('p_'+d[0]).addEventListener('input',e=>{ const v=parseFloat(e.target.value); P[d[0]]=isFinite(v)?v:0; save('ecosQuotePrices2',P); renderSoon(); }); });
 }
 const REP_IDS=['sm','smTel','smMail','smLine','signer'];
 function applyCompany(){
   const rep={...CO[S.co].rep, ...(REPS[S.co]||{})}; REP_IDS.forEach(id=>$(id).value=rep[id]||'');
   ['ecos','ctb','sh'].forEach(k=>$({ecos:'coEcos',ctb:'coCtb',sh:'coSh'}[k]).setAttribute('aria-pressed',S.co===k));
 }
-REP_IDS.forEach(id=>$(id).addEventListener('input',()=>{ REPS[S.co]=REPS[S.co]||{}; REPS[S.co][id]=$(id).value; save('ecosQuoteReps',REPS); render(); }));
+REP_IDS.forEach(id=>$(id).addEventListener('input',()=>{ REPS[S.co]=REPS[S.co]||{}; REPS[S.co][id]=$(id).value; save('ecosQuoteReps',REPS); renderSoon(); }));
 const FOLD=load('ecosQuoteFolders',{ecos:'',ctb:''}); $('fEcos').value=FOLD.ecos||''; $('fCtb').value=FOLD.ctb||'';
 ['fEcos','fCtb'].forEach(id=>$(id).addEventListener('input',()=>{ FOLD[id==='fEcos'?'ecos':'ctb']=$(id).value.trim(); save('ecosQuoteFolders',FOLD); }));
 Object.assign(REMARK, load('ecosQuoteRemark',{}));
 function showRemark(){ const l=dLang(); $('remark').value = REMARK[l] ?? QL[l].remark; }
-$('remark').addEventListener('input',()=>{ REMARK[dLang()]=$('remark').value; save('ecosQuoteRemark',REMARK); render(); });
+$('remark').addEventListener('input',()=>{ REMARK[dLang()]=$('remark').value; save('ecosQuoteRemark',REMARK); renderSoon(); });
 
 function setSeg(a,b,on){ $(a).setAttribute('aria-pressed',on); $(b).setAttribute('aria-pressed',!on); }
 function unconfirm(){}
@@ -2042,7 +2042,7 @@ function render(){ repFold();
   else if(S.tab==='spec') box.innerHTML='';   // the sheet is in the panel below (specBox)
   else if(QEF||!qeTyping()){ box.innerHTML=`${qeBarHTML()}<div class="paperfit" id="pf">${quoteHTML(L,S.tab,true)}</div>`; fitPaper(); }   // quotations: editable text
   specPaint(L,lang);
-  libPaint();
+  libPaintSoon();
   histCommit();
   autoSched();
 }
@@ -2056,8 +2056,10 @@ function autoSave(){ if(!AUTO_ON||(typeof MOB!=='undefined'&&MOB.on)) return;
   catch(_){ try{ localStorage.setItem('ecosAutosave',JSON.stringify(d)); }catch(_){} } }   // too big with the sketch picture: keep the rest
 window.addEventListener('pagehide',()=>{ clearTimeout(AUTO_T); autoSave(); });
 document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden'){ clearTimeout(AUTO_T); autoSave(); } });
-function fitPaper(){ const pf=$('pf'); if(!pf) return; const p=pf.firstElementChild; const sc=Math.min(1,pf.clientWidth/794); p.style.transform=`scale(${sc})`; pf.style.height=(p.offsetHeight*sc)+'px'; }
-new ResizeObserver(fitPaper).observe($('sheetbox'));
+let PF_W=0;
+function fitPaper(){ const pf=$('pf'); if(!pf) return; const p=pf.firstElementChild; if(!PF_W) PF_W=pf.clientWidth; const sc=Math.min(1,PF_W/794), h=p.offsetHeight*sc, t=`scale(${sc})`;
+  if(p.style.transform!==t) p.style.transform=t; if(pf.style.height!==h+'px') pf.style.height=h+'px'; }
+new ResizeObserver(()=>{ const w=$('pf')?.clientWidth||0; if(w!==PF_W){ PF_W=w; fitPaper(); } }).observe($('sheetbox'));
 new ResizeObserver(fitSpec).observe($('specBox'));
 $('spOn').onchange=()=>{ SP.on=$('spOn').checked; H.src='spOn'; render(); };
 $('spWc').onchange=()=>{ SP.wc=$('spWc').checked; H.src='spWc'; render(); };
@@ -2112,7 +2114,7 @@ function acSetExtra(n){ if(S.mode==='free') return; const L=layout(), AI=eqAcInf
     for(const a of ext){ if(drop<=0) break; const c=EQ.find(e=>e.t==='cdu'&&!e.std&&e.f===a.f&&e.k===a.k&&Math.abs(e.fx-a.fx)<.02)||EQ.slice().reverse().find(e=>e.t==='cdu'&&!e.std&&e.f===a.f&&e.k===a.k);
       EQ.splice(EQ.indexOf(a),1); if(c) EQ.splice(EQ.indexOf(c),1); drop--; } }
   eqChanged&&0; }   // the model: its change handler (it needs the model before)
-['cust','project','site','months','km','qno','rev','valid','cContact','cTel','cMail','cTax','cAddr','renRef','renOrd','renFrom','renTo','renUnit','renPrev'].forEach(id=>$(id).addEventListener('input',()=>{ H.src=id; render(); }));
+['cust','project','site','months','km','qno','rev','valid','cContact','cTel','cMail','cTax','cAddr','renRef','renOrd','renFrom','renTo','renUnit','renPrev'].forEach(id=>$(id).addEventListener('input',()=>{ H.src=id; renderSoon(); }));
 $('model').addEventListener('change',()=>{ H.src='model'; const m=$('model').value, was=H.last&&H.last.lay.model, sw=!!was&&was!==m&&(!!TM[was]||!!TM[m]||!!GM[was]!==!!GM[m]||!!BM[was]!==!!BM[m]||(was==='C20')!==(m==='C20')||(was==='C-House')!==(m==='C-House'));   // BH <-> 3×6 office: the standard door and window of the other size
   $('h').value = BM[m]?BM[m].h:GM[m]?2200:m==='P-House'?2550:m==='WL-House'?2600:TM[m]&&TM[m].sq?1850:m==='TW2'?2400:TM[m]?2390:2690;   // toilet units: the body heights of the price list (KT 2.15, TW2 2.70, WT 2.69 m)
   if(sw){ EQ=[]; OPN=new Set(); JN={}; E.sel=null; E.selU=null; E.tool='sel'; if(TM[m]||GM[m]||BM[m]) S.mode='row'; E.fmsg=TM[m]?U().wtOn:GM[m]?U().gbOn:U().wtOff; }
@@ -2147,7 +2149,7 @@ $('qiList').addEventListener('change',ev=>{ const e=ev.target.closest('[data-qq]
 $('qiList').addEventListener('click',ev=>{ const o=ev.target.closest('[data-qo]'), d=ev.target.closest('[data-qd]');
   if(o){ qiArm=-1; qiMsg(''); qiOpen(+o.dataset.qo); return; }
   if(d){ const i=+d.dataset.qd; if(qiArm!==i){ qiArm=i; render(); setTimeout(()=>{ if(qiArm===i){ qiArm=-1; render(); } },4000); return; } qiArm=-1; qiMsg(''); qiDel(i); } });   // 2-room house: the drawing changes
-['uRentP','uSaleP','discP','discSP','tOutP','tBackP','tDiscP','gDiscP','asm','asmSz','uQty','uUnit','tQty','tUnit','depWP','depWQ','depSP','tWSP','tWSBP','depP','rAcP18','rAcP12','rAcP9','sAcP18','sAcP12','sAcP9','phEl','rKind','acBtu','q_aPart','q_aDW','q_aDoor','q_aEl','q_aWin','q_aBath'].forEach(id=>{ $(id).addEventListener('input',()=>render()); if($(id).tagName==='SELECT') $(id).addEventListener('change',()=>render()); });
+['uRentP','uSaleP','discP','discSP','tOutP','tBackP','tDiscP','gDiscP','asm','asmSz','uQty','uUnit','tQty','tUnit','depWP','depWQ','depSP','tWSP','tWSBP','depP','rAcP18','rAcP12','rAcP9','sAcP18','sAcP12','sAcP9','phEl','rKind','acBtu','q_aPart','q_aDW','q_aDoor','q_aEl','q_aWin','q_aBath'].forEach(id=>{ $(id).addEventListener('input',()=>renderSoon()); if($(id).tagName==='SELECT') $(id).addEventListener('change',()=>render()); });
 $('blkOff').onclick=()=>{ S.blk=false; setSeg('blkOn','blkOff',false); render(); }; $('blkOn').onclick=()=>{ S.blk=true; setSeg('blkOn','blkOff',true); render(); };   // blocks under the units in 3D, off by default (user 2026-12-01)
 $('bFrame').onclick=()=>{ S.base='frame'; unconfirm(); render(); }; $('bTank').onclick=()=>{ S.base='tank'; unconfirm(); render(); };
 $('wallC').onchange=()=>{ S.wall=$('wallC').value; unconfirm(); render(); };
@@ -4569,6 +4571,8 @@ function cleanDesign(d){
 const libDate=ms=>{ if(!ms) return ''; const d=new Date(ms); return dstr(d,UL)+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); };
 function libDefaultName(){ const L=layout(), c=$('cust').value.trim()||$('project').value.trim(); return (c?c+' · ':'')+$('model').value+' '+(L.n2?`${L.n1}+${L.n2}`:L.n1); }
 function libMsg(m,err){ LIB.msg=m||''; LIB.err=!!err; }
+let LPS_T=0; function libPaintSoon(){ clearTimeout(LPS_T); LPS_T=setTimeout(libPaint,350); }   // the saved/unsaved check serializes the whole design: once typing pauses (speed, user 2026-12-17)
+let RS_F=0; function renderSoon(){ if(!RS_F) RS_F=requestAnimationFrame(()=>{ RS_F=0; render(); }); }   // typing: at most one redraw a frame
 function libPaint(){
   if(!$('libCur')) return;
   const u=U(), on=LIB.local||(!!LIB.db&&LIB.state!=='err'), dirty=!!LIB.base&&stateJ()!==LIB.base;
