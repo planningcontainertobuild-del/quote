@@ -1213,7 +1213,7 @@ function quoteHTML(L,type,ed){
     const n=++no;
     return tr({n:`<td class="c">${n}</td>`, c:`<td class="c"><b>${esc(x.code||'')}</b></td>`, d:`<td>${x.d.map((t,j)=>V.line(`r:${x.k||'i'+i}:${j}`,t,dv)).join('')}</td>`,
       q:`<td class="r">${ed&&x.k&&(QX_OK.has(x.k)||QX_FLD[x.k])?qxCell(x,type):fmt(x.q)}&nbsp;&nbsp;${esc(x.ut||q.u[x.u])}</td>`, p:`<td class="r">${x.note?'':pxCell(x,type,ed)}</td>`, dc:`<td class="r">${dxCell(x,type,ed)}</td>`,
-      m:rent?`<td class="c">${x.note?esc(SH&&x.note===q.r.lend?LEND:x.note):x.m?x.m+'&nbsp;&nbsp;'+q.u.mo:SH?'-':''}</td>`:'',
+      m:rent?`<td class="c">${x.note?esc(SH&&x.note===q.r.lend?LEND:x.note):x.m?(ed&&type==='ren'?`<span class="sx qxv${QE.ren.mo?' mod':''}" data-mk="1" data-n="1" inputmode="numeric" contenteditable="true" spellcheck="false">${x.m}</span>${QE.ren.mo?`<button type="button" class="sxb" data-mr="1" contenteditable="false" title="${esc(U().spReset1)}">↺</button>`:''}`:x.m)+'&nbsp;&nbsp;'+q.u.mo:SH?'-':''}</td>`:'',
       a:`<td class="r">${x.note&&!rent?esc(x.note):x.note&&!x.a?(SH?'0.00':''):fmt2(x.a)}</td>`}); }).join('');
   const xnew=ed?xrow(null,XR.length,''):'';
   const QN=SH?[]:qNotes(type,lang,r), OI=QN.length?1:0, NL=[...QN.slice(0,OI),null,...QN.slice(OI)];
@@ -1483,6 +1483,7 @@ function qeClean(o){ o=o&&typeof o==='object'?o:{}; const out={}, str=v=>typeof 
     Object.keys(d0).slice(0,200).forEach(k=>{ if(/^[\w:.\-]{1,40}$/.test(k)&&isFinite(+d0[k])&&+d0[k]>0) dx[k]=+d0[k]; }); out[t].dx=dx;
     { const x0=o[t]&&Array.isArray(o[t].xr)?o[t].xr:[], nm=v=>v===''||v==null||!isFinite(+v)?'':+v;   // rows typed straight into the quotation table (user 2026-12-09)
       out[t].xr=x0.slice(0,40).filter(r=>r&&typeof r==='object').map(r=>({n:str(r.n).slice(0,10), c:str(r.c).slice(0,40), d:typeof r.d==='string'?r.d.replace(/[\u0000-\u0009\u000b-\u001f]+/g,' ').slice(0,1500):'', q:nm(r.q), u:str(r.u).slice(0,20), p:nm(r.p), m:nm(r.m), a:nm(r.a)})); }
+    if(t==='ren'){ const m=o[t]&&+o[t].mo; if(m>=1&&m<=120) out[t].mo=Math.round(m); }   // rental renewal: months typed on the sheet (user 2026-12-17)
     if(t==='svc'||t==='clm'){ const i0=o[t]&&Array.isArray(o[t].im)?o[t].im:[];   // photos in the item table, other-services quote (claims, user 2026-12-16)
       out[t].im=i0.filter(m=>m&&typeof m.s==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(m.s)&&m.s.length<1.6e6).slice(0,QIM_MAX).map(m=>({s:m.s, w:Math.min(100,Math.max(20,Math.round(+m.w||60)))})); } });
   return out; }
@@ -1490,7 +1491,7 @@ const QIM_MAX=4; let QIM_MSG='';
 let QE=qeClean({}), QEF=false;
 const qTab=()=>S.tab==='sale'?'sale':SVX(S.tab)?S.tab:'rent';
 const qeStore=()=>{ const t=qTab(), lg=dLang(); return QE[t][lg]; };
-const qeEdited=()=>{ const st=qeStore(), t=qTab(); return ((QE[t]&&QE[t].xr)||[]).length>0||Object.keys(st.ed).length>0||Object.keys(st.ex).length>0||Object.keys((QE[t]&&QE[t].px)||{}).length>0||Object.keys((QE[t]&&QE[t].dx)||{}).length>0; };
+const qeEdited=()=>{ const st=qeStore(), t=qTab(); return (t==="ren"&&!!(QE.ren&&QE.ren.mo))||((QE[t]&&QE[t].xr)||[]).length>0||Object.keys(st.ed).length>0||Object.keys(st.ex).length>0||Object.keys((QE[t]&&QE[t].px)||{}).length>0||Object.keys((QE[t]&&QE[t].dx)||{}).length>0; };
 const qeTyping=()=>{ const a=document.activeElement; return !!(a&&a.classList&&a.classList.contains('sx')&&$('sheetbox').contains(a)); };
 const qeBarHTML=()=>{ const u=U(); return `<div class="qebar"><span class="qeinfo" tabindex="0" role="note" aria-label="${esc(u.qeHint)}">ⓘ<span class="qetip">${esc(u.qeHint)}</span></span><button type="button" class="btn" id="qeDcol" aria-pressed="${DC_ON}">${esc(DC_ON?u.dcolOff:u.dcolOn)}</button>${qTab()==='svc'||qTab()==='clm'?`<button type="button" class="btn" id="qeImg"${(QE[qTab()].im||[]).length>=QIM_MAX?' disabled':''}>${esc(L3(UL,'+ แนบรูป','+ 写真を添付','+ Add photo'))}</button>${QIM_MSG?`<span class="hint" style="color:#b91c1c">${esc(QIM_MSG)}</span>`:''}`:''}<button type="button" class="btn" id="qeReset"${qeEdited()?'':' disabled'}>${esc(u.spReset)}</button></div>`; };
 /* the file picker lives outside the sheet: the sheet is redrawn when the dialog takes the focus, which lost the picked file (user 2026-12-16) */
@@ -1528,6 +1529,7 @@ function qeBind(){ const box=$('sheetbox'), sx=ev=>{ const el=ev.target&&ev.targ
     if(el.dataset.dk){ const t=qTab(), k=el.dataset.dk, n=v.replace(/[^\d.]/g,''), ok=n!==''&&isFinite(+n)&&+n>0;
       if(k==='unit') $(t==='rent'?'discP':'discSP').value=ok?String(+n):''; else if(k==='trip'||k==='tripB') $('tDiscP').value=ok?String(+n):''; else { const dx=QE[t].dx||(QE[t].dx={}); if(ok) dx[k]=+n; else delete dx[k]; }
       el.classList.toggle('mod',ok); const rb=$('qeReset'); if(rb) rb.disabled=!qeEdited(); return; }
+    if(el.dataset.mk){ const n=v.replace(/[^\d]/g,''), ok=n!==''&&+n>=1&&+n<=120; if(ok) QE.ren.mo=+n; else delete QE.ren.mo; el.classList.toggle('mod',ok); const rb=$('qeReset'); if(rb) rb.disabled=!qeEdited(); return; }
     if(el.dataset.qk&&QX_FLD[el.dataset.qk]){ const n=v.replace(/[^\d]/g,''), ok=n!==''&&+n>0; $(QX_FLD[el.dataset.qk]).value=ok?String(+n):''; el.classList.toggle('mod',ok); return; }
     if(el.dataset.qk){ const t=qTab(), k=el.dataset.qk, n=v.replace(/[^\d]/g,''), ok=n!==''&&isFinite(+n); const qx=QE[t].qx||(QE[t].qx={}); if(ok) qx[k]=+n; else delete qx[k];
       el.classList.add('mod'); const rb=$('qeReset'); if(rb) rb.disabled=!qeEdited(); return; }
@@ -1561,9 +1563,10 @@ function qeBind(){ const box=$('sheetbox'), sx=ev=>{ const el=ev.target&&ev.targ
         if(m.dataset.imd!=null) a.splice(i,1); else if(a[i]) a[i].w=Math.min(100,Math.max(20,a[i].w+(+m.dataset.dw)));
         H.src=''; histCommit(); render(); return; } }
     { const xd=ev.target.closest&&ev.target.closest('[data-xd]'); if(xd){ const t=qTab(), a=QE[t].xr||[]; a.splice(+xd.dataset.xd,1); H.src=''; histCommit(); render(); return; } }
-    if(ev.target.closest&&ev.target.closest('#qeReset')){ const st=qeStore(); st.ed={}; st.ex={}; QE[qTab()].xr=[]; QE[qTab()].px={}; QE[qTab()].dx={}; QE[qTab()].qx={}; H.src=''; render(); return; }
+    if(ev.target.closest&&ev.target.closest('#qeReset')){ const st=qeStore(); st.ed={}; st.ex={}; QE[qTab()].xr=[]; QE[qTab()].px={}; QE[qTab()].dx={}; QE[qTab()].qx={}; delete QE[qTab()].mo; H.src=''; render(); return; }
     const b=ev.target.closest&&ev.target.closest('#pf .sxb'); if(!b) return; ev.preventDefault(); const st=qeStore();
     if(b.dataset.dr){ const t=qTab(); if(b.dataset.dr==='unit') $(t==='rent'?'discP':'discSP').value=''; else if(b.dataset.dr==='trip'||b.dataset.dr==='tripB') $('tDiscP').value=''; else if(QE[t].dx) delete QE[t].dx[b.dataset.dr]; }
+    else if(b.dataset.mr) delete QE.ren.mo;
     else if(b.dataset.qr&&QX_FLD[b.dataset.qr]) $(QX_FLD[b.dataset.qr]).value='';
     else if(b.dataset.qr){ const t=qTab(); if(QE[t].qx) delete QE[t].qx[b.dataset.qr]; }
     else if(b.dataset.pr){ const t=qTab(), f=PX_FIELD(t)[b.dataset.pr]; if(f){ $(f).value=''; const pf=b.dataset.rt&&({tOutP:'tBackP',tWSP:'tWSBP'})[f]; if(pf) $(pf).value=''; } else if(QE[t].px) delete QE[t].px[b.dataset.pr]; }
@@ -4660,7 +4663,7 @@ function qfzClean(x){ if(!x||typeof x!=='object'||!x.rows||typeof x.rows!=='obje
   const rows={}; ['rent','sale'].forEach(t=>{ rows[t]={}; ['th','ja','en'].forEach(lg=>{ const a=x.rows[t]&&x.rows[t][lg]; if(ok(a)) rows[t][lg]=a.slice(0,200); }); }); return {at:+x.at||Date.now(), rows}; }
 function calcQ(L,type,lang){ const r0=QFZ&&(type==='rent'||type==='sale')?{rows:qfzRows(type,lang)}:calc(L,type,lang);
   let rows;
-  if(type==='ren'){ const rr=(QFZ?qfzRows('rent',lang):calc(L,'rent',lang).rows).filter(x=>x.m).map(x=>({...x}));   // rental renewal: the monthly rent only, the deposit already paid (user 2026-12-16)
+  if(type==='ren'){ const MO=QE.ren&&QE.ren.mo, rr=(QFZ?qfzRows('rent',lang):calc(L,'rent',lang).rows).filter(x=>x.m).map(x=>({...x,...(MO?{m:MO}:{})}));   // rental renewal: the monthly rent only, the deposit already paid (user 2026-12-16)
     rr.push({k:'renDep', txt:1, d:[L3(lang,'ค่ามัดจำตู้สำนักงาน ( ทำจ่ายแล้วให้ครั้งแรกแล้ว )','保証金（初回にお支払い済み）','Unit deposit (already paid with the first contract)')], q:0, p:0}); rows=rr; }
   else if(SVX(type)) rows=[];
   else if(!QI.items.length||QI.cur<0) rows=r0.rows.slice();
