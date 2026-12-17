@@ -1201,11 +1201,12 @@ function quoteHTML(L,type,ed){
   const SH=S.co==='sh', CS=S.co==='ecos'&&(type==='sale'||type==='clm'), DCx=DC||(SH&&!rent)||CS;   // CS: the ECOS sale form (user 2026-12-16; SBT form reverted)
   const ORD=SH?['n','d','c','q','p',...(rent?['m']:[]),...(DCx?['dc']:[]),'a']:['n','c','d','q','p',...(DCx?['dc']:[]),...(rent?['m']:[]),'a'];
   const tr=(o,cls)=>`<tr${cls?` class="${cls}"`:''}>${ORD.map(k=>o[k]||'<td></td>').join('')}</tr>`;
-  const xrow=(x,i,num)=>tr({n:`<td class="c">${xc(i,'n',x?x.n||num:'',false,x?'':'+')}</td>`, c:`<td class="c"><b>${xc(i,'c',x?x.code||'':'')}</b></td>`, d:`<td>${xc(i,'d',x?x.d[0]:'',false,x?'':L3(lang,'พิมพ์รายการเพิ่มตรงนี้','ここに入力して項目を追加','Type here to add an item'))}</td>`,
+  const xrow=(x,i,num,tx)=>tr({n:`<td class="c">${xc(i,'n',x?x.n||num:'',false,x?'':'+')}</td>`, c:`<td class="c"><b>${xc(i,'c',x?x.code||'':'')}</b></td>`, d:`<td>${xc(i,'d',x?x.d[0]:'',false,x?'':L3(lang,'พิมพ์รายการเพิ่มตรงนี้','ここに入力して項目を追加','Type here to add an item'))}</td>`,
     q:`<td class="r">${xc(i,'q',x?x.qs:'',true)}&nbsp;${xc(i,'u',x?x.ut||'':'')}</td>`, p:`<td class="r">${xc(i,'p',x?xn(x.ps):'',true)}</td>`, m:rent?`<td class="c">${xc(i,'m',x&&x.m?x.m:'',true)}${x&&x.m?'&nbsp;'+q.u.mo:''}</td>`:'',
-    a:`<td class="r">${x?(ed?xc(i,'a',fmt2(x.a),true)+`<button type="button" class="sxb" data-xd="${i}" contenteditable="false" title="ลบแถวนี้">×</button>`:fmt2(x.a)):''}</td>`},'xrow');
+    a:`<td class="r">${x?(ed?xc(i,'a',tx?'':fmt2(x.a),true)+`<button type="button" class="sxb" data-xd="${i}" contenteditable="false" title="ลบแถวนี้">×</button>`:tx?'':fmt2(x.a)):''}</td>`},'xrow');
   const LEND=L3(lang,'ยืมใช้/ส่งคืน','貸出・要返却','On loan, to return');
-  let no=0; const lines=r.rows.map((x,i)=>{ if(x.xr!=null) return xrow(x,x.xr,++no);
+  let no=0; const lines=r.rows.map((x,i)=>{ if(x.xr!=null){ const tx=x.qs===''&&x.ps===''&&x.aOv==null;   // a typed line with no quantity and no price is text only: no number, no amount (sales, user 2026-12-17)
+      return xrow(x,x.xr,tx?'':++no,tx); }
     if(x.neg) return tr({d:`<td>${x.d.map(esc).join('<br>')}</td>`, a:`<td class="r">${fmt2(x.a)}</td>`},'qneg');
     if(x.hdr) return tr({d:`<td><b>${esc(x.d[0])}</b></td>`},'qhd');
     if(x.txt){ const n=++no; return tr({n:`<td class="c">${n}</td>`, d:`<td>${x.d.map((t,j)=>V.line(`r:${x.k}:${j}`,t,dv)).join('')}</td>`}); }
