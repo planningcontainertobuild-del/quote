@@ -1066,8 +1066,8 @@ const prodCode=c=>c.replace(/\(.*?\)/g,'').replace(/-\s*\d+\s*ลิตร/,'').
 const PGN=c=>{ const t=String(c||'').trim().replace(/^([A-Z])-([A-Z])$/,'$1$2'); return t==='C20'?'20 FT':t; };   // the app's own codes (W-H, C20) to the list's
 const PGRP=c=>prodCode(c)||'อื่นๆ', PGROUPS=[...new Set(PRODS.map(p=>PGRP(p[0])))];
 /* two pickers (sales, user 2026-12-17): the model, then the description of that model */
-function qProd(key,inner,chip,cur){ return `<span class="qselw${chip?' chip':''}" title="เลือกรุ่น">${inner}<i class="qcar" aria-hidden="true">▾</i><select data-qprod="${esc(key)}" aria-label="รุ่น"><option value="">— รุ่น —</option>${PGROUPS.map(g=>`<option value="${esc(g)}"${g===PGN(cur)?' selected':''}>${esc(g)}</option>`).join('')}</select></span>`; }
-function qProdD(key,cur){ cur=PGN(cur); if(!PGROUPS.includes(cur)) return ''; return `<span class="qselw chip" title="เลือกรายละเอียด"><i class="qcar" aria-hidden="true">▾</i><select data-qprodd="${esc(key)}" aria-label="รายละเอียด"><option value="">— รายละเอียด —</option>${PRODS.map((p,i)=>PGRP(p[0])===cur?`<option value="${i}">${esc(p[1])}</option>`:'').join('')}</select></span>`; }
+/* one picker in the model cell: the whole product list, code and description (sales, user 2026-12-18) */
+function qProd(key,inner,chip){ return `<span class="qselw${chip?' chip':''}" title="เลือกสินค้า">${inner}<i class="qcar" aria-hidden="true">▾</i><select data-qprod="${esc(key)}" aria-label="รายชื่อสินค้า"><option value="">— เลือกสินค้า —</option>${PGROUPS.map(g=>`<optgroup label="${esc(g)}">${PRODS.map((p,i)=>PGRP(p[0])===g?`<option value="${i}">${esc((p[0]?p[0]+' · ':'')+p[1])}</option>`:'').join('')}</optgroup>`).join('')}</select></span>`; }
 function qProdPick(key,i,codeOnly){ const p=PRODS[+i]; if(!p) return; const t=qTab(), rentish=t==='rent'||t==='ren', code=prodCode(p[0]);
   const d=(rentish&&/^ตู้|^ชุด/.test(p[1])?'ค่าเช่า ':'')+p[1];
   if(key.startsWith('x:')){ const a=QE[t].xr||(QE[t].xr=[]), j=+key.slice(2); while(a.length<=j) a.push({n:'',c:'',d:'',q:'',u:'',p:'',m:'',a:''}); a[j].c=code; a[j].d=d; if(a[j].q==='') a[j].q=1; }
@@ -1219,7 +1219,7 @@ function quoteHTML(L,type,ed){
   const SH=S.co==='sh', CS=S.co==='ecos'&&(type==='sale'||type==='clm'), DCx=DC||(SH&&!rent)||CS;   // CS: the ECOS sale form (user 2026-12-16; SBT form reverted)
   const ORD=SH?['n','d','c','q','p',...(rent?['m']:[]),...(DCx?['dc']:[]),'a']:['n','c','d','q','p',...(DCx?['dc']:[]),...(rent?['m']:[]),'a'];
   const tr=(o,cls)=>`<tr${cls?` class="${cls}"`:''}>${ORD.map(k=>o[k]||'<td></td>').join('')}</tr>`;
-  const xrow=(x,i,num,tx)=>tr({n:`<td class="c">${xc(i,'n',x?x.n||num:'',false,x?'':'+')}</td>`, c:`<td class="c"><b>${xc(i,'c',x?x.code||'':'')}</b>${ed?qProd('x:'+i,'',1,x?x.code:''):''}</td>`, d:`<td>${xc(i,'d',x?x.d[0]:'',false,x?'':L3(lang,'พิมพ์รายการเพิ่มตรงนี้','ここに入力して項目を追加','Type here to add an item'))}${ed&&x?qProdD('x:'+i,x.code):''}</td>`,
+  const xrow=(x,i,num,tx)=>tr({n:`<td class="c">${xc(i,'n',x?x.n||num:'',false,x?'':'+')}</td>`, c:`<td class="c"><b>${xc(i,'c',x?x.code||'':'')}</b>${ed?qProd('x:'+i,'',1):''}</td>`, d:`<td>${xc(i,'d',x?x.d[0]:'',false,x?'':L3(lang,'พิมพ์รายการเพิ่มตรงนี้','ここに入力して項目を追加','Type here to add an item'))}</td>`,
     q:`<td class="r">${xc(i,'q',x?x.qs:'',true)}&nbsp;${xc(i,'u',x?x.ut||'':'')}</td>`, p:`<td class="r">${xc(i,'p',x?xn(x.ps):'',true)}</td>`, m:rent?`<td class="c">${xc(i,'m',x&&x.m?x.m:'',true)}${x&&x.m?'&nbsp;'+q.u.mo:''}</td>`:'',
     a:`<td class="r">${x?(ed?xc(i,'a',tx?'':fmt2(x.a),true)+`<button type="button" class="sxb" data-xd="${i}" contenteditable="false" title="ลบแถวนี้">×</button>`:tx?'':fmt2(x.a)):''}</td>`},'xrow');
   const LEND=L3(lang,'ยืมใช้/ส่งคืน','貸出・要返却','On loan, to return');
@@ -1230,7 +1230,7 @@ function quoteHTML(L,type,ed){
     if(x.txt){ const n=++no; return tr({n:`<td class="c">${n}</td>`, d:`<td>${x.d.map((t,j)=>V.line(`r:${x.k}:${j}`,t,dv)).join('')}</td>`}); }
     const n=++no;
     const QS=ed&&x.k==='unit', CK='c:'+x.k, CO=x.k?V.tx(CK,x.code||''):(x.code||'');   // the company product list on the sheet (sales, user 2026-12-17)
-    return tr({n:`<td class="c">${n}</td>`, c:`<td class="c">${QS?qProd('u:'+x.k,`<b>${esc(CO)}</b>`,0,CO):`<b>${esc(CO)}</b>`}</td>`, d:`<td>${x.d.map((t,j)=>V.line(`r:${x.k||'i'+i}:${j}`,t,dv)).join('')}${QS?qProdD('u:'+x.k,CO):''}</td>`,
+    return tr({n:`<td class="c">${n}</td>`, c:`<td class="c">${QS?qProd('u:'+x.k,`<b>${esc(CO)}</b>`):`<b>${esc(CO)}</b>`}</td>`, d:`<td>${x.d.map((t,j)=>V.line(`r:${x.k||'i'+i}:${j}`,t,dv)).join('')}</td>`,
       q:`<td class="r">${ed&&x.k&&(QX_OK.has(x.k)||QX_FLD[x.k])?qxCell(x,type):fmt(x.q)}&nbsp;&nbsp;${esc(x.ut||q.u[x.u])}</td>`, p:`<td class="r">${x.note?'':pxCell(x,type,ed)}</td>`, dc:`<td class="r">${dxCell(x,type,ed)}</td>`,
       m:rent?`<td class="c">${x.note?esc(SH&&x.note===q.r.lend?LEND:x.note):x.m?(ed&&type==='ren'?`<span class="sx qxv${QE.ren.mo?' mod':''}" data-mk="1" data-n="1" inputmode="numeric" contenteditable="true" spellcheck="false">${x.m}</span>${QE.ren.mo?`<button type="button" class="sxb" data-mr="1" contenteditable="false" title="${esc(U().spReset1)}">↺</button>`:''}`:x.m)+'&nbsp;&nbsp;'+q.u.mo:SH?'-':''}</td>`:'',
       a:`<td class="r">${x.note&&!rent?esc(x.note):x.note&&!x.a?(SH?'0.00':''):fmt2(x.a)}</td>`}); }).join('');
@@ -1592,8 +1592,7 @@ function qeBind(){ const box=$('sheetbox'), sx=ev=>{ const el=ev.target&&ev.targ
     else if(b.dataset.r){ delete st.ed[b.dataset.r]; const m=/^r:(.+):0$/.exec(b.dataset.r); if(m&&st.ed['c:'+m[1]]!=null){ Object.keys(st.ed).forEach(k=>{ if(k.startsWith(`r:${m[1]}:`)) delete st.ed[k]; }); delete st.ed['c:'+m[1]]; } }   // undo a product pick as a whole
     else { const x=b.dataset.x, a=st.ex[x]||[]; a.splice(+b.dataset.i,1); if(!a.length) delete st.ex[x]; }
     H.src=''; const a=document.activeElement; if(a&&a.blur) a.blur(); render(); });
-  box.addEventListener('change',ev=>{ const pr=ev.target.closest&&ev.target.closest('select[data-qprod]'); if(pr){ if(pr.value!==''){ const k=PRODS.findIndex(p=>PGRP(p[0])===pr.value); qProdPick(pr.dataset.qprod,k); } return; }
-    const pd=ev.target.closest&&ev.target.closest('select[data-qprodd]'); if(pd){ if(pd.value!=='') qProdPick(pd.dataset.qprodd,pd.value); return; }
+  box.addEventListener('change',ev=>{ const pr=ev.target.closest&&ev.target.closest('select[data-qprod]'); if(pr){ if(pr.value!=='') qProdPick(pr.dataset.qprod,pr.value); return; }
     const s=ev.target.closest&&ev.target.closest('select[data-qsel]'); if(!s) return; const t=$(s.dataset.qsel); if(!t) return;
     t.value=s.value; t.dispatchEvent(new Event('change',{bubbles:true})); t.dispatchEvent(new Event('input',{bubbles:true})); });
   box.addEventListener('focusout',()=>setTimeout(()=>{ if(!qeTyping()&&(S.tab==='rent'||S.tab==='sale'||SVX(S.tab))){ QEF=true; render(); QEF=false; } },0));
