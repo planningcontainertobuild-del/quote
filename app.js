@@ -1540,6 +1540,8 @@ function qeView(type,lang,ed){ const st=(QE[type]&&QE[type][lang])||{ed:{},ex:{}
 function qeBind(){ const box=$('sheetbox'), sx=ev=>{ const el=ev.target&&ev.target.closest?ev.target.closest('.sx'):null; return el&&el.closest('#pf')?el:null; };
   const repaint=(sel,pos)=>{ QEF=true; render(); QEF=false; const el=$('pf')&&$('pf').querySelector(sel); if(!el) return;
     el.focus(); const r=document.createRange(); r.selectNodeContents(el); r.collapse(pos!=='end'); const g=getSelection(); g.removeAllRanges(); g.addRange(r); };
+  /* a number typed on the sheet (months, quantity): the totals follow once typing pauses, the caret stays (user 2026-12-18) */
+  let NUM_T=0; const numSoon=sel=>{ clearTimeout(NUM_T); NUM_T=setTimeout(()=>{ const a=document.activeElement; if(a&&a.matches&&a.matches('#pf '+sel)){ H.src=''; histCommit(); repaint(sel,'end'); } else render(); },700); };
   const ML=el=>el.dataset.xr!=null&&el.dataset.xf==='d';   // an added item's description keeps the lines typed with Enter (user 2026-12-16)
   const save=el=>{ const v=ML(el)?(el.innerText||'').replace(/\r/g,'').replace(/\n+$/,'').slice(0,1500):(el.textContent||'').replace(/\s*\n\s*/g,' ').slice(0,1500), st=qeStore();
     if(el.dataset.xr!=null){ const t=qTab(), a=QE[t].xr||(QE[t].xr=[]), i=+el.dataset.xr, f=el.dataset.xf;
@@ -1552,8 +1554,8 @@ function qeBind(){ const box=$('sheetbox'), sx=ev=>{ const el=ev.target&&ev.targ
       el.classList.toggle('mod',ok); const rb=$('qeReset'); if(rb) rb.disabled=!qeEdited(); return; }
     if(el.dataset.mk){ const t=qTab(), w=v.replace(/,/g,''), md=/(\d+)\s*(?:ด|เดือน|m|mo|ヶ月|か月)\D*?(\d+)\s*(?:ว|วัน|d|day|days|日)/i.exec(w), m=/^\s*(\d+(?:\.\d+)?)\s*(ว|วัน|d|day|days|日)?/i.exec(w);
       let mo=0, dd=0, mm=0; if(md){ mm=+md[1]; dd=+md[2]; mo=mm+dd/30; } else if(m){ if(m[2]){ dd=+m[1]; mo=dd/30; } else mo=+m[1]; }
-      const ok=mo>0&&mo<=120; delete QE[t].md; delete QE[t].mm; if(ok){ QE[t].mo=mo; if(dd){ QE[t].md=Math.round(dd); if(mm) QE[t].mm=mm; } } else delete QE[t].mo; el.classList.toggle('mod',ok); const rb=$('qeReset'); if(rb) rb.disabled=!qeEdited(); return; }
-    if(el.dataset.qk&&QX_FLD[el.dataset.qk]){ const n=v.replace(/[^\d]/g,''), ok=n!==''&&+n>0; $(QX_FLD[el.dataset.qk]).value=ok?String(+n):''; el.classList.toggle('mod',ok); return; }
+      const ok=mo>0&&mo<=120; delete QE[t].md; delete QE[t].mm; if(ok){ QE[t].mo=mo; if(dd){ QE[t].md=Math.round(dd); if(mm) QE[t].mm=mm; } } else delete QE[t].mo; if(/^\s*\d+(\.\d+)?\s*$|(ว|วัน|d|days?|日)\s*$/i.test(w)) numSoon('[data-mk]'); el.classList.toggle('mod',ok); const rb=$('qeReset'); if(rb) rb.disabled=!qeEdited(); return; }
+    if(el.dataset.qk&&QX_FLD[el.dataset.qk]){ const n=v.replace(/[^\d]/g,''), ok=n!==''&&+n>0; $(QX_FLD[el.dataset.qk]).value=ok?String(+n):''; el.classList.toggle('mod',ok); numSoon(`[data-qk="${el.dataset.qk}"]`); return; }
     if(el.dataset.qk){ const t=qTab(), k=el.dataset.qk, n=v.replace(/[^\d]/g,''), ok=n!==''&&isFinite(+n); const qx=QE[t].qx||(QE[t].qx={}); if(ok) qx[k]=+n; else delete qx[k];
       el.classList.add('mod'); const rb=$('qeReset'); if(rb) rb.disabled=!qeEdited(); return; }
     if(el.dataset.pk){ const t=qTab(), k=el.dataset.pk, f=PX_FIELD(t)[k], n=v.replace(/[^\d.]/g,''), ok=n!==''&&isFinite(+n);
@@ -1603,6 +1605,7 @@ function qeBind(){ const box=$('sheetbox'), sx=ev=>{ const el=ev.target&&ev.targ
   box.addEventListener('change',ev=>{ const pr=ev.target.closest&&ev.target.closest('select[data-qprod]'); if(pr){ if(pr.value!=='') qProdPick(pr.dataset.qprod,pr.value); return; }
     const s=ev.target.closest&&ev.target.closest('select[data-qsel]'); if(!s) return; const t=$(s.dataset.qsel); if(!t) return;
     t.value=s.value; t.dispatchEvent(new Event('change',{bubbles:true})); t.dispatchEvent(new Event('input',{bubbles:true})); });
+  box.addEventListener('keydown',ev=>{ const el=ev.target; if(ev.key==='Enter'&&el&&el.dataset&&(el.dataset.mk||el.dataset.qk)){ ev.preventDefault(); el.blur(); } });   // Enter on a number: done
   box.addEventListener('focusout',()=>setTimeout(()=>{ if(!qeTyping()&&(S.tab==='rent'||S.tab==='sale'||SVX(S.tab))){ QEF=true; render(); QEF=false; } },0));
 }
 /* Google Docs import keeps inline styles and tables, not stylesheet classes: a plain, inline-styled copy of the same quotation.
