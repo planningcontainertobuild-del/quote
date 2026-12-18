@@ -5134,6 +5134,20 @@ const ymNow=()=>{ const d=new Date(); return String(d.getFullYear()).slice(2)+St
 const qnoFor=n=>`${(MPROF.prefix||'Q').toUpperCase()}-${ymNow()}-${String(n).padStart(3,'0')}`;
 const nextSeq=()=>MSEQ.ym===ymNow()?MSEQ.n+1:1;
 /* fields of the phone form: [phone id, desktop id, kind] - the phone edits the desktop inputs, so both views share one quotation */
+/* customers quoted before, kept on this computer (user 2026-12-18): typing a known company name fills in the contact, tel, e-mail, tax no.
+   and address; a customer is remembered when a PDF / Google Doc is made or the design is saved */
+const CB_F=['cContact','cTel','cMail','cTax','cAddr'];
+function cbLoad(){ try{ const o=JSON.parse(localStorage.getItem('ecosCustBook')||'{}'); return o&&typeof o==='object'?o:{}; }catch(_){ return {}; } }
+function cbPut(o){ try{ localStorage.setItem('ecosCustBook',JSON.stringify(o)); }catch(_){} }
+const cbKey=v=>String(v||'').trim().replace(/\s+/g,' ');
+function cbList(){ const o=cbLoad(), dl=$('custList'); if(!dl) return; dl.innerHTML=Object.keys(o).sort((a,b)=>(o[b].at||0)-(o[a].at||0)).map(k=>`<option value="${esc(k)}">`).join(''); }
+function cbSave(){ const k=cbKey($('cust').value); if(!k) return; const d={at:Date.now()}; CB_F.forEach(f=>{ d[f]=$(f).value.trim(); });
+  if(!CB_F.some(f=>d[f])) return; const o=cbLoad(); o[k]=d; const ks=Object.keys(o).sort((a,b)=>(o[b].at||0)-(o[a].at||0)); ks.slice(300).forEach(x=>delete o[x]); cbPut(o); cbList(); cbHit(); }
+function cbHit(){ const h=$('custHit'); if(h) h.hidden=!cbLoad()[cbKey($('cust').value)]; }
+$('cust').addEventListener('input',()=>{ const d=cbLoad()[cbKey($('cust').value)]; if(d){ CB_F.forEach(f=>{ const e=$(f); if(e&&e.value!==(d[f]||'')){ e.value=d[f]||''; e.dispatchEvent(new Event('input',{bubbles:true})); } }); } cbHit(); });
+$('custDel').addEventListener('click',ev=>{ ev.preventDefault(); const k=cbKey($('cust').value), o=cbLoad(); if(!o[k]) return; if(!confirm('ลบ "'+k+'" ออกจากรายการลูกค้าในเครื่องนี้?')) return; delete o[k]; cbPut(o); cbList(); cbHit(); });
+['pdfBtn','pdfQBtn','pdfAllBtn','gdocBtn','libSaveNew','libOver'].forEach(id=>{ const b=$(id); if(b) b.addEventListener('click',cbSave,true); });
+cbList(); cbHit();
 const MF_CUST=['cust','cContact','cTel','cMail','cAddr','cTax'], MF_PROJ=['project','site'], MF_REP=['sm','smTel','smMail','smLine','signer'];
 const MDRAFT_IDS=[...MF_CUST,...MF_PROJ,'cond','asm','asmSz','uQty','uUnit','tQty','tUnit','acBrand','acBrandO','qno','rev','valid','n1','n2','ac','months','km','uRentP','uSaleP','discP','discSP','tOutP','tBackP','tDiscP','gDiscP','depWP','depWQ','depSP','tWSP','tWSBP','rAcP18','rAcP12','rAcP9','sAcP18','sAcP12','sAcP9','depP','phEl','rKind','acBtu','q_aPart','q_aDW','q_aDoor','q_aEl','q_aWin','q_aBath'];
 function mWant(){ const p=load('ecosMobPref',''); if(/[?&]m=1/.test(location.search)) return true; if(/[?&]m=0/.test(location.search)) return false;
