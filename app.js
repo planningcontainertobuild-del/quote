@@ -1212,7 +1212,7 @@ function shPaper(o){ const {L,type,lang,q,co,I,r,V,dv,rent,DCx,lines,xnew,emptie
     </div>
   </div>`; }
 function quoteHTML(L,type,ed){
-  const lang=dLang(), q=qlFor(lang,QI.items.length>1?null:L), co=CO[S.co], I=qinfo(), r=calcQ(L,type,lang), T2=(S.co==='ctb'||S.co==='ecos')&&type==='sale'&&lang==='th'?CTB_SALE_T(S.co==='ecos'):type==='clm'&&lang==='th'?CLM_T():q.terms[type==='ren'?'rent':SVX(type)?'svc':type], rent=type==='rent'||type==='ren', V=qeView(type,lang,!!ed), dv=x=>`<div>${x}</div>`, DC=type==='rent'||type==='sale'||r.rows.some(x=>x.dc>0)||(!!ed&&DC_ON);   // rent and sale: the discount column always (sales, user 2026-12-18)
+  const lang=dLang(), q=qlFor(lang,QI.items.length>1?null:L), co=CO[S.co], I=qinfo(), r=calcQ(L,type,lang), T2=(S.co==='ctb'||S.co==='ecos')&&type==='sale'&&lang==='th'?CTB_SALE_T(S.co==='ecos'):type==='clm'&&lang==='th'?CLM_T():q.terms[type==='ren'?'rent':SVX(type)?'svc':type], rent=type==='rent'||type==='ren', V=qeView(type,lang,!!ed), dv=x=>`<div>${x}</div>`, DC=type==='sale'||r.rows.some(x=>x.dc>0)||(!!ed&&DC_ON);   // rent and sale: the discount column always (sales, user 2026-12-18)
   const xc=(i,f,v,num,ph)=>ed?`<span class="sx xrc${num?' xrn':''}" data-xr="${i}" data-xf="${f}"${num?' data-n="1" inputmode="decimal"':''}${ph?` data-ph="${esc(ph)}"`:''} contenteditable="true" spellcheck="false">${esc(v)}</span>`:esc(v);
   const xn=v=>v===''||v==null?'':fmt2(+v), XR=(QE[type]&&QE[type].xr)||[];
   /* rows built as cells, put in the company's column order: SUPERHOUSE has the description before the model, and months (rent) or discount (sale) (user 2026-12-16, company forms) */
@@ -1232,7 +1232,7 @@ function quoteHTML(L,type,ed){
     const QS=ed&&x.k==='unit', CK='c:'+x.k, CO=x.k?V.tx(CK,x.code||''):(x.code||'');   // the company product list on the sheet (sales, user 2026-12-17)
     return tr({n:`<td class="c">${n}${qMvB(ed,x)}</td>`, c:`<td class="c">${QS?qProd('u:'+x.k,`<b>${esc(CO)}</b>`):`<b>${esc(CO)}</b>`}</td>`, d:`<td>${x.d.map((t,j)=>V.line(`r:${x.k||'i'+i}:${j}`,t,dv)).join('')}</td>`,
       q:`<td class="r">${ed&&x.k&&(QX_OK.has(x.k)||QX_FLD[x.k])?qxCell(x,type):fmt(x.q)}&nbsp;&nbsp;${esc(x.ut||q.u[x.u])}</td>`, p:`<td class="r">${x.note?'':pxCell(x,type,ed)}</td>`, dc:`<td class="r">${dxCell(x,type,ed)}</td>`,
-      m:rent?`<td class="c">${x.note?esc(SH&&x.note===q.r.lend?LEND:x.note):x.m?(ed&&(type==='ren'||type==='rent')?`<span class="sx qxv${QE[type].mo?' mod':''}" data-mk="1" data-n="1" contenteditable="true" spellcheck="false" title="ใส่จำนวนเดือน (ทศนิยมได้) หรือจำนวนวัน เช่น 10 วัน">${QE[type].md?(QE[type].mm?QE[type].mm+' '+L3(lang,'เดือน','ヶ月','mo')+' ':'')+QE[type].md:x.m}</span>${QE[type].mo?`<button type="button" class="sxb" data-mr="1" contenteditable="false" title="${esc(U().spReset1)}">↺</button>`:''}`:(QE[type]&&QE[type].md?(QE[type].mm?QE[type].mm+'&nbsp;'+q.u.mo+' ':'')+QE[type].md:x.m))+'&nbsp;&nbsp;'+(QE[type]&&QE[type].md?L3(lang,'วัน','日','days'):q.u.mo):SH?'-':''}</td>`:'',
+      m:rent?`<td class="c">${x.note?esc(SH&&x.note===q.r.lend?LEND:x.note):x.m?(ed&&(type==='ren'||type==='rent')?`<span class="sx qxv${QE[type].mo?' mod':''}" data-mk="1" data-n="1" contenteditable="true" spellcheck="false" title="ใส่จำนวนเดือน (ทศนิยมได้) หรือจำนวนวัน เช่น 10 วัน">${QE[type].md?(QE[type].mm?QE[type].mm+' '+L3(lang,'เดือน','ヶ月','mo')+' ':'')+QE[type].md:x.m}</span>${QE[type].mo?`<button type="button" class="sxb" data-mr="1" contenteditable="false" title="${esc(U().spReset1)}">↺</button>`:''}&nbsp;&nbsp;<span class="qselw" contenteditable="false" title="เลือก เดือน / วัน">${QE[type].md?L3(lang,'วัน','日','days'):q.u.mo}<i class="qcar" aria-hidden="true">▾</i><select data-mu="1" aria-label="หน่วย"><option value="m"${QE[type].md?'':' selected'}>${q.u.mo}</option><option value="d"${QE[type].md?' selected':''}>${L3(lang,'วัน','日','days')}</option></select></span>`:(QE[type]&&QE[type].md?(QE[type].mm?QE[type].mm+'&nbsp;'+q.u.mo+' ':'')+QE[type].md:x.m)+'&nbsp;&nbsp;'+(QE[type]&&QE[type].md?L3(lang,'วัน','日','days'):q.u.mo)):SH?'-':''}</td>`:'',
       a:`<td class="r">${x.note&&!rent?esc(x.note):x.note&&!x.a?(SH?'0.00':''):fmt2(x.a)}${qDelB(ed,x)}</td>`}); }).join('');
   const xnew=ed?xrow(null,XR.length,''):'';
   const QN=SH?[]:qNotes(type,lang,r), OI=QN.length?1:0, NL=[...QN.slice(0,OI),null,...QN.slice(OI)];
@@ -1504,7 +1504,7 @@ function qeClean(o){ o=o&&typeof o==='object'?o:{}; const out={}, str=v=>typeof 
       out[t].xr=x0.slice(0,40).filter(r=>r&&typeof r==='object').map(r=>({n:str(r.n).slice(0,10), c:str(r.c).slice(0,40), d:typeof r.d==='string'?r.d.replace(/[\u0000-\u0009\u000b-\u001f]+/g,' ').slice(0,1500):'', q:nm(r.q), u:str(r.u).slice(0,20), p:nm(r.p), m:nm(r.m), a:nm(r.a)})); }
     { const hd=o[t]&&o[t].hid; if(Array.isArray(hd)) out[t].hid=hd.filter(v=>typeof v==='string'&&v.length<40).slice(0,100); }
     { const od=o[t]&&o[t].ord; if(Array.isArray(od)) out[t].ord=od.filter(v=>typeof v==='string'&&v.length<40).slice(0,200); }   // the row order set by hand
-    if(t==='ren'||t==='rent'){ const m=o[t]&&+o[t].mo, d=o[t]&&+o[t].md; if(m>0&&m<=120) out[t].mo=Math.round(m*10000)/10000; if(out[t].mo&&d>=1&&d<=3650) out[t].md=Math.round(d); const mm=o[t]&&+o[t].mm; if(out[t].md&&mm>=1&&mm<=120) out[t].mm=Math.round(mm); }   // months (or days) typed on the sheet: rent and renewal (user 2026-12-18)   // rental renewal: months typed on the sheet (user 2026-12-17)
+    if(t==='ren'||t==='rent'){ const m=o[t]&&+o[t].mo, d=o[t]&&+o[t].md; if(m>0&&m<=120) out[t].mo=Math.round(m*10000)/10000; if(out[t].mo&&d>=1&&d<=3650){ out[t].md=Math.round(d); if(o[t].mu==='d') out[t].mu='d'; } const mm=o[t]&&+o[t].mm; if(out[t].md&&mm>=1&&mm<=120) out[t].mm=Math.round(mm); }   // months (or days) typed on the sheet: rent and renewal (user 2026-12-18)   // rental renewal: months typed on the sheet (user 2026-12-17)
     if(t==='svc'||t==='clm'){ const i0=o[t]&&Array.isArray(o[t].im)?o[t].im:[];   // photos in the item table, other-services quote (claims, user 2026-12-16)
       out[t].im=i0.filter(m=>m&&typeof m.s==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(m.s)&&m.s.length<1.6e6).slice(0,QIM_MAX).map(m=>({s:m.s, w:Math.min(100,Math.max(20,Math.round(+m.w||60)))})); } });
   return out; }
@@ -1545,7 +1545,7 @@ function qeBind(){ const box=$('sheetbox'), sx=ev=>{ const el=ev.target&&ev.targ
   const thNum=v=>String(v).replace(/[๐-๙]/g,c=>c.charCodeAt(0)-0x0E50).replace(/[ๅ\/\-ภถุึคตจ]/g,c=>'1234567890'['ๅ/-ภถุึคตจ'.indexOf(c)]);
   let NUM_T=0; const numSoon=sel=>{ clearTimeout(NUM_T); NUM_T=setTimeout(()=>{ const a=document.activeElement; if(a&&a.matches&&a.matches('#pf '+sel)){ H.src=''; histCommit(); repaint(sel,'end'); } else render(); },700); };
   const ML=el=>el.dataset.xr!=null&&el.dataset.xf==='d';   // an added item's description keeps the lines typed with Enter (user 2026-12-16)
-  const save=el=>{ const v=ML(el)?(el.innerText||'').replace(/\r/g,'').replace(/\n+$/,'').slice(0,1500):(el.textContent||'').replace(/\s*\n\s*/g,' ').slice(0,1500), st=qeStore();
+  const save=el=>{ const v0=ML(el)?(el.innerText||'').replace(/\r/g,'').replace(/\n+$/,'').slice(0,1500):(el.textContent||'').replace(/\s*\n\s*/g,' ').slice(0,1500), v=(el.dataset.n||/^[qpma]$/.test(el.dataset.xf||''))?thNum(v0):v0, st=qeStore();
     if(el.dataset.xr!=null){ const t=qTab(), a=QE[t].xr||(QE[t].xr=[]), i=+el.dataset.xr, f=el.dataset.xf;
       while(a.length<=i) a.push({n:'',c:'',d:'',q:'',u:'',p:'',m:'',a:''});
       const num=/^[qpma]$/.test(f), n=v.replace(/[^\d.\-]/g,''); a[i][f]=num?(n!==''&&isFinite(+n)?+n:''):(f==='d'?v.replace(/^\s+|\s+$/g,''):v.trim());
@@ -1555,8 +1555,8 @@ function qeBind(){ const box=$('sheetbox'), sx=ev=>{ const el=ev.target&&ev.targ
       if(k==='unit') $(t==='rent'?'discP':'discSP').value=ok?String(+n):''; else if(k==='trip'||k==='tripB') $('tDiscP').value=ok?String(+n):''; else { const dx=QE[t].dx||(QE[t].dx={}); if(ok) dx[k]=+n; else delete dx[k]; }
       el.classList.toggle('mod',ok); const rb=$('qeReset'); if(rb) rb.disabled=!qeEdited(); return; }
     if(el.dataset.mk){ const t=qTab(), w=thNum(v).replace(/,/g,''), md=/(\d+)\s*(?:ด|เดือน|m|mo|ヶ月|か月)\D*?(\d+)\s*(?:ว|วัน|d|day|days|日)/i.exec(w), m=/^\s*(\d+(?:\.\d+)?)\s*(ว|วัน|d|day|days|日)?/i.exec(w);
-      let mo=0, dd=0, mm=0; if(md){ mm=+md[1]; dd=+md[2]; mo=mm+dd/30; } else if(m){ if(m[2]){ dd=+m[1]; mo=dd/30; } else mo=+m[1]; }
-      const ok=mo>0&&mo<=120; delete QE[t].md; delete QE[t].mm; if(ok){ QE[t].mo=mo; if(dd){ QE[t].md=Math.round(dd); if(mm) QE[t].mm=mm; } } else delete QE[t].mo; if(/^\s*\d+(\.\d+)?\s*$|(ว|วัน|d|days?|日)\s*$/i.test(w)) numSoon('[data-mk]'); el.classList.toggle('mod',ok); const rb=$('qeReset'); if(rb) rb.disabled=!qeEdited(); return; }
+      let mo=0, dd=0, mm=0; if(md){ mm=+md[1]; dd=+md[2]; mo=mm+dd/30; } else if(m){ if(m[2]||(QE[t].mu==='d'&&!/(ด|เดือน|m|mo|ヶ月|か月)\s*$/i.test(w))){ dd=+m[1]; mo=dd/30; } else mo=+m[1]; }
+      const ok=mo>0&&mo<=120; delete QE[t].md; delete QE[t].mm; if(ok){ QE[t].mo=mo; if(dd){ QE[t].md=Math.round(dd); if(mm) QE[t].mm=mm; } if(dd&&!mm) QE[t].mu='d'; else delete QE[t].mu; } else delete QE[t].mo; if(/^\s*\d+(\.\d+)?\s*$|(ว|วัน|d|days?|日)\s*$/i.test(w)) numSoon('[data-mk]'); el.classList.toggle('mod',ok); const rb=$('qeReset'); if(rb) rb.disabled=!qeEdited(); return; }
     if(el.dataset.qk&&QX_FLD[el.dataset.qk]){ const n=thNum(v).replace(/[^\d]/g,''), ok=n!==''&&+n>0; $(QX_FLD[el.dataset.qk]).value=ok?String(+n):''; el.classList.toggle('mod',ok); numSoon(`[data-qk="${el.dataset.qk}"]`); return; }
     if(el.dataset.qk){ const t=qTab(), k=el.dataset.qk, n=v.replace(/[^\d]/g,''), ok=n!==''&&isFinite(+n); const qx=QE[t].qx||(QE[t].qx={}); if(ok) qx[k]=+n; else delete qx[k];
       el.classList.add('mod'); const rb=$('qeReset'); if(rb) rb.disabled=!qeEdited(); return; }
@@ -1597,13 +1597,17 @@ function qeBind(){ const box=$('sheetbox'), sx=ev=>{ const el=ev.target&&ev.targ
     if(ev.target.closest&&ev.target.closest('#qeReset')){ const st=qeStore(); st.ed={}; st.ex={}; QE[qTab()].xr=[]; QE[qTab()].px={}; QE[qTab()].dx={}; QE[qTab()].qx={}; delete QE[qTab()].mo; delete QE[qTab()].md; delete QE[qTab()].mm; delete QE[qTab()].ord; delete QE[qTab()].hid; H.src=''; render(); return; }
     const b=ev.target.closest&&ev.target.closest('#pf .sxb'); if(!b) return; ev.preventDefault(); const st=qeStore();
     if(b.dataset.dr){ const t=qTab(); if(b.dataset.dr==='unit') $(t==='rent'?'discP':'discSP').value=''; else if(b.dataset.dr==='trip'||b.dataset.dr==='tripB') $('tDiscP').value=''; else if(QE[t].dx) delete QE[t].dx[b.dataset.dr]; }
-    else if(b.dataset.mr){ delete QE[qTab()].mo; delete QE[qTab()].md; delete QE[qTab()].mm; }
+    else if(b.dataset.mr){ delete QE[qTab()].mo; delete QE[qTab()].md; delete QE[qTab()].mm; delete QE[qTab()].mu; }
     else if(b.dataset.qr&&QX_FLD[b.dataset.qr]) $(QX_FLD[b.dataset.qr]).value='';
     else if(b.dataset.qr){ const t=qTab(); if(QE[t].qx) delete QE[t].qx[b.dataset.qr]; }
     else if(b.dataset.pr){ const t=qTab(), f=PX_FIELD(t)[b.dataset.pr]; if(f){ $(f).value=''; const pf=b.dataset.rt&&({tOutP:'tBackP',tWSP:'tWSBP'})[f]; if(pf) $(pf).value=''; } else if(QE[t].px) delete QE[t].px[b.dataset.pr]; }
     else if(b.dataset.r){ delete st.ed[b.dataset.r]; const m=/^r:(.+):0$/.exec(b.dataset.r); if(m&&st.ed['c:'+m[1]]!=null){ Object.keys(st.ed).forEach(k=>{ if(k.startsWith(`r:${m[1]}:`)) delete st.ed[k]; }); delete st.ed['c:'+m[1]]; } }   // undo a product pick as a whole
     else { const x=b.dataset.x, a=st.ex[x]||[]; a.splice(+b.dataset.i,1); if(!a.length) delete st.ex[x]; }
     H.src=''; const a=document.activeElement; if(a&&a.blur) a.blur(); render(); });
+  /* the unit after the months box: เดือน ↔ วัน, the number stays (user 2026-12-18) */
+  box.addEventListener('change',ev=>{ const u=ev.target.closest&&ev.target.closest('select[data-mu]'); if(!u) return; const t=qTab(), Q=QE[t], k=document.querySelector('#pf [data-mk]'), n=parseFloat(thNum(k?k.textContent:'').replace(/,/g,''))||0;
+    if(u.value==='d'){ Q.mu='d'; const d=Math.max(1,Math.round(Q.md&&!Q.mm?Q.md:n||1)); Q.md=d; delete Q.mm; Q.mo=d/30; } else { delete Q.mu; delete Q.md; delete Q.mm; const m=n||1; Q.mo=m; }
+    H.src=''; histCommit(); render(); });
   box.addEventListener('change',ev=>{ const pr=ev.target.closest&&ev.target.closest('select[data-qprod]'); if(pr){ if(pr.value!=='') qProdPick(pr.dataset.qprod,pr.value); return; }
     const s=ev.target.closest&&ev.target.closest('select[data-qsel]'); if(!s) return; const t=$(s.dataset.qsel); if(!t) return;
     t.value=s.value; t.dispatchEvent(new Event('change',{bubbles:true})); t.dispatchEvent(new Event('input',{bubbles:true})); });
@@ -1614,7 +1618,7 @@ function qeBind(){ const box=$('sheetbox'), sx=ev=>{ const el=ev.target&&ev.targ
 /* Google Docs import keeps inline styles and tables, not stylesheet classes: a plain, inline-styled copy of the same quotation.
    Docs ignores % widths and the body font, so every column gets a width in pt (A4, 1.5 cm margins = 510 pt) and every cell its own font. */
 function docHTML(L,type){
-  const lang=dLang(), q=qlFor(lang,QI.items.length>1?null:L), co=CO[S.co], I=qinfo(), r=calcQ(L,type,lang), T2=(S.co==='ctb'||S.co==='ecos')&&type==='sale'&&lang==='th'?CTB_SALE_T(S.co==='ecos'):type==='clm'&&lang==='th'?CLM_T():q.terms[type==='ren'?'rent':SVX(type)?'svc':type], rent=type==='rent'||type==='ren', V=qeView(type,lang,false), DC=type==='rent'||type==='sale'||r.rows.some(x=>x.dc>0);
+  const lang=dLang(), q=qlFor(lang,QI.items.length>1?null:L), co=CO[S.co], I=qinfo(), r=calcQ(L,type,lang), T2=(S.co==='ctb'||S.co==='ecos')&&type==='sale'&&lang==='th'?CTB_SALE_T(S.co==='ecos'):type==='clm'&&lang==='th'?CLM_T():q.terms[type==='ren'?'rent':SVX(type)?'svc':type], rent=type==='rent'||type==='ren', V=qeView(type,lang,false), DC=type==='sale'||r.rows.some(x=>x.dc>0);
   const F="font-family:'Sarabun',Tahoma,sans-serif;", W=510;
   const cell=(w,x='')=>`${F}border:0.75pt solid #000;padding:2pt 4pt;font-size:10pt;vertical-align:top;${w?`width:${w}pt;`:''}${x}`;
   const P0=(sz,x='')=>`${F}font-size:${sz}pt;margin:0;line-height:1.15;${x}`;
