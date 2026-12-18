@@ -1227,13 +1227,13 @@ function quoteHTML(L,type,ed){
       return xrow(x,x.xr,tx?'':++no,tx); }
     if(x.neg) return tr({d:`<td>${x.d.map(esc).join('<br>')}</td>`, a:`<td class="r">${fmt2(x.a)}</td>`},'qneg');
     if(x.hdr) return tr({d:`<td><b>${esc(x.d[0])}</b></td>`},'qhd');
-    if(x.txt){ const n=++no; return tr({n:`<td class="c">${n}${qMvB(ed,x)}</td>`, d:`<td>${x.d.map((t,j)=>V.line(`r:${x.k}:${j}`,t,dv)).join('')}</td>`}); }
+    if(x.txt){ const n=++no; return tr({n:`<td class="c">${n}${qMvB(ed,x)}</td>`, d:`<td>${x.d.map((t,j)=>V.line(`r:${x.k}:${j}`,t,dv)).join('')}</td>`, a:`<td class="r">${qDelB(ed,x)}</td>`}); }
     const n=++no;
     const QS=ed&&x.k==='unit', CK='c:'+x.k, CO=x.k?V.tx(CK,x.code||''):(x.code||'');   // the company product list on the sheet (sales, user 2026-12-17)
     return tr({n:`<td class="c">${n}${qMvB(ed,x)}</td>`, c:`<td class="c">${QS?qProd('u:'+x.k,`<b>${esc(CO)}</b>`):`<b>${esc(CO)}</b>`}</td>`, d:`<td>${x.d.map((t,j)=>V.line(`r:${x.k||'i'+i}:${j}`,t,dv)).join('')}</td>`,
       q:`<td class="r">${ed&&x.k&&(QX_OK.has(x.k)||QX_FLD[x.k])?qxCell(x,type):fmt(x.q)}&nbsp;&nbsp;${esc(x.ut||q.u[x.u])}</td>`, p:`<td class="r">${x.note?'':pxCell(x,type,ed)}</td>`, dc:`<td class="r">${dxCell(x,type,ed)}</td>`,
       m:rent?`<td class="c">${x.note?esc(SH&&x.note===q.r.lend?LEND:x.note):x.m?(ed&&type==='ren'?`<span class="sx qxv${QE.ren.mo?' mod':''}" data-mk="1" data-n="1" inputmode="numeric" contenteditable="true" spellcheck="false">${x.m}</span>${QE.ren.mo?`<button type="button" class="sxb" data-mr="1" contenteditable="false" title="${esc(U().spReset1)}">↺</button>`:''}`:x.m)+'&nbsp;&nbsp;'+q.u.mo:SH?'-':''}</td>`:'',
-      a:`<td class="r">${x.note&&!rent?esc(x.note):x.note&&!x.a?(SH?'0.00':''):fmt2(x.a)}</td>`}); }).join('');
+      a:`<td class="r">${x.note&&!rent?esc(x.note):x.note&&!x.a?(SH?'0.00':''):fmt2(x.a)}${qDelB(ed,x)}</td>`}); }).join('');
   const xnew=ed?xrow(null,XR.length,''):'';
   const QN=SH?[]:qNotes(type,lang,r), OI=QN.length?1:0, NL=[...QN.slice(0,OI),null,...QN.slice(OI)];
   const IM=type==='svc'||type==='clm'?(QE[type].im||[]):[];
@@ -1502,6 +1502,7 @@ function qeClean(o){ o=o&&typeof o==='object'?o:{}; const out={}, str=v=>typeof 
     Object.keys(d0).slice(0,200).forEach(k=>{ if(/^[\w:.\-]{1,40}$/.test(k)&&isFinite(+d0[k])&&+d0[k]>0) dx[k]=+d0[k]; }); out[t].dx=dx;
     { const x0=o[t]&&Array.isArray(o[t].xr)?o[t].xr:[], nm=v=>v===''||v==null||!isFinite(+v)?'':+v;   // rows typed straight into the quotation table (user 2026-12-09)
       out[t].xr=x0.slice(0,40).filter(r=>r&&typeof r==='object').map(r=>({n:str(r.n).slice(0,10), c:str(r.c).slice(0,40), d:typeof r.d==='string'?r.d.replace(/[\u0000-\u0009\u000b-\u001f]+/g,' ').slice(0,1500):'', q:nm(r.q), u:str(r.u).slice(0,20), p:nm(r.p), m:nm(r.m), a:nm(r.a)})); }
+    { const hd=o[t]&&o[t].hid; if(Array.isArray(hd)) out[t].hid=hd.filter(v=>typeof v==='string'&&v.length<40).slice(0,100); }
     { const od=o[t]&&o[t].ord; if(Array.isArray(od)) out[t].ord=od.filter(v=>typeof v==='string'&&v.length<40).slice(0,200); }   // the row order set by hand
     if(t==='ren'){ const m=o[t]&&+o[t].mo; if(m>=1&&m<=120) out[t].mo=Math.round(m); }   // rental renewal: months typed on the sheet (user 2026-12-17)
     if(t==='svc'||t==='clm'){ const i0=o[t]&&Array.isArray(o[t].im)?o[t].im:[];   // photos in the item table, other-services quote (claims, user 2026-12-16)
@@ -1513,7 +1514,7 @@ const qTab=()=>S.tab==='sale'?'sale':SVX(S.tab)?S.tab:'rent';
 const qeStore=()=>{ const t=qTab(), lg=dLang(); return QE[t][lg]; };
 const qeEdited=()=>{ const st=qeStore(), t=qTab(); return (t==="ren"&&!!(QE.ren&&QE.ren.mo))||((QE[t]&&QE[t].xr)||[]).length>0||Object.keys(st.ed).length>0||Object.keys(st.ex).length>0||Object.keys((QE[t]&&QE[t].px)||{}).length>0||Object.keys((QE[t]&&QE[t].dx)||{}).length>0; };
 const qeTyping=()=>{ const a=document.activeElement; return !!(a&&a.classList&&a.classList.contains('sx')&&$('sheetbox').contains(a)); };
-const qeBarHTML=()=>{ const u=U(); return `<div class="qebar"><span class="qeinfo" tabindex="0" role="note" aria-label="${esc(u.qeHint)}">ⓘ<span class="qetip">${esc(u.qeHint)}</span></span><button type="button" class="btn" id="qeDcol" aria-pressed="${DC_ON}">${esc(DC_ON?u.dcolOff:u.dcolOn)}</button>${qTab()==='svc'||qTab()==='clm'?`<button type="button" class="btn" id="qeImg"${(QE[qTab()].im||[]).length>=QIM_MAX?' disabled':''}>${esc(L3(UL,'+ แนบรูป','+ 写真を添付','+ Add photo'))}</button>${QIM_MSG?`<span class="hint" style="color:#b91c1c">${esc(QIM_MSG)}</span>`:''}`:''}<button type="button" class="btn" id="qeReset"${qeEdited()?'':' disabled'}>${esc(u.spReset)}</button></div>`; };
+const qeBarHTML=()=>{ const u=U(); return `<div class="qebar"><span class="qeinfo" tabindex="0" role="note" aria-label="${esc(u.qeHint)}">ⓘ<span class="qetip">${esc(u.qeHint)}</span></span><button type="button" class="btn" id="qeDcol" aria-pressed="${DC_ON}">${esc(DC_ON?u.dcolOff:u.dcolOn)}</button>${qTab()==='svc'||qTab()==='clm'?`<button type="button" class="btn" id="qeImg"${(QE[qTab()].im||[]).length>=QIM_MAX?' disabled':''}>${esc(L3(UL,'+ แนบรูป','+ 写真を添付','+ Add photo'))}</button>${QIM_MSG?`<span class="hint" style="color:#b91c1c">${esc(QIM_MSG)}</span>`:''}`:''}${(QE[qTab()].hid||[]).length?`<button type="button" class="btn" id="qeUnhide">${esc(L3(UL,"แสดงแถวที่ลบ ("+QE[qTab()].hid.length+")","削除した行を戻す ("+QE[qTab()].hid.length+")","Show removed rows ("+QE[qTab()].hid.length+")"))}</button>`:""}<button type="button" class="btn" id="qeReset"${qeEdited()?'':' disabled'}>${esc(u.spReset)}</button></div>`; };
 /* the file picker lives outside the sheet: the sheet is redrawn when the dialog takes the focus, which lost the picked file (user 2026-12-16) */
 function qimPick(){ let f=$('qeImgF'); if(!f){ f=document.createElement('input'); f.type='file'; f.id='qeImgF'; f.accept='image/*'; f.multiple=true; f.hidden=true; document.body.appendChild(f);
     f.addEventListener('change',async()=>{ const fs=[...f.files]; f.value=''; if(!fs.length) return; const t=qTab(); if(!QE[t]) return; const a=QE[t].im=QE[t].im||[]; let bad=0;
@@ -1582,10 +1583,12 @@ function qeBind(){ const box=$('sheetbox'), sx=ev=>{ const el=ev.target&&ev.targ
     { const m=ev.target.closest&&ev.target.closest('[data-imd],[data-imw]'); if(m){ const a=QE[qTab()].im||[], i=+(m.dataset.imd??m.dataset.imw);
         if(m.dataset.imd!=null) a.splice(i,1); else if(a[i]) a[i].w=Math.min(100,Math.max(20,a[i].w+(+m.dataset.dw)));
         H.src=''; histCommit(); render(); return; } }
+    { const hb=ev.target.closest&&ev.target.closest('[data-hide]'); if(hb){ const t=qTab(), a=QE[t].hid||(QE[t].hid=[]); if(!a.includes(hb.dataset.hide)) a.push(hb.dataset.hide); H.src=''; histCommit(); render(); return; } }
+    { const sh=ev.target.closest&&ev.target.closest('#qeUnhide'); if(sh){ delete QE[qTab()].hid; H.src=''; histCommit(); render(); return; } }
     { const mv=ev.target.closest&&ev.target.closest('[data-mv]'); if(mv){ const t=qTab(), ids=calcQ(layout(),t,dLang()).rows.map(qRid), i=ids.indexOf(mv.dataset.mv), j=i+(+mv.dataset.dir);
         if(i>=0&&j>=0&&j<ids.length){ [ids[i],ids[j]]=[ids[j],ids[i]]; QE[t].ord=ids.filter(Boolean); H.src=''; histCommit(); render(); } return; } }
     { const xd=ev.target.closest&&ev.target.closest('[data-xd]'); if(xd){ const t=qTab(), a=QE[t].xr||[]; a.splice(+xd.dataset.xd,1); H.src=''; histCommit(); render(); return; } }
-    if(ev.target.closest&&ev.target.closest('#qeReset')){ const st=qeStore(); st.ed={}; st.ex={}; QE[qTab()].xr=[]; QE[qTab()].px={}; QE[qTab()].dx={}; QE[qTab()].qx={}; delete QE[qTab()].mo; delete QE[qTab()].ord; H.src=''; render(); return; }
+    if(ev.target.closest&&ev.target.closest('#qeReset')){ const st=qeStore(); st.ed={}; st.ex={}; QE[qTab()].xr=[]; QE[qTab()].px={}; QE[qTab()].dx={}; QE[qTab()].qx={}; delete QE[qTab()].mo; delete QE[qTab()].ord; delete QE[qTab()].hid; H.src=''; render(); return; }
     const b=ev.target.closest&&ev.target.closest('#pf .sxb'); if(!b) return; ev.preventDefault(); const st=qeStore();
     if(b.dataset.dr){ const t=qTab(); if(b.dataset.dr==='unit') $(t==='rent'?'discP':'discSP').value=''; else if(b.dataset.dr==='trip'||b.dataset.dr==='tripB') $('tDiscP').value=''; else if(QE[t].dx) delete QE[t].dx[b.dataset.dr]; }
     else if(b.dataset.mr) delete QE.ren.mo;
@@ -4689,6 +4692,7 @@ function qfzClean(x){ if(!x||typeof x!=='object'||!x.rows||typeof x.rows!=='obje
   const rows={}; ['rent','sale'].forEach(t=>{ rows[t]={}; ['th','ja','en'].forEach(lg=>{ const a=x.rows[t]&&x.rows[t][lg]; if(ok(a)) rows[t][lg]=a.slice(0,200); }); }); return {at:+x.at||Date.now(), rows}; }
 const qRid=x=>x.xr!=null?'x'+x.xr:(x.k||x.k0||'');
 const qMvB=(ed,x)=>ed&&qRid(x)?`<span class="qmv" contenteditable="false"><button type="button" data-mv="${esc(qRid(x))}" data-dir="-1" title="เลื่อนขึ้น">▲</button><button type="button" data-mv="${esc(qRid(x))}" data-dir="1" title="เลื่อนลง">▼</button></span>`:'';
+const qDelB=(ed,x)=>ed&&qRid(x)?`<button type="button" class="sxb" data-hide="${esc(qRid(x))}" contenteditable="false" title="ลบแถวนี้">×</button>`:'';
 function calcQ(L,type,lang){ const r0=QFZ&&(type==='rent'||type==='sale')?{rows:qfzRows(type,lang)}:calc(L,type,lang);
   let rows;
   if(type==='ren'){ const MO=QE.ren&&QE.ren.mo, rr=(QFZ?qfzRows('rent',lang):calc(L,'rent',lang).rows).filter(x=>x.m).map(x=>({...x,...(MO?{m:MO}:{})}));   // rental renewal: the monthly rent only, the deposit already paid (user 2026-12-16)
@@ -4711,6 +4715,7 @@ function calcQ(L,type,lang){ const r0=QFZ&&(type==='rent'||type==='sale')?{rows:
     rows.splice(lp+1,0,...prodX); let at2=rows.findIndex(x=>(x.k||x.k0)==='trip'||(x.k||x.k0)==='tripB'); if(at2<0) at2=rows.findIndex(x=>x.neg); rows.splice(at2<0?rows.length:at2,0,...tailX); }
   { const od=QE[type]&&QE[type].ord; if(od&&od.length){ let last=-1; const key=rows.map((x,i)=>{ const p=od.indexOf(qRid(x)); if(p>=0){ last=p; return p; } last+=0.001; return last; });
       const ix=rows.map((_,i)=>i).sort((a,b)=>key[a]-key[b]||a-b); rows.splice(0,rows.length,...ix.map(i=>rows[i])); } }
+  { const hd=QE[type]&&QE[type].hid; if(hd&&hd.length){ const keep=rows.filter(x=>!hd.includes(qRid(x))); rows.splice(0,rows.length,...keep); } }   // rows removed from the sheet with x (sales, user 2026-12-18)
   rows.forEach(x=>{ x.a=x.aOv!=null?x.aOv:x.q*(x.p-(x.dc||0))*(x.m||1); });
   const sub=rows.reduce((t,x)=>t+x.a,0), vat=Math.round(sub*7)/100, total=sub+vat, monthly=rows.filter(x=>x.m).reduce((t,x)=>t+x.q*(x.p-(x.dc||0)),0);
   return {rows,sub,vat,total,monthly}; }
