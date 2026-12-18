@@ -984,8 +984,8 @@ function qTidy(rows,L,type,lang){ const th=lang==='th', en=lang==='en', J=(ja,e)
     if(r.k==='trip'||r.k==='tripB'){ if(tq) r.q=tq; if(tu) r.ut=tu; } }); }
 /* note lines under the rent rows, as on the sales' sheet */
 function qNotes(type,lang,r){ if(type!=='rent'||lang==='ja') return [];
-  if(lang==='en'){ const m=(r.rows.find(x=>x.m)||{}).m||0, o=[': The site must be ready for unloading: an open area with no obstacles to lifting'];
-    if(m>0) o.push(`: Prices are for a rental of ${m} months or more. If the rental is shorter than ${m} months, the deposit is not refunded.`,'Unless the return is notified, the rental continues until the company has collected the units.'); return o; } const m=(r.rows.find(x=>x.m)||{}).m||0, out=[': หน้างานพร้อมยกวาง พื้นที่โล่งแจ้ง ไม่มีสิ่งกีดขวาง หรือ อุปสรรคในการยก'];
+  if(lang==='en'){ const m=(f=>f?(f.m0||f.m):0)(r.rows.find(x=>x.m)), o=[': The site must be ready for unloading: an open area with no obstacles to lifting'];
+    if(m>0) o.push(`: Prices are for a rental of ${m} months or more. If the rental is shorter than ${m} months, the deposit is not refunded.`,'Unless the return is notified, the rental continues until the company has collected the units.'); return o; } const m=(f=>f?(f.m0||f.m):0)(r.rows.find(x=>x.m)), out=[': หน้างานพร้อมยกวาง พื้นที่โล่งแจ้ง ไม่มีสิ่งกีดขวาง หรือ อุปสรรคในการยก'];
   if(m>0) out.push(`: ราคาที่แจ้งเป็นราคาเช่า ${m} เดือนขึ้นไป ถ้าผู้เช่าเช่าไม่ครบ ${m} เดือน ทางบริษัทจะไม่คืนเงินมัดจำ`,'หากไม่มีการแจ้งคืน จะถือว่าเช่าต่อเนื่องจนกว่าบริษัทรับตู้คืนเรียบร้อยแล้ว');
   return out; }
 const TRIP_K=new Set(['trip','tripB','tripWS','tripWSB']);
@@ -1232,7 +1232,7 @@ function quoteHTML(L,type,ed){
     const QS=ed&&x.k==='unit', CK='c:'+x.k, CO=x.k?V.tx(CK,x.code||''):(x.code||'');   // the company product list on the sheet (sales, user 2026-12-17)
     return tr({n:`<td class="c">${n}${qMvB(ed,x)}</td>`, c:`<td class="c">${QS?qProd('u:'+x.k,`<b>${esc(CO)}</b>`):`<b>${esc(CO)}</b>`}</td>`, d:`<td>${x.d.map((t,j)=>V.line(`r:${x.k||'i'+i}:${j}`,t,dv)).join('')}</td>`,
       q:`<td class="r">${ed&&x.k&&(QX_OK.has(x.k)||QX_FLD[x.k])?qxCell(x,type):fmt(x.q)}&nbsp;&nbsp;${esc(x.ut||q.u[x.u])}</td>`, p:`<td class="r">${x.note?'':pxCell(x,type,ed)}</td>`, dc:`<td class="r">${dxCell(x,type,ed)}</td>`,
-      m:rent?`<td class="c">${x.note?esc(SH&&x.note===q.r.lend?LEND:x.note):x.m?(ed&&type==='ren'?`<span class="sx qxv${QE.ren.mo?' mod':''}" data-mk="1" data-n="1" inputmode="numeric" contenteditable="true" spellcheck="false">${x.m}</span>${QE.ren.mo?`<button type="button" class="sxb" data-mr="1" contenteditable="false" title="${esc(U().spReset1)}">↺</button>`:''}`:x.m)+'&nbsp;&nbsp;'+q.u.mo:SH?'-':''}</td>`:'',
+      m:rent?`<td class="c">${x.note?esc(SH&&x.note===q.r.lend?LEND:x.note):x.m?(ed&&(type==='ren'||type==='rent')?`<span class="sx qxv${QE[type].mo?' mod':''}" data-mk="1" data-n="1" contenteditable="true" spellcheck="false" title="ใส่จำนวนเดือน (ทศนิยมได้) หรือจำนวนวัน เช่น 10 วัน">${QE[type].md?(QE[type].mm?QE[type].mm+' '+L3(lang,'เดือน','ヶ月','mo')+' ':'')+QE[type].md:x.m}</span>${QE[type].mo?`<button type="button" class="sxb" data-mr="1" contenteditable="false" title="${esc(U().spReset1)}">↺</button>`:''}`:(QE[type]&&QE[type].md?(QE[type].mm?QE[type].mm+'&nbsp;'+q.u.mo+' ':'')+QE[type].md:x.m))+'&nbsp;&nbsp;'+(QE[type]&&QE[type].md?L3(lang,'วัน','日','days'):q.u.mo):SH?'-':''}</td>`:'',
       a:`<td class="r">${x.note&&!rent?esc(x.note):x.note&&!x.a?(SH?'0.00':''):fmt2(x.a)}${qDelB(ed,x)}</td>`}); }).join('');
   const xnew=ed?xrow(null,XR.length,''):'';
   const QN=SH?[]:qNotes(type,lang,r), OI=QN.length?1:0, NL=[...QN.slice(0,OI),null,...QN.slice(OI)];
@@ -1504,7 +1504,7 @@ function qeClean(o){ o=o&&typeof o==='object'?o:{}; const out={}, str=v=>typeof 
       out[t].xr=x0.slice(0,40).filter(r=>r&&typeof r==='object').map(r=>({n:str(r.n).slice(0,10), c:str(r.c).slice(0,40), d:typeof r.d==='string'?r.d.replace(/[\u0000-\u0009\u000b-\u001f]+/g,' ').slice(0,1500):'', q:nm(r.q), u:str(r.u).slice(0,20), p:nm(r.p), m:nm(r.m), a:nm(r.a)})); }
     { const hd=o[t]&&o[t].hid; if(Array.isArray(hd)) out[t].hid=hd.filter(v=>typeof v==='string'&&v.length<40).slice(0,100); }
     { const od=o[t]&&o[t].ord; if(Array.isArray(od)) out[t].ord=od.filter(v=>typeof v==='string'&&v.length<40).slice(0,200); }   // the row order set by hand
-    if(t==='ren'){ const m=o[t]&&+o[t].mo; if(m>=1&&m<=120) out[t].mo=Math.round(m); }   // rental renewal: months typed on the sheet (user 2026-12-17)
+    if(t==='ren'||t==='rent'){ const m=o[t]&&+o[t].mo, d=o[t]&&+o[t].md; if(m>0&&m<=120) out[t].mo=Math.round(m*10000)/10000; if(out[t].mo&&d>=1&&d<=3650) out[t].md=Math.round(d); const mm=o[t]&&+o[t].mm; if(out[t].md&&mm>=1&&mm<=120) out[t].mm=Math.round(mm); }   // months (or days) typed on the sheet: rent and renewal (user 2026-12-18)   // rental renewal: months typed on the sheet (user 2026-12-17)
     if(t==='svc'||t==='clm'){ const i0=o[t]&&Array.isArray(o[t].im)?o[t].im:[];   // photos in the item table, other-services quote (claims, user 2026-12-16)
       out[t].im=i0.filter(m=>m&&typeof m.s==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(m.s)&&m.s.length<1.6e6).slice(0,QIM_MAX).map(m=>({s:m.s, w:Math.min(100,Math.max(20,Math.round(+m.w||60)))})); } });
   return out; }
@@ -1512,7 +1512,7 @@ const QIM_MAX=4; let QIM_MSG='';
 let QE=qeClean({}), QEF=false;
 const qTab=()=>S.tab==='sale'?'sale':SVX(S.tab)?S.tab:'rent';
 const qeStore=()=>{ const t=qTab(), lg=dLang(); return QE[t][lg]; };
-const qeEdited=()=>{ const st=qeStore(), t=qTab(); return (t==="ren"&&!!(QE.ren&&QE.ren.mo))||((QE[t]&&QE[t].xr)||[]).length>0||Object.keys(st.ed).length>0||Object.keys(st.ex).length>0||Object.keys((QE[t]&&QE[t].px)||{}).length>0||Object.keys((QE[t]&&QE[t].dx)||{}).length>0; };
+const qeEdited=()=>{ const st=qeStore(), t=qTab(); return ((t==="ren"||t==="rent")&&!!(QE[t]&&QE[t].mo))||((QE[t]&&QE[t].xr)||[]).length>0||Object.keys(st.ed).length>0||Object.keys(st.ex).length>0||Object.keys((QE[t]&&QE[t].px)||{}).length>0||Object.keys((QE[t]&&QE[t].dx)||{}).length>0; };
 const qeTyping=()=>{ const a=document.activeElement; return !!(a&&a.classList&&a.classList.contains('sx')&&$('sheetbox').contains(a)); };
 const qeBarHTML=()=>{ const u=U(); return `<div class="qebar"><span class="qeinfo" tabindex="0" role="note" aria-label="${esc(u.qeHint)}">ⓘ<span class="qetip">${esc(u.qeHint)}</span></span>${qTab()==="rent"||qTab()==="sale"?"":`<button type="button" class="btn" id="qeDcol" aria-pressed="${DC_ON}">${esc(DC_ON?u.dcolOff:u.dcolOn)}</button>`}${qTab()==='svc'||qTab()==='clm'?`<button type="button" class="btn" id="qeImg"${(QE[qTab()].im||[]).length>=QIM_MAX?' disabled':''}>${esc(L3(UL,'+ แนบรูป','+ 写真を添付','+ Add photo'))}</button>${QIM_MSG?`<span class="hint" style="color:#b91c1c">${esc(QIM_MSG)}</span>`:''}`:''}${(QE[qTab()].hid||[]).length?`<button type="button" class="btn" id="qeUnhide">${esc(L3(UL,"แสดงแถวที่ลบ ("+QE[qTab()].hid.length+")","削除した行を戻す ("+QE[qTab()].hid.length+")","Show removed rows ("+QE[qTab()].hid.length+")"))}</button>`:""}<button type="button" class="btn" id="qeReset"${qeEdited()?'':' disabled'}>${esc(u.spReset)}</button></div>`; };
 /* the file picker lives outside the sheet: the sheet is redrawn when the dialog takes the focus, which lost the picked file (user 2026-12-16) */
@@ -1550,7 +1550,9 @@ function qeBind(){ const box=$('sheetbox'), sx=ev=>{ const el=ev.target&&ev.targ
     if(el.dataset.dk){ const t=qTab(), k=el.dataset.dk, n=v.replace(/[^\d.]/g,''), ok=n!==''&&isFinite(+n)&&+n>0;
       if(k==='unit') $(t==='rent'?'discP':'discSP').value=ok?String(+n):''; else if(k==='trip'||k==='tripB') $('tDiscP').value=ok?String(+n):''; else { const dx=QE[t].dx||(QE[t].dx={}); if(ok) dx[k]=+n; else delete dx[k]; }
       el.classList.toggle('mod',ok); const rb=$('qeReset'); if(rb) rb.disabled=!qeEdited(); return; }
-    if(el.dataset.mk){ const n=v.replace(/[^\d]/g,''), ok=n!==''&&+n>=1&&+n<=120; if(ok) QE.ren.mo=+n; else delete QE.ren.mo; el.classList.toggle('mod',ok); const rb=$('qeReset'); if(rb) rb.disabled=!qeEdited(); return; }
+    if(el.dataset.mk){ const t=qTab(), w=v.replace(/,/g,''), md=/(\d+)\s*(?:ด|เดือน|m|mo|ヶ月|か月)\D*?(\d+)\s*(?:ว|วัน|d|day|days|日)/i.exec(w), m=/^\s*(\d+(?:\.\d+)?)\s*(ว|วัน|d|day|days|日)?/i.exec(w);
+      let mo=0, dd=0, mm=0; if(md){ mm=+md[1]; dd=+md[2]; mo=mm+dd/30; } else if(m){ if(m[2]){ dd=+m[1]; mo=dd/30; } else mo=+m[1]; }
+      const ok=mo>0&&mo<=120; delete QE[t].md; delete QE[t].mm; if(ok){ QE[t].mo=mo; if(dd){ QE[t].md=Math.round(dd); if(mm) QE[t].mm=mm; } } else delete QE[t].mo; el.classList.toggle('mod',ok); const rb=$('qeReset'); if(rb) rb.disabled=!qeEdited(); return; }
     if(el.dataset.qk&&QX_FLD[el.dataset.qk]){ const n=v.replace(/[^\d]/g,''), ok=n!==''&&+n>0; $(QX_FLD[el.dataset.qk]).value=ok?String(+n):''; el.classList.toggle('mod',ok); return; }
     if(el.dataset.qk){ const t=qTab(), k=el.dataset.qk, n=v.replace(/[^\d]/g,''), ok=n!==''&&isFinite(+n); const qx=QE[t].qx||(QE[t].qx={}); if(ok) qx[k]=+n; else delete qx[k];
       el.classList.add('mod'); const rb=$('qeReset'); if(rb) rb.disabled=!qeEdited(); return; }
@@ -1588,10 +1590,10 @@ function qeBind(){ const box=$('sheetbox'), sx=ev=>{ const el=ev.target&&ev.targ
     { const mv=ev.target.closest&&ev.target.closest('[data-mv]'); if(mv){ const t=qTab(), ids=calcQ(layout(),t,dLang()).rows.map(qRid), i=ids.indexOf(mv.dataset.mv), j=i+(+mv.dataset.dir);
         if(i>=0&&j>=0&&j<ids.length){ [ids[i],ids[j]]=[ids[j],ids[i]]; QE[t].ord=ids.filter(Boolean); H.src=''; histCommit(); render(); } return; } }
     { const xd=ev.target.closest&&ev.target.closest('[data-xd]'); if(xd){ const t=qTab(), a=QE[t].xr||[]; a.splice(+xd.dataset.xd,1); H.src=''; histCommit(); render(); return; } }
-    if(ev.target.closest&&ev.target.closest('#qeReset')){ const st=qeStore(); st.ed={}; st.ex={}; QE[qTab()].xr=[]; QE[qTab()].px={}; QE[qTab()].dx={}; QE[qTab()].qx={}; delete QE[qTab()].mo; delete QE[qTab()].ord; delete QE[qTab()].hid; H.src=''; render(); return; }
+    if(ev.target.closest&&ev.target.closest('#qeReset')){ const st=qeStore(); st.ed={}; st.ex={}; QE[qTab()].xr=[]; QE[qTab()].px={}; QE[qTab()].dx={}; QE[qTab()].qx={}; delete QE[qTab()].mo; delete QE[qTab()].md; delete QE[qTab()].mm; delete QE[qTab()].ord; delete QE[qTab()].hid; H.src=''; render(); return; }
     const b=ev.target.closest&&ev.target.closest('#pf .sxb'); if(!b) return; ev.preventDefault(); const st=qeStore();
     if(b.dataset.dr){ const t=qTab(); if(b.dataset.dr==='unit') $(t==='rent'?'discP':'discSP').value=''; else if(b.dataset.dr==='trip'||b.dataset.dr==='tripB') $('tDiscP').value=''; else if(QE[t].dx) delete QE[t].dx[b.dataset.dr]; }
-    else if(b.dataset.mr) delete QE.ren.mo;
+    else if(b.dataset.mr){ delete QE[qTab()].mo; delete QE[qTab()].md; delete QE[qTab()].mm; }
     else if(b.dataset.qr&&QX_FLD[b.dataset.qr]) $(QX_FLD[b.dataset.qr]).value='';
     else if(b.dataset.qr){ const t=qTab(); if(QE[t].qx) delete QE[t].qx[b.dataset.qr]; }
     else if(b.dataset.pr){ const t=qTab(), f=PX_FIELD(t)[b.dataset.pr]; if(f){ $(f).value=''; const pf=b.dataset.rt&&({tOutP:'tBackP',tWSP:'tWSBP'})[f]; if(pf) $(pf).value=''; } else if(QE[t].px) delete QE[t].px[b.dataset.pr]; }
@@ -4715,6 +4717,7 @@ function calcQ(L,type,lang){ const r0=QFZ&&(type==='rent'||type==='sale')?{rows:
     rows.splice(lp+1,0,...prodX); let at2=rows.findIndex(x=>(x.k||x.k0)==='trip'||(x.k||x.k0)==='tripB'); if(at2<0) at2=rows.findIndex(x=>x.neg); rows.splice(at2<0?rows.length:at2,0,...tailX); }
   { const od=QE[type]&&QE[type].ord; if(od&&od.length){ let last=-1; const key=rows.map((x,i)=>{ const p=od.indexOf(qRid(x)); if(p>=0){ last=p; return p; } last+=0.001; return last; });
       const ix=rows.map((_,i)=>i).sort((a,b)=>key[a]-key[b]||a-b); rows.splice(0,rows.length,...ix.map(i=>rows[i])); } }
+  { const MO=(type==='rent'||type==='ren')&&QE[type]&&QE[type].mo; if(MO) rows.forEach(x=>{ if(x.m&&x.xr==null){ x.m0=x.m; x.m=MO; } }); }
   { const hd=QE[type]&&QE[type].hid; if(hd&&hd.length){ const keep=rows.filter(x=>!hd.includes(qRid(x))); rows.splice(0,rows.length,...keep); } }   // rows removed from the sheet with x (sales, user 2026-12-18)
   rows.forEach(x=>{ x.a=x.aOv!=null?x.aOv:x.q*(x.p-(x.dc||0))*(x.m||1); });
   const sub=rows.reduce((t,x)=>t+x.a,0), vat=Math.round(sub*7)/100, total=sub+vat, monthly=rows.filter(x=>x.m).reduce((t,x)=>t+x.q*(x.p-(x.dc||0)),0);
