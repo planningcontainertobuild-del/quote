@@ -990,9 +990,9 @@ function qNotes(type,lang,r){ if(type!=='rent'||lang==='ja') return [];
   return out; }
 const TRIP_K=new Set(['trip','tripB','tripWS','tripWSB']);
 /* the delivery discount (per trip) and the overall discount: red rows of their own under the delivery (company sheet) */
-function qDiscRows(rows,lang){ const ja=lang==='ja', en=lang==='en', v=id=>{ const e=$(id), t=e?e.value.trim():''; return t!==''&&isFinite(+t)?Math.max(0,+t):0; };
+function qDiscRows(rows,lang,type){ const ja=lang==='ja', en=lang==='en', v=id=>{ const e=$(id), t=e?e.value.trim():''; return t!==''&&isFinite(+t)?Math.max(0,+t):0; };
   const td=v('tDiscP'), n=rows.filter(r=>r.k==='trip'||r.k==='tripB'||r.k0==='trip'||r.k0==='tripB').reduce((t,r)=>t+r.q,0);
-  if(td>0&&n>0){ if(DC_ON||rows.some(x=>!x.neg&&x.dc>0)) rows.forEach(x=>{ const k=x.k||x.k0; if(k==='trip'||k==='tripB') x.dc=Math.min(x.p,td); });   // discount column on the sheet: the delivery discount sits in it (user 2026-12-09)
+  if(td>0&&n>0){ if(DC_ON||type==='rent'||type==='sale'||rows.some(x=>!x.neg&&x.dc>0)) rows.forEach(x=>{ const k=x.k||x.k0; if(k==='trip'||k==='tripB') x.dc=Math.min(x.p,td); });   // discount column on the sheet: the delivery discount sits in it (user 2026-12-09)
     else rows.push({k:null, fixed:1, neg:1, tdisc:td, d:[ja?'送料値引き':en?'Delivery discount':'ส่วนลดค่าขนส่ง'], q:n, u:'trip', p:-td}); }
   const g=0; if(g>0) rows.push({k:null, fixed:1, neg:1, d:[ja?'特別値引き':en?'Special discount':'ส่วนลดพิเศษ'], q:1, u:'set', p:-g}); }
 function calc(L,type,lang){
@@ -1043,7 +1043,7 @@ function calc(L,type,lang){
   if(L.ct) rows.forEach(r=>{ if(r.k!=='unit') r.d=r.d.map(x=>x.replace('ตู้สำนักงาน','ตู้คอนเทนเนอร์').replace(/office unit/g,'container').replace(/Office unit/g,'Container')); });   // a storage container is not an office unit
   { const z=QSIZE[L.model], u=rows.find(r=>r.k==='unit'); if(z&&u) u.d=u.d.map(x=>x.replace('3.00 x 6.00',z).replace('3.00 × 6.00',z.replace(' x ',' × '))); }   // sizes of the sale price table (user 2026-12-01)
   qTidy(rows,L,type,lang); partRow(L,rows,type==='rent',lang); canRow(L,rows,type==='rent',lang); pcRow(L,rows,type==='rent',lang); dkRows(L,rows,type==='rent',lang);
-  if(!QI.items.length||QI.cur<0) qDiscRows(rows,lang);
+  if(!QI.items.length||QI.cur<0) qDiscRows(rows,lang,type);
   rows.forEach(r=>{ r.a=r.q*(r.p-(r.dc||0))*(r.m||1); });
   const sub=rows.reduce((t,r)=>t+r.a,0), vat=Math.round(sub*7)/100, total=sub+vat;
   const monthly=rows.filter(r=>r.m).reduce((t,r)=>t+r.q*(r.p-(r.dc||0)),0);
@@ -1212,7 +1212,7 @@ function shPaper(o){ const {L,type,lang,q,co,I,r,V,dv,rent,DCx,lines,xnew,emptie
     </div>
   </div>`; }
 function quoteHTML(L,type,ed){
-  const lang=dLang(), q=qlFor(lang,QI.items.length>1?null:L), co=CO[S.co], I=qinfo(), r=calcQ(L,type,lang), T2=(S.co==='ctb'||S.co==='ecos')&&type==='sale'&&lang==='th'?CTB_SALE_T(S.co==='ecos'):type==='clm'&&lang==='th'?CLM_T():q.terms[type==='ren'?'rent':SVX(type)?'svc':type], rent=type==='rent'||type==='ren', V=qeView(type,lang,!!ed), dv=x=>`<div>${x}</div>`, DC=r.rows.some(x=>x.dc>0)||(!!ed&&DC_ON);
+  const lang=dLang(), q=qlFor(lang,QI.items.length>1?null:L), co=CO[S.co], I=qinfo(), r=calcQ(L,type,lang), T2=(S.co==='ctb'||S.co==='ecos')&&type==='sale'&&lang==='th'?CTB_SALE_T(S.co==='ecos'):type==='clm'&&lang==='th'?CLM_T():q.terms[type==='ren'?'rent':SVX(type)?'svc':type], rent=type==='rent'||type==='ren', V=qeView(type,lang,!!ed), dv=x=>`<div>${x}</div>`, DC=type==='rent'||type==='sale'||r.rows.some(x=>x.dc>0)||(!!ed&&DC_ON);   // rent and sale: the discount column always (sales, user 2026-12-18)
   const xc=(i,f,v,num,ph)=>ed?`<span class="sx xrc${num?' xrn':''}" data-xr="${i}" data-xf="${f}"${num?' data-n="1" inputmode="decimal"':''}${ph?` data-ph="${esc(ph)}"`:''} contenteditable="true" spellcheck="false">${esc(v)}</span>`:esc(v);
   const xn=v=>v===''||v==null?'':fmt2(+v), XR=(QE[type]&&QE[type].xr)||[];
   /* rows built as cells, put in the company's column order: SUPERHOUSE has the description before the model, and months (rent) or discount (sale) (user 2026-12-16, company forms) */
@@ -1514,7 +1514,7 @@ const qTab=()=>S.tab==='sale'?'sale':SVX(S.tab)?S.tab:'rent';
 const qeStore=()=>{ const t=qTab(), lg=dLang(); return QE[t][lg]; };
 const qeEdited=()=>{ const st=qeStore(), t=qTab(); return (t==="ren"&&!!(QE.ren&&QE.ren.mo))||((QE[t]&&QE[t].xr)||[]).length>0||Object.keys(st.ed).length>0||Object.keys(st.ex).length>0||Object.keys((QE[t]&&QE[t].px)||{}).length>0||Object.keys((QE[t]&&QE[t].dx)||{}).length>0; };
 const qeTyping=()=>{ const a=document.activeElement; return !!(a&&a.classList&&a.classList.contains('sx')&&$('sheetbox').contains(a)); };
-const qeBarHTML=()=>{ const u=U(); return `<div class="qebar"><span class="qeinfo" tabindex="0" role="note" aria-label="${esc(u.qeHint)}">ⓘ<span class="qetip">${esc(u.qeHint)}</span></span><button type="button" class="btn" id="qeDcol" aria-pressed="${DC_ON}">${esc(DC_ON?u.dcolOff:u.dcolOn)}</button>${qTab()==='svc'||qTab()==='clm'?`<button type="button" class="btn" id="qeImg"${(QE[qTab()].im||[]).length>=QIM_MAX?' disabled':''}>${esc(L3(UL,'+ แนบรูป','+ 写真を添付','+ Add photo'))}</button>${QIM_MSG?`<span class="hint" style="color:#b91c1c">${esc(QIM_MSG)}</span>`:''}`:''}${(QE[qTab()].hid||[]).length?`<button type="button" class="btn" id="qeUnhide">${esc(L3(UL,"แสดงแถวที่ลบ ("+QE[qTab()].hid.length+")","削除した行を戻す ("+QE[qTab()].hid.length+")","Show removed rows ("+QE[qTab()].hid.length+")"))}</button>`:""}<button type="button" class="btn" id="qeReset"${qeEdited()?'':' disabled'}>${esc(u.spReset)}</button></div>`; };
+const qeBarHTML=()=>{ const u=U(); return `<div class="qebar"><span class="qeinfo" tabindex="0" role="note" aria-label="${esc(u.qeHint)}">ⓘ<span class="qetip">${esc(u.qeHint)}</span></span>${qTab()==="rent"||qTab()==="sale"?"":`<button type="button" class="btn" id="qeDcol" aria-pressed="${DC_ON}">${esc(DC_ON?u.dcolOff:u.dcolOn)}</button>`}${qTab()==='svc'||qTab()==='clm'?`<button type="button" class="btn" id="qeImg"${(QE[qTab()].im||[]).length>=QIM_MAX?' disabled':''}>${esc(L3(UL,'+ แนบรูป','+ 写真を添付','+ Add photo'))}</button>${QIM_MSG?`<span class="hint" style="color:#b91c1c">${esc(QIM_MSG)}</span>`:''}`:''}${(QE[qTab()].hid||[]).length?`<button type="button" class="btn" id="qeUnhide">${esc(L3(UL,"แสดงแถวที่ลบ ("+QE[qTab()].hid.length+")","削除した行を戻す ("+QE[qTab()].hid.length+")","Show removed rows ("+QE[qTab()].hid.length+")"))}</button>`:""}<button type="button" class="btn" id="qeReset"${qeEdited()?'':' disabled'}>${esc(u.spReset)}</button></div>`; };
 /* the file picker lives outside the sheet: the sheet is redrawn when the dialog takes the focus, which lost the picked file (user 2026-12-16) */
 function qimPick(){ let f=$('qeImgF'); if(!f){ f=document.createElement('input'); f.type='file'; f.id='qeImgF'; f.accept='image/*'; f.multiple=true; f.hidden=true; document.body.appendChild(f);
     f.addEventListener('change',async()=>{ const fs=[...f.files]; f.value=''; if(!fs.length) return; const t=qTab(); if(!QE[t]) return; const a=QE[t].im=QE[t].im||[]; let bad=0;
@@ -1606,7 +1606,7 @@ function qeBind(){ const box=$('sheetbox'), sx=ev=>{ const el=ev.target&&ev.targ
 /* Google Docs import keeps inline styles and tables, not stylesheet classes: a plain, inline-styled copy of the same quotation.
    Docs ignores % widths and the body font, so every column gets a width in pt (A4, 1.5 cm margins = 510 pt) and every cell its own font. */
 function docHTML(L,type){
-  const lang=dLang(), q=qlFor(lang,QI.items.length>1?null:L), co=CO[S.co], I=qinfo(), r=calcQ(L,type,lang), T2=(S.co==='ctb'||S.co==='ecos')&&type==='sale'&&lang==='th'?CTB_SALE_T(S.co==='ecos'):type==='clm'&&lang==='th'?CLM_T():q.terms[type==='ren'?'rent':SVX(type)?'svc':type], rent=type==='rent'||type==='ren', V=qeView(type,lang,false), DC=r.rows.some(x=>x.dc>0);
+  const lang=dLang(), q=qlFor(lang,QI.items.length>1?null:L), co=CO[S.co], I=qinfo(), r=calcQ(L,type,lang), T2=(S.co==='ctb'||S.co==='ecos')&&type==='sale'&&lang==='th'?CTB_SALE_T(S.co==='ecos'):type==='clm'&&lang==='th'?CLM_T():q.terms[type==='ren'?'rent':SVX(type)?'svc':type], rent=type==='rent'||type==='ren', V=qeView(type,lang,false), DC=type==='rent'||type==='sale'||r.rows.some(x=>x.dc>0);
   const F="font-family:'Sarabun',Tahoma,sans-serif;", W=510;
   const cell=(w,x='')=>`${F}border:0.75pt solid #000;padding:2pt 4pt;font-size:10pt;vertical-align:top;${w?`width:${w}pt;`:''}${x}`;
   const P0=(sz,x='')=>`${F}font-size:${sz}pt;margin:0;line-height:1.15;${x}`;
@@ -4705,7 +4705,7 @@ function calcQ(L,type,lang){ const r0=QFZ&&(type==='rent'||type==='sale')?{rows:
     const per=Math.max(1,Math.round(P.tPer)), loads=Math.ceil(units/per);
     { const sl=rows.filter(x=>(x.k||x.k0)==='sleep'); if(sl.length>1){ const t=sl.reduce((a,x)=>a+x.q,0), same=sl.every(x=>x.d[0]===sl[0].d[0]), f={...sl[0],q:t,k:null,k0:'sleep',fixed:1,a:undefined,d:[lang==='ja'||(same&&type!=='rent')?sl[0].d[0]:lang==='en'?'Unit sleepers 10 cm (6 per unit)':'หมอนรองตู้ ขนาด 10 cm.( จำนวน 6 ก้อน ต่อตู้ )']}; rows=rows.filter(x=>!sl.includes(x)); rows.push(f); } }   // sleepers of all items on one line after the units, rent and sale (user 2026-12-09)
     const nt=rows.length; { const tq=+($('tQty').value||0); r0.rows.filter(x=>x.k==='trip'||x.k==='tripB').forEach(x=>rows.push({...x,q:tq>0?tq:loads*(x.rt?2:1)})); }
-    rows.push(...tail); qDiscRows(rows,lang); }
+    rows.push(...tail); qDiscRows(rows,lang,type); }
   if(QE[type]&&QE[type].xr&&!qeTyping()) QE[type].xr=QE[type].xr.filter(e=>e.d||e.c||e.q!==''||e.p!==''||e.a!=='');   // a row emptied out is gone
   { const xr=(QE[type]&&QE[type].xr)||[], at=rows.findIndex(x=>x.neg), add=xr.map((e,i)=>({k:null, xr:i, fixed:1, n:e.n, code:e.c, d:[e.d], q:e.q===''?0:+e.q, u:'unit', ut:e.u, p:e.p===''?0:+e.p, m:(type==='rent'||type==='ren')&&e.m!==''?+e.m:0, aOv:e.a===''?null:+e.a, qs:e.q, ps:e.p}));
     /* products first, then deposit, sleepers, kerbs and delivery at the bottom (sales, user 2026-12-18) */
