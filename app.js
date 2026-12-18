@@ -2078,15 +2078,16 @@ function render(){ repFold(); qLinkPaint(); window.qLongPaint&&qLongPaint();
   const box=$('sheetbox');
   if(S.tab!=='3d') stop3D();
   if(S.tab!=='3d') R3Q.sig='';
+  if(S.tab==='3d'||S.tab==='elec'||S.tab==='spec') BOX_H='';
   if(S.tab==='3d'){   // rebuild the 3D view only when something it shows changed, and wait for a pause in typing (user 2026-12-03: felt slow)
     const sig=JSON.stringify([L,typeof EQ!=='undefined'?EQ:0,S],(k,v)=>typeof v==='string'&&v.length>2000?v.length:v), live=!!$('v3');
     if(!live||sig!==R3Q.sig){ clearTimeout(R3Q.t); R3Q.sig=sig; if(!live) render3D(L); else R3Q.t=setTimeout(()=>{ if(S.tab==='3d') render3D(layout()); },180); } }
   else if(S.tab==='elec'){ const w0=box.querySelector('.eqwrap'), sc=w0&&[w0.scrollLeft,w0.scrollTop];
     box.innerHTML=eqEditorHTML(L); eqBind(L);
     const w1=box.querySelector('.eqwrap'); if(sc&&w1){ w1.scrollLeft=sc[0]; w1.scrollTop=sc[1]; } eqPopPaint(); opEditPaint(); jkPanelPaint(L); }
-  else if(S.tab==='drw') { const ps=planSheet(L,lang); box.innerHTML=drawingSVG(L,lang)+(ps?'<div style="height:14px"></div>'+ps:''); }   // sheet 2: the plans enlarged
+  else if(S.tab==='drw') { const ps=planSheet(L,lang); BOX_H=''; box.innerHTML=drawingSVG(L,lang)+(ps?'<div style="height:14px"></div>'+ps:''); }   // sheet 2: the plans enlarged
   else if(S.tab==='spec') box.innerHTML='';   // the sheet is in the panel below (specBox)
-  else if(QEF||!qeTyping()){ box.innerHTML=`${qeBarHTML()}<div class="paperfit" id="pf">${quoteHTML(L,S.tab,true)}</div>`; fitPaper(); }   // quotations: editable text
+  else if(QEF||!qeTyping()){ if(boxSet(box,`${qeBarHTML()}<div class="paperfit" id="pf">${quoteHTML(L,S.tab,true)}</div>`)) fitPaper(); }   // quotations: editable text
   specPaint(L,lang);
   libPaintSoon();
   histCommit();
@@ -2095,6 +2096,11 @@ function render(){ repFold(); qLinkPaint(); window.qLongPaint&&qLongPaint();
 /* auto-save (user 2026-12-03: a salesperson refreshed the page before saving and lost the work): the work in progress is kept in this browser
    a moment after every change and when the page is closed or hidden, and comes back when the page is opened again */
 let AUTO_T=0, AUTO_ON=false;
+/* speed (user 2026-12-18: felt slow): the sheet is put on the page again only when it changed; laying it out is the slow part */
+let BOX_H='';
+$('sheetbox').addEventListener('input',()=>{ BOX_H=''; },true);   // typed on the sheet: the next render puts the sheet back
+$('sheetbox').addEventListener('change',()=>{ BOX_H=''; },true);
+function boxSet(box,h){ if(h===BOX_H&&box.firstChild) return false; BOX_H=h; box.innerHTML=h; return true; }
 function autoSched(){ if(!AUTO_ON) return; clearTimeout(AUTO_T); AUTO_T=setTimeout(autoSave,700); }
 function autoSave(){ if(!AUTO_ON||(typeof MOB!=='undefined'&&MOB.on)) return;
   const d={v:1, at:Date.now(), body:designBody(), extra:{qno:$('qno').value, valid:$('valid').value}, tab:S.tab, lib:LIB.cur?{...LIB.cur}:null, base:LIB.base||''};
