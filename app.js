@@ -1077,7 +1077,9 @@ const PCODE_EN={'ชุดระเบียง':'Walkway','ชุดระเ�
 const prodFind=(d,rentish)=>{ const v=String(d||'').trim(); if(!v) return -1; return PRODS.findIndex((_,i)=>prodText(i,'th',rentish)===v); };
 function qProdPick(key,i,codeOnly){ const p=PRODS[+i]; if(!p) return; const t=qTab(), rentish=t==='rent'||t==='ren', code=prodCode(p[0]);
   const d=prodText(i,'th',rentish);
-  if(key.startsWith('x:')){ const a=QE[t].xr||(QE[t].xr=[]), j=+key.slice(2); while(a.length<=j) a.push({n:'',c:'',d:'',q:'',u:'',p:'',m:'',a:''}); a[j].c=code; a[j].d=d; if(a[j].q==='') a[j].q=1; }
+  if(key.startsWith('b:')){ const id=key.slice(2), a=QE[t].xr||(QE[t].xr=[]), j=a.length; a.push({n:'',c:code,d,q:1,u:'',p:'',m:'',a:''});   // a product picked on a blank line takes its place (user 2026-12-22)
+    const ids=calcQ(layout(),t,dLang()).rows.map(qRid).filter(Boolean), o=ids.indexOf(id); if(o>=0){ const k=ids.indexOf('x'+j); if(k>=0) ids.splice(k,1); ids[ids.indexOf(id)]='x'+j; QE[t].ord=ids; } QE[t].bl=(QE[t].bl||[]).filter(v=>v!==id); }
+  else if(key.startsWith('x:')){ const a=QE[t].xr||(QE[t].xr=[]), j=+key.slice(2); while(a.length<=j) a.push({n:'',c:'',d:'',q:'',u:'',p:'',m:'',a:''}); a[j].c=code; a[j].d=d; if(a[j].q==='') a[j].q=1; }
   else { const k=key.slice(2), st=qeStore(), L=layout(), rows=calcQ(L,t,dLang()).rows, x=rows.find(r=>r.k===k); st.ed['c:'+k]=code;
     const lgs=[...new Set([dLang(),'th','en'])].filter(lg=>QE[t][lg]&&QE[t][lg].ed);   // every language gets its own wording
     lgs.forEach(lg=>{ const e=QE[t][lg].ed, dl=lg==='th'||lg==='en'?prodText(i,lg,rentish):d; e['c:'+k]=pcode(code,lg); (x?x.d:[0,1]).forEach((_,j)=>{ e[`r:${k}:${j}`]=j?'':dl; }); });
@@ -1235,7 +1237,7 @@ function quoteHTML(L,type,ed){
       return xrow(x,x.xr,tx?'':++no,tx); }
     if(x.neg) return tr({d:`<td>${x.d.map(esc).join('<br>')}</td>`, a:`<td class="r">${fmt2(x.a)}</td>`},'qneg');
     if(x.hdr) return tr({d:`<td><b>${esc(x.d[0])}</b></td>`},'qhd');
-    if(x.blank) return tr({n:`<td class="c">${ed?qMvB(ed,x):'&nbsp;'}</td>`, d:`<td>&nbsp;</td>`, a:`<td class="r">${qDelB(ed,x)}</td>`},'qblank');
+    if(x.blank) return tr({n:`<td class="c">${ed?qMvB(ed,x):'&nbsp;'}</td>`, c:`<td class="c">${ed?qProd('b:'+x.k0,'',1):''}</td>`, d:`<td>&nbsp;</td>`, a:`<td class="r">${qDelB(ed,x)}</td>`},'qblank');
     if(x.txt){ const n=++no; return tr({n:`<td class="c">${n}${qMvB(ed,x)}</td>`, d:`<td>${x.d.map((t,j)=>V.line(`r:${x.k}:${j}`,t,dv)).join('')}</td>`, a:`<td class="r">${qDelB(ed,x)}</td>`}); }
     const n=++no;
     const QS=ed&&x.k==='unit', CK='c:'+x.k, CO=x.k?V.tx(CK,x.code||''):(x.code||'');   // the company product list on the sheet (sales, user 2026-12-17)
