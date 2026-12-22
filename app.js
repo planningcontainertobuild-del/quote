@@ -4731,7 +4731,7 @@ function qfzTake(){ const L=layout(), rows={}; ['rent','sale'].forEach(t=>{ rows
 function qfzClean(x){ if(!x||typeof x!=='object'||!x.rows||typeof x.rows!=='object') return null; const ok=a=>Array.isArray(a);
   const rows={}; ['rent','sale'].forEach(t=>{ rows[t]={}; ['th','ja','en'].forEach(lg=>{ const a=x.rows[t]&&x.rows[t][lg]; if(ok(a)) rows[t][lg]=a.slice(0,200); }); }); return {at:+x.at||Date.now(), rows}; }
 const qRid=x=>x.xr!=null?'x'+x.xr:(x.k||x.k0||'');
-const qMvB=(ed,x)=>ed&&qRid(x)?`<span class="qmvw" contenteditable="false"><span class="qdrag" data-drag="${esc(qRid(x))}" contenteditable="false" title="กดค้างแล้วลากเพื่อย้ายบรรทัด">⠿</span><span class="qmv" contenteditable="false"><button type="button" data-mv="${esc(qRid(x))}" data-dir="-1" title="เลื่อนขึ้น">▲</button><button type="button" data-mv="${esc(qRid(x))}" data-dir="1" title="เลื่อนลง">▼</button></span></span>`:'';
+const qMvB=(ed,x)=>ed&&qRid(x)?`<span class="qmvw" contenteditable="false"><span class="qdrag" data-drag="${esc(qRid(x))}" contenteditable="false" title="กดค้างแล้วลากเพื่อย้ายบรรทัด">⠿</span></span>`:'';   // drag only, the arrows are gone (sales, user 2026-12-22)
 const qDelB=(ed,x)=>ed&&qRid(x)?`<button type="button" class="sxb" data-hide="${esc(qRid(x))}" contenteditable="false" title="ลบแถวนี้">×</button>`:'';
 function calcQ(L,type,lang){ const r0=QFZ&&(type==='rent'||type==='sale')?{rows:qfzRows(type,lang)}:calc(L,type,lang);
   let rows;
