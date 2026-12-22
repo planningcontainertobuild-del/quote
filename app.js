@@ -1235,6 +1235,7 @@ function quoteHTML(L,type,ed){
       return xrow(x,x.xr,tx?'':++no,tx); }
     if(x.neg) return tr({d:`<td>${x.d.map(esc).join('<br>')}</td>`, a:`<td class="r">${fmt2(x.a)}</td>`},'qneg');
     if(x.hdr) return tr({d:`<td><b>${esc(x.d[0])}</b></td>`},'qhd');
+    if(x.blank) return tr({n:`<td class="c">${ed?qMvB(ed,x):'&nbsp;'}</td>`, d:`<td>&nbsp;</td>`, a:`<td class="r">${qDelB(ed,x)}</td>`},'qblank');
     if(x.txt){ const n=++no; return tr({n:`<td class="c">${n}${qMvB(ed,x)}</td>`, d:`<td>${x.d.map((t,j)=>V.line(`r:${x.k}:${j}`,t,dv)).join('')}</td>`, a:`<td class="r">${qDelB(ed,x)}</td>`}); }
     const n=++no;
     const QS=ed&&x.k==='unit', CK='c:'+x.k, CO=x.k?V.tx(CK,x.code||''):(x.code||'');   // the company product list on the sheet (sales, user 2026-12-17)
@@ -1242,7 +1243,7 @@ function quoteHTML(L,type,ed){
       q:`<td class="r">${ed&&x.k&&(QX_OK.has(x.k)||QX_FLD[x.k])?qxCell(x,type):fmt(x.q)}&nbsp;&nbsp;${esc(x.ut||q.u[x.u])}</td>`, p:`<td class="r">${x.note&&!(ed&&x.k==='sleep')?'':pxCell(x,type,ed)}</td>`, dc:`<td class="r">${dxCell(x,type,ed)}</td>`,
       m:rent?`<td class="c">${x.note?(x.k==='sleep'?V.sp('n:sleep',SH&&x.note===q.r.lend?LEND:x.note):esc(SH&&x.note===q.r.lend?LEND:x.note)):x.m?(ed&&(type==='ren'||type==='rent')?`<span class="sx qxv${QE[type].mo?' mod':''}" data-mk="1" data-n="1" contenteditable="true" spellcheck="false" title="ใส่จำนวนเดือน (ทศนิยมได้) หรือจำนวนวัน เช่น 10 วัน">${QE[type].md?(QE[type].mm?QE[type].mm+' '+L3(lang,'เดือน','ヶ月','mo')+' ':'')+QE[type].md:x.m}</span>${QE[type].mo?`<button type="button" class="sxb" data-mr="1" contenteditable="false" title="${esc(U().spReset1)}">↺</button>`:''}&nbsp;&nbsp;<span class="qselw qmu" contenteditable="false" title="เลือก เดือน / วัน">${QE[type].md?L3(lang,'วัน','日','days'):q.u.mo}<i class="qcar" aria-hidden="true">▾</i><select data-mu="1" aria-label="หน่วย"><option value="m"${QE[type].md?'':' selected'}>${q.u.mo}</option><option value="d"${QE[type].md?' selected':''}>${L3(lang,'วัน','日','days')}</option></select></span>`:(QE[type]&&QE[type].md?(QE[type].mm?QE[type].mm+'&nbsp;'+q.u.mo+' ':'')+QE[type].md:x.m)+'&nbsp;&nbsp;'+(QE[type]&&QE[type].md?L3(lang,'วัน','日','days'):q.u.mo)):SH?'-':''}</td>`:'',
       a:`<td class="r">${x.note&&!rent?(x.k==='sleep'?V.sp('n:sleep',x.note):esc(x.note)):x.note&&!x.a?(SH?'0.00':''):fmt2(x.a)}${qDelB(ed,x)}</td>`}); }).join('');
-  const xnew=ed?xrow(null,XR.length,''):'';
+  const xnew=ed?xrow(null,XR.length,'').replace(/(data-xf="d"[\s\S]*?)<\/td>/,'$1<button type="button" class="qblb" data-blank="1" contenteditable="false" title="ใส่บรรทัดว่าง แล้วลาก ⠿ หรือกด ▲▼ ไปวางตรงที่ต้องการ">+ บรรทัดว่าง</button></td>'):'';
   const QN=SH?[]:qNotes(type,lang,r), OI=QN.length?1:0, NL=[...QN.slice(0,OI),null,...QN.slice(OI)];
   const IM=type==='svc'||type==='clm'?(QE[type].im||[]):[];
   const imRow=IM.length?tr({d:`<td>${IM.map((m,i)=>`<div class="qimw" style="width:${m.w}%"><img src="${m.s}" alt="">${ed?`<span class="qimb"><button type="button" data-imw="${i}" data-dw="-10">−</button><button type="button" data-imw="${i}" data-dw="10">+</button><button type="button" data-imd="${i}">×</button></span>`:''}</div>`).join('')}</td>`},'qim'):'';
@@ -1511,6 +1512,7 @@ function qeClean(o){ o=o&&typeof o==='object'?o:{}; const out={}, str=v=>typeof 
     { const x0=o[t]&&Array.isArray(o[t].xr)?o[t].xr:[], nm=v=>v===''||v==null||!isFinite(+v)?'':+v;   // rows typed straight into the quotation table (user 2026-12-09)
       out[t].xr=x0.slice(0,40).filter(r=>r&&typeof r==='object').map(r=>({n:str(r.n).slice(0,10), c:str(r.c).slice(0,40), d:typeof r.d==='string'?r.d.replace(/[\u0000-\u0009\u000b-\u001f]+/g,' ').slice(0,1500):'', q:nm(r.q), u:str(r.u).slice(0,20), p:nm(r.p), m:nm(r.m), a:nm(r.a)})); }
     { const hd=o[t]&&o[t].hid; if(Array.isArray(hd)) out[t].hid=hd.filter(v=>typeof v==='string'&&v.length<40).slice(0,100); }
+    { const bl=o[t]&&o[t].bl; if(Array.isArray(bl)) out[t].bl=bl.filter(v=>typeof v==='string'&&/^b\d+$/.test(v)).slice(0,30); }   // blank lines
     { const od=o[t]&&o[t].ord; if(Array.isArray(od)) out[t].ord=od.filter(v=>typeof v==='string'&&v.length<40).slice(0,200); }   // the row order set by hand
     if(t==='ren'||t==='rent'){ const m=o[t]&&+o[t].mo, d=o[t]&&+o[t].md; if(m>0&&m<=120) out[t].mo=Math.round(m*10000)/10000; if(out[t].mo&&d>=1&&d<=3650){ out[t].md=Math.round(d); if(o[t].mu==='d') out[t].mu='d'; } const mm=o[t]&&+o[t].mm; if(out[t].md&&mm>=1&&mm<=120) out[t].mm=Math.round(mm); }   // months (or days) typed on the sheet: rent and renewal (user 2026-12-18)   // rental renewal: months typed on the sheet (user 2026-12-17)
     if(t==='svc'||t==='clm'){ const i0=o[t]&&Array.isArray(o[t].im)?o[t].im:[];   // photos in the item table, other-services quote (claims, user 2026-12-16)
@@ -1597,12 +1599,14 @@ function qeBind(){ const box=$('sheetbox'), sx=ev=>{ const el=ev.target&&ev.targ
     { const m=ev.target.closest&&ev.target.closest('[data-imd],[data-imw]'); if(m){ const a=QE[qTab()].im||[], i=+(m.dataset.imd??m.dataset.imw);
         if(m.dataset.imd!=null) a.splice(i,1); else if(a[i]) a[i].w=Math.min(100,Math.max(20,a[i].w+(+m.dataset.dw)));
         H.src=''; histCommit(); render(); return; } }
+    { const bb=ev.target.closest&&ev.target.closest('[data-blank]'); if(bb){ const t=qTab(), a=QE[t].bl||(QE[t].bl=[]); let n=1; while(a.includes('b'+n)) n++; a.push('b'+n); H.src=''; histCommit(); render(); return; } }
+    { const hb=ev.target.closest&&ev.target.closest('[data-hide]'); if(hb&&/^b\d+$/.test(hb.dataset.hide)){ const t=qTab(); QE[t].bl=(QE[t].bl||[]).filter(v=>v!==hb.dataset.hide); if(QE[t].ord) QE[t].ord=QE[t].ord.filter(v=>v!==hb.dataset.hide); H.src=''; histCommit(); render(); return; } }
     { const hb=ev.target.closest&&ev.target.closest('[data-hide]'); if(hb){ const t=qTab(), a=QE[t].hid||(QE[t].hid=[]); if(!a.includes(hb.dataset.hide)) a.push(hb.dataset.hide); H.src=''; histCommit(); render(); return; } }
     { const sh=ev.target.closest&&ev.target.closest('#qeUnhide'); if(sh){ delete QE[qTab()].hid; H.src=''; histCommit(); render(); return; } }
     { const mv=ev.target.closest&&ev.target.closest('[data-mv]'); if(mv){ const t=qTab(), ids=calcQ(layout(),t,dLang()).rows.map(qRid), i=ids.indexOf(mv.dataset.mv), j=i+(+mv.dataset.dir);
         if(i>=0&&j>=0&&j<ids.length){ [ids[i],ids[j]]=[ids[j],ids[i]]; QE[t].ord=ids.filter(Boolean); H.src=''; histCommit(); render(); } return; } }
     { const xd=ev.target.closest&&ev.target.closest('[data-xd]'); if(xd){ const t=qTab(), a=QE[t].xr||[]; a.splice(+xd.dataset.xd,1); H.src=''; histCommit(); render(); return; } }
-    if(ev.target.closest&&ev.target.closest('#qeReset')){ const st=qeStore(); st.ed={}; st.ex={}; QE[qTab()].xr=[]; QE[qTab()].px={}; QE[qTab()].dx={}; QE[qTab()].qx={}; delete QE[qTab()].mo; delete QE[qTab()].md; delete QE[qTab()].mm; delete QE[qTab()].ord; delete QE[qTab()].hid; H.src=''; render(); return; }
+    if(ev.target.closest&&ev.target.closest('#qeReset')){ const st=qeStore(); st.ed={}; st.ex={}; QE[qTab()].xr=[]; QE[qTab()].px={}; QE[qTab()].dx={}; QE[qTab()].qx={}; delete QE[qTab()].mo; delete QE[qTab()].md; delete QE[qTab()].mm; delete QE[qTab()].ord; delete QE[qTab()].hid; delete QE[qTab()].bl; H.src=''; render(); return; }
     const b=ev.target.closest&&ev.target.closest('#pf .sxb'); if(!b) return; ev.preventDefault(); const st=qeStore();
     if(b.dataset.dr){ const t=qTab(); if(b.dataset.dr==='unit') $(t==='rent'?'discP':'discSP').value=''; else if(b.dataset.dr==='trip'||b.dataset.dr==='tripB') $('tDiscP').value=''; else if(QE[t].dx) delete QE[t].dx[b.dataset.dr]; }
     else if(b.dataset.mr){ delete QE[qTab()].mo; delete QE[qTab()].md; delete QE[qTab()].mm; delete QE[qTab()].mu; }
@@ -1640,7 +1644,7 @@ function docHTML(L,type){
     <td style="${F}width:${W-lw-12}pt;font-size:8.5pt;vertical-align:middle;border:0.75pt solid #000;padding:3pt 5pt">${co.en||co.th?`<b style="${F}font-size:10pt">${esc(co.en)}</b>${lang==='en'?'':`&nbsp;&nbsp;<span style="${F}font-size:9pt">${esc(co.th)}</span>`}<br>`:''}${lang==='en'?esc(co.lines.find(l=>!/[\u0E00-\u0E7F]/.test(l))||co.lines[1]):esc(co.lines[0])+'<br>'+esc(co.lines[1])}${co.tax?`&nbsp;&nbsp;${lang==='en'?'Tax ID':'เลขประจำตัวผู้เสียภาษี'} ${co.tax}`:''}<br>${esc(co.tel)}&nbsp;&nbsp;${esc(co.web)}</td></tr></table>`;
   const info=[[q.to,L.cust+(lang==='ja'&&L.cust?' 御中':''),q.no,I.no],[q.contact,I.contact+(lang==='ja'&&I.contact?' 様':''),q.date,dQ(today(),lang)],['E-mail:',I.mail,q.sm,I.sm+(I.smTel?q.telno+I.smTel:'')],['Tel.',I.tel,'E-mail:',I.smMail],[q.tax,I.tax,'LINE ID:',I.smLine],[q.addr,I.addr,'',''],[q.valid,I.valid+' '+q.days,'','']]
     .map(a=>`<tr><td style="${cell(82)}"><b>${esc(a[0])}</b></td><td style="${cell(188)}">${esc(a[1])}</td><td style="${cell(62)}"><b>${esc(a[2])}</b></td><td style="${cell(178)}">${esc(a[3])}</td></tr>`).join('');
-  let no=0; const rows=r.rows.map((x,i)=>{ if(x.neg){ const n=5+(DC?1:0)+(rent?1:0)+1; return '<tr>'+Array.from({length:n},(_,k)=>`<td style="${td(k,k===n-1?'text-align:right;color:#c00;':'color:#c00;')}">${k===2?esc(x.d[0]):k===n-1?fmt2(x.a):''}</td>`).join('')+'</tr>'; } if(x.hdr){ const n=5+(DC?1:0)+(rent?1:0)+1; return '<tr>'+Array.from({length:n},(_,k)=>`<td style="${td(k,'')}">${k===2?'<b>'+esc(x.d[0])+'</b>':''}</td>`).join('')+'</tr>'; } const c=[`${++no}`,`<b>${esc(x.k?V.tx('c:'+x.k,x.code||''):(x.code||''))}</b>`,x.d.flatMap((t,j)=>V.plain(`r:${x.k||'i'+i}:${j}`,t)).map(esc).join('<br>'),`${fmt(x.q)} ${esc(x.ut||q.u[x.u])}`,x.note?'':fmt2(x.p)];
+  let no=0; const rows=r.rows.map((x,i)=>{ if(x.blank){ const n=5+(DC?1:0)+(rent?1:0)+1; return '<tr>'+Array.from({length:n},(_,k)=>`<td style="${td(k,'')}">&nbsp;</td>`).join('')+'</tr>'; } if(x.neg){ const n=5+(DC?1:0)+(rent?1:0)+1; return '<tr>'+Array.from({length:n},(_,k)=>`<td style="${td(k,k===n-1?'text-align:right;color:#c00;':'color:#c00;')}">${k===2?esc(x.d[0]):k===n-1?fmt2(x.a):''}</td>`).join('')+'</tr>'; } if(x.hdr){ const n=5+(DC?1:0)+(rent?1:0)+1; return '<tr>'+Array.from({length:n},(_,k)=>`<td style="${td(k,'')}">${k===2?'<b>'+esc(x.d[0])+'</b>':''}</td>`).join('')+'</tr>'; } const c=[`${++no}`,`<b>${esc(x.k?V.tx('c:'+x.k,x.code||''):(x.code||''))}</b>`,x.d.flatMap((t,j)=>V.plain(`r:${x.k||'i'+i}:${j}`,t)).map(esc).join('<br>'),`${fmt(x.q)} ${esc(x.ut||q.u[x.u])}`,x.note?'':fmt2(x.p)];
       if(DC) c.push(x.dc>0?`<span style="color:#c00">${fmt2(x.dc)}</span>`:''); const nt=x.note&&x.k==='sleep'?esc(V.tx('n:sleep',x.note)):esc(x.note||''); if(rent) c.push(x.note?nt:x.m?x.m+' '+q.u.mo:''); c.push(x.note&&!rent?nt:x.note&&!x.a?'':fmt2(x.a));
       return '<tr>'+c.map((v,k)=>`<td style="${td(k,k===0||k===1||k===iM?'text-align:center;':k===2?'':'text-align:right;')}">${v}</td>`).join('')+'</tr>'; }).join('');
   const hd=[q.cols[0],q.cols[1],q.cols[2],q.cols[3],rent?q.priceRent:SVX(type)?q.priceSvc:q.priceSale].concat(DC?[DCOL[lang]||DCOL.th]:[]).concat(rent?[q.cols[4]]:[]).concat([q.cols[5]]);
@@ -2106,7 +2110,17 @@ function render(){ repFold(); qLinkPaint(); window.qLongPaint&&qLongPaint();
 let AUTO_T=0, AUTO_ON=false;
 /* speed (user 2026-12-18: felt slow): the sheet is put on the page again only when it changed; laying it out is the slow part */
 let BOX_H='';
-$('sheetbox').addEventListener('input',()=>{ BOX_H=''; },true);   // typed on the sheet: the next render puts the sheet back
+$('sheetbox').addEventListener('input',()=>{ BOX_H=''; },true);
+/* drag a row by its ⠿ to another place on the sheet (sales, user 2026-12-22) */
+{ let DG=null; const ridOf=tr=>{ const h=tr&&tr.querySelector('[data-drag]'); return h?h.dataset.drag:null; };
+  const clr=()=>document.querySelectorAll('#pf tr.qdropA,#pf tr.qdropB,#pf tr.qdragging').forEach(t=>t.classList.remove('qdropA','qdropB','qdragging'));
+  $('sheetbox').addEventListener('pointerdown',ev=>{ const h=ev.target.closest&&ev.target.closest('[data-drag]'); if(!h) return; ev.preventDefault(); const tr=h.closest('tr'); DG={id:h.dataset.drag,to:null,after:false}; tr.classList.add('qdragging'); try{ h.setPointerCapture(ev.pointerId); }catch(_){} });
+  $('sheetbox').addEventListener('pointermove',ev=>{ if(!DG) return; const el=document.elementFromPoint(ev.clientX,ev.clientY), tr=el&&el.closest&&el.closest('#pf tr'), id=ridOf(tr);
+    document.querySelectorAll('#pf tr.qdropA,#pf tr.qdropB').forEach(t=>t.classList.remove('qdropA','qdropB')); if(!id||id===DG.id){ DG.to=null; return; }
+    const r=tr.getBoundingClientRect(), after=ev.clientY>r.top+r.height/2; DG.to=id; DG.after=after; tr.classList.add(after?'qdropB':'qdropA'); });
+  const end=()=>{ if(!DG) return; const d=DG; DG=null; clr(); if(!d.to) return; const t=qTab(), ids=calcQ(layout(),t,dLang()).rows.map(qRid).filter(Boolean), i=ids.indexOf(d.id); if(i<0) return;
+    ids.splice(i,1); let j=ids.indexOf(d.to); if(j<0) return; if(d.after) j++; ids.splice(j,0,d.id); QE[t].ord=ids; H.src=''; histCommit(); render(); };
+  $('sheetbox').addEventListener('pointerup',end); $('sheetbox').addEventListener('pointercancel',()=>{ DG=null; clr(); }); }   // typed on the sheet: the next render puts the sheet back
 $('sheetbox').addEventListener('change',()=>{ BOX_H=''; },true);
 function boxSet(box,h){ if(h===BOX_H&&box.firstChild) return false; BOX_H=h; box.innerHTML=h; return true; }
 function autoSched(){ if(!AUTO_ON) return; clearTimeout(AUTO_T); AUTO_T=setTimeout(autoSave,700); }
@@ -4717,7 +4731,7 @@ function qfzTake(){ const L=layout(), rows={}; ['rent','sale'].forEach(t=>{ rows
 function qfzClean(x){ if(!x||typeof x!=='object'||!x.rows||typeof x.rows!=='object') return null; const ok=a=>Array.isArray(a);
   const rows={}; ['rent','sale'].forEach(t=>{ rows[t]={}; ['th','ja','en'].forEach(lg=>{ const a=x.rows[t]&&x.rows[t][lg]; if(ok(a)) rows[t][lg]=a.slice(0,200); }); }); return {at:+x.at||Date.now(), rows}; }
 const qRid=x=>x.xr!=null?'x'+x.xr:(x.k||x.k0||'');
-const qMvB=(ed,x)=>ed&&qRid(x)?`<span class="qmv" contenteditable="false"><button type="button" data-mv="${esc(qRid(x))}" data-dir="-1" title="เลื่อนขึ้น">▲</button><button type="button" data-mv="${esc(qRid(x))}" data-dir="1" title="เลื่อนลง">▼</button></span>`:'';
+const qMvB=(ed,x)=>ed&&qRid(x)?`<span class="qmvw" contenteditable="false"><span class="qdrag" data-drag="${esc(qRid(x))}" contenteditable="false" title="กดค้างแล้วลากเพื่อย้ายบรรทัด">⠿</span><span class="qmv" contenteditable="false"><button type="button" data-mv="${esc(qRid(x))}" data-dir="-1" title="เลื่อนขึ้น">▲</button><button type="button" data-mv="${esc(qRid(x))}" data-dir="1" title="เลื่อนลง">▼</button></span></span>`:'';
 const qDelB=(ed,x)=>ed&&qRid(x)?`<button type="button" class="sxb" data-hide="${esc(qRid(x))}" contenteditable="false" title="ลบแถวนี้">×</button>`:'';
 function calcQ(L,type,lang){ const r0=QFZ&&(type==='rent'||type==='sale')?{rows:qfzRows(type,lang)}:calc(L,type,lang);
   let rows;
@@ -4739,6 +4753,9 @@ function calcQ(L,type,lang){ const r0=QFZ&&(type==='rent'||type==='sale')?{rows:
     const prodX=add.filter(x=>!isTail(x)), tailX=add.filter(isTail);
     let lp=-1; rows.forEach((x,i)=>{ if(!x.neg&&!isTail(x)&&!x.hdr) lp=i; });
     rows.splice(lp+1,0,...prodX); let at2=rows.findIndex(x=>(x.k||x.k0)==='trip'||(x.k||x.k0)==='tripB'); if(at2<0) at2=rows.findIndex(x=>x.neg); rows.splice(at2<0?rows.length:at2,0,...tailX); }
+  /* blank lines sales put in with "+ บรรทัดว่าง" (user 2026-12-22): no number, no amount, moved and removed like any row */
+  { const bl=(QE[type]&&QE[type].bl)||[]; if(bl.length){ let lp=-1; rows.forEach((x,i)=>{ if(!x.neg&&!x.hdr&&!['dep','renDep','sleep','trip','tripB','curb'].includes(x.k||x.k0)&&!(x.xr!=null&&/^(ค่าเช่า\s*)?(ค่ามัดจำ|หมอนรอง|คันหิน|ค่าบริการขนส่ง|ค่าขนส่ง)/.test(String(x.dth||x.d[0]||'')))) lp=i; });
+      rows.splice(lp+1,0,...bl.map(id=>({k:null,k0:id,blank:1,fixed:1,d:[''],q:0,p:0,a:0,u:'unit'}))); } }
   { const od=QE[type]&&QE[type].ord; if(od&&od.length){ let last=-1; const key=rows.map((x,i)=>{ const p=od.indexOf(qRid(x)); if(p>=0){ last=p; return p; } last+=0.001; return last; });
       const ix=rows.map((_,i)=>i).sort((a,b)=>key[a]-key[b]||a-b); rows.splice(0,rows.length,...ix.map(i=>rows[i])); } }
   { const MO=(type==='rent'||type==='ren')&&QE[type]&&QE[type].mo; if(MO) rows.forEach(x=>{ if(x.m&&x.xr==null){ x.m0=x.m; x.m=MO; } }); }
