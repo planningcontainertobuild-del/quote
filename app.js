@@ -4919,7 +4919,7 @@ const GDT={th:{in:'เข้าสู่ระบบ Google', open:'เปิด
     onlyWeb:'GitHub のウェブ版でのみ使えます', saving:'ドライブに保存中…', saved:(f,c)=>'ドライブに保存しました: '+c+' / '+f, noAccess:c=>'このアカウントは '+c+' フォルダの権限がありません', fail:'ドライブへの保存に失敗しました',
     title:'Google ドライブの見積', search:'番号・顧客・案件で検索', loading:'読み込み中…', empty:'見つかりません', openBtn:'開く', opened:n=>'ドライブから開きました: '+n, nopdf:'このファイルには図面データがありません', denied:'ログインを取り消しました'}};
 const gdU=()=>GDT[UL==='ja'?'ja':'th'];
-function gdPaint(){ const t=gdU(), on=!!GDV.tok&&Date.now()<GDV.exp, web=gdOk();
+function gdPaint(){ const t=gdU(), on=(!!GDV.tok&&Date.now()<GDV.exp)||!!GDV.who, web=gdOk();   // signed in once on this computer counts: the pass is renewed on the next PDF / Drive click (user 2026-12-22)
   $('gdIn').textContent=t.in; $('gdOpen').textContent=t.open; $('gdOut').textContent=t.out; $('gdAutoT').textContent=t.auto;
   $('gdWho').textContent=!web?t.onlyWeb:GDV.who?t.who(GDV.who):t.none; $('gdIn').hidden=!web||on; $('gdOut').hidden=!web||!on; $('gdOpen').disabled=!web; $('gdAuto').disabled=!web;
   try{ $('gdAuto').checked=localStorage.getItem('gdAuto')!=='0'; }catch(_){} }
@@ -4934,10 +4934,11 @@ function gdToken(interactive){ if(GDV.tok&&Date.now()<GDV.exp-60000) return Prom
       if(!r||r.error||!r.access_token){ rej({code:r&&r.error||'denied'}); return; }
       GDV.tok=r.access_token; GDV.exp=Date.now()+(+r.expires_in||3600)*1000;
       try{ const me=await (await fetch('https://www.googleapis.com/oauth2/v3/userinfo',{headers:{Authorization:'Bearer '+GDV.tok}})).json(); GDV.who=me.email||''; localStorage.setItem('gdWho',GDV.who); }catch(_){}
-      try{ sessionStorage.setItem('gdTok',JSON.stringify({t:GDV.tok,e:GDV.exp,w:GDV.who})); }catch(_){}
+      try{ localStorage.setItem('gdTok',JSON.stringify({t:GDV.tok,e:GDV.exp,w:GDV.who})); }catch(_){}
       gdPaint(); res(GDV.tok); }, error_callback:e=>rej({code:e&&e.type||'denied'})});
     tc.requestAccessToken({prompt:''}); })); }
-try{ const x=JSON.parse(sessionStorage.getItem('gdTok')||'null'); if(x&&x.e>Date.now()){ GDV.tok=x.t; GDV.exp=x.e; GDV.who=x.w||''; } else GDV.who=localStorage.getItem('gdWho')||''; if(GDV.tok) GDV.who=x.w||GDV.who; }catch(_){}
+try{ sessionStorage.removeItem('gdTok'); }catch(_){}
+try{ const x=JSON.parse(localStorage.getItem('gdTok')||'null'); if(x&&x.e>Date.now()){ GDV.tok=x.t; GDV.exp=x.e; GDV.who=x.w||''; } else GDV.who=localStorage.getItem('gdWho')||''; if(GDV.tok) GDV.who=x.w||GDV.who; }catch(_){}
 async function gdApi(url,opt){ const r=await fetch(url,{...(opt||{}), headers:{...((opt&&opt.headers)||{}), Authorization:'Bearer '+GDV.tok}});
   if(!r.ok){ let j=null; try{ j=await r.json(); }catch(_){} const e=new Error('drive '+r.status); e.status=r.status; e.j=j; throw e; } return r; }
 const gdEsc=s=>String(s).replace(/\\/g,'\\\\').replace(/'/g,"\\'");
@@ -4961,7 +4962,7 @@ function gdPaintList(){ const t=gdU(), q=$('gdQ').value.trim().toLowerCase(), a=
   $('gdList').innerHTML=!a.length?`<p class="hint" style="padding:12px 16px">${esc(t.empty)}</p>`:a.map(f=>{ const d=new Date(f.modifiedTime);
     return `<div style="display:flex;gap:10px;align-items:center;padding:10px 16px;border-top:1px solid #e5e7eb"><div style="flex:1;min-width:0"><b>${esc(f.name)}</b><br><span class="hint">${esc(GDV.coN[f.co])} · ${esc(dstr(d,UL))} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}${f.lastModifyingUser?' · '+esc(f.lastModifyingUser.displayName||f.lastModifyingUser.emailAddress||''):''}</span></div><button class="btn primary" data-gd="${esc(f.id)}">${esc(t.openBtn)}</button></div>`; }).join(''); }
 $('gdIn').onclick=async()=>{ try{ await gdToken(true); gdMsg(''); }catch(e){ gdMsg(gdU().denied,true); } gdPaint(); };
-$('gdOut').onclick=()=>{ try{ if(GDV.tok&&window.google&&google.accounts) google.accounts.oauth2.revoke(GDV.tok,()=>{}); sessionStorage.removeItem('gdTok'); localStorage.removeItem('gdWho'); }catch(_){} GDV.tok=null; GDV.exp=0; GDV.who=''; gdMsg(''); gdPaint(); };
+$('gdOut').onclick=()=>{ try{ if(GDV.tok&&window.google&&google.accounts) google.accounts.oauth2.revoke(GDV.tok,()=>{}); localStorage.removeItem('gdTok'); localStorage.removeItem('gdWho'); }catch(_){} GDV.tok=null; GDV.exp=0; GDV.who=''; gdMsg(''); gdPaint(); };
 $('gdAuto').onchange=()=>{ try{ localStorage.setItem('gdAuto',$('gdAuto').checked?'1':'0'); }catch(_){} };
 $('gdOpen').onclick=async()=>{ const t=gdU(); try{ await gdToken(true); }catch(_){ gdMsg(t.denied,true); return; } gdPaint();
   $('gdT').textContent=t.title; $('gdQ').placeholder=t.search; $('gdQ').value=''; $('gdList').innerHTML=`<p class="hint" style="padding:12px 16px">${esc(t.loading)}</p>`;
