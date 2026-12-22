@@ -1051,7 +1051,36 @@ function calc(L,type,lang){
 }
 
 const REMARK = { th:null, ja:null, en:null };
-function qinfo(){ return { no:$('qno').value, valid:$('valid').value, contact:$('cContact').value, tel:$('cTel').value, mail:$('cMail').value, tax:$('cTax').value, addr:$('cAddr').value,
+/* Thai place names and address words → English, offline, for an English quotation (sales, user 2026-12-22).
+   Only names in these lists are turned; anything else stays as typed, and the English boxes can be typed over. */
+const TH_PROV={'กรุงเทพมหานคร':'Bangkok','กรุงเทพฯ':'Bangkok','กรุงเทพ':'Bangkok','กทม.':'Bangkok','กทม':'Bangkok','กระบี่':'Krabi','กาญจนบุรี':'Kanchanaburi','กาฬสินธุ์':'Kalasin','กำแพงเพชร':'Kamphaeng Phet','ขอนแก่น':'Khon Kaen','จันทบุรี':'Chanthaburi','ฉะเชิงเทรา':'Chachoengsao','ชลบุรี':'Chon Buri','ชัยนาท':'Chai Nat','ชัยภูมิ':'Chaiyaphum','ชุมพร':'Chumphon','เชียงราย':'Chiang Rai','เชียงใหม่':'Chiang Mai','ตรัง':'Trang','ตราด':'Trat','ตาก':'Tak','นครนายก':'Nakhon Nayok','นครปฐม':'Nakhon Pathom','นครพนม':'Nakhon Phanom','นครราชสีมา':'Nakhon Ratchasima','โคราช':'Nakhon Ratchasima','นครศรีธรรมราช':'Nakhon Si Thammarat','นครสวรรค์':'Nakhon Sawan','นนทบุรี':'Nonthaburi','นราธิวาส':'Narathiwat','น่าน':'Nan','บึงกาฬ':'Bueng Kan','บุรีรัมย์':'Buri Ram','ปทุมธานี':'Pathum Thani','ประจวบคีรีขันธ์':'Prachuap Khiri Khan','ปราจีนบุรี':'Prachin Buri','ปัตตานี':'Pattani','พระนครศรีอยุธยา':'Phra Nakhon Si Ayutthaya','อยุธยา':'Ayutthaya','พะเยา':'Phayao','พังงา':'Phangnga','พัทลุง':'Phatthalung','พิจิตร':'Phichit','พิษณุโลก':'Phitsanulok','เพชรบุรี':'Phetchaburi','เพชรบูรณ์':'Phetchabun','แพร่':'Phrae','ภูเก็ต':'Phuket','มหาสารคาม':'Maha Sarakham','มุกดาหาร':'Mukdahan','แม่ฮ่องสอน':'Mae Hong Son','ยโสธร':'Yasothon','ยะลา':'Yala','ร้อยเอ็ด':'Roi Et','ระนอง':'Ranong','ระยอง':'Rayong','ราชบุรี':'Ratchaburi','ลพบุรี':'Lop Buri','ลำปาง':'Lampang','ลำพูน':'Lamphun','เลย':'Loei','ศรีสะเกษ':'Si Sa Ket','สกลนคร':'Sakon Nakhon','สงขลา':'Songkhla','สตูล':'Satun','สมุทรปราการ':'Samut Prakan','สมุทรสงคราม':'Samut Songkhram','สมุทรสาคร':'Samut Sakhon','สระแก้ว':'Sa Kaeo','สระบุรี':'Saraburi','สิงห์บุรี':'Sing Buri','สุโขทัย':'Sukhothai','สุพรรณบุรี':'Suphan Buri','สุราษฎร์ธานี':'Surat Thani','สุรินทร์':'Surin','หนองคาย':'Nong Khai','หนองบัวลำภู':'Nong Bua Lam Phu','อ่างทอง':'Ang Thong','อำนาจเจริญ':'Amnat Charoen','อุดรธานี':'Udon Thani','อุตรดิตถ์':'Uttaradit','อุทัยธานี':'Uthai Thani','อุบลราชธานี':'Ubon Ratchathani'};
+const TH_DIST={
+ /* Chon Buri */ 'บ้านบึง':'Ban Bueng','หนองใหญ่':'Nong Yai','บางละมุง':'Bang Lamung','พานทอง':'Phan Thong','พนัสนิคม':'Phanat Nikhom','ศรีราชา':'Si Racha','เกาะสีชัง':'Ko Si Chang','สัตหีบ':'Sattahip','บ่อทอง':'Bo Thong','เกาะจันทร์':'Ko Chan','พัทยา':'Pattaya','แหลมฉบัง':'Laem Chabang','บางแสน':'Bang Saen','อมตะนคร':'Amata Nakorn',
+ /* Rayong */ 'บ้านฉาง':'Ban Chang','แกลง':'Klaeng','วังจันทร์':'Wang Chan','บ้านค่าย':'Ban Khai','ปลวกแดง':'Pluak Daeng','เขาชะเมา':'Khao Chamao','นิคมพัฒนา':'Nikhom Phatthana','มาบตาพุด':'Map Ta Phut',
+ /* Chachoengsao */ 'บางคล้า':'Bang Khla','บางน้ำเปรี้ยว':'Bang Nam Priao','บางปะกง':'Bang Pakong','บ้านโพธิ์':'Ban Pho','พนมสารคาม':'Phanom Sarakham','ราชสาส์น':'Ratchasan','สนามชัยเขต':'Sanam Chai Khet','แปลงยาว':'Plaeng Yao','ท่าตะเกียบ':'Tha Takiap','คลองเขื่อน':'Khlong Khuean',
+ /* Samut Prakan */ 'บางบ่อ':'Bang Bo','บางพลี':'Bang Phli','พระประแดง':'Phra Pradaeng','พระสมุทรเจดีย์':'Phra Samut Chedi','บางเสาธง':'Bang Sao Thong','บางพลีใหญ่':'Bang Phli Yai','สุวรรณภูมิ':'Suvarnabhumi',
+ /* Pathum Thani, Nonthaburi */ 'คลองหลวง':'Khlong Luang','ธัญบุรี':'Thanyaburi','หนองเสือ':'Nong Suea','ลาดหลุมแก้ว':'Lat Lum Kaeo','ลำลูกกา':'Lam Luk Ka','สามโคก':'Sam Khok','รังสิต':'Rangsit','บางกรวย':'Bang Kruai','บางใหญ่':'Bang Yai','บางบัวทอง':'Bang Bua Thong','ไทรน้อย':'Sai Noi','ปากเกร็ด':'Pak Kret',
+ /* Bangkok */ 'พระนคร':'Phra Nakhon','ดุสิต':'Dusit','หนองจอก':'Nong Chok','บางรัก':'Bang Rak','บางเขน':'Bang Khen','บางกะปิ':'Bang Kapi','ปทุมวัน':'Pathum Wan','ป้อมปราบศัตรูพ่าย':'Pom Prap Sattru Phai','พระโขนง':'Phra Khanong','มีนบุรี':'Min Buri','ลาดกระบัง':'Lat Krabang','ยานนาวา':'Yan Nawa','สัมพันธวงศ์':'Samphanthawong','พญาไท':'Phaya Thai','ธนบุรี':'Thon Buri','บางกอกใหญ่':'Bangkok Yai','ห้วยขวาง':'Huai Khwang','คลองสาน':'Khlong San','ตลิ่งชัน':'Taling Chan','บางกอกน้อย':'Bangkok Noi','บางขุนเทียน':'Bang Khun Thian','ภาษีเจริญ':'Phasi Charoen','หนองแขม':'Nong Khaem','ราษฎร์บูรณะ':'Rat Burana','บางพลัด':'Bang Phlat','ดินแดง':'Din Daeng','บึงกุ่ม':'Bueng Kum','สาทร':'Sathon','บางซื่อ':'Bang Sue','จตุจักร':'Chatuchak','บางคอแหลม':'Bang Kho Laem','ประเวศ':'Prawet','คลองเตย':'Khlong Toei','สวนหลวง':'Suan Luang','จอมทอง':'Chom Thong','ดอนเมือง':'Don Mueang','ราชเทวี':'Ratchathewi','ลาดพร้าว':'Lat Phrao','วัฒนา':'Watthana','บางแค':'Bang Khae','หลักสี่':'Lak Si','สายไหม':'Sai Mai','คันนายาว':'Khan Na Yao','สะพานสูง':'Saphan Sung','วังทองหลาง':'Wang Thonglang','คลองสามวา':'Khlong Sam Wa','บางนา':'Bang Na','ทวีวัฒนา':'Thawi Watthana','ทุ่งครุ':'Thung Khru','บางบอน':'Bang Bon','บางจาก':'Bang Chak','บางนาเหนือ':'Bang Na Nuea','บางนาใต้':'Bang Na Tai','อุดมสุข':'Udom Suk','สุขุมวิท':'Sukhumvit','บางนา-ตราด':'Bang Na-Trat','เทพารักษ์':'Theparak','ศรีนครินทร์':'Srinagarindra','รามอินทรา':'Ram Inthra','พหลโยธิน':'Phahon Yothin','วิภาวดีรังสิต':'Vibhavadi Rangsit','รัชดาภิเษก':'Ratchadaphisek','เพชรเกษม':'Phet Kasem','พระราม 2':'Rama II','พระราม 9':'Rama IX','สุขสวัสดิ์':'Suk Sawat'};
+const TH_WORD={'ที่พักคนงาน':"Workers' accommodation",'แคมป์คนงาน':"Workers' camp",'สำนักงานสนาม':'Site office','สำนักงานชั่วคราว':'Temporary office','สำนักงาน':'Office','โครงการ':'Project','โรงงาน':'Factory','คลังสินค้า':'Warehouse','นิคมอุตสาหกรรม':'Industrial Estate','หมู่บ้าน':'Village','ไซต์งาน':'Site','หน้างาน':'Site','ตำบล':'','อำเภอ':'','จังหวัด':'','ห้องน้ำ':'Toilet','ป้อมยาม':'Guard house','บ้านพัก':'House','ร้านค้า':'Shop'};
+function thPlaceEN(v){
+  let s=String(v||''); if(!/[\u0E00-\u0E7F]/.test(s)) return s;
+  const all={...TH_DIST,...TH_PROV}, keys=Object.keys(all).sort((a,b)=>b.length-a.length), name=t=>{ t=t.trim(); if(all[t]) return all[t]; if(/^เมือง/.test(t)) return ('Mueang '+(all[t.slice(5)]||t.slice(5))).trim(); return t; };
+  const rx=(pre)=>new RegExp('(?:'+pre+')\\s*([\\u0E00-\\u0E7F0-9 .\\-]+?)(?=\\s|,|$)','g');
+  s=s.replace(/นิคมอุตสาหกรรม\s*([^\s,]+)/g,(m,x)=>name(x)+' Industrial Estate');
+  s=s.replace(/(?:หมู่ที่|หมู่|ม\.)\s*(\d+)/g,'Moo $1,');
+  s=s.replace(/(?:ซอย|ซ\.)\s*([^\s,]+(?:\s+\d[\d\/]*)?)/g,(m,x)=>'Soi '+x.split(/\s+/).map(name).join(' ')+',');
+  s=s.replace(/(?:ถนน|ถ\.)\s*([^\s,]+)/g,(m,x)=>name(x)+' Rd.,');
+  s=s.replace(/(?:ตำบล|ต\.|แขวง)\s*([^\s,]+)/g,(m,x)=>name(x)+' Subdistrict,');
+  s=s.replace(/(?:อำเภอ|อ\.|เขต)\s*([^\s,]+)/g,(m,x)=>name(x)+' District,');
+  s=s.replace(/(?:จังหวัด|จ\.)\s*([^\s,]+)/g,(m,x)=>name(x));
+  keys.forEach(k=>{ if(s.includes(k)) s=s.split(k).join(all[k]); });
+  Object.keys(TH_WORD).sort((a,b)=>b.length-a.length).forEach(k=>{ if(s.includes(k)) s=s.split(k).join(TH_WORD[k]?TH_WORD[k]+' ':''); });
+  return s.replace(/\s+/g,' ').replace(/\s+,/g,',').replace(/,+/g,',').replace(/,\s*$/,'').replace(/,(?=\S)/g,', ').trim(); }
+/* the English quotation: the English box if typed, otherwise the Thai turned by the lists above */
+const EN=(id,v)=>{ const e=$(id+'En'); return e&&e.value.trim()?e.value.trim():thPlaceEN(v); };
+const enL=L=>({...L, site:EN('site',L.site), project:EN('project',L.project)});
+function enPaint(){ const on=$('lang').value==='en'; document.querySelectorAll('.enf').forEach(e=>e.hidden=!on); if(!on) return; [['cAddr'],['project'],['site']].forEach(([id])=>{ const e=$(id+'En'); if(e) e.placeholder=thPlaceEN($(id).value)||''; }); }
+function qinfo(){ return { no:$('qno').value, valid:$('valid').value, contact:$('cContact').value, tel:$('cTel').value, mail:$('cMail').value, tax:$('cTax').value, addr:dLang()==='en'?EN('cAddr',$('cAddr').value):$('cAddr').value,
   remark:$('remark').value, sm:$('sm').value, smTel:$('smTel').value, smMail:$('smMail').value, smLine:$('smLine').value, signer:$('signer').value }; }
 function bankLines(lang){ return lang==='ja' ? BANK_JA[S.co] : lang==='en' ? BANK_EN[S.co] : CO[S.co].bank; }
 
@@ -1221,7 +1250,7 @@ function shPaper(o){ const {L,type,lang,q,co,I,r,V,dv,rent,DCx,lines,xnew,emptie
       <div><p><span>${T.sign}</span><i></i><span>${rent?T.renter:type==='svc'?q.client:T.buyer}</span></p><p><span>(</span><i></i><span>) ${T.print}</span></p><p><span>${T.dateS}</span><i></i><span></span></p><p class="stamp">${T.stamp}</p></div>
     </div>
   </div>`; }
-function quoteHTML(L,type,ed){
+function quoteHTML(L,type,ed){ if(dLang()==='en') L=enL(L);
   const lang=dLang(), q=qlFor(lang,QI.items.length>1?null:L), co=CO[S.co], I=qinfo(), r=calcQ(L,type,lang), T2=(S.co==='ctb'||S.co==='ecos')&&type==='sale'&&lang==='th'?CTB_SALE_T(S.co==='ecos'):type==='clm'&&lang==='th'?CLM_T():q.terms[type==='ren'?'rent':SVX(type)?'svc':type], rent=type==='rent'||type==='ren', V=qeView(type,lang,!!ed), dv=x=>`<div>${x}</div>`, DC=type==='sale'||r.rows.some(x=>x.dc>0)||(!!ed&&DC_ON);   // rent and sale: the discount column always (sales, user 2026-12-18)
   const xc=(i,f,v,num,ph)=>ed?`<span class="sx xrc${num?' xrn':''}" data-xr="${i}" data-xf="${f}"${num?' data-n="1" inputmode="decimal"':''}${ph?` data-ph="${esc(ph)}"`:''} contenteditable="true" spellcheck="false">${esc(v)}</span>`:esc(v);
   const xn=v=>v===''||v==null?'':fmt2(+v), XR=(QE[type]&&QE[type].xr)||[];
@@ -1631,7 +1660,7 @@ function qeBind(){ const box=$('sheetbox'), sx=ev=>{ const el=ev.target&&ev.targ
 }
 /* Google Docs import keeps inline styles and tables, not stylesheet classes: a plain, inline-styled copy of the same quotation.
    Docs ignores % widths and the body font, so every column gets a width in pt (A4, 1.5 cm margins = 510 pt) and every cell its own font. */
-function docHTML(L,type){
+function docHTML(L,type){ if(dLang()==='en') L=enL(L);
   const lang=dLang(), q=qlFor(lang,QI.items.length>1?null:L), co=CO[S.co], I=qinfo(), r=calcQ(L,type,lang), T2=(S.co==='ctb'||S.co==='ecos')&&type==='sale'&&lang==='th'?CTB_SALE_T(S.co==='ecos'):type==='clm'&&lang==='th'?CLM_T():q.terms[type==='ren'?'rent':SVX(type)?'svc':type], rent=type==='rent'||type==='ren', V=qeView(type,lang,false), DC=type==='sale'||r.rows.some(x=>x.dc>0);
   const F="font-family:'Sarabun',Tahoma,sans-serif;", W=510;
   const cell=(w,x='')=>`${F}border:0.75pt solid #000;padding:2pt 4pt;font-size:10pt;vertical-align:top;${w?`width:${w}pt;`:''}${x}`;
@@ -2026,7 +2055,7 @@ function unconfirm(){}
     d.addEventListener('toggle',()=>{ st[id]=d.open; try{ localStorage.setItem('ecosFold',JSON.stringify(st)); }catch(e){} }); }); })();
 function repFold(){ const v=$('sm').value.trim(); $('repSum').textContent=[v,$('smTel').value.trim()].filter(Boolean).join(' · ');   // the sales block folds once filled in (user 2026-12-17)
   if(!v) $('repDet').open=true; }
-function render(){ repFold(); qLinkPaint(); window.qLongPaint&&qLongPaint();
+function render(){ try{ enPaint(); }catch(_){} repFold(); qLinkPaint(); window.qLongPaint&&qLongPaint();
   const L=layout(), lang=dLang(), u=U();
   EQ.filter(e=>e.nc).forEach(e=>{ delete e.nc; try{ bathClear(e,L); }catch(_){} });
   qiPaint(L);
@@ -2190,13 +2219,14 @@ function acSetExtra(n){ if(S.mode==='free') return; const L=layout(), AI=eqAcInf
     for(const a of ext){ if(drop<=0) break; const c=EQ.find(e=>e.t==='cdu'&&!e.std&&e.f===a.f&&e.k===a.k&&Math.abs(e.fx-a.fx)<.02)||EQ.slice().reverse().find(e=>e.t==='cdu'&&!e.std&&e.f===a.f&&e.k===a.k);
       EQ.splice(EQ.indexOf(a),1); if(c) EQ.splice(EQ.indexOf(c),1); drop--; } }
   eqChanged&&0; }   // the model: its change handler (it needs the model before)
-['cust','project','site','months','km','qno','rev','valid','cContact','cTel','cMail','cTax','cAddr','renRef','renOrd','renFrom','renTo','renUnit','renPrev'].forEach(id=>$(id).addEventListener('input',()=>{ H.src=id; renderSoon(); }));
+['cust','project','site','cAddrEn','projectEn','siteEn','months','km','qno','rev','valid','cContact','cTel','cMail','cTax','cAddr','renRef','renOrd','renFrom','renTo','renUnit','renPrev'].forEach(id=>$(id).addEventListener('input',()=>{ H.src=id; renderSoon(); }));
 $('model').addEventListener('change',()=>{ H.src='model'; const m=$('model').value, was=H.last&&H.last.lay.model, sw=!!was&&was!==m&&(!!TM[was]||!!TM[m]||!!GM[was]!==!!GM[m]||!!BM[was]!==!!BM[m]||(was==='C20')!==(m==='C20')||(was==='C-House')!==(m==='C-House'));   // BH <-> 3×6 office: the standard door and window of the other size
   $('h').value = BM[m]?BM[m].h:GM[m]?2200:m==='P-House'?2550:m==='WL-House'?2600:TM[m]&&TM[m].sq?1850:m==='TW2'?2400:TM[m]?2390:2690;   // toilet units: the body heights of the price list (KT 2.15, TW2 2.70, WT 2.69 m)
   if(sw){ EQ=[]; OPN=new Set(); JN={}; E.sel=null; E.selU=null; E.tool='sel'; if(TM[m]||GM[m]||BM[m]) S.mode='row'; E.fmsg=TM[m]?U().wtOn:GM[m]?U().gbOn:U().wtOff; }
   if(BM[m]&&!BM[m].ct&&S.mode==='free') S.mode='row';   // office <-> toilet unit: the standard set of the other kind (undo brings the old one back)
   unconfirm(); render(); if(sw) status(esc(E.fmsg)); });
-$('lang').addEventListener('change',()=>{ save('ecosQuoteDocLang',$('lang').value); showRemark(); render(); });
+$('lang').addEventListener('change',()=>{ save('ecosQuoteDocLang',$('lang').value); showRemark(); enPaint(); render(); });
+['cAddr','project','site'].forEach(id=>$(id).addEventListener('input',enPaint)); enPaint();
 $('uiTh').onclick=()=>{ UL='th'; save('ecosQuoteUiLang',UL); applyUi(); render(); };
 $('uiEn').onclick=()=>{ UL='en'; save('ecosQuoteUiLang',UL); applyUi(); render(); };
 $('uiJa').onclick=()=>{ UL='ja'; save('ecosQuoteUiLang',UL); applyUi(); render(); };
@@ -4591,7 +4621,7 @@ function ask3D(){
 
 /* ---------- design library: finished designs saved in the artifact's shared database (collection "designs"), so any salesperson can open one, change it and save it again or as a new design ----------
    A design = layout settings + doors/windows/electrical/AC + joints (+ customer fields). Rows are shared data written by other viewers: everything is checked again before it is used. */
-const CUST_IDS=['renRef','renOrd','renFrom','renTo','renUnit','renPrev','usedU','bathIn','nLight','cond','asm','asmSz','uQty','uUnit','tQty','tUnit','acL18','acL12','acL9','cust','acBrand','acBrandO','cContact','cTel','cMail','cTax','cAddr','project','site','uRentP','uSaleP','discP','discSP','tOutP','tBackP','tDiscP','gDiscP','depWP','depWQ','depSP','tWSP','tWSBP','rAcP18','rAcP12','rAcP9','sAcP18','sAcP12','sAcP9','depP','phEl','rKind','acBtu','q_aPart','q_aDW','q_aDoor','q_aEl','q_aWin','q_aBath'];
+const CUST_IDS=['renRef','renOrd','renFrom','renTo','renUnit','renPrev','usedU','bathIn','nLight','cond','asm','asmSz','uQty','uUnit','tQty','tUnit','acL18','acL12','acL9','cust','acBrand','acBrandO','cContact','cTel','cMail','cTax','cAddr','project','site','cAddrEn','projectEn','siteEn','uRentP','uSaleP','discP','discSP','tOutP','tBackP','tDiscP','gDiscP','depWP','depWQ','depSP','tWSP','tWSBP','rAcP18','rAcP12','rAcP9','sAcP18','sAcP12','sAcP9','depP','phEl','rKind','acBtu','q_aPart','q_aDW','q_aDoor','q_aEl','q_aWin','q_aBath'];
 const LIB={local:false, fh:null, db:null, can:true, state:'off', slow:false, list:[], cur:null, base:'', saveOpen:false, busy:false, msg:'', err:false, arm:'', armT:0};
 function designBody(noMulti){
   if(!noMulti&&QI.items.length&&QI.cur>=0) QI.items[QI.cur]=itemSnap();
@@ -4694,7 +4724,7 @@ function libApply(id){
    Each item is a whole design; the one on screen is QI.cur, the others are kept as snapshots (design + their quotation rows).
    The customer, the quotation details and the delivery are shared; delivery is counted once for all units. */
 QI={items:[],cur:-1};
-const QI_SHARED=new Set(['tQty','tUnit','cust','cContact','cTel','cMail','cTax','cAddr','project','site','tOutP','tBackP','tDiscP','gDiscP','depWP','depWQ','depSP','tWSP','tWSBP','gDiscP']);
+const QI_SHARED=new Set(['tQty','tUnit','cust','cContact','cTel','cMail','cTax','cAddr','project','site','cAddrEn','projectEn','siteEn','tOutP','tBackP','tDiscP','gDiscP','depWP','depWQ','depSP','tWSP','tWSBP','gDiscP']);
 const clone=o=>JSON.parse(JSON.stringify(o));
 function itemTitle(L){ const v=pickVal(), o=$('modelPick')&&[...$('modelPick').options].find(x=>x.value===v), nm=o?o.textContent:$('model').value, u=U();
   return `${nm}${L.sep?' ('+u.jtSep+')':''}`; }
@@ -4735,7 +4765,7 @@ function qfzClean(x){ if(!x||typeof x!=='object'||!x.rows||typeof x.rows!=='obje
 const qRid=x=>x.xr!=null?'x'+x.xr:(x.k||x.k0||'');
 const qMvB=(ed,x)=>ed&&qRid(x)?`<span class="qmvw" contenteditable="false"><span class="qdrag" data-drag="${esc(qRid(x))}" contenteditable="false" title="กดค้างแล้วลากเพื่อย้ายบรรทัด">⠿</span></span>`:'';   // drag only, the arrows are gone (sales, user 2026-12-22)
 const qDelB=(ed,x)=>ed&&qRid(x)?`<button type="button" class="sxb" data-hide="${esc(qRid(x))}" contenteditable="false" title="ลบแถวนี้">×</button>`:'';
-function calcQ(L,type,lang){ const r0=QFZ&&(type==='rent'||type==='sale')?{rows:qfzRows(type,lang)}:calc(L,type,lang);
+function calcQ(L,type,lang){ if(lang==='en') L=enL(L); const r0=QFZ&&(type==='rent'||type==='sale')?{rows:qfzRows(type,lang)}:calc(L,type,lang);
   let rows;
   if(type==='ren'){ const MO=QE.ren&&QE.ren.mo, rr=(QFZ?qfzRows('rent',lang):calc(L,'rent',lang).rows).filter(x=>x.m).map(x=>({...x,...(MO?{m:MO}:{})}));   // rental renewal: the monthly rent only, the deposit already paid (user 2026-12-16)
     rr.push({k:'renDep', txt:1, d:[L3(lang,'ค่ามัดจำตู้สำนักงาน ( ทำจ่ายแล้วให้ครั้งแรกแล้ว )','保証金（初回にお支払い済み）','Unit deposit (already paid with the first contract)')], q:0, p:0}); rows=rr; }
@@ -5164,7 +5194,7 @@ const nextSeq=()=>MSEQ.ym===ymNow()?MSEQ.n+1:1;
 /* fields of the phone form: [phone id, desktop id, kind] - the phone edits the desktop inputs, so both views share one quotation */
 /* customers quoted before, kept on this computer (user 2026-12-18): typing a known company name fills in the contact, tel, e-mail, tax no.
    and address; a customer is remembered when a PDF / Google Doc is made or the design is saved */
-const CB_F=['cContact','cTel','cMail','cTax','cAddr'];
+const CB_F=['cContact','cTel','cMail','cTax','cAddr','cAddrEn'];
 function cbLoad(){ try{ const o=JSON.parse(localStorage.getItem('ecosCustBook')||'{}'); return o&&typeof o==='object'?o:{}; }catch(_){ return {}; } }
 function cbPut(o){ try{ localStorage.setItem('ecosCustBook',JSON.stringify(o)); }catch(_){} }
 const cbKey=v=>String(v||'').trim().replace(/\s+/g,' ');
