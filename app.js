@@ -1079,7 +1079,7 @@ function thPlaceEN(v){
 /* the English quotation: the English box if typed, otherwise the Thai turned by the lists above */
 const EN=(id,v)=>{ const e=$(id+'En'); return e&&e.value.trim()?e.value.trim():thPlaceEN(v); };
 const enL=L=>({...L, site:EN('site',L.site), project:EN('project',L.project)});
-function enPaint(){ const on=$('lang').value==='en'; document.querySelectorAll('.enf').forEach(e=>e.hidden=!on); if(!on) return; [['cAddr'],['project'],['site']].forEach(([id])=>{ const e=$(id+'En'); if(e) e.placeholder=thPlaceEN($(id).value)||''; }); }
+function enPaint(){}   // the English boxes were taken off: the Thai boxes are turned on the English quotation (user 2026-12-22)
 function qinfo(){ return { no:$('qno').value, valid:$('valid').value, contact:$('cContact').value, tel:$('cTel').value, mail:$('cMail').value, tax:$('cTax').value, addr:dLang()==='en'?EN('cAddr',$('cAddr').value):$('cAddr').value,
   remark:$('remark').value, sm:$('sm').value, smTel:$('smTel').value, smMail:$('smMail').value, smLine:$('smLine').value, signer:$('signer').value }; }
 function bankLines(lang){ return lang==='ja' ? BANK_JA[S.co] : lang==='en' ? BANK_EN[S.co] : CO[S.co].bank; }
@@ -2219,7 +2219,7 @@ function acSetExtra(n){ if(S.mode==='free') return; const L=layout(), AI=eqAcInf
     for(const a of ext){ if(drop<=0) break; const c=EQ.find(e=>e.t==='cdu'&&!e.std&&e.f===a.f&&e.k===a.k&&Math.abs(e.fx-a.fx)<.02)||EQ.slice().reverse().find(e=>e.t==='cdu'&&!e.std&&e.f===a.f&&e.k===a.k);
       EQ.splice(EQ.indexOf(a),1); if(c) EQ.splice(EQ.indexOf(c),1); drop--; } }
   eqChanged&&0; }   // the model: its change handler (it needs the model before)
-['cust','project','site','cAddrEn','projectEn','siteEn','months','km','qno','rev','valid','cContact','cTel','cMail','cTax','cAddr','renRef','renOrd','renFrom','renTo','renUnit','renPrev'].forEach(id=>$(id).addEventListener('input',()=>{ H.src=id; renderSoon(); }));
+['cust','project','site','months','km','qno','rev','valid','cContact','cTel','cMail','cTax','cAddr','renRef','renOrd','renFrom','renTo','renUnit','renPrev'].forEach(id=>$(id).addEventListener('input',()=>{ H.src=id; renderSoon(); }));
 $('model').addEventListener('change',()=>{ H.src='model'; const m=$('model').value, was=H.last&&H.last.lay.model, sw=!!was&&was!==m&&(!!TM[was]||!!TM[m]||!!GM[was]!==!!GM[m]||!!BM[was]!==!!BM[m]||(was==='C20')!==(m==='C20')||(was==='C-House')!==(m==='C-House'));   // BH <-> 3×6 office: the standard door and window of the other size
   $('h').value = BM[m]?BM[m].h:GM[m]?2200:m==='P-House'?2550:m==='WL-House'?2600:TM[m]&&TM[m].sq?1850:m==='TW2'?2400:TM[m]?2390:2690;   // toilet units: the body heights of the price list (KT 2.15, TW2 2.70, WT 2.69 m)
   if(sw){ EQ=[]; OPN=new Set(); JN={}; E.sel=null; E.selU=null; E.tool='sel'; if(TM[m]||GM[m]||BM[m]) S.mode='row'; E.fmsg=TM[m]?U().wtOn:GM[m]?U().gbOn:U().wtOff; }
@@ -4621,7 +4621,7 @@ function ask3D(){
 
 /* ---------- design library: finished designs saved in the artifact's shared database (collection "designs"), so any salesperson can open one, change it and save it again or as a new design ----------
    A design = layout settings + doors/windows/electrical/AC + joints (+ customer fields). Rows are shared data written by other viewers: everything is checked again before it is used. */
-const CUST_IDS=['renRef','renOrd','renFrom','renTo','renUnit','renPrev','usedU','bathIn','nLight','cond','asm','asmSz','uQty','uUnit','tQty','tUnit','acL18','acL12','acL9','cust','acBrand','acBrandO','cContact','cTel','cMail','cTax','cAddr','project','site','cAddrEn','projectEn','siteEn','uRentP','uSaleP','discP','discSP','tOutP','tBackP','tDiscP','gDiscP','depWP','depWQ','depSP','tWSP','tWSBP','rAcP18','rAcP12','rAcP9','sAcP18','sAcP12','sAcP9','depP','phEl','rKind','acBtu','q_aPart','q_aDW','q_aDoor','q_aEl','q_aWin','q_aBath'];
+const CUST_IDS=['renRef','renOrd','renFrom','renTo','renUnit','renPrev','usedU','bathIn','nLight','cond','asm','asmSz','uQty','uUnit','tQty','tUnit','acL18','acL12','acL9','cust','acBrand','acBrandO','cContact','cTel','cMail','cTax','cAddr','project','site','uRentP','uSaleP','discP','discSP','tOutP','tBackP','tDiscP','gDiscP','depWP','depWQ','depSP','tWSP','tWSBP','rAcP18','rAcP12','rAcP9','sAcP18','sAcP12','sAcP9','depP','phEl','rKind','acBtu','q_aPart','q_aDW','q_aDoor','q_aEl','q_aWin','q_aBath'];
 const LIB={local:false, fh:null, db:null, can:true, state:'off', slow:false, list:[], cur:null, base:'', saveOpen:false, busy:false, msg:'', err:false, arm:'', armT:0};
 function designBody(noMulti){
   if(!noMulti&&QI.items.length&&QI.cur>=0) QI.items[QI.cur]=itemSnap();
@@ -4724,7 +4724,7 @@ function libApply(id){
    Each item is a whole design; the one on screen is QI.cur, the others are kept as snapshots (design + their quotation rows).
    The customer, the quotation details and the delivery are shared; delivery is counted once for all units. */
 QI={items:[],cur:-1};
-const QI_SHARED=new Set(['tQty','tUnit','cust','cContact','cTel','cMail','cTax','cAddr','project','site','cAddrEn','projectEn','siteEn','tOutP','tBackP','tDiscP','gDiscP','depWP','depWQ','depSP','tWSP','tWSBP','gDiscP']);
+const QI_SHARED=new Set(['tQty','tUnit','cust','cContact','cTel','cMail','cTax','cAddr','project','site','tOutP','tBackP','tDiscP','gDiscP','depWP','depWQ','depSP','tWSP','tWSBP','gDiscP']);
 const clone=o=>JSON.parse(JSON.stringify(o));
 function itemTitle(L){ const v=pickVal(), o=$('modelPick')&&[...$('modelPick').options].find(x=>x.value===v), nm=o?o.textContent:$('model').value, u=U();
   return `${nm}${L.sep?' ('+u.jtSep+')':''}`; }
@@ -5194,7 +5194,7 @@ const nextSeq=()=>MSEQ.ym===ymNow()?MSEQ.n+1:1;
 /* fields of the phone form: [phone id, desktop id, kind] - the phone edits the desktop inputs, so both views share one quotation */
 /* customers quoted before, kept on this computer (user 2026-12-18): typing a known company name fills in the contact, tel, e-mail, tax no.
    and address; a customer is remembered when a PDF / Google Doc is made or the design is saved */
-const CB_F=['cContact','cTel','cMail','cTax','cAddr','cAddrEn'];
+const CB_F=['cContact','cTel','cMail','cTax','cAddr'];
 function cbLoad(){ try{ const o=JSON.parse(localStorage.getItem('ecosCustBook')||'{}'); return o&&typeof o==='object'?o:{}; }catch(_){ return {}; } }
 function cbPut(o){ try{ localStorage.setItem('ecosCustBook',JSON.stringify(o)); }catch(_){} }
 const cbKey=v=>String(v||'').trim().replace(/\s+/g,' ');
