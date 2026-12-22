@@ -1197,7 +1197,7 @@ function shPaper(o){ const {L,type,lang,q,co,I,r,V,dv,rent,DCx,lines,xnew,emptie
   const rmk=[...(rent||SVX(type)?[]:SHT.saleRmk(lang)),...remark];
   const addr=String(I.addr||'').split('\n');
   return `<div class="paper shq" lang="${lang}">
-    <div class="shh"><div class="shco"><b>${esc(SHT.co[lang]||SHT.co.th)}</b><p>${esc(co.lines[0])}</p><p>${esc(co.tel)} ${esc(co.web)}</p><p>${esc(T.taxid)} ${esc(co.tax)}</p></div>
+    <div class="shh"><div class="shco"><b>${esc(SHT.co[lang]||SHT.co.th)}</b><p>${esc(lang==='en'?co.lines[1]:co.lines[0])}</p><p>${esc(co.tel)} ${esc(co.web)}</p><p>${esc(T.taxid)} ${esc(co.tax)}</p></div>
       <div class="shlogo"><img src="${co.logo}" alt=""><div class="sht1">${V.sp('title',T.title,1)}</div></div></div>
     <table class="shi"><tr><td>
         <div><b>${T.name}</b><span>${esc(I.contact)}</span></div><div><b>${T.comp}</b><span>${esc(L.cust)}</span></div>
@@ -1267,9 +1267,9 @@ function quoteHTML(L,type,ed){
   const CI=type==='clm'?CLM_FULL(CO.ecos.bank):[CTS.e1,...CTS.items.slice(1)];
   return `<div class="paper${CS||CR?' cts':''}" lang="${lang}">
     <div class="lh${co.wide?' wide':''}"><img src="${co.logo}" alt=""><div>
-      ${co.en||co.th?`<div class="l1">${esc(co.en)}<span>${esc(co.th)}</span></div>`:''}
-      <p>${esc(co.lines[0])}</p>
-      <div class="tax"><p>${esc(co.lines[1])}</p>${co.tax?`<p>${lang==='en'?'Tax ID':'เลขประจำตัวผู้เสียภาษี'} ${co.tax}</p>`:''}</div>
+      ${co.en||co.th?`<div class="l1">${esc(co.en)}${lang==='en'?'':`<span>${esc(co.th)}</span>`}</div>`:''}
+      ${lang==='en'?'':`<p>${esc(co.lines[0])}</p>`}
+      <div class="tax"><p>${esc(lang==='en'?co.lines.find(l=>!/[\u0E00-\u0E7F]/.test(l))||co.lines[1]:co.lines[1])}</p>${co.tax?`<p>${lang==='en'?'Tax ID':'เลขประจำตัวผู้เสียภาษี'} ${co.tax}</p>`:''}</div>
       <div class="tax"><p>${esc(co.tel)}</p><p>${esc(co.web)}</p></div></div></div>
     <h3>${V.sp('title',thF?'QUOTATION':q.title,1)}</h3>
     <div class="info">
@@ -1637,7 +1637,7 @@ function docHTML(L,type){
   const [lw,lh]=({ecos:[56,53],ctb:[84,35],sh:[120,25]})[S.co]||[70,40];   // the logo files' own proportions
   const head=`<table style="width:${W}pt;border-collapse:collapse"><tr>
     <td style="${F}width:${lw+12}pt;vertical-align:middle;border:0.75pt solid #000;padding:3pt">${co.logo?`<img src="${co.logo}" width="${lw}" height="${lh}" style="width:${lw}pt;height:${lh}pt">`:`<b style="${F}font-size:18pt;color:#2f8f1f">${esc(co.short||'')}</b>`}</td>
-    <td style="${F}width:${W-lw-12}pt;font-size:8.5pt;vertical-align:middle;border:0.75pt solid #000;padding:3pt 5pt">${co.en||co.th?`<b style="${F}font-size:10pt">${esc(co.en)}</b>&nbsp;&nbsp;<span style="${F}font-size:9pt">${esc(co.th)}</span><br>`:''}${esc(co.lines[0])}<br>${esc(co.lines[1])}${co.tax?`&nbsp;&nbsp;เลขประจำตัวผู้เสียภาษี ${co.tax}`:''}<br>${esc(co.tel)}&nbsp;&nbsp;${esc(co.web)}</td></tr></table>`;
+    <td style="${F}width:${W-lw-12}pt;font-size:8.5pt;vertical-align:middle;border:0.75pt solid #000;padding:3pt 5pt">${co.en||co.th?`<b style="${F}font-size:10pt">${esc(co.en)}</b>${lang==='en'?'':`&nbsp;&nbsp;<span style="${F}font-size:9pt">${esc(co.th)}</span>`}<br>`:''}${lang==='en'?esc(co.lines.find(l=>!/[\u0E00-\u0E7F]/.test(l))||co.lines[1]):esc(co.lines[0])+'<br>'+esc(co.lines[1])}${co.tax?`&nbsp;&nbsp;${lang==='en'?'Tax ID':'เลขประจำตัวผู้เสียภาษี'} ${co.tax}`:''}<br>${esc(co.tel)}&nbsp;&nbsp;${esc(co.web)}</td></tr></table>`;
   const info=[[q.to,L.cust+(lang==='ja'&&L.cust?' 御中':''),q.no,I.no],[q.contact,I.contact+(lang==='ja'&&I.contact?' 様':''),q.date,dQ(today(),lang)],['E-mail:',I.mail,q.sm,I.sm+(I.smTel?q.telno+I.smTel:'')],['Tel.',I.tel,'E-mail:',I.smMail],[q.tax,I.tax,'LINE ID:',I.smLine],[q.addr,I.addr,'',''],[q.valid,I.valid+' '+q.days,'','']]
     .map(a=>`<tr><td style="${cell(82)}"><b>${esc(a[0])}</b></td><td style="${cell(188)}">${esc(a[1])}</td><td style="${cell(62)}"><b>${esc(a[2])}</b></td><td style="${cell(178)}">${esc(a[3])}</td></tr>`).join('');
   let no=0; const rows=r.rows.map((x,i)=>{ if(x.neg){ const n=5+(DC?1:0)+(rent?1:0)+1; return '<tr>'+Array.from({length:n},(_,k)=>`<td style="${td(k,k===n-1?'text-align:right;color:#c00;':'color:#c00;')}">${k===2?esc(x.d[0]):k===n-1?fmt2(x.a):''}</td>`).join('')+'</tr>'; } if(x.hdr){ const n=5+(DC?1:0)+(rent?1:0)+1; return '<tr>'+Array.from({length:n},(_,k)=>`<td style="${td(k,'')}">${k===2?'<b>'+esc(x.d[0])+'</b>':''}</td>`).join('')+'</tr>'; } const c=[`${++no}`,`<b>${esc(x.k?V.tx('c:'+x.k,x.code||''):(x.code||''))}</b>`,x.d.flatMap((t,j)=>V.plain(`r:${x.k||'i'+i}:${j}`,t)).map(esc).join('<br>'),`${fmt(x.q)} ${esc(x.ut||q.u[x.u])}`,x.note?'':fmt2(x.p)];
