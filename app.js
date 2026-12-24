@@ -3944,7 +3944,7 @@ async function makePdf(kind){
   try{
     const data=await buildPdf(kind,img); const filename=fileBase(kind)+'.pdf';
     qhAdd(filename,kind);
-    if(gdTok) gdTok.then(tk=>{ if(tk) gdUpload(filename,data,'application/pdf'); });
+    if(gdTok) gdTok.then(tk=>{ if(tk) gdUpload(filename,data,'application/pdf'); else gdMsg('ยังไม่ได้บันทึกขึ้น Drive: Google ยังไม่ให้สิทธิ์ (หน้าต่าง Google อาจถูกบล็อก) · กด "เข้าสู่ระบบ Google" แล้วกดบันทึก PDF อีกครั้ง',true); });
     if(!downloadsApi){ localSave(filename,data,'application/pdf'); status(u.saved+esc(filename)); return; }
     await downloadsApi.save({filename,data}); status(u.saved+esc(filename));
   }catch(e){
@@ -4976,7 +4976,7 @@ const GDT={th:{in:'เข้าสู่ระบบ Google', open:'เปิด
     onlyWeb:'GitHub のウェブ版でのみ使えます', saving:'ドライブに保存中…', saved:(f,c)=>'ドライブに保存しました: '+c+' / '+f, noAccess:c=>'このアカウントは '+c+' フォルダの権限がありません', fail:'ドライブへの保存に失敗しました',
     title:'Google ドライブの見積', search:'番号・顧客・案件で検索', loading:'読み込み中…', empty:'見つかりません', openBtn:'開く', opened:n=>'ドライブから開きました: '+n, nopdf:'このファイルには図面データがありません', denied:'ログインを取り消しました'}};
 const gdU=()=>GDT[UL==='ja'?'ja':'th'];
-function gdPaint(){ const t=gdU(), on=(!!GDV.tok&&Date.now()<GDV.exp)||!!GDV.who, web=gdOk();   // signed in once on this computer counts: the pass is renewed on the next PDF / Drive click (user 2026-12-22)
+function gdPaint(){ const t=gdU(), on=(!!GDV.tok&&Date.now()<GDV.exp)||(!!GDV.who&&!GDV.need), web=gdOk();   // signed in once on this computer counts: the pass is renewed on the next PDF / Drive click (user 2026-12-22)
   $('gdIn').textContent=t.in; $('gdOpen').textContent=t.open; $('gdOut').textContent=t.out; $('gdAutoT').textContent=t.auto;
   $('gdWho').textContent=!web?t.onlyWeb:GDV.who?t.who(GDV.who):t.none; $('gdIn').hidden=!web||on; $('gdOut').hidden=!web||!on; $('gdOpen').disabled=!web; $('gdAuto').disabled=!web;
   try{ $('gdAuto').checked=localStorage.getItem('gdAuto')!=='0'; }catch(_){} }
@@ -4985,16 +4985,20 @@ function gdLoadLib(){ return new Promise((res,rej)=>{ if(window.google&&google.a
 /* a token; asks Google (popup) only when there is none or it ran out. Call it straight from a click so the popup is allowed. */
 function gdToken(interactive){ if(GDV.tok&&Date.now()<GDV.exp-60000) return Promise.resolve(GDV.tok);
   if(!interactive) return Promise.reject({code:'login'});
-  return gdLoadLib().then(()=>new Promise((res,rej)=>{
+  const go=()=>new Promise((res,rej)=>{
     let hint=''; try{ hint=localStorage.getItem('gdWho')||''; }catch(_){}
     const tc=google.accounts.oauth2.initTokenClient({client_id:GDV.cid, scope:GDV.scope, hint, callback:async r=>{
       if(!r||r.error||!r.access_token){ rej({code:r&&r.error||'denied'}); return; }
       GDV.tok=r.access_token; GDV.exp=Date.now()+(+r.expires_in||3600)*1000;
       try{ const me=await (await fetch('https://www.googleapis.com/oauth2/v3/userinfo',{headers:{Authorization:'Bearer '+GDV.tok}})).json(); GDV.who=me.email||''; localStorage.setItem('gdWho',GDV.who); }catch(_){}
       try{ localStorage.setItem('gdTok',JSON.stringify({t:GDV.tok,e:GDV.exp,w:GDV.who})); }catch(_){}
-      gdPaint(); res(GDV.tok); }, error_callback:e=>rej({code:e&&e.type||'denied'})});
-    tc.requestAccessToken({prompt:''}); })); }
+      GDV.need=false; gdPaint(); res(GDV.tok); }, error_callback:e=>rej({code:e&&e.type||'denied'})});
+    tc.requestAccessToken({prompt:''}); });
+  /* Google's window must open straight from the click, or the browser blocks it (Drive upload missing, user 2026-12-24) */
+  const p=window.google&&google.accounts&&google.accounts.oauth2?go():gdLoadLib().then(go);
+  return p.catch(e=>{ GDV.need=true; gdPaint(); throw e; }); }
 try{ sessionStorage.removeItem('gdTok'); }catch(_){}
+try{ if(localStorage.getItem('gdWho')&&gdOk()) setTimeout(()=>gdLoadLib().catch(()=>{}),800); }catch(_){}
 try{ const x=JSON.parse(localStorage.getItem('gdTok')||'null'); if(x&&x.e>Date.now()){ GDV.tok=x.t; GDV.exp=x.e; GDV.who=x.w||''; } else GDV.who=localStorage.getItem('gdWho')||''; if(GDV.tok) GDV.who=x.w||GDV.who; }catch(_){}
 async function gdApi(url,opt){ const r=await fetch(url,{...(opt||{}), headers:{...((opt&&opt.headers)||{}), Authorization:'Bearer '+GDV.tok}});
   if(!r.ok){ let j=null; try{ j=await r.json(); }catch(_){} const e=new Error('drive '+r.status); e.status=r.status; e.j=j; throw e; } return r; }
