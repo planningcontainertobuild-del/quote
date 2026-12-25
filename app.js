@@ -1080,7 +1080,7 @@ function thPlaceEN(v){
 const EN=(id,v)=>{ const e=$(id+'En'); return e&&e.value.trim()?e.value.trim():thPlaceEN(v); };
 const enL=L=>({...L, site:EN('site',L.site), project:EN('project',L.project)});
 function enPaint(){}   // the English boxes were taken off: the Thai boxes are turned on the English quotation (user 2026-12-22)
-function qinfo(){ return { no:$('qno').value, valid:$('valid').value, contact:$('cContact').value, tel:$('cTel').value, mail:$('cMail').value, tax:$('cTax').value, addr:dLang()==='en'?EN('cAddr',$('cAddr').value):$('cAddr').value,
+function qinfo(){ const rv=parseInt($('rev').value,10); return { no:$('qno').value+(rv>0?' R'+rv:''),   // revision after the number on the sheet too (user 2026-12-25) valid:$('valid').value, contact:$('cContact').value, tel:$('cTel').value, mail:$('cMail').value, tax:$('cTax').value, addr:dLang()==='en'?EN('cAddr',$('cAddr').value):$('cAddr').value,
   remark:$('remark').value, sm:$('sm').value, smTel:$('smTel').value, smMail:$('smMail').value, smLine:$('smLine').value, signer:$('signer').value }; }
 function bankLines(lang){ return lang==='ja' ? BANK_JA[S.co] : lang==='en' ? BANK_EN[S.co] : CO[S.co].bank; }
 
