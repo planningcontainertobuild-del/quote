@@ -2157,8 +2157,14 @@ function boxSet(box,h){ if(h===BOX_H&&box.firstChild) return false; BOX_H=h; box
 function autoSched(){ if(!AUTO_ON) return; clearTimeout(AUTO_T); AUTO_T=setTimeout(autoSave,700); }
 function autoSave(){ if(!AUTO_ON||(typeof MOB!=='undefined'&&MOB.on)) return;
   const d={v:1, at:Date.now(), body:designBody(), extra:{qno:$('qno').value, valid:$('valid').value}, tab:S.tab, lib:LIB.cur?{...LIB.cur}:null, base:LIB.base||''};
-  try{ localStorage.setItem('ecosAutosave',JSON.stringify({...d, sk:SK.src?{img:SK.src,iw:SK.iw,ih:SK.ih}:null})); }
-  catch(_){ try{ localStorage.setItem('ecosAutosave',JSON.stringify(d)); }catch(_){} } }   // too big with the sketch picture: keep the rest
+  /* the work in hand comes first (user 2026-12-25: customer data lost after a reload): when this computer's storage is full,
+     make room by dropping old quotation-history entries, then keep the work without the sketch picture */
+  const full=JSON.stringify({...d, sk:SK.src?{img:SK.src,iw:SK.iw,ih:SK.ih}:null}), bare=JSON.stringify(d);
+  const put=v=>{ try{ localStorage.setItem('ecosAutosave',v); return true; }catch(_){ return false; } };
+  if(put(full)) return;
+  for(let i=0;i<200;i++){ const a=qhRead(); if(!a.length) break; const k=a.findIndex(x=>x.sk); if(k>=0) a[k]={...a[k],sk:null}; else a.pop();
+    try{ a.length?localStorage.setItem(QH_KEY,JSON.stringify(a)):localStorage.removeItem(QH_KEY); }catch(_){ continue; } if(put(full)||put(bare)) return; }
+  if(!put(bare)) try{ status('บันทึกงานอัตโนมัติไม่ได้: พื้นที่ในเบราว์เซอร์เต็ม · บันทึกแบบไว้ก่อนปิดหน้า',true); }catch(_){} }
 window.addEventListener('pagehide',()=>{ clearTimeout(AUTO_T); autoSave(); });
 document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden'){ clearTimeout(AUTO_T); autoSave(); } });
 let PF_W=0;
@@ -4935,7 +4941,8 @@ $('libImp').onclick=async()=>{ const u=U();
    2) the design is written inside the PDF itself (document keywords), so "เปิดแบบที่บันทึกไว้" / "เปิดไฟล์" can open the PDF on any computer */
 const QH_KEY='ecosQuoteHist', PDF_TAG='ECOSD1';
 function qhRead(){ try{ const a=JSON.parse(localStorage.getItem(QH_KEY)||'[]'); return Array.isArray(a)?a:[]; }catch(_){ return []; } }
-function qhWrite(a){ for(let i=0;i<40;i++){ try{ localStorage.setItem(QH_KEY,JSON.stringify(a)); return true; }catch(_){
+function qhWrite(a){ while(a.length>1&&JSON.stringify(a).length>1500000){ const k=a.findIndex((x,j)=>j>0&&x.sk); if(k>0) a[k]={...a[k],sk:null}; else a.pop(); }   // at most ~1.5 MB: room is left for the work in hand (user 2026-12-25)
+  for(let i=0;i<40;i++){ try{ localStorage.setItem(QH_KEY,JSON.stringify(a)); return true; }catch(_){
     const k=a.findIndex((x,j)=>j>0&&x.sk); if(k>0){ a[k]={...a[k], sk:null}; continue; }   // too full: drop old sketch pictures first, then the oldest entries
     if(a.length>1){ a.pop(); continue; } return false; } } return false; }
 function qhSnap(){ const now=Date.now(), name=(LIB.cur&&LIB.cur.name||libDefaultName()).slice(0,120);
